@@ -6397,3 +6397,68 @@ Two GP-200 cabs have no close GP-50 cab (developer's listening):
 - **Freed** sounds quieter and tiny; the 2x12s had "more body, less high
   end". Claude suggested the GP-50's smallest cab, TWD CP 1x8 (GP-200 TWD
   CP), which the developer found closer at Volume 40.
+
+## 2026-11-28: Listening, CAB-2 (banks 32-55); CAB module done
+
+Same way (results in chat, Claude writes `04_CAB-2.csv`).
+
+| Banks | GP-200 cabs | Result |
+|---|---|---|
+| 32-37 | H-WAY, Way, EV, Uban, TRP, King (4x12s, amp UK 800) | the pick won all 6; EV (to EV 4x12, which is GP-200 UK TD) Volume -5 |
+| 38-46 | ADM 1, ADM 2, Workman 1, Workman 2, F-TOP, US BASS, MATT, HACK, AMPG 2 (bass, amp Classic Bass) | the pick (AMPG 4x10, the GP-50's only bass cab) won only F-TOP; Mess 4x12 closer for ADM 1, ADM 2, US BASS, MATT, HACK; Bellman 2x12 for Workman 1, Workman 2, AMPG 2 (Volume +10) |
+| 47-53 | AC Dream, OM, JUMBO, Bird, GA, Classic AC, Mandolin (acoustic, amp AC Pre1) | the pick (AC) won all 7 |
+| 54-55 | Fretless Bass, Double Bass (amp Classic Bass) | the pick (AC) won both |
+
+CAB-2: the pick won 16 of 24 and lost 8. **CAB module: the pick won 31 of
+49 and lost 18.** All heard with a guitar: for the bass cabs a guitar cab
+was closer 8 times of 9, which a bass player might hear differently; to
+decide with the CAB rules (copy bass cabs as a guitar cab, or keep AMPG
+4x10). Claude misstated this count in chat once (7 of 9) and corrected it
+from the sheet.
+
+**Sound tests so far: 88 banks (AMP and CAB), the pick won 52 and lost
+36.** Of the 36, another GP-50 effect was close in all but a few (Bellman 2,
+Freed, BogSV CL had nothing close among B-D). The developer asked whether
+the many differences come from the GP-50 having fewer effects or from the
+effects being different; Claude's answer: every test is by design an
+effect the GP-50 lacks, and the picks lost mostly because they were
+chosen from names and descriptions, not by ear; the GP-50 nearly always
+had a close sound under another name.
+
+## 2026-11-28: Status (start here next session)
+
+Supersedes the status entries above. Topic: **listening to the module
+sound tests: AMP and CAB done**.
+
+**Why this work:** copies between the pedals came out wrong by ear in
+places. Hearing each GP-200 effect against GP-50 alternatives, one module
+at a time, gives general rules (new picks, offsets) that hold for any
+patch (developer's rule, 2026-11-26).
+
+**Rules changed this session (developer, 2026-11-27):** a tweak heard in a
+test becomes an **offset** (the controls taken as linear), per pair of
+effects and per setting; an offset never takes a setting above 95 or
+below 5, and that limit applies only to settings an offset moves. No more
+sound testing than planned. (DESIGN.md "Module sound tests".)
+
+**Known:** results in `GP-200-testing6-11-26_module-tests-04_*.csv`
+and the entries above (AMP-1, AMP-2, CAB-1, CAB-2). Results come in chat;
+Claude writes them into the sheets with a scratchpad helper (not in the
+repo). Nothing in the converter or the map is changed yet. Q21 (IR and
+SnapTone backup) is parked waiting on outside answers. Suite 295 pass;
+branch `gp50-experiments`, pushed, not merged; no pedal writes by Claude.
+
+**Next:**
+1. The developer listens on from `05_MOD` (12 banks), then 06_PRE, 07_DST,
+   08_DLY, 09_RVB, 10_WAH, 11_NR; 12_SPECIAL is optional.
+2. When all are in, Claude proposes the map changes module by module: new
+   picks from the candidates, offsets from the tweaks, and simpler shared
+   offsets where one GP-50 effect repeats (Mess DualM Presence about -25,
+   Bass +10; Bog RedV Gain down; Flagman+ Treble +10; cab Volume up) for
+   the developer to decide; plus the bass-cab question.
+3. Then: the 34 effects that keep the effect and lose a setting; Q23; the
+   four held A/B pairs, rebuilt, as the end check.
+
+Don't purge `GP-200-testing6-11-26_module-tests`,
+`GP-200-testing6-11-25_round-trip` or the folders listed in the
+2026-11-24 status entry.
