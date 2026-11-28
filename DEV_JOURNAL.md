@@ -6346,3 +6346,54 @@ for 3 of 4 amps (-15, -20, -30; Bog RedM as copied); copied to Flagman+,
 Treble +10 for all 3. Under the developer's rule these stay per pair of
 effects (offsets), not per GP-50 amp; a shared offset per GP-50 amp is a
 possible simplification to propose once all modules are in.
+
+## 2026-11-28: Listening, CAB-1 (banks 32-56)
+
+Same way (results in chat, Claude writes `03_CAB-1.csv`). A GP-50 cab has
+one setting, Volume; every B-D was copied at Volume 50. Amp: Dark Twin for
+banks 32-41 and 43-49, UK 800 for 42 and 50-56.
+
+| Bank | GP-200 cab | Closest | Volume |
+|---|---|---|---|
+| 32 | SUP ZEP | B TWD CP 1x8 (pick) | as copied |
+| 33 | TWD PRC | D L-Star 1x12 (pick was Dark VIT 1x12) | as copied |
+| 34 | TWD LUX | B Dark VIT 1x12 (pick) | as copied |
+| 35 | DARK LUX | B Dark VIT 1x12 (pick) | as copied |
+| 36 | ROUT | B Dark VIT 1x12 (pick) | as copied |
+| 37 | TOM OPEN | D L-Star 1x12 (pick was Dark VIT 1x12) | as copied |
+| 38 | US STO | B L-Star 1x12 (pick) | as copied |
+| 39 | ACE | C L-Star 1x12 (pick was Foxy 1x12) | as copied |
+| 40 | BogSV | B L-Star 1x12 (pick) | +10 |
+| 41 | Bad-KT | D L-Star 1x12 (pick was Foxy 1x12) | as copied |
+| 42 | UK G12 | B UK GRN 2x12 (pick) | as copied |
+| 43 | Match | B Foxy 2x12 (pick) | +20 |
+| 44 | MATT TWD | D SUP Star 2x12 (pick was Foxy 2x12) | as copied |
+| 45 | TWD SUP | D Dark Twin 2x12 (pick was Dark CS 2x12) | +15 |
+| 46 | SUP | D Dark Twin 2x12 (pick was Dark CS 2x12) | +20 |
+| 47 | BOUTI | B Dark CS 2x12 (pick) | +5 |
+| 48 | Bellman 2 | B Bellman 2x12 (pick), not close | as copied |
+| 49 | Dumb | B UK GRN 4x12 (pick) | +20 |
+| 50 | Blue SK | D Dark CS 2x12 (pick was Foxy 2x12) | as copied |
+| 51 | Freed | none of B-D; TWD CP 1x8 closer (pick was SUP Star 2x12) | -10 |
+| 52 | DB Rock | D SUP Star 2x12 (pick was Dark CS 2x12) | +10 |
+| 53 | UK LD | B UK GRN 4x12 (pick) | as copied |
+| 54 | UK MD | B UK GRN 4x12 (pick) | as copied |
+| 55 | UK Dark | B UK GRN 4x12 (pick) | +5 |
+| 56 | UK 75 | B UK GRN 4x12 (pick) | as copied |
+
+CAB-1: the pick won 15 of 25 and lost 10. Candidate picks: TWD PRC, TOM
+OPEN, ACE and Bad-KT -> L-Star 1x12; MATT TWD and DB Rock -> SUP Star
+2x12; TWD SUP and SUP -> Dark Twin 2x12; Blue SK -> Dark CS 2x12; Freed ->
+TWD CP 1x8. L-Star 1x12 won all 6 banks it was in as pick or winner.
+Volume: changed in 9 banks, up in 8 (+5 to +20) and down only for Freed
+(-10, "lower volume and tiny sounding"); a cab-wide Volume offset is a
+possible simplification to propose at the end.
+
+Two GP-200 cabs have no close GP-50 cab (developer's listening):
+- **Bellman 2** is a 4x10; the GP-50's guitar cabs are 1x8, 1x12, 2x12 and
+  4x12. Its only 4x10, AMPG 4x10 (bass; GP-200 AMPG 1), tried by the
+  developer: worse. The pick stays Bellman 2x12, the closest of those
+  heard.
+- **Freed** sounds quieter and tiny; the 2x12s had "more body, less high
+  end". Claude suggested the GP-50's smallest cab, TWD CP 1x8 (GP-200 TWD
+  CP), which the developer found closer at Volume 40.
