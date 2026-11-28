@@ -6425,10 +6425,44 @@ effect the GP-50 lacks, and the picks lost mostly because they were
 chosen from names and descriptions, not by ear; the GP-50 nearly always
 had a close sound under another name.
 
+## 2026-11-28: Listening, MOD (banks 32-43); MOD module done
+
+Same way (results in chat, Claude writes `05_MOD.csv`).
+
+| Bank | GP-200 effect | Closest | Tweak from the copy |
+|---|---|---|---|
+| 32 | G-Chorus | B A-Chorus (pick) | none |
+| 33 | C-Chorus | C B-Chorus (pick was A-Chorus) | none |
+| 34 | M-Chorus | C B-Chorus (pick was A-Chorus) | none |
+| 35 | G-Roto | D A-Chorus (pick was V-Roto) | none |
+| 36 | Vibrato T | B Vibrato (pick) | Rate 5 Hz (middle) |
+| 37 | B-Jet | B Jet (pick) | Rate 1 Hz |
+| 38 | Trem Jet | B Jet (pick) | Rate 1 Hz |
+| 39 | G-Phase | B O-Phase (pick) | none; **rule (developer): G-Phase maps to O-Phase, always switched off** (very subtle, hard to hear unless Depth is 100) |
+| 40 | S-Phase | D Jet (pick was O-Phase) | Rate about 30% of its range |
+| 41 | Pan Phase | B O-Phase (pick) | none |
+| 42 | Vibe | B M-Vibe (pick) | none |
+| 43 | Triangle Trem | D Bias Trem (pick was Sine Trem) | Depth 40 |
+
+MOD: the pick won 7 of 12 and lost 5.
+
+**Finding: Rate was too slow in the test patches.** The copies carried
+the GP-50's default Rate, 0.5 Hz (the knob runs 0.1-10 Hz in 0.1 steps, so
+0.5 is 4% of the range), and the effects could hardly be heard. The
+developer set Rate by ear in banks 36-38 and 40 (5 Hz, 1 Hz, 1 Hz, about
+30% of the range) and suggested testing modulation effects at 30%. Open:
+how Rate is stored in the patch bytes (to check on a real patch), and a
+general Rate rule for modulation effects (to propose with the MOD map
+changes). Claude had written bank 39's rule only in the sheet; the map and
+a test come with the other changes.
+
+**Sound tests so far: 100 banks (AMP, CAB, MOD), the pick won 59 and lost
+41.**
+
 ## 2026-11-28: Status (start here next session)
 
 Supersedes the status entries above. Topic: **listening to the module
-sound tests: AMP and CAB done**.
+sound tests: AMP, CAB and MOD done**.
 
 **Why this work:** copies between the pedals came out wrong by ear in
 places. Hearing each GP-200 effect against GP-50 alternatives, one module
@@ -6442,14 +6476,14 @@ below 5, and that limit applies only to settings an offset moves. No more
 sound testing than planned. (DESIGN.md "Module sound tests".)
 
 **Known:** results in `GP-200-testing6-11-26_module-tests-04_*.csv`
-and the entries above (AMP-1, AMP-2, CAB-1, CAB-2). Results come in chat;
+and the entries above (AMP-1, AMP-2, CAB-1, CAB-2, MOD). Results come in chat;
 Claude writes them into the sheets with a scratchpad helper (not in the
 repo). Nothing in the converter or the map is changed yet. Q21 (IR and
 SnapTone backup) is parked waiting on outside answers. Suite 295 pass;
 branch `gp50-experiments`, pushed, not merged; no pedal writes by Claude.
 
 **Next:**
-1. The developer listens on from `05_MOD` (12 banks), then 06_PRE, 07_DST,
+1. The developer listens on from `06_PRE` (7 banks), then 07_DST,
    08_DLY, 09_RVB, 10_WAH, 11_NR; 12_SPECIAL is optional.
 2. When all are in, Claude proposes the map changes module by module: new
    picks from the candidates, offsets from the tweaks, and simpler shared
