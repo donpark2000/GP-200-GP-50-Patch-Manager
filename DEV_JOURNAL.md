@@ -6307,3 +6307,42 @@ only those", 2026-11-27): only for a
 setting an offset moves, on a 0-100 knob; a value copied unchanged (a
 patch's own 0 or 100) stays as it is, and switches and menus aren't
 touched.
+
+## 2026-11-28: Listening, AMP-2 (banks 32-50)
+
+Same way as AMP-1 (results in chat, Claude writes `02_AMP-2.csv`).
+Settings are given as the change from the copy; every B-D here carried
+all of A's settings at 50 unless noted.
+
+| Bank | GP-200 amp | Closest | Tweak from the copy |
+|---|---|---|---|
+| 32 | L-Star OD | D Solo100 OD (pick was UK 800) | Gain +10, Volume +10, Bass +10 (Input lost) |
+| 33 | UK 900 | B UK 800 (pick) | Gain -10, Middle -10, Treble -10 |
+| 34 | Flagman 1 | B Flagman+ (pick) | Middle +10, Treble +10 |
+| 35 | Flagman 2 | B Flagman+ (pick) | Volume +10, Middle +10, Treble +10 |
+| 36 | Flagman+ 2 | B Flagman+ (pick) | Volume +10, Treble +10 |
+| 37 | Bog BlueV | B Bog RedV (pick) | Gain -20, Presence -30, Treble -10 |
+| 38 | Bog BlueM | B Bog RedV (pick) | Gain -30, Bass +10, Treble +10 |
+| 39 | Bog RedM | B Bog RedV (pick) | none |
+| 40 | Mess2C+ 1 | B Mess DualV (pick) | Volume +10 |
+| 41 | Mess2C+ 2 | C Mess DualM (pick was Mess DualV) | Gain -10, Presence -20, Bass +10 |
+| 42 | Mess2C+ 3 | B Mess DualV (pick) | none |
+| 43 | Mess4 LD | C Mess DualM (pick was Mess DualV) | Gain +10, Presence -30, Bass +10, Middle -20, Treble -10 |
+| 44 | Mess4 LD 2 | C Mess DualM (pick was Mess DualV) | Presence -25, Volume +10, Bass +10, Middle +10, Treble -15 |
+| 45 | Mess4 LD 3 | C Mess DualM (pick was Mess DualV) | as bank 44 (developer: the two amps are pretty close) |
+| 46 | Eagle 120+ | B Eagle 120 (pick) | none |
+| 47 | Dizz VH S | C Dizz VH+ (pick was Dizz VH) | Volume +10 |
+| 48 | Dizz VH+ S | C Dizz VH (pick was Dizz VH+) | Volume +10 |
+| 49 | Mini Bass | B Classic Bass (pick) | none |
+| 50 | Bass Pre | B Classic Bass (pick) | none |
+
+AMP-2: the pick won 12 of 19 and lost 7. **AMP module overall: the pick
+won 21 of 39 and lost 18.** Candidate picks from AMP-2: L-Star OD ->
+Solo100 OD; Mess2C+ 2, Mess4 LD, Mess4 LD 2 and Mess4 LD 3 -> Mess DualM;
+Dizz VH S -> Dizz VH+ and Dizz VH+ S -> Dizz VH (the two Dizz amps look
+swapped). Repeats seen, per GP-50 amp: copied to Mess DualM, Presence
+-20 to -30 and Bass +10 every time (4 amps); copied to Bog RedV, Gain down
+for 3 of 4 amps (-15, -20, -30; Bog RedM as copied); copied to Flagman+,
+Treble +10 for all 3. Under the developer's rule these stay per pair of
+effects (offsets), not per GP-50 amp; a shared offset per GP-50 amp is a
+possible simplification to propose once all modules are in.
