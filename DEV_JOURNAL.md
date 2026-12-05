@@ -5951,7 +5951,7 @@ left out (1), stand-ins counted on (1).
   before asking the developer to look, and make what matters easy to see.
   Kept as a memory ("easy-to-see files"); proposed for the standards skill
   (item 12).
-- **Done:** in `GP-200-testing6-11-25_round-trip`, the two earlier runs
+- **Done:** in `GP-200-testing\2026-11-25_round-trip`, the two earlier runs
   (`18-11-55`, `18-13-29`: 16 files) moved to `older runs\`, and the latest
   round-trip reports (`21-53-17` / `21-53-18`: 6 files) to
   `round-trip reports\`. Top level now: the zip and its sheet. Moved, not
@@ -6475,7 +6475,7 @@ effects and per setting; an offset never takes a setting above 95 or
 below 5, and that limit applies only to settings an offset moves. No more
 sound testing than planned. (DESIGN.md "Module sound tests".)
 
-**Known:** results in `GP-200-testing6-11-26_module-tests-04_*.csv`
+**Known:** results in `GP-200-testing\2026-11-26_module-tests\01-04_*.csv`
 and the entries above (AMP-1, AMP-2, CAB-1, CAB-2, MOD). Results come in chat;
 Claude writes them into the sheets with a scratchpad helper (not in the
 repo). Nothing in the converter or the map is changed yet. Q21 (IR and
@@ -6493,6 +6493,87 @@ branch `gp50-experiments`, pushed, not merged; no pedal writes by Claude.
 3. Then: the 34 effects that keep the effect and lose a setting; Q23; the
    four held A/B pairs, rebuilt, as the end check.
 
-Don't purge `GP-200-testing6-11-26_module-tests`,
-`GP-200-testing6-11-25_round-trip` or the folders listed in the
+Don't purge `GP-200-testing\2026-11-26_module-tests`,
+`GP-200-testing\2026-11-25_round-trip` or the folders listed in the
+2026-11-24 status entry.
+
+## 2026-12-05: Listening, PRE (banks 32-38); PRE module done
+
+Same way (results in chat, Claude writes `06_PRE.csv`). Banks 32-35 were
+heard on 2026-11-28 after the last commit (in the sheet, not the journal
+until now); 36-37 today; 38 settled by rule, not heard (developer).
+
+| Bank | GP-200 effect | Closest | Tweak from the copy |
+|---|---|---|---|
+| 32 | S-Comp | B COMP4 (pick) | none |
+| 33 | AC Refiner | B AC Sim (pick) | Mode standard |
+| 34 | Saturate | B (pick) | Bright off, 3dB off, Gain 35 |
+| 35 | P-Bend | B Pitch (pick) | Hi Pitch 7 (was 12): GP-200 Range scales the pitches (Range 50 with Hi 12 is about a 5th up); offset tied to Range |
+| 36 | Hammy | B Pitch (pick) | rule (below) |
+| 37 | Harmonizer 1 | B Pitch (pick) | rule (below) |
+| 38 | Harmonizer 2 | B Pitch (pick), not heard | rule (below) |
+
+PRE: the pick won 7 of 7 (36-38 by rule).
+
+**Hammy -> Pitch (developer, candidate).** Hammy needs an expression pedal
+to do anything; Position (the pedal's control, also a knob) sets the shift.
+How Position works (developer, by ear): for -2, -1, +1, +2 Oct, 0 = no
+shift, 100 = the full Range; for +/-1 and +/-2 Oct, 50 = no shift, 0 = the
+full Range down, 100 = the full Range up, one pitch at a time. Pitch (High
+0..+24, Low -24..0 semitones, two voices) reaches every note Hammy can; the
+GP-50's OCTA only octaves. Rule: no shift -> copy switched off; otherwise
+shift in semitones = Range x Position / 100 (one-way) or Range x
+(Position - 50) / 50 (+/-), rounded; up -> High, down -> Low, the other
+voice's volume 0; Hammy Volume -> that voice's volume; Harmony off -> Dry
+0, on -> Dry kept. Lost: Hammy's glide between semitones.
+
+**Harmonizer 1/2 -> Pitch (developer, rule).** The GP-200's harmonizers
+follow Key and Mode, so the interval changes with each note; Pitch is a
+fixed interval. 3rds can't be copied; 4ths, 5ths and octaves work
+(developer; 4ths being 5ths inverted). Rule: Interval +/-Oct, +/-5th,
++/-4th -> a fixed pitch of +/-12, 7, 5 semitones on the High (up) or Low
+(down) voice, the other voice at volume 0; any other interval -> copy
+switched off. Harmonizer 2: Interval 1 and 2 each to one voice by the same
+rule; one that doesn't qualify -> its voice at volume 0; neither -> off;
+both qualifying the same way -> the second dropped. Claude's note: in the
+seven church modes a fixed 5th or 4th is wrong on one note of seven (B-F
+in C major), in Harmonic Minor on three; good enough by the "general,
+good enough" rule.
+
+**Sound tests so far: 107 banks (AMP, CAB, MOD, PRE), the pick won 66 and
+lost 41.**
+
+Also fixed: control characters had replaced `\20` in five folder paths in
+the journal (entries 2026-11-25 and the 2026-11-28 status), e.g.
+`GP-200-testing\2026-11-26_module-tests`.
+
+## 2026-12-05: Status (start here next session)
+
+Supersedes the status entries above. Topic: **module sound tests: AMP,
+CAB, MOD, PRE done**.
+
+**Why this work:** copies between the pedals came out wrong by ear in
+places. Hearing each GP-200 effect against GP-50 alternatives, one module
+at a time, gives general rules (new picks, offsets, on/off rules) that
+hold for any patch (developer's rule, 2026-11-26).
+
+**Rules changed:** none since 2026-11-27.
+
+**Known:** results in `GP-200-testing\2026-11-26_module-tests\01-06_*.csv`
+and the entries above. Nothing in the converter or map is changed yet;
+held for the map: the offsets, G-Phase off, the Rate finding, the bass-cab
+question, P-Bend's Range offset, the Hammy and Harmonizer rules. Suite 295
+pass (no code changed); branch `gp50-experiments`, pushed, not merged; no
+pedal writes by Claude.
+
+**Next:**
+1. The developer listens on from `07_DST` (25 banks, Restore from 32-A),
+   then 08_DLY, 09_RVB, 10_WAH, 11_NR; 12_SPECIAL optional.
+2. When all are in, Claude proposes the map changes module by module, for
+   the developer to decide.
+3. Then: the 34 effects that keep the effect and lose a setting; Q23; the
+   four held A/B pairs, rebuilt, as the end check.
+
+Don't purge `GP-200-testing\2026-11-26_module-tests`,
+`GP-200-testing\2026-11-25_round-trip` or the folders listed in the
 2026-11-24 status entry.
