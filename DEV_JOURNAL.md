@@ -6547,10 +6547,65 @@ Also fixed: control characters had replaced `\20` in five folder paths in
 the journal (entries 2026-11-25 and the 2026-11-28 status), e.g.
 `GP-200-testing\2026-11-26_module-tests`.
 
+## 2026-12-05: Listening, DST (banks 32-56); DST module done
+
+Same way (results in chat, Claude writes `07_DST.csv`). Tweaks are the
+settings the developer ended at; "from" is what the copy carried (A's
+value by control name, else the GP-50 effect's default).
+
+| Bank | GP-200 effect | Closest | Tweak (from) |
+|---|---|---|---|
+| 32 | AC Boost | B B-Boost (pick) | none |
+| 33 | P-Boost | D Micro Boost | Gain 25 (20) |
+| 34 | 14 Boost | C Micro Boost | Gain 16 (20) |
+| 35 | FAT BB | B Boost (pick) | Gain 15 (Boost's default 20; FAT BB has no Gain) |
+| 36 | OD 9 | B Green OD (pick) | Gain 55 (40) |
+| 37 | Scream OD | B Green OD (pick) | Gain 35 (30) |
+| 38 | Penesas | B Green OD (pick) | Gain 30 (40) |
+| 39 | Tube | D Super OD | Gain 70 (50), Tone 0 (default 50) |
+| 40 | TaiChi OD | B Green OD (pick) | Gain 45 (40) |
+| 41 | Precise OD | C Super OD | Gain 25 (30), Tone 70 (50) |
+| 42 | Blues OD | C Green OD | none |
+| 43 | Swarm | D Yellow OD | Gain 20 (40) |
+| 44 | Master OD | C Green OD | none |
+| 45 | Timmy OD | D B-Boost | Bass 65 (50), Treble 40 (50) |
+| 46 | Blues Master | B Yellow OD (pick) | none |
+| 47 | Empire OD | D Green OD | Gain 45 (50), Tone 30 (50) |
+| 48 | Force | B La Charger (pick) | Gain 30 (40), Tone 80 (60) |
+| 49 | Chief | B La Charger (pick) | Gain 40 (50), Volume 45 (50), Tone 65 (default 50) |
+| 50 | Master Dist | C Darktale | Gain 90 (50), Volume 60 (50), Filter 20 (default 50); off the map |
+| 51 | Revolt | B SM Dist (pick) | Gain 60 (50), Volume 45 (50) |
+| 52 | Flex OD | C La Charger | Volume 45 (50), Tone 60 (50) |
+| 53 | Flagman Dist | C La Charger | Gain 90 (50), Volume 60 (50), Tone 30 (default 50); off the map, nothing close (very bass heavy) |
+| 54 | Sora Fuzz | C Red Haze | Fuzz 40 (50), Volume 60 (50) |
+| 55 | Black Bass | C Darktale | Filter 20 (default 50) |
+| 56 | Bass Hammer | D Plustortion | Volume 45 (50) |
+
+DST: the pick won 10 of 25 and lost 15. Green OD won 7 (5 TS-style and
+light overdrives), La Charger 4 (Tone up each time it had a Tone to
+carry), Micro Boost 2. Gain offsets vary in sign (-20 to +15) outside
+the two off-the-map banks; Swarm agrees with the 2026-11-26 A/B finding
+(lower gain), now on a different pick. The bass drives (55-56) were heard
+with a guitar, as the bass cabs were.
+
+**Developer, on banks 50 and 53:** the GP-200 effect was "off the map";
+nothing came close without cranking. Near the ends of their ranges,
+controls make little difference, and with amps that saturate, more PRE
+or DST volume doesn't always make the patch louder. So a linear offset
+(the 2026-11-27 rule) fits poorly there; Claude's proposal for the DST
+rules: treat these two as "closest effect, near the top, good enough",
+not as +40 offsets. Claude suggested trying a GP-50 EQ for 53's bass (the
+Q16 idea); not tried.
+
+**Sound tests so far: 132 banks (AMP, CAB, MOD, PRE, DST), the pick won
+76 and lost 56.** Left: DLY 13, RVB 8, WAH 4, NR 2 (27), SPECIAL 3
+optional. The developer asked how many were left (surprised at the
+number); Claude offered to settle WAH and NR by rule; not taken up.
+
 ## 2026-12-05: Status (start here next session)
 
 Supersedes the status entries above. Topic: **module sound tests: AMP,
-CAB, MOD, PRE done**.
+CAB, MOD, PRE, DST done**.
 
 **Why this work:** copies between the pedals came out wrong by ear in
 places. Hearing each GP-200 effect against GP-50 alternatives, one module
@@ -6562,13 +6617,14 @@ hold for any patch (developer's rule, 2026-11-26).
 **Known:** results in `GP-200-testing\2026-11-26_module-tests\01-06_*.csv`
 and the entries above. Nothing in the converter or map is changed yet;
 held for the map: the offsets, G-Phase off, the Rate finding, the bass-cab
-question, P-Bend's Range offset, the Hammy and Harmonizer rules. Suite 295
+question, P-Bend's Range offset, the Hammy and Harmonizer rules, the
+DST picks and offsets (two banks off the map). Suite 295
 pass (no code changed); branch `gp50-experiments`, pushed, not merged; no
 pedal writes by Claude.
 
 **Next:**
-1. The developer listens on from `07_DST` (25 banks, Restore from 32-A),
-   then 08_DLY, 09_RVB, 10_WAH, 11_NR; 12_SPECIAL optional.
+1. The developer listens on from `08_DLY` (13 banks, Restore from 32-A),
+   then 09_RVB, 10_WAH, 11_NR; 12_SPECIAL optional.
 2. When all are in, Claude proposes the map changes module by module, for
    the developer to decide.
 3. Then: the 34 effects that keep the effect and lose a setting; Q23; the
