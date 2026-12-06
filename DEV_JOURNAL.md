@@ -12,17 +12,6 @@ This journal records only what's new or different for the browser.
 
 ## Open questions
 
-- **Q11. Copy pedal to pedal, with no files in between?** (developer,
-  2026-11-23: "If I have both devices connected, can you do device to device
-  copies?") Nothing in MIDI stops it: each pedal has its own USB-MIDI port,
-  and the converter works on patch bytes, so a direct copy is read, convert,
-  write. Limits now: Claude's runner may write only the GP-50 (CLAUDE.md), so
-  GP-200 to GP-50 could be direct, the other way only through the app's
-  Restore screen. Both plugged in at once: tried 2026-11-23 from the runner
-  (ports "GP-50" and "Valeton GP-200 Subdevice", each opened on its own,
-  no trouble); the app's pedal detection with both not yet tried. For the
-  app: decide in stage 4 (DESIGN.md plans the GP-50 in the GP-200 screens,
-  not a copy screen).
 - **Q13. Tell users about the driver?** (2026-11-24.) Windows (an update) can
   switch the pedals to a driver under which Web MIDI reads slowly and writes
   aren't stored, in Valeton's editor too; switching it back in Device Manager
@@ -112,6 +101,20 @@ This journal records only what's new or different for the browser.
 
 ## Resolved
 
+- **Q11. Copy pedal to pedal, with no files in between? Closed 2026-12-06: not
+  in the app** (developer: "completely unnecessary"; export from one pedal,
+  import to the other, converted in plain view; journal 2026-12-06, "Stage 4:
+  scope decided"). The question as it was: (developer,
+  2026-11-23: "If I have both devices connected, can you do device to device
+  copies?") Nothing in MIDI stops it: each pedal has its own USB-MIDI port,
+  and the converter works on patch bytes, so a direct copy is read, convert,
+  write. Limits now: Claude's runner may write only the GP-50 (CLAUDE.md), so
+  GP-200 to GP-50 could be direct, the other way only through the app's
+  Restore screen. Both plugged in at once: tried 2026-11-23 from the runner
+  (ports "GP-50" and "Valeton GP-200 Subdevice", each opened on its own,
+  no trouble); the app's pedal detection with both not yet tried. For the
+  app: decide in stage 4 (DESIGN.md plans the GP-50 in the GP-200 screens,
+  not a copy screen).
 - **Q24. An unknown effect code: closed 2026-12-06** (developer). For the
   developer's own pedals: review each firmware update and extend the map
   if it needs it. For other people on other firmware: a best guess, with
@@ -7180,3 +7183,40 @@ section 2; the status entry above updated. No code change.
 **Purged** (developer's OK, 2026-12-06): `GP-200-testing\2026-12-06_pitch-rules`
 sent to the Recycle Bin. It held only the round-trip report (md, csv, log),
 whose results are in the entries above; `tools/round-trip.js` remakes it.
+
+## 2026-12-06: Stage 4: scope decided (developer)
+
+A discussion of options before designing stage 4 (one app, three apps, or
+two pedal apps that import each other's files; and how visible the file
+format should be). The developer's decisions, recorded in DESIGN.md "Stage 4
+scope":
+
+1. **No screen for changing the mapping rules** (developer: "a time
+   consuming and complex feature (for us and for users)"; "it may be easier
+   and even preferable to just manually tweak a patch"). Revisit if feedback
+   asks for it. Claude agreed: the copy's report says what to adjust, and a
+   changed rule changes every later copy. Replaces the 2026-11-25 design note.
+2. **Scope: the developer's own two pedals.** The GP family has many models
+   (GP-5 to GP-200, GP-200LT, GP-200JR, GP-150, GP-180 and maybe more); none
+   besides these two are tested, and the developer won't buy them for a free
+   tool. "Making it do what I want rather than trying to envision a product
+   to serve all GP customers." Others may adapt the open code; the developer
+   may send Valeton the links.
+3. **No pedal-to-pedal copy** (closes Q11): "completely unnecessary. If I
+   can export patches to my computer and import them, and convert them back
+   and forth between formats, it accomplishes the same thing." Copies are
+   rare; the developer uses about 8 patches at a gig, and copies factory
+   patches to user places rather than using them where they are. Making it
+   too transparent risks "going the wrong way", so conversion is shown
+   plainly.
+
+Claude's notes for the design (not decisions): the direction can't go wrong
+in itself (the connected pedal and the file's content fix it); what matters
+is that a conversion is never missed. A same-pedal restore stays exact and
+unchanged. The case that matters most for a backup pedal is a GP-200 that
+has failed: only the GP-50 and a GP-200 backup file, so file-to-pedal
+conversion is the essential path.
+
+**Next, before the screens** (developer): the site's name and landing page,
+which are GP-200 throughout (address, page titles, the pedal drawing, the
+text).

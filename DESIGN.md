@@ -356,10 +356,22 @@ explanation.
 | 3. Copying | A converter that refuses with a reason, or lists what it changed | Tests pass; patches read back right on both pedals; the developer has listened |
 | 4. One app | Detects the pedal; GP-50 in the GP-200 screens | Suite passes; a full round trip on each pedal; one run in Edge |
 
-**Design note for copying in the app** (developer, 2026-11-25; not for now,
-to bring forward when copying reaches the UI): show the user the mapping
-rules (`gp50/CONVERSION_RULES.md`), and let them change them, with their
-choices kept in the browser between visits.
+**Stage 4 scope** (developer, 2026-12-06; journal "Stage 4: scope
+decided"):
+- **For the developer's two pedals.** The app serves the developer's use
+  (the GP-50 as a backup for the GP-200) and says it's for the GP-200 and
+  GP-50, tested with those; not a tool for the whole GP family. The code
+  is open for anyone to adapt to another pedal.
+- **No pedal-to-pedal copy** (closes Q11). Patches are exported from one
+  pedal to a file and imported to the other, converted either way. Copies
+  are rare and small (a gig needs about 8 patches), so the extra step costs
+  little, and it lessens the chance of going "the wrong way".
+- **Conversion in plain view, not transparent.** The user must see that a
+  conversion is happening; how, is for the screen design.
+- **No screen for changing the mapping rules.** Deferred: revisit only if
+  feedback from users asks for it; fixing one patch on the pedal is
+  simpler. This replaces the design note of 2026-11-25 (show the rules and
+  let users change them, kept in the browser).
 
 Two more for the same time (developer, 2026-12-06; not for now):
 - **Audit on connect.** After the read on connect, check every patch's
