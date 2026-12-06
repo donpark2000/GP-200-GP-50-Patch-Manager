@@ -22,6 +22,9 @@ export const GP50_MODULES = ["NR", "PRE", "DST", "AMP", "CAB", "EQ", "MOD", "DLY
 export const GP200_VALUES = 15;
 export const GP50_VALUES = 8;
 export const MATCHES = ["same", "rename", "close", "stand-in", "conflict", "none", "out of scope"];
+// Effects whose settings don't carry by name but by a rule of the developer's
+// (gp50/convert.js, EFFECT_RULES, has one function for each). GP-200 to GP-50.
+export const RULE_NAMES = ["always off", "hammy", "harmonizer"];
 
 export const hex = (code) => "0x" + (code >>> 0).toString(16).toUpperCase().padStart(8, "0");
 
@@ -168,6 +171,8 @@ function entry(from, to, choice, dst) {
   // A switch or menu the source effect lacks: the setting chosen by ear in
   // the sound tests instead of the target's default (developer, 2026-12-06).
   if (choice?.set) e.set = Object.entries(choice.set).map(([name, value]) => ({ pos: to.controls.find((c) => c.name === name).pos, name, value }));
+  // A rule of the developer's for this effect (RULE_NAMES), applied by the converter.
+  if (choice?.rule) { e.rule = choice.rule; if (choice.ruleWhy) e.ruleWhy = choice.ruleWhy; }
   return e;
 }
 
@@ -204,6 +209,12 @@ export function buildMap({ gp200, gp50, descriptions = new Map(), choices = {} }
         if (!c) throw new Error(`Choice for ${k} sets ${name}, which ${target.name} doesn't have`);
         if (!c.menu) throw new Error(`Choice for ${k} sets ${name}, which isn't a switch or menu (a knob takes an offset)`);
         if (!Number.isInteger(value) || value < c.min || value > c.max) throw new Error(`Choice for ${k} sets ${name} to ${JSON.stringify(value)}, not one of its ${c.min}-${c.max}`);
+      }
+      if (pick?.rule !== undefined) {
+        if (!RULE_NAMES.includes(pick.rule)) throw new Error(`Choice for ${k} has rule ${JSON.stringify(pick.rule)}, not one of ${RULE_NAMES.join(", ")}`);
+        if (pick.standIn) throw new Error(`Choice for ${k} is a stand-in, which carries no settings, but has a rule`);
+        if (picks !== choices.toGp50) throw new Error(`Choice for ${k} has a rule; rules are for GP-200 to GP-50 only`);
+        if (pick.rule === "always off" && !pick.ruleWhy) throw new Error(`Choice for ${k} is always off without a reason (ruleWhy)`);
       }
       for (const [f, t] of Object.entries(pick?.controls ?? {})) {
         if (!e.controls.some((c) => c.name === f) || (t !== null && !target.controls.some((c) => c.name === t))) throw new Error(`Choice for ${k} pairs controls ${f} -> ${t}, not both there`);
@@ -311,6 +322,7 @@ export function renderReview(map) {
     if (en.filled?.length) out.push("set to default: " + en.filled.map((c) => `${c.name} ${c.def}`).join(", "));
     if (en.set?.length) out.push("chosen by ear: " + en.set.map((s) => `${s.name} ${fx(dir === "toGp50" ? "gp50" : "gp200", en.to).controls.find((c) => c.pos === s.pos).menu?.[s.value] ?? s.value}`).join(", "));
     if (en.offsets?.length) out.push("tuned by ear: " + en.offsets.map((o) => `${o.name} ${o.by > 0 ? "+" : ""}${o.by}`).join(", "));
+    if (en.rule) out.push(`by rule: ${en.rule}${en.ruleWhy ? ` (${en.ruleWhy})` : ""}`);
     return out.join("; ") || "nothing";
   };
   const dirs = [["toGp200", "gp50", "gp200", "GP-50 to GP-200"], ["toGp50", "gp200", "gp50", "GP-200 to GP-50"]];

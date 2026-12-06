@@ -14,7 +14,7 @@
 // GP-200 by the map's GP-50 -> GP-200 entry. It assumes an effect sounds the
 // same on both pedals at the same settings (not proven, as for the A/B pairs).
 
-import { applyChosen, applyOffsets, gp200ToGp50, gp50ToGp200, readGp200, writeGp200 } from "./convert.js";
+import { applyChosen, applyOffsets, applyRule, gp200ToGp50, gp50ToGp200, readGp200, writeGp200 } from "./convert.js";
 import { GP200_MODULES, GP200_VALUES, GP50_VALUES, hex, mapControls, outOfScope } from "./effect-map.js";
 import { skeletonBytes } from "../src/core/skeleton.js";
 import { isPrst } from "../src/core/prst.js";
@@ -127,7 +127,7 @@ export function carried(a, code, isPick, map) {
   if (!back || back.to !== code) throw new Error(`${map.gp50[code].name} (${code}) doesn't come back to the GP-200 as itself`);
   const g50 = carry(defaults(fxA, GP200_VALUES), there.moves, map.gp50[code], GP50_VALUES);
   // The pick gets the tweaks heard in the tests too, as the converter adds them.
-  if (isPick) { applyChosen(g50, there.set); applyOffsets(g50, there.offsets); }
+  if (isPick) { applyChosen(g50, there.set); applyOffsets(g50, there.offsets); applyRule(there, fxA, defaults(fxA, GP200_VALUES), map.gp50[code], g50); }
   const values = carry(g50, back.moves, map.gp200[code], GP200_VALUES);
   // A Low Cut / High Cut at its off end cuts nothing: losing it changes nothing
   // heard (developer, 2026-11-25, decision 4), so it isn't listed.

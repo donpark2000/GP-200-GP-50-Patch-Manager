@@ -161,6 +161,36 @@ Sim Mode Standard (`set` in `effect-map-choices.json`). Reported ("Char set to
 Hot (chosen by ear)"). A switch or menu the GP-200 effect has is carried as
 it is.
 
+**3.9 Effects carried by a rule** (developer; built 2026-12-06), where
+settings can't pair by name (`rule` in `effect-map-choices.json`; the code
+is `EFFECT_RULES` in `gp50/convert.js`). GP-200 to GP-50 only. Each rule's
+result is reported, naming the GP-200 settings it used.
+- **G-Phase -> O-Phase, always switched off** (developer, 2026-11-28, MOD
+  bank 39: very subtle, hard to hear unless Depth is 100). Rate and Sync
+  are still carried.
+- **Hammy -> Pitch** (developer, 2026-12-05, PRE bank 36; made a rule
+  2026-12-06). Position sets the shift: for -2, -1, +1, +2 Oct, 0 = none
+  and 100 = the full Range; for +/-1 and +/-2 Oct, 50 = none, 0 = full down,
+  100 = full up. Shift in semitones = Range x Position / 100, or Range x
+  (Position - 50) / 50, rounded (halves away from 0). Up -> High, down ->
+  Low; that voice's volume = Hammy's Volume, the other voice's 0. Harmony
+  off -> Dry 0, on -> Dry kept. No shift -> the copy is switched off. Lost:
+  the glide between notes.
+- **Harmonizer 1/2 -> Pitch** (developer, 2026-12-05, PRE banks 37-38). The
+  harmonizers follow Key and Mode; Pitch holds a fixed interval, so only
+  -Oct, -5th, -4th, +4th, +5th, +Oct carry: -12, -7, -5, +5, +7, +12
+  semitones on the Low (down) or High (up) voice. A voice with no interval
+  is muted (its volume 0). Harmonizer 2: Interval 1 and 2 each by the same
+  rule; two in one direction -> the second dropped. No interval that
+  carries -> the copy is switched off. Mix, Key, Mode and Smooth Mode are
+  dropped and reported. (A fixed 5th or 4th is wrong on one note of seven
+  in the church modes, on three in Harmonic Minor: good enough, principle 1.)
+
+A copy switched off by a rule counts as off when two effects want one module
+(4.2), and a CTRL that switched it isn't carried (as for a stand-in, 2.4 and 6.4). A
+Hammy the expression pedal worked is off for that reason (5.2), and the
+report says so.
+
 ## 4. Modules and chain
 
 **4.1 Module places.** Each effect goes to the module its target effect
@@ -180,7 +210,8 @@ source goes right after the module before it in the target's default order.
 The gate (NR) may move, as long as it isn't after delay or reverb, where it
 would cut the repeats short (developer, 2026-11-23). No patch seen breaks that.
 
-**4.4 On/off** is carried for every module, except a stand-in (always off) and
+**4.4 On/off** is carried for every module, except a stand-in (always off), a
+copy a rule switches off (3.9) and
 an expression-pedal wah (rule 5.2). Modules with no source keep the target's
 empty-patch effect, switched off.
 
@@ -223,7 +254,8 @@ wah. The next one in the ranking moves up. Two GP-200 modules that land on one
 GP-50 module count once.
 
 **6.4 Left out, and reported:** a CTRL on a module that didn't go over, on a
-stand-in, or on an expression-pedal wah. GP-200 CTRL 3-8 have nowhere to go on
+stand-in, on an expression-pedal wah, or on a copy a rule switched off (3.9).
+GP-200 CTRL 3-8 have nowhere to go on
 the GP-50. GP-50 to GP-200, CTRL 3-8 are none.
 
 **6.5 Unknown bits aren't carried.** Bits 11-15 of a GP-200 CTRL mask (set in

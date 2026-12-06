@@ -7047,3 +7047,55 @@ not merged; no pedal writes.
 Don't purge `GP-200-testing\2026-11-26_module-tests`,
 `GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`
 or the folders listed in the 2026-11-24 status entry.
+
+## 2026-12-06: G-Phase, Hammy and Harmonizer carried by rule
+
+The developer's go-ahead ("Yes, all four"), which also made Hammy's
+candidate rule (PRE entry, 2026-12-05) a rule. P-Bend comes separately: its
+Range offset needs a design first.
+
+**Code:**
+- `gp50/effect-map-choices.json`: `"rule"` on four entries (G-Phase
+  `always off` with `ruleWhy`; Hammy `hammy`; Harmonizer 1 and 2
+  `harmonizer`). `gp50/effect-map.js` carries it into the map
+  (`RULE_NAMES`), refusing an unknown rule, a rule on a stand-in, a rule
+  GP-50 to GP-200, and `always off` without a reason. `EFFECT_MAP.md`
+  lists "by rule: ...".
+- `gp50/convert.js`, `EFFECT_RULES` and `applyRule`: each rule reads the
+  GP-200 settings by name and sets the GP-50 Pitch/O-Phase settings by name,
+  after the moves, choices and offsets; its text goes first in the report
+  and names the settings it used, so they aren't also listed as "dropped",
+  and the Pitch settings it set aren't listed as "set to". The rules as
+  written in `CONVERSION_RULES.md` 3.9. Hammy's shift is rounded with
+  halves away from 0 (Claude: the rule says "rounded").
+- A copy a rule switches off is treated like a stand-in (Claude, following
+  the existing stand-in rule, 2.4 and 6.4; for the developer to confirm or
+  change): it counts as off when two effects want one module (so an on wah
+  takes the GP-50's PRE from an off-by-rule harmonizer), and a CTRL that
+  switched it isn't carried (it stays off). A Hammy the expression pedal
+  worked gives the pedal as the reason, not "no shift": its Position was
+  the pedal's.
+- `gp50/sound-tests.js`: the pick (B) gets the rule too, as the converter
+  does, so its check against the converter still holds.
+- Fixed on the way: the stand-in path returned the bare values (a test
+  caught it at once).
+
+**Tests** (303 pass; 4 new, 1 changed): G-Phase on -> O-Phase off, Rate
+still carried, CTRL not carried, nothing said when it was off; Hammy at
+every kind of Range (+1 Oct 100 -> High +12 at Volume 70, L-VOL 0, Dry 0;
+-2 Oct 50 -> Low -12; +2 Oct 30 -> +7; +/-1 Oct 25 -> Low -6; +/-2 Oct 100
+-> +24), no shift (50 on a +/- range, 2 on +1 Oct) -> off, from the WAH
+module, on the expression pedal; Harmonizer 1 at all six intervals that
+carry and five that don't; Harmonizer 2 at its defaults (+3rd, +5th ->
+High +7, Low muted), both voices, two up (second dropped), none; an off
+harmonizer loses PRE to an on wah; the map refusals; every rule name has
+code. The test of two effects wanting PRE had taken Hammy as its wah; it
+now takes a wah with no rule. Shown to fail: +4th as 6 semitones, G-Phase
+not off, and Hammy's +/- ranges read as one-way each failed their test.
+
+**Real data:** `tools/round-trip.js` on `GP-200\Backups\2026-09-30_full-backup.zip`
+(session folder `GP-200-testing\2026-12-06_pitch-rules`): 256 patches, 0
+unexplained, 123 by rule, 1,844 explained, 0 refused, all settle on a
+second trip. PASSED; the same counts as before. The backup's only uses of
+these effects are four Hammys in WAH, all left out (two off, two on the
+expression pedal, losing PRE as before), so no copy of the backup changes.

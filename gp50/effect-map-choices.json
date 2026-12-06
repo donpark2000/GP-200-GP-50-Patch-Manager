@@ -161,19 +161,25 @@
       "name": "Hammy",
       "to": "0x01000023",
       "toName": "Pitch",
-      "why": "Developer's rule, 2026-11-23: same kind: pitch shifter"
+      "why": "Developer's rule, 2026-11-23: same kind: pitch shifter",
+      "rule": "hammy",
+      "heard": "Developer, 2026-12-05, PRE bank 36 (rule; made a rule 2026-12-06)"
     },
     "0x0100004D": {
       "name": "Harmonizer 1",
       "to": "0x01000023",
       "toName": "Pitch",
-      "why": "Developer's rule, 2026-11-23: same kind: harmony (fixed intervals on the GP-50)"
+      "why": "Developer's rule, 2026-11-23: same kind: harmony (fixed intervals on the GP-50)",
+      "rule": "harmonizer",
+      "heard": "Developer, 2026-12-05, PRE bank 37 (rule)"
     },
     "0x0100004E": {
       "name": "Harmonizer 2",
       "to": "0x01000023",
       "toName": "Pitch",
-      "why": "Developer's rule, 2026-11-23: same kind: harmony (fixed intervals on the GP-50)"
+      "why": "Developer's rule, 2026-11-23: same kind: harmony (fixed intervals on the GP-50)",
+      "rule": "harmonizer",
+      "heard": "Developer, 2026-12-05, PRE bank 38 (rule, not heard)"
     },
     "0x03000001": {
       "name": "OD 9",
@@ -451,7 +457,10 @@
       "name": "G-Phase",
       "to": "0x04000019",
       "toName": "O-Phase",
-      "why": "Phaser (a green BBD phaser / MXR Phase 90)"
+      "why": "Phaser (a green BBD phaser / MXR Phase 90)",
+      "rule": "always off",
+      "ruleWhy": "developer: G-Phase is too subtle to hear unless its Depth is 100",
+      "heard": "Developer, 2026-11-28, MOD bank 39 (rule)"
     },
     "0x0400001B": {
       "name": "S-Phase",

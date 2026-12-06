@@ -142,8 +142,9 @@ test("GP-200 to GP-50: a wah worked by the expression pedal counts as off (decis
 });
 
 test("GP-200 to GP-50: two modules wanting the GP-50's one PRE: the one that's on wins, the other is reported", () => {
-  const wah = find("gp200", (e, k) => e.modules.includes("WAH") && map.gp50[map.toGp50[k]?.to]?.module === "PRE");
-  const comp = find("gp200", (e, k) => e.modules.includes("PRE") && map.toGp50[k]?.match === "same" && map.gp50[map.toGp50[k].to].module === "PRE");
+  // A wah carried by settings, not by a rule (Hammy's rule can switch it off).
+  const wah = find("gp200", (e, k) => e.modules.includes("WAH") && map.gp50[map.toGp50[k]?.to]?.module === "PRE" && !map.toGp50[k].rule);
+  const comp =find("gp200", (e, k) => e.modules.includes("PRE") && map.toGp50[k]?.match === "same" && map.gp50[map.toGp50[k].to].module === "PRE");
   const r = gp200ToGp50(gp200((p) => { setFx(p.modules[0], comp[0], comp[1]); p.modules[0].on = true; setFx(p.modules[1], wah[0], wah[1]); p.modules[1].on = false; }), map);
   const pre = readGp50(r.prst).modules[GP50_MODULES.indexOf("PRE")];
   assert.equal(pre.code, codeOf(comp[0]));
@@ -264,6 +265,120 @@ test("switches and menus the GP-200 effect lacks: the setting chosen by ear, not
   assert.deepEqual([sat.def.Bright, sat.def["+3dB"]], [1, 1], "Boost's defaults are on");
   assert.deepEqual([sat.v.Bright, sat.v["+3dB"], sat.v.Gain], [0, 0, 35], "as heard in PRE bank 34");
   assert.match(sat.notes, /Bright set to Off \(chosen by ear\)/);
+});
+
+// Effects carried by a rule of the developer's (map "rule"; convert.js EFFECT_RULES).
+/** `name` (a GP-200 effect) in `module`, on, with settings `set` (by name; menus by entry), to the GP-50: its copy and the report. */
+function byRule(name, module, set = {}, { on = true, masks } = {}) {
+  const [code, fx] = find("gp200", (e) => e.name === name);
+  const r = gp200ToGp50(gp200((p) => {
+    const m = p.modules.find((x) => x.module === module);
+    setFx(m, code, fx, (c) => (c.name in set ? (c.menu ? c.menu.indexOf(set[c.name]) : set[c.name]) : c.def));
+    for (const c of fx.controls) if (c.menu && c.name in set) assert.ok(c.menu.includes(set[c.name]), `${name} ${c.name} has ${set[c.name]}`);
+    m.on = on;
+    if (masks) p.ctrlMasks = [...masks, ...Array(GP200_CTRLS - masks.length).fill(0)];
+  }, noExp), map);
+  const to = map.gp50[map.toGp50[code].to];
+  const out = readGp50(r.prst).modules.find((m) => m.module === to.module);
+  assert.equal(out.code, codeOf(map.toGp50[code].to));
+  return { on: out.on, v: Object.fromEntries(to.controls.map((c) => [c.name, out.values[c.pos]])), notes: r.notes, text: r.notes.join("\n"), prst: r.prst };
+}
+
+test("G-Phase -> O-Phase, always switched off (developer, MOD bank 39); its CTRL isn't carried", () => {
+  assert.equal(map.toGp50[find("gp200", (e) => e.name === "G-Phase")[0]].rule, "always off");
+  const r = byRule("G-Phase", "MOD", { Rate: 2 });
+  assert.equal(r.on, false);
+  assert.equal(r.v.Rate, f32(2), "Rate still carried, for whoever switches it on");
+  assert.match(r.text, /^MOD: G-Phase -> O-Phase, a close match .*switched off \(developer: G-Phase is too subtle to hear unless its Depth is 100\)/m);
+  const off = byRule("G-Phase", "MOD", {}, { on: false });
+  assert.ok(!/switched off/.test(off.text), "was off: nothing switched");
+  const ctrl = byRule("G-Phase", "MOD", {}, { masks: [bit("MOD", "DST")] });
+  assert.deepEqual(ctrlOf(ctrl.prst)[0], ["DST"]);
+  assert.match(ctrl.text, /CTRL 1: MOD not carried: O-Phase stays off \(developer: G-Phase/);
+});
+
+test("Hammy -> Pitch: the shift from Range and Position, one voice, the other muted; no shift -> off (developer, PRE bank 36)", () => {
+  // One-way: 0 = none, 100 = the full range.
+  let r = byRule("Hammy", "PRE", { Range: "+1 Oct", Position: 100, Volume: 70, Harmony: "OFF" });
+  assert.equal(r.on, true);
+  assert.deepEqual([r.v.High, r.v["H-VOL"], r.v["L-VOL"], r.v.Dry], [12, 70, 0, 0]);
+  assert.match(r.text, /PRE: Hammy -> Pitch, a close match .*: Range \+1 Oct at Position 100 -> High \+12 semitones at Volume 70 \(H-VOL\), Low muted \(L-VOL 0\), Harmony off -> Dry 0/);
+  assert.ok(!/Range dropped|Position dropped|High set to/.test(r.text), r.text);
+  r = byRule("Hammy", "PRE", { Range: "-2 Oct", Position: 50, Harmony: "ON" });
+  assert.deepEqual([r.v.Low, r.v["L-VOL"], r.v["H-VOL"], r.v.Dry], [-12, 50, 0, 50], "half of -24, Dry kept");
+  r = byRule("Hammy", "PRE", { Range: "+2 Oct", Position: 30 });
+  assert.equal(r.v.High, 7, "24 x 0.3 = 7.2 -> 7");
+  // +/-: 50 = none, 0 = full down, 100 = full up.
+  r = byRule("Hammy", "PRE", { Range: "+/-1Oct", Position: 25 });
+  assert.deepEqual([r.v.Low, r.v["H-VOL"]], [-6, 0]);
+  r = byRule("Hammy", "PRE", { Range: "+/-2Oct", Position: 100 });
+  assert.equal(r.v.High, 24);
+  // No shift: switched off.
+  r = byRule("Hammy", "PRE", { Range: "+/-1Oct", Position: 50 });
+  assert.equal(r.on, false);
+  assert.match(r.text, /switched off \(no shift at Range \+\/-1Oct, Position 50\)/);
+  r = byRule("Hammy", "PRE", { Range: "+1 Oct", Position: 2 }); // 0.24 -> 0
+  assert.equal(r.on, false, "a shift that rounds to 0");
+  // From the WAH module (not on the expression pedal): a shift -> on in the GP-50's PRE.
+  r = byRule("Hammy", "WAH", { Range: "-1 Oct", Position: 100 });
+  assert.deepEqual([r.on, r.v.Low], [true, -12]);
+  // Hammy's default Position 0: no shift, so off, and the PRE module's own (off) effect keeps the place (decision 3).
+  const [code, fx] = find("gp200", (e) => e.name === "Hammy");
+  const w = gp200ToGp50(gp200((p) => { setFx(p.modules[1], code, fx); p.modules[1].on = true; }, noExp), map);
+  assert.match(w.notes.join("\n"), /WAH: Hammy left out \(on, but would be off on the GP-50, no shift at Range \+1 Oct, Position 0\)/);
+  // On the expression pedal (the skeleton's EXP 2 works the wah), as in the developer's backup: the pedal is the reason given.
+  const e = gp200ToGp50(gp200((p) => { setFx(p.modules[1], code, fx); p.modules[1].on = true; }), map);
+  assert.match(e.notes.join("\n"), /WAH: Hammy left out \(on, but would be off on the GP-50, the expression pedal worked it\)/);
+});
+
+test("Harmonizer 1/2 -> Pitch: octaves, 5ths and 4ths as fixed pitches; anything else off (developer, PRE banks 37-38)", () => {
+  const cases = { "-Oct": ["Low", -12], "-5th": ["Low", -7], "-4th": ["Low", -5], "+4th": ["High", 5], "+5th": ["High", 7], "+Oct": ["High", 12] };
+  for (const [iv, [voice, semis]] of Object.entries(cases)) {
+    const r = byRule("Harmonizer 1", "PRE", { Interval: iv });
+    const other = voice === "High" ? "L-VOL" : "H-VOL";
+    assert.equal(r.on, true, iv);
+    assert.deepEqual([r.v[voice], r.v[other]], [semis, 0], iv);
+    assert.match(r.text, new RegExp(`Interval ${iv.replace("+", "\\+")} -> ${voice} ${semis > 0 ? "\\+" : ""}${semis} semitones`));
+    assert.match(r.text, /Key dropped, Mode dropped/, "what the rule doesn't carry is still reported");
+  }
+  for (const iv of ["+3rd", "-3rd", "+2nd", "-6th", "+7th"]) {
+    const r = byRule("Harmonizer 1", "PRE", { Interval: iv });
+    assert.equal(r.on, false, iv);
+    assert.match(r.text, new RegExp(`switched off \\(no interval a fixed pitch can follow \\(Interval \\${iv}\\)\\)`), iv);
+  }
+  // Harmonizer 2: its defaults (+3rd, +5th): the 5th up, Low muted.
+  let r = byRule("Harmonizer 2", "PRE");
+  assert.deepEqual([r.on, r.v.High, r.v["L-VOL"]], [true, 7, 0]);
+  assert.match(r.text, /Interval 2 \+5th -> High \+7 semitones, Interval 1 \+3rd can't be carried/);
+  r = byRule("Harmonizer 2", "PRE", { "Interval 1": "-Oct", "Interval 2": "+5th" });
+  assert.deepEqual([r.v.Low, r.v.High, r.v["H-VOL"], r.v["L-VOL"]], [-12, 7, 50, 50], "both voices");
+  r = byRule("Harmonizer 2", "PRE", { "Interval 1": "+4th", "Interval 2": "+Oct" });
+  assert.deepEqual([r.v.High, r.v["L-VOL"]], [5, 0], "the second up dropped");
+  assert.match(r.text, /Interval 2 \+Oct dropped \(the High voice has Interval 1 \+4th\)/);
+  r = byRule("Harmonizer 2", "PRE", { "Interval 1": "+3rd", "Interval 2": "-6th" });
+  assert.equal(r.on, false);
+  // Off loses the PRE module to an on wah (decision 3).
+  const [hz, hfx] = find("gp200", (e) => e.name === "Harmonizer 1");
+  const [wz, wfx] = find("gp200", (e, k) => e.modules.includes("WAH") && map.gp50[map.toGp50[k]?.to]?.module === "PRE" && !map.toGp50[k].rule);
+  const both = gp200ToGp50(gp200((p) => {
+    setFx(p.modules[0], hz, hfx); p.modules[0].on = true; // +3rd by default: off by rule
+    setFx(p.modules[1], wz, wfx); p.modules[1].on = true;
+  }, noExp), map);
+  assert.equal(readGp50(both.prst).modules[GP50_MODULES.indexOf("PRE")].code, codeOf(map.toGp50[wz].to), "the wah wins the PRE module");
+  assert.match(both.notes.join("\n"), /PRE: Harmonizer 1 left out \(on, but would be off on the GP-50, no interval a fixed pitch can follow/);
+});
+
+test("rules: an unknown rule or a rule on a stand-in is refused by the map; every rule name has code", async () => {
+  const { buildMap, RULE_NAMES } = await import("../gp50/effect-map.js");
+  const { EFFECT_RULES } = await import("../gp50/convert.js");
+  assert.deepEqual(Object.keys(EFFECT_RULES).sort(), [...RULE_NAMES].sort());
+  const fx = (code, name, module) => ({ code, name, modules: [module], module, controls: [{ pos: 0, name: "Rate", def: 1, min: 0, max: 10, step: 1 }] });
+  const gp200m = new Map([[0x04000001, fx(0x04000001, "A", "MOD")]]), gp50m = new Map([[0x04000002, fx(0x04000002, "B", "MOD")]]);
+  const pick = (extra) => ({ toGp50: { "0x04000001": { name: "A", to: "0x04000002", toName: "B", why: "test", ...extra } } });
+  assert.equal(buildMap({ gp200: gp200m, gp50: gp50m, choices: pick({ rule: "always off", ruleWhy: "x" }) }).toGp50["0x04000001"].rule, "always off");
+  assert.throws(() => buildMap({ gp200: gp200m, gp50: gp50m, choices: pick({ rule: "louder" }) }), /rule "louder", not one of/);
+  assert.throws(() => buildMap({ gp200: gp200m, gp50: gp50m, choices: pick({ rule: "always off" }) }), /always off without a reason/);
+  assert.throws(() => buildMap({ gp200: gp200m, gp50: gp50m, choices: pick({ rule: "hammy", standIn: true }) }), /stand-in.*has a rule/);
 });
 
 test("GP-200 to GP-50: a stand-in goes in switched off, at its defaults, and is reported", () => {

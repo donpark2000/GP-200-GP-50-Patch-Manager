@@ -225,12 +225,12 @@ const SYNCED = /^(time|rate)/i;
  * carried as it is when the target is synced too, and set to the target's
  * default when not.
  */
-function convertEffect(src, srcFx, entry, target, note, fxName) {
+function convertEffect(src, srcFx, entry, target, note, fxName, offAnyway = false) { // offAnyway: off for another reason, said elsewhere
   const values = new Array(target.width).fill(0);
   for (const c of target.effect.controls) values[c.pos] = c.def;
   if (entry.match === "stand-in") {
     note(`${src.module}: ${fxName} -> ${target.effect.name}, a stand-in, switched off at its defaults (${entry.why})`);
-    return values;
+    return { values };
   }
   const isSync = (c) => c && SYNC.test(c.name) && c.max === 1;
   const synced = srcFx.controls.some((c) => isSync(c) && src.values[c.pos] === 1);
@@ -258,13 +258,19 @@ function convertEffect(src, srcFx, entry, target, note, fxName) {
     const t = tuned.get(mv.to);
     if (t) changes.push(`${target.effect.controls.find((c) => c.pos === mv.to).name} ${round(t.was)} -> ${round(values[mv.to])} (tuned by ear, ${t.by > 0 ? "+" : ""}${t.by})`);
   }
+  const ruled = applyRule(entry, srcFx, src.values, target.effect, values);
+  if (ruled) {
+    changes.unshift(...ruled.changes);
+    if (ruled.off && src.on && !offAnyway) changes.push(`switched off (${ruled.off})`);
+  }
   const close = entry.match === "close";
   // A cab's Low Cut or High Cut at its off end (19 / 20001 Hz) cuts nothing:
   // dropped or set there silently (developer, 2026-11-25, decision 4). One
-  // that is set is noted with its value.
+  // that is set is noted with its value. A setting a rule carried isn't
+  // dropped; one a rule set is in the rule's own text.
   const srcCtl = (pos) => srcFx.controls.find((c) => c.pos === pos);
-  const dropped = (entry.dropped ?? []).filter((d) => !atOffEnd(srcCtl(d.pos), src.values[d.pos]));
-  const filled = (entry.filled ?? []).filter((f) => !atOffEnd(target.effect.controls.find((c) => c.pos === f.pos), f.def));
+  const dropped = (entry.dropped ?? []).filter((d) => !atOffEnd(srcCtl(d.pos), src.values[d.pos]) && !ruled?.uses.includes(d.name));
+  const filled = (entry.filled ?? []).filter((f) => !atOffEnd(target.effect.controls.find((c) => c.pos === f.pos), f.def) && !ruled?.set.has(f.pos));
   for (const d of dropped) changes.push(CUT.test(d.name) ? `${d.name} (${round(src.values[d.pos])} Hz) dropped` : `${d.name} dropped`);
   // Same or renamed: the effect is the one it was; a control the source lacks
   // starts at its default, which changes nothing worth telling.
@@ -283,7 +289,13 @@ function convertEffect(src, srcFx, entry, target, note, fxName) {
     const why = close && entry.why ? ` (${entry.why})` : "";
     note(`${src.module}: ${head}${close ? ", a close match" : ""}${why}${changes.length ? `: ${changes.join(", ")}` : ""}`);
   }
-  return values;
+  return { values, off: ruled?.off };
+}
+
+/** Why a rule switches this module's copy off, or undefined (the rule's verdict alone, before the conversion). */
+function ruleOff(entry, srcFx, src, targetFx) {
+  if (!entry.rule) return undefined;
+  return applyRule(entry, srcFx, src.values, targetFx, new Array(GP50_VALUES).fill(0)).off;
 }
 const round = (v) => Math.round(v * 100) / 100;
 
@@ -314,6 +326,86 @@ export function applyChosen(values, set = []) {
   for (const s of set) values[s.pos] = s.value;
   return new Set(set.map((s) => s.pos));
 }
+/**
+ * Effects whose settings carry by a rule of the developer's, not by name
+ * (GP-200 to GP-50; the map names the rule, gp50/effect-map.js RULE_NAMES).
+ * Each gets `get(name)` (the source's setting), `label(name)` (a menu's
+ * entry, or the number), `set(name, v)` (the target's setting) and the map
+ * entry, sets what it carries, and returns { changes (report text, naming
+ * the source's settings), uses (source settings it carried, so not
+ * reported as dropped), off (why the copy is switched off, if it is) }.
+ * Applied after the settings are moved and before the report is written.
+ */
+const PITCH_VOICE = { up: { pitch: "High", vol: "H-VOL" }, down: { pitch: "Low", vol: "L-VOL" } };
+const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
+const roundAway = (x) => Math.sign(x) * Math.round(Math.abs(x)); // no -0, and -2.5 -> -3 like 2.5 -> 3
+// Harmonizer intervals a fixed pitch can follow (developer, 2026-12-05):
+// octaves, 5ths and 4ths, as semitones; 3rds, 2nds, 6ths and 7ths can't be.
+const FIXED_INTERVALS = { "-Oct": -12, "-5th": -7, "-4th": -5, "+4th": 5, "+5th": 7, "+Oct": 12 };
+export const EFFECT_RULES = {
+  // G-Phase -> O-Phase (developer, 2026-11-28, MOD bank 39): always switched off.
+  "always off": ({ entry }) => ({ changes: [], uses: [], off: entry.ruleWhy }),
+  // Hammy -> Pitch (developer, 2026-12-05, PRE bank 36). Position sets the
+  // shift: one-way ranges 0 = none, 100 = the full range; +/- ranges 50 =
+  // none, 0 = full down, 100 = full up. One voice gets the shift, the other is
+  // muted; Hammy's Volume is that voice's volume; Harmony off -> no dry.
+  hammy: ({ get, label, set }) => {
+    const r = label("Range"), pos = get("Position");
+    const m = String(r).match(/^([+-]|\+\/-)\s?(\d)\s?Oct$/i);
+    if (!m) throw new Error(`Hammy: Range ${r} isn't one the rule knows`);
+    const semis = 12 * Number(m[2]);
+    const shift = roundAway(m[1] === "+/-" ? (semis * (pos - 50)) / 50 : (m[1] === "-" ? -1 : 1) * (semis * pos) / 100);
+    const uses = ["Range", "Position", "Volume", "Harmony"];
+    const dry = get("Harmony") === 0 ? 0 : undefined;
+    if (dry !== undefined) set("Dry", dry);
+    const dryText = dry === 0 ? "Harmony off -> Dry 0" : "Harmony on -> Dry kept";
+    if (!shift) return { changes: [`Range ${r} at Position ${round(pos)}: no shift`], uses, off: `no shift at Range ${r}, Position ${round(pos)}` };
+    const v = PITCH_VOICE[shift > 0 ? "up" : "down"], other = PITCH_VOICE[shift > 0 ? "down" : "up"];
+    set(v.pitch, shift);
+    set(v.vol, get("Volume"));
+    set(other.vol, 0);
+    return { changes: [`Range ${r} at Position ${round(pos)} -> ${v.pitch} ${signed(shift)} semitones at Volume ${round(get("Volume"))} (${v.vol}), ${other.pitch} muted (${other.vol} 0), ${dryText}; the glide between notes is lost`], uses };
+  },
+  // Harmonizer 1/2 -> Pitch (developer, 2026-12-05, PRE banks 37-38). The
+  // harmonizers follow Key and Mode; Pitch is a fixed interval, so only
+  // octaves, 5ths and 4ths carry, each on the voice of its direction; a voice
+  // with none is muted; no interval that carries -> switched off.
+  harmonizer: ({ get, label, set, fx }) => {
+    const names = fx.controls.filter((c) => /^Interval/.test(c.name)).map((c) => c.name);
+    const taken = {}, changes = [], lost = [];
+    for (const n of names) {
+      const iv = label(n), semis = FIXED_INTERVALS[iv];
+      if (semis === undefined) { lost.push(`${n} ${iv}`); continue; }
+      const dir = semis > 0 ? "up" : "down";
+      if (taken[dir]) { changes.push(`${n} ${iv} dropped (the ${PITCH_VOICE[dir].pitch} voice has ${taken[dir]})`); continue; }
+      taken[dir] = `${n} ${iv}`;
+      set(PITCH_VOICE[dir].pitch, semis);
+      changes.push(`${n} ${iv} -> ${PITCH_VOICE[dir].pitch} ${signed(semis)} semitones`);
+    }
+    if (lost.length) changes.push(`${lost.join(", ")} can't be carried (a fixed pitch follows only octaves, 5ths and 4ths)`);
+    if (!taken.up && !taken.down) return { changes, uses: names, off: `no interval a fixed pitch can follow (${lost.join(", ")})` };
+    for (const dir of ["up", "down"]) if (!taken[dir]) { set(PITCH_VOICE[dir].vol, 0); changes.push(`${PITCH_VOICE[dir].pitch} muted (${PITCH_VOICE[dir].vol} 0)`); }
+    return { changes, uses: names };
+  },
+};
+
+/**
+ * The map entry's rule, if any, on `values` (the target's, changed in
+ * place): what EFFECT_RULES[rule] returns plus `set` (the target positions
+ * it set), or null for an entry with no rule.
+ */
+export function applyRule(entry, srcFx, srcValues, targetFx, values) {
+  if (!entry.rule) return null;
+  const f = EFFECT_RULES[entry.rule];
+  if (!f) throw new Error(`${srcFx.name}: rule "${entry.rule}" has no code in the converter`);
+  const ctl = (fx, name) => { const c = fx.controls.find((x) => x.name === name); if (!c) throw new Error(`${entry.rule} rule: ${fx.name} has no ${name}`); return c; };
+  const get = (name) => srcValues[ctl(srcFx, name).pos];
+  const label = (name) => { const c = ctl(srcFx, name); return c.menu?.[Math.round(srcValues[c.pos])] ?? round(srcValues[c.pos]); };
+  const setPos = new Set();
+  const set = (name, v) => { const c = ctl(targetFx, name); values[c.pos] = Math.min(c.max, Math.max(c.min, v)); setPos.add(c.pos); };
+  return { ...f({ get, label, set, entry, fx: srcFx }), set: setPos };
+}
+
 const CUT = /^(low|high) cut$/i;
 /** A Low Cut at its lowest or a High Cut at its highest: the filter cuts nothing. */
 const atOffEnd = (c, v) => !!c && CUT.test(c.name) && v === (/^low/i.test(c.name) ? c.min : c.max);
@@ -369,7 +461,7 @@ const FIRST = -1, LAST = 100;
 
 /** Source module name -> target module name, for each effect that went over (gp50/roundtrip.js reads it). */
 /** How a left-out effect was: off, or on but to be off on the target (and why); nothing when it would have been on. */
-const wasState = (w, pedal) => (!w.on ? " (was off)" : w.onThere ? "" : ` (on, but would be off on the ${pedal}, ${w.entry.match === "stand-in" ? "a stand-in" : "the expression pedal worked it"})`);
+const wasState = (w, pedal) => (!w.on ? " (was off)" : w.onThere ? "" : ` (on, but would be off on the ${pedal}, ${w.entry.match === "stand-in" ? "a stand-in" : w.expWah ? "the expression pedal worked it" : w.offByRule})`);
 
 const placedModules = (won, targetModules) => Object.fromEntries([...won].map(([at, w]) => [w.src.module, targetModules[at]]));
 
@@ -403,7 +495,11 @@ export function gp200ToGp50(prst, map, { log = () => {} } = {}) {
     const target = map.gp50[to];
     if (!target) throw new Error(`${m.module}: ${fx.name} goes to ${to}, which isn't a GP-50 effect`);
     const expWah = onExp.has(m.index) && fx.modules.includes("WAH");
-    wants.push({ src: m, entry, to, target, fx, on: m.on, onThere: m.on && entry.match !== "stand-in" && !expWah, natural: target.module === m.module, places: [GP50_MODULES.indexOf(target.module)] });
+    // A rule may switch the copy off (G-Phase always; Hammy with no shift): off
+    // there. A wah the expression pedal worked is off for that reason first
+    // (its Position was the pedal's, so "no shift" would mislead).
+    const offByRule = expWah ? undefined : ruleOff(entry, fx, m, target);
+    wants.push({ src: m, entry, to, target, fx, on: m.on, expWah, offByRule, onThere: m.on && entry.match !== "stand-in" && !expWah && !offByRule, natural: target.module === m.module, places: [GP50_MODULES.indexOf(target.module)] });
   }
   const { won, lost } = place(wants, pos);
   for (const w of lost) {
@@ -417,8 +513,9 @@ export function gp200ToGp50(prst, map, { log = () => {} } = {}) {
     const note = notes.at(pos(w.src));
     const out = modules[at];
     out.code = Number(w.to) >>> 0;
-    out.values = convertEffect(w.src, w.fx, w.entry, { effect: w.target, width: GP50_VALUES }, note, w.fx.name);
-    out.on = w.on && w.entry.match !== "stand-in";
+    const conv = convertEffect(w.src, w.fx, w.entry, { effect: w.target, width: GP50_VALUES }, note, w.fx.name, w.expWah);
+    out.values = conv.values;
+    out.on = w.on && w.entry.match !== "stand-in" && !conv.off;
     // DESIGN.md: a wah worked by the expression pedal is switched off.
     if (out.on && onExp.has(w.src.index) && w.fx.modules.includes("WAH")) {
       out.on = false;
@@ -444,6 +541,8 @@ export function gp200ToGp50(prst, map, { log = () => {} } = {}) {
       if (!hit) { last(`${what} not carried: that module isn't in the GP-50 patch`); continue; }
       const [at, w] = hit;
       if (w.entry.match === "stand-in") { last(`${what} not carried: its stand-in stays off`); continue; }
+      // Switched off by a rule: like a stand-in, it stays off, so no CTRL switches it on.
+      if (w.offByRule) { last(`${what} not carried: ${w.target.name} stays off (${w.offByRule})`); continue; }
       if (w.on && !modules[at].on) { last(`${what} not carried: the wah stays off (the expression pedal worked it)`); continue; }
       if (!kept.includes(at)) {
         if (kept.length === GP50_CTRL_MAX) { last(`${what} not carried: a GP-50 CTRL switches ${GP50_CTRL_MAX} modules at most, and CTRL ${n + 1} has ${kept.map((k) => GP50_MODULES[k]).join(", ")}`); continue; }
@@ -495,7 +594,7 @@ export function gp50ToGp200(prst, map, { log = () => {} } = {}) {
     const note = notes.at(pos(w.src));
     const out = modules[at];
     out.code = Number(w.to) >>> 0;
-    out.values = convertEffect(w.src, w.fx, w.entry, { effect: w.target, width: GP200_VALUES }, note, w.fx.name);
+    out.values = convertEffect(w.src, w.fx, w.entry, { effect: w.target, width: GP200_VALUES }, note, w.fx.name).values;
     out.on = w.on && w.entry.match !== "stand-in";
     if (GP200_MODULES[at] !== w.src.module) note(`${w.src.module}: ${w.target.name} goes in the GP-200's ${GP200_MODULES[at]} module`);
   }
