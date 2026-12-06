@@ -49,6 +49,7 @@ of a stage), not only when one gets in the way.
 | Rules come from the developer; each says who set it | Developer, 2026-11-25 |
 | Conversion rules are general and "good enough", for any patch (custom ones in future too); no patch-specific rules; listening findings held as candidates until a general rule shows | Developer, 2026-11-26 |
 | Every patch gets a copy: nothing close -> the closest effect, reported; never skip a patch for want of a close match (a range copied for a show keeps its order) | Developer, 2026-12-06 ("for now"; may change with experience) |
+| Sound tests: a same-name match (another code) is settled by its name, not heard, unless Valeton's files disagree on what the effect is (as for Sora Fuzz) | Developer, 2026-12-06 |
 | Files: code in the repo, backups in `GP-200\Backups`, test output in dated session folders | Not traced (2026-10-01) |
 | Instructions start with `cd` into the session folder and give tools by full path | Not traced |
 | Purge a session folder only once recorded, with a yes, to the Recycle Bin | Not traced |

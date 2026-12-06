@@ -25,7 +25,12 @@ export const LETTERS = ["A", "B", "C", "D"];
 export const EMPTY_NAME = "It's GP-200";
 const NAME_LEN = 16;
 
-/** GP-200 effects whose GP-50 copy is another effect (or none at the same code): what the tests are for. */
+/**
+ * GP-200 effects whose GP-50 copy is another effect (or none at the same code): what the tests are for.
+ * Compares codes, not names. A same-name match at another code counts as settled by its name, no
+ * listening, unless Valeton's files disagree on what the effect is, as for Sora Fuzz (developer,
+ * 2026-12-06; journal). Not filtered here yet: Rev Echo, Plate and Sweet Space still get banks.
+ */
 export function candidates(map) {
   return Object.entries(map.toGp50)
     .filter(([k, e]) => !outOfScope(Number(k)) && e.to && e.to !== k)

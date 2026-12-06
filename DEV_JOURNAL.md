@@ -6660,6 +6660,27 @@ Rev Echo (a GP-50 effect of the same name) at all.
 **Sound tests so far: 145 banks (AMP, CAB, MOD, PRE, DST, DLY), the pick
 won 86 and lost 59.** Left: RVB 8, WAH 4, NR 2 (14), SPECIAL 3 optional.
 
+## 2026-12-06: Same-name matches settled by name (developer)
+
+At RVB bank 32 (Plate) the developer asked why a match by name was in the
+listening test at all (the second, after DLY's Rev Echo). Why (Claude,
+from `gp50/sound-tests.js`, `candidates`): the generator takes every
+GP-200 effect whose copy goes to another effect code; it compares codes,
+not names. Four map entries are the same name at another code: Rev Echo,
+Plate, Sweet Space, and Sora Fuzz. For the first three the bank can't play
+the pick (the GP-200 has no such effect at the GP-50's code), so the test
+couldn't settle them without the GP-50. Sora Fuzz was worth hearing:
+Valeton's files disagree on what that GP-50 effect is (Tone Bender, Fuzz
+Face, or the GP-200's Lazaro at that code), and Red Haze won (DST bank 54).
+
+**Rule (developer, 2026-12-06):** a same-name match is settled by its
+name, not heard, unless Valeton's files disagree on what the effect is.
+Developer: "It would be curious for Valeton to use the same names on two
+devices if they were not at least similar." RVB banks 32 (Plate) and 33
+(Sweet Space): the map's picks kept, not heard. Recorded in RULES.md
+section 2 and a comment in `gp50/sound-tests.js` (the generator isn't
+changed; it only matters if more tests are made).
+
 ## 2026-12-05: Status (start here next session)
 
 Supersedes the status entries above. Topic: **module sound tests: AMP,
