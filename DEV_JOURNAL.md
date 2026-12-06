@@ -6661,7 +6661,8 @@ pedal writes by Claude.
    then 09_RVB, 10_WAH, 11_NR; 12_SPECIAL optional. **Update, later on
    2026-12-05:** `08_DLY` is loaded on the GP-50 (developer); listening
    starts next session, at bank 32. Bank 40's map pick (the GP-50's Rev
-   Echo) isn't in the zip: select it by hand to compare.
+   Echo) isn't in the zip: select it by hand to compare. **Update,
+   2026-12-06:** DLY done (entry above); next is `09_RVB`.
 2. When all are in, Claude proposes the map changes module by module, for
    the developer to decide.
 3. Then: the 34 effects that keep the effect and lose a setting; Q23; the
