@@ -105,12 +105,6 @@ This journal records only what's new or different for the browser.
   Carrying each band to the nearest of the target's (and EQs the other way)
   would need a rule; not a pick by ear (flat at the defaults, all EQs sound
   alike). For the developer: worth a rule? Related to Q16.
-- **Q24. An unknown effect code: refuse the patch, or leave the module
-  out?** (2026-12-06, from the "every patch gets a copy" rule.) The
-  converter refuses a patch whose effect code isn't in the map (newer
-  firmware). Leaving that module out, reported, would keep the patch's
-  place in a copied range. For the developer, when the converter is next
-  changed.
 - **Q20. GP-50 fields taken, not confirmed.** (2026-11-25.) Which 3001 on/off
   bit is which module (taken in module order; CTRL's are, and listening hasn't
   contradicted it), 2001 patch volume, 2002 tempo; and whether the two pedals'
@@ -118,6 +112,18 @@ This journal records only what's new or different for the browser.
 
 ## Resolved
 
+- **Q24. An unknown effect code: closed 2026-12-06** (developer). For the
+  developer's own pedals: review each firmware update and extend the map
+  if it needs it. For other people on other firmware: a best guess, with
+  the module switched off, reported, rather than refusing the patch. Not
+  yet built: the converter still refuses (`gp50/convert.js`, "isn't in
+  the effect map"). Original question below.
+  - **Q24. An unknown effect code: refuse the patch, or leave the module
+    out?** (2026-12-06, from the "every patch gets a copy" rule.) The
+    converter refuses a patch whose effect code isn't in the map (newer
+    firmware). Leaving that module out, reported, would keep the patch's
+    place in a copied range. For the developer, when the converter is next
+    changed.
 - **Q12. GP-200 reads from the runner needing re-reads: closed 2026-11-24**
   (entry "GP-200 back as planned"): the Windows driver. With the driver
   switched back, the runner read all 256 in 0.4 s with 0 re-reads (8.5 s and
@@ -6645,7 +6651,8 @@ map, so nothing changes in the code. It still refuses a patch it can't
 read: a layout it doesn't know, or an effect code missing from the map
 (newer firmware). Those are unknown data, not "nothing close"; whether
 the second should leave the module out and report it, instead of refusing
-the whole patch, is Q24.
+the whole patch, is Q24 (closed the same day: a best guess, switched
+off, reported; not yet built).
 
 To check when proposing the map changes: why the test generator listed
 Rev Echo (a GP-50 effect of the same name) at all.
@@ -6679,7 +6686,9 @@ pedal writes by Claude.
    2026-12-05:** `08_DLY` is loaded on the GP-50 (developer); listening
    starts next session, at bank 32. Bank 40's map pick (the GP-50's Rev
    Echo) isn't in the zip: select it by hand to compare. **Update,
-   2026-12-06:** DLY done (entry above); next is `09_RVB`.
+   2026-12-06:** DLY done (entry above); next is `09_RVB`. To build when the converter
+   is next changed: Q24's decision (unknown effect code -> best guess,
+   switched off, reported).
 2. When all are in, Claude proposes the map changes module by module, for
    the developer to decide.
 3. Then: the 34 effects that keep the effect and lose a setting; Q23; the
