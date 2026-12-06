@@ -195,8 +195,9 @@ result is reported, naming the GP-200 settings it used.
   dropped and reported. (A fixed 5th or 4th is wrong on one note of seven
   in the church modes, on three in Harmonic Minor: good enough, principle 1.)
 
-A copy switched off by a rule counts as off when two effects want one module
-(4.2), and a CTRL that switched it isn't carried (as for a stand-in, 2.4 and 6.4). A
+A copy switched off by a rule is treated like a stand-in (Claude, agreed by
+the developer 2026-12-06: "Yes, keep it"): it counts as off when two effects
+want one module (4.2), and a CTRL that switched it isn't carried (2.4, 6.4). A
 Hammy the expression pedal worked is off for that reason (5.2), and the
 report says so.
 

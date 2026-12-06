@@ -7144,7 +7144,8 @@ support and copying (DESIGN.md stage 4).
 
 **Rules changed this session (developer, 2026-12-06):** Hammy's candidate
 rule made a rule; P-Bend by option A (Range scales the pitch ratio).
-**Claude's, to confirm:** a copy a rule switches off is treated like a
+**Claude's, agreed** (developer, "Yes, keep it", later the same day): a
+copy a rule switches off is treated like a
 stand-in (counts as off when two effects want one module; a CTRL that
 switched it isn't carried). Entry "G-Phase, Hammy and Harmonizer carried
 by rule".
@@ -7167,3 +7168,12 @@ Don't purge `GP-200-testing\2026-11-26_module-tests`,
 `GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`,
 `GP-200-testing\2026-12-06_pitch-rules` or the folders listed in the
 2026-11-24 status entry.
+
+## 2026-12-06: Copies switched off by a rule: treated like stand-ins (agreed)
+
+Claude's choice in the entry "G-Phase, Hammy and Harmonizer carried by
+rule" (a copy a rule switches off counts as off when two effects want one
+module, and a CTRL that switched it isn't carried) put to the developer:
+"Keep copies switched off by a rule treated like stand-ins?" Developer:
+"Yes, keep it". Recorded in `CONVERSION_RULES.md` 3.9 and `RULES.md`
+section 2; the status entry above updated. No code change.
