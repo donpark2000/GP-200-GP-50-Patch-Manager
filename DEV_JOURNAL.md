@@ -6930,8 +6930,7 @@ second trip. PASSED. "tuned by ear" in 105 report lines.
    2026-11-27 scope said switches and menus aren't touched): Match OD ->
    Foxy 30TB Char Hot (default Cool); Saturate -> Boost Bright off, +3dB
    off (default on; only its Gain 35 is applied now); AC Refiner -> AC Sim
-   Mode Standard (default Piezo? the GP-50's default is menu item 2,
-   Enhanced).
+   Mode Standard (default Enhanced).
 3. MOD Rate, in Hz, not a 0-100 knob: Vibrato T 5 Hz, B-Jet and Trem Jet
    1 Hz, S-Phase "about 30% of its range" (the GP-50 default 0.5 Hz was too
    slow to hear; journal 2026-11-28).
