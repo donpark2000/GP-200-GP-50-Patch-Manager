@@ -6875,3 +6875,70 @@ GP-200's bass cabs as the guitar cab heard closer (Mess 4x12 or Bellman
 2.1a names it as the exception to "heard picks win". Map regenerated
 (only the reasons changed); suite 295 pass. Step 2's list loses the
 bass-cab question.
+
+## 2026-12-06: Offsets (step 2, the mechanical part)
+
+The developer's go-ahead for step 2. Every tweak in the sheets became an
+offset by the 2026-11-27 rule, except the cases it doesn't fit (below).
+
+**How the offsets were measured** (scratch scripts, not in the repo):
+for each of the 78 sheet rows with a tweak, the value the test patch
+actually held was read from the zip (`2026-11-26_module-tests\*.zip`,
+bank and letter of the winner, the module holding the winner's code),
+and the offset is the developer's value minus that. Every held value
+matched what the sheets' comments say the copy carried. Freed (TWD CP
+1x8 was tried by hand, not in the zip) is taken from the default, 50.
+Written into `gp50/effect-map-choices.json` as `"offsets"` (by the GP-50
+control's name) and `"heard"` (sheet, bank, date): **66 effects** (AMP 30,
+CAB 10, MOD 1, PRE 1, DST 19, DLY 1, RVB 4). Zero tweaks (Gain "40 -> 40")
+aren't written.
+
+**Code:**
+- `gp50/effect-map.js`: a choice's offsets go into the map entry as
+  `offsets: [{ pos, name, by }]`; refused, naming it, when the control
+  isn't on the target, isn't a 0-100 knob, the amount is 0, not a number
+  or 100 or more, or the choice is a stand-in. `EFFECT_MAP.md` lists them
+  ("tuned by ear: Gain +10").
+- `gp50/convert.js`, `applyOffsets`: added after the settings are moved
+  and defaults set. Stops at 5 and 95, but never moves a value the other
+  way (a patch's own 0 or 100 stays; 3 with -10 stays 3): Claude's reading
+  of "an offset stops at 5 and 95" and "a value copied unchanged stays".
+  Skipped on a synced Time/Rate (a note length). Reported: "Gain 30 -> 40
+  (tuned by ear, +10)"; a setting the source lacks: "Middle set to 30
+  (tuned by ear)".
+- `gp50/sound-tests.js`: B (the pick) gets the offsets too, through the
+  same function, so B stays what the converter carries (its check against
+  the converter failed otherwise).
+
+**Tests** (297 pass): the map takes and refuses offsets (fixtures); Dark
+DLX at its defaults converts to exactly what the developer set by ear
+(Gain 40, VOL 60, Bass 60, Middle 30, Treble 55); the ends (90 +10 -> 95,
+100 stays, 8 +5 -> 13, BogSV OD's Presence 50 -50 -> 5, its 0 and 3 stay);
+all 66 entries checked at their defaults. The offsets test was shown to
+fail with the limits removed. Saturate's sound test now carries Gain 35.
+
+**Real data:** `tools/round-trip.js` on `GP-200\Backups\2026-09-30_full-backup.zip`
+(session folder `GP-200-testing\2026-12-06_offsets`): 256 patches, 0
+unexplained, 123 by rule, 1,844 explained, 0 refused, all settle on a
+second trip. PASSED. "tuned by ear" in 105 report lines.
+
+**Not offsets (for the developer):**
+1. DST 50 Master Dist -> Darktale (Gain +40, VOL +10, Filter -30) and 53
+   Flagman Dist -> La Charger (Gain +40, VOL +10, Tone -20): "off the map".
+2. Switches and menus, all on settings the GP-200 effect lacks (so the
+   rule's "gets the value chosen in the test" could cover them; the
+   2026-11-27 scope said switches and menus aren't touched): Match OD ->
+   Foxy 30TB Char Hot (default Cool); Saturate -> Boost Bright off, +3dB
+   off (default on; only its Gain 35 is applied now); AC Refiner -> AC Sim
+   Mode Standard (default Piezo? the GP-50's default is menu item 2,
+   Enhanced).
+3. MOD Rate, in Hz, not a 0-100 knob: Vibrato T 5 Hz, B-Jet and Trem Jet
+   1 Hz, S-Phase "about 30% of its range" (the GP-50 default 0.5 Hz was too
+   slow to hear; journal 2026-11-28).
+4. P-Bend -> Pitch Hi Pitch 7 (was 12): tied to the GP-200's Range (0-24
+   semitones, not a 0-100 knob).
+5. Rules decided or proposed, not built: G-Phase -> O-Phase always off
+   (developer, MOD entry); Harmonizer 1/2 (developer, rule) and Hammy
+   (candidate), PRE entry.
+6. AMPG 2's Volume +10 was for Bellman 2x12, not the kept AMPG 4x10:
+   dropped.

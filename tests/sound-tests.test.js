@@ -86,8 +86,11 @@ test("sound tests: the current pick carries the map's hand pairings; the others 
   const sat = map.gp200[e.a].controls.find((c) => c.name === "Saturation");
   const boost = carried(e.a, code("gp50", "Boost"), true, map);
   const gain = map.gp200[code("gp50", "Boost")].controls.find((c) => c.name === "Gain");
-  assert.equal(boost.values[gain.pos], sat.def);
-  const bb = carried(e.a, code("gp50", "B-Boost"), false, map);
+  // ... plus the offset heard in PRE bank 34 (developer, 2026-12-05: Gain 35), as the converter adds it.
+  const off = map.toGp50[e.a].offsets.find((o) => o.name === "Gain").by;
+  assert.equal(boost.values[gain.pos], sat.def + off);
+  assert.equal(boost.values[gain.pos], 35);
+  const bb =carried(e.a, code("gp50", "B-Boost"), false, map);
   const bbGain = map.gp200[code("gp50", "B-Boost")].controls.find((c) => c.name === "Gain");
   assert.equal(bb.values[bbGain.pos], bbGain.def, "no Saturation -> Gain by name");
   assert.ok(bb.dropped.includes("Saturation"));

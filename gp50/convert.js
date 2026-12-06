@@ -252,6 +252,11 @@ function convertEffect(src, srcFx, entry, target, note, fxName) {
     }
     values[mv.to] = v;
   }
+  const tuned = applyOffsets(values, entry.offsets, (o) => synced && SYNCED.test(o.name)); // a synced one holds a note length
+  for (const mv of entry.moves) {
+    const t = tuned.get(mv.to);
+    if (t) changes.push(`${target.effect.controls.find((c) => c.pos === mv.to).name} ${round(t.was)} -> ${round(values[mv.to])} (tuned by ear, ${t.by > 0 ? "+" : ""}${t.by})`);
+  }
   const close = entry.match === "close";
   // A cab's Low Cut or High Cut at its off end (19 / 20001 Hz) cuts nothing:
   // dropped or set there silently (developer, 2026-11-25, decision 4). One
@@ -262,7 +267,7 @@ function convertEffect(src, srcFx, entry, target, note, fxName) {
   for (const d of dropped) changes.push(CUT.test(d.name) ? `${d.name} (${round(src.values[d.pos])} Hz) dropped` : `${d.name} dropped`);
   // Same or renamed: the effect is the one it was; a control the source lacks
   // starts at its default, which changes nothing worth telling.
-  if (close) for (const f of filled) changes.push(`${f.name} set to ${round(f.def)}`);
+  if (close) for (const f of filled) changes.push(`${f.name} set to ${round(values[f.pos])}${tuned.has(f.pos) ? " (tuned by ear)" : ""}`);
   // A close match only for cut filters at their off ends, with no reason given:
   // the same effect in this patch, so said no more than a rename.
   const onlyCutsOff = close && !entry.why && (entry.dropped?.length || entry.filled?.length) && !dropped.length && !filled.length
@@ -279,7 +284,26 @@ function convertEffect(src, srcFx, entry, target, note, fxName) {
   return values;
 }
 const round = (v) => Math.round(v * 100) / 100;
-const CUT = /^(low|high) cut$/i;
+
+/**
+ * Tweaks heard in the sound tests (developer, 2026-11-27): each offset is
+ * added to the value its control already has in `values` (the patch's own,
+ * or the default for one the source lacks), taking the knobs as linear. An
+ * offset stops at 5 and 95 (developer: settings can misbehave at the ends)
+ * but never moves a value the other way: a patch's own 0 or 100 stays.
+ * Changes `values`; returns pos -> { was, by } for each value changed.
+ */
+export function applyOffsets(values, offsets = [], skip = () => false) {
+  const tuned = new Map();
+  for (const o of offsets) {
+    if (skip(o)) continue;
+    const v = values[o.pos];
+    const nv = o.by > 0 ? Math.max(v, Math.min(95, v + o.by)) : Math.min(v, Math.max(5, v + o.by));
+    if (nv !== v) { values[o.pos] = nv; tuned.set(o.pos, { was: v, by: o.by }); }
+  }
+  return tuned;
+}
+const CUT =/^(low|high) cut$/i;
 /** A Low Cut at its lowest or a High Cut at its highest: the filter cuts nothing. */
 const atOffEnd = (c, v) => !!c && CUT.test(c.name) && v === (/^low/i.test(c.name) ? c.min : c.max);
 

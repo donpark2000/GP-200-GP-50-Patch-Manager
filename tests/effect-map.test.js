@@ -167,6 +167,25 @@ test("effect map: a stand-in goes in switched off, at its defaults, one per modu
   assert.equal(checkMap(map).length, 0, "the edits above were on copies");
 });
 
+test("effect map: offsets heard in the sound tests go into the entry by the target's control; bad ones are refused, naming them", () => {
+  // Developer, 2026-11-27: a tweak heard at the defaults becomes an offset, on 0-100 knobs only.
+  const pick = { name: "Wow & Echo", to: "0x0B000000", toName: "Pure", why: "Heard closest", offsets: { Mix: 10 }, heard: "a test bank" };
+  const map = buildMap({ ...parsed(), choices: { toGp50: { "0x0B000021": pick } } });
+  assert.deepEqual(checkMap(map), []);
+  const e = map.toGp50["0x0B000021"];
+  assert.equal(e.match, "close");
+  assert.deepEqual(e.offsets, [{ pos: 0, name: "Mix", by: 10 }]);
+  assert.match(renderReview(map), /\| Wow & Echo \(0x0B000021\) \| Pure \(0x0B000000\) \| Heard closest \| .*tuned by ear: Mix \+10 \|/);
+  assert.equal(buildMap(parsed()).toGp50["0x0B000021"].offsets, undefined, "no offsets without a choice that gives them");
+  const bad = (offsets, extra = {}) => () => buildMap({ ...parsed(), choices: { toGp50: { "0x0B000021": { ...pick, offsets, ...extra } } } });
+  assert.throws(bad({ Gain: 5 }), /offset for Gain, which Pure doesn't have/);
+  assert.throws(bad({ Time: 5 }), /offset for Time, which isn't a 0-100 knob \(20-1000\)/);
+  assert.throws(bad({ Mix: 0 }), /offset 0 for Mix/);
+  assert.throws(bad({ Mix: "10" }), /offset "10" for Mix/);
+  assert.throws(bad({ Mix: 100 }), /offset 100 for Mix/);
+  assert.throws(bad({ Mix: 10 }, { standIn: true }), /stand-in, which carries no settings, but has offsets/);
+});
+
 // Patches in each pedal's real layout: GP-200 blocks at 0xA0, 72 bytes each; GP-50 records 0x3003/0x3004.
 function gp200Patch(code, values) {
   const b = new Uint8Array(1224);

@@ -190,6 +190,55 @@ test("cab cut filters (decision 4): at their off ends, dropped or set with no no
   assert.deepEqual(back.notes.filter((t) => t.startsWith("CAB")), [], back.notes.join("\n"));
 });
 
+test("offsets heard in the sound tests: added to the patch's value, stopped at 5 and 95, never moved the other way, reported", () => {
+  const ampOf = (p) => p.modules.find((m) => m.module === "AMP");
+  const byName = (n) => find("gp200", (e, k) => e.name === n && map.toGp50[k]?.offsets);
+  const conv = ([code, fx], pick) => {
+    const r = gp200ToGp50(gp200((p) => { const m = ampOf(p); setFx(m, code, fx, pick); m.on = true; }), map);
+    const out = readGp50(r.prst).modules.find((m) => m.module === "AMP");
+    const to = map.gp50[map.toGp50[code].to];
+    return { r, v: Object.fromEntries(to.controls.map((c) => [c.name, out.values[c.pos]])), notes: r.notes.filter((t) => t.startsWith("AMP")) };
+  };
+  // Dark DLX at its defaults comes out as the developer set Dark Twin by ear (AMP-1 bank 32, 2026-11-27).
+  const dlx = byName("Dark DLX");
+  assert.ok(dlx, "Dark DLX has offsets");
+  const d = conv(dlx);
+  assert.deepEqual([d.v.Gain, d.v.VOL, d.v.Bass, d.v.Middle, d.v.Treble], [40, 60, 60, 30, 55]);
+  assert.equal(d.notes.length, 1);
+  assert.match(d.notes[0], /Gain 30 -> 40 \(tuned by ear, \+10\)/);
+  assert.match(d.notes[0], /Middle set to 30 \(tuned by ear\)/, "a setting Dark DLX lacks: the value heard");
+  // Ends: 90 +10 stops at 95; 100 +10 stays 100; 0 -10 stays 0; 8 -10 stops at 5.
+  const ends = conv(dlx, (c) => ({ Gain: 90, Volume: 100, Bass: 0, Treble: 8 })[c.name.trim()] ?? c.def); // Valeton writes "Volume "
+  assert.equal(ends.v.Gain, 95);
+  assert.equal(ends.v.VOL, 100, "a patch's own 100 isn't pulled to 95");
+  assert.equal(ends.v.Bass, 10, "0 +10");
+  assert.equal(ends.v.Treble, f32(13), "8 +5");
+  assert.ok(!/VOL/.test(ends.notes[0]), "an unchanged value isn't reported as tuned: " + ends.notes[0]);
+  // BogSV OD: the developer turned Presence from 50 to 0; as an offset it stops at 5.
+  const bogsv = byName("BogSV OD");
+  const bog = conv(bogsv);
+  assert.equal(bog.v.PRES, 5);
+  assert.match(bog.notes[0], /PRES 50 -> 5 \(tuned by ear, -50\)/);
+  // Its negative offsets on a patch's own 0, and on 3 (already below 5): neither moved up.
+  const low = conv(bogsv, (c) => ({ Gain: 0, Presence: 3 })[c.name.trim()] ?? c.def);
+  assert.deepEqual([low.v.Gain, low.v.PRES], [0, f32(3)]);
+  assert.ok(!/Gain|PRES/.test(low.notes[0] ?? ""), "nothing tuned, nothing reported: " + low.notes[0]);
+  // Every entry with offsets: at the source's defaults, each offset lands (within 5-95) on the value it would otherwise get.
+  let n = 0;
+  for (const [k, e] of Object.entries(map.toGp50).filter(([, e]) => e.offsets)) {
+    const fx = map.gp200[k], mod = fx.modules[0];
+    const plain = structuredClone(map); delete plain.toGp50[k].offsets;
+    const run = (m) => {
+      const r = gp200ToGp50(gp200((p) => { const s = p.modules.find((x) => x.module === mod); setFx(s, k, fx); s.on = true; }), m);
+      return readGp50(r.prst).modules.find((x) => x.code === codeOf(e.to)).values;
+    };
+    const [a, b] = [run(plain), run(map)];
+    for (const o of e.offsets) assert.equal(b[o.pos], f32(Math.max(5, Math.min(95, a[o.pos] + o.by))), `${fx.name} -> ${e.toName}: ${o.name}`);
+    n++;
+  }
+  assert.ok(n >= 60, `checked ${n} entries with offsets`);
+});
+
 test("GP-200 to GP-50: a stand-in goes in switched off, at its defaults, and is reported", () => {
   const hit = find("gp200", (e, k) => map.toGp50[k]?.match === "stand-in" && e.modules.includes("MOD"));
   assert.ok(hit, "a stand-in that sits in MOD");

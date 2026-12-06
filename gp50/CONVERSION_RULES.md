@@ -139,6 +139,19 @@ length, not ms or Hz. It's carried as it is when the target is synced too;
 otherwise it's set to the target's default and the report says "was set by
 tempo".
 
+**3.7 Tweaks heard by ear become offsets** (developer, 2026-11-27; built
+2026-12-06). Where the developer turned a setting in a sound test, the
+difference from what the copy held is added to that setting in every
+conversion of that pair of effects (GP-200 to GP-50), taking the knobs as
+linear: to the patch's own value, or to the default for a setting the GP-200
+effect lacks (so it gets the value heard). 0-100 knobs only. An offset stops at
+5 and 95 (settings can misbehave at the ends) but never moves a value the other
+way: a patch's own 0 or 100 stays. Each change is reported ("Gain 30 -> 40
+(tuned by ear, +10)"). 66 effects have offsets (`offsets` in
+`effect-map-choices.json`, with the bank they were heard in). Not offsets, so
+far: tweaks to switches and menus, MOD Rate (in Hz), P-Bend's Hi Pitch, and
+the two DST effects "off the map" (journal, 2026-12-06, "Offsets").
+
 ## 4. Modules and chain
 
 **4.1 Module places.** Each effect goes to the module its target effect

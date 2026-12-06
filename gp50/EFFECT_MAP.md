@@ -41,39 +41,39 @@ None.
 |---|---|---|---|
 | S-Comp (0x00000003) | COMP4 (0x00000001) | Developer's rule, 2026-11-23: one compressor is much like another (COMP4: the GP-50's most adjustable) | moved: Attack 3->1; dropped: Threshold, Ratio, Release, Tone, Blend; set to default: Sustain 20, Clip 10 |
 | AC Boost (0x0000000A) | B-Boost (0x0000000B) | Developer's rule, 2026-11-23: same kind: Xotic drive/boost (AC Booster / BB Preamp) | nothing |
-| P-Boost (0x0000000C) | Micro Boost (0x00000014) | Developer's listening, 2026-12-05, DST bank 33: closest of the three heard (was Boost) | dropped: Volume, Bass, Treble |
-| 14 Boost (0x0000000E) | Micro Boost (0x00000014) | Developer's listening, 2026-12-05, DST bank 34: closest of the three heard (was Boost) | nothing |
-| FAT BB (0x00000019) | Boost (0x0000001A) | Developer's rule, 2026-11-23: same kind: clean boost | dropped: Bass, Treble, Volume, Low Cut; set to default: Gain 20, +3dB 1, Bright 1 |
+| P-Boost (0x0000000C) | Micro Boost (0x00000014) | Developer's listening, 2026-12-05, DST bank 33: closest of the three heard (was Boost) | dropped: Volume, Bass, Treble; tuned by ear: Gain +5 |
+| 14 Boost (0x0000000E) | Micro Boost (0x00000014) | Developer's listening, 2026-12-05, DST bank 34: closest of the three heard (was Boost) | tuned by ear: Gain -4 |
+| FAT BB (0x00000019) | Boost (0x0000001A) | Developer's rule, 2026-11-23: same kind: clean boost | dropped: Bass, Treble, Volume, Low Cut; set to default: Gain 20, +3dB 1, Bright 1; tuned by ear: Gain -5 |
 | Gate 2 (0x0000001D) | Gate (0x0000001B) | The GP-50's only noise gate | dropped: Attack, Release |
 | Gate 3 (0x00000021) | Gate (0x0000001B) | The GP-50's only noise gate (Gate 3 is an expander) | dropped: Ratio, Attack, Release, Hold, Hysteresis |
 | AC Refiner (0x01000000) | AC Sim (0x01000001) | Developer's rule, 2026-11-23: same kind: acoustic guitar sound | dropped: Shape; set to default: Body 50, Top 50, Volume 50, Mode 2 |
 | P-Bend (0x01000024) | Pitch (0x01000023) | Developer's rule, 2026-11-23: same kind: polyphonic pitch shifter | moved: Dry 3->2; dropped: Wet, Range; set to default: H-VOL 50, L-VOL 50 |
-| Saturate (0x01000033) | Boost (0x0000001A) | Developer's rule, 2026-11-23: nearest kind: light saturation / boost | paired: Saturation = Gain; dropped: Mix, Volume, High Cut; set to default: +3dB 1, Bright 1 |
+| Saturate (0x01000033) | Boost (0x0000001A) | Developer's rule, 2026-11-23: nearest kind: light saturation / boost | paired: Saturation = Gain; dropped: Mix, Volume, High Cut; set to default: +3dB 1, Bright 1; tuned by ear: Gain -15 |
 | Hyper EQ (0x01000043) | Guitar EQ 1 (0x01000035) | Developer's rule, 2026-11-23: same kind: EQ (the bands differ, so set flat; Volume kept) | moved: 125Hz 2->0, 4kHz 7->4, 16kHz 9->3, Volume 10->5; dropped: 31Hz, 63Hz, 250Hz, 500Hz, 1kHz, 2kHz, 8kHz; set to default: 400Hz 0, 800Hz 0 |
 | Hammy (0x01000049) | Pitch (0x01000023) | Developer's rule, 2026-11-23: same kind: pitch shifter | dropped: Range, Harmony, Volume, Position; set to default: High 12, Low -12, Dry 50, H-VOL 50, L-VOL 50 |
 | Harmonizer 1 (0x0100004D) | Pitch (0x01000023) | Developer's rule, 2026-11-23: same kind: harmony (fixed intervals on the GP-50) | dropped: Mix, Key, Mode, Interval, Smooth Mode; set to default: High 12, Low -12, Dry 50, H-VOL 50, L-VOL 50 |
 | Harmonizer 2 (0x0100004E) | Pitch (0x01000023) | Developer's rule, 2026-11-23: same kind: harmony (fixed intervals on the GP-50) | dropped: Mix, Key, Mode, Interval 1, Interval 2, Smooth Mode; set to default: High 12, Low -12, Dry 50, H-VOL 50, L-VOL 50 |
-| OD 9 (0x03000001) | Green OD (0x03000000) | Tube Screamer TS9 / TS808 | nothing |
-| Swarm (0x03000004) | Yellow OD (0x03000002) | Developer's listening, 2026-12-05, DST bank 43: closest of the three heard (was Super OD) | moved: Volume 2->1; dropped: Tone |
-| Scream OD (0x03000008) | Green OD (0x03000000) | Both Tube Screamer style | dropped: Fat, Air |
+| OD 9 (0x03000001) | Green OD (0x03000000) | Tube Screamer TS9 / TS808 | tuned by ear: Gain +15 |
+| Swarm (0x03000004) | Yellow OD (0x03000002) | Developer's listening, 2026-12-05, DST bank 43: closest of the three heard (was Super OD) | moved: Volume 2->1; dropped: Tone; tuned by ear: Gain -20 |
+| Scream OD (0x03000008) | Green OD (0x03000000) | Both Tube Screamer style | dropped: Fat, Air; tuned by ear: Gain +5 |
 | Blues OD (0x03000009) | Green OD (0x03000000) | Developer's listening, 2026-12-05, DST bank 42: closest of the three heard (was Super OD) | nothing |
-| Force (0x0300000A) | La Charger (0x03000030) | Developer's rule, 2026-11-23: same kind: amp-like overdrive/distortion (OCD / Crunch Box) | dropped: Mode |
-| Tube (0x0300000B) | Super OD (0x03000006) | Developer's listening, 2026-12-05, DST bank 39: closest of the three heard (was Green OD) | moved: Volume 1->2; dropped: Bass, Treble; set to default: Tone 50 |
+| Force (0x0300000A) | La Charger (0x03000030) | Developer's rule, 2026-11-23: same kind: amp-like overdrive/distortion (OCD / Crunch Box) | dropped: Mode; tuned by ear: Gain -10, Tone +20 |
+| Tube (0x0300000B) | Super OD (0x03000006) | Developer's listening, 2026-12-05, DST bank 39: closest of the three heard (was Green OD) | moved: Volume 1->2; dropped: Bass, Treble; set to default: Tone 50; tuned by ear: Gain +20, Tone -50 |
 | Blues Master (0x0300000E) | Yellow OD (0x03000002) | Developer's rule, 2026-11-23: same kind: low-gain overdrive (Bluesbreaker / OD-1) | moved: Volume 2->1; dropped: Tone |
 | Master OD (0x0300000F) | Green OD (0x03000000) | Developer's listening, 2026-12-05, DST bank 44: closest of the three heard (was Super OD) | moved: Volume 1->2; dropped: Bass, Middle, Treble; set to default: Tone 70 |
-| TaiChi OD (0x03000010) | Green OD (0x03000000) | Developer's rule, 2026-11-23: same kind: smooth overdrive (Zendrive / TS808) | dropped: Voice |
-| Penesas (0x03000014) | Green OD (0x03000000) | Developer's rule, 2026-11-23: same kind: transparent overdrive (Klon / TS808) | nothing |
-| Precise OD (0x0300001C) | Super OD (0x03000006) | Developer's listening, 2026-12-05, DST bank 41: closest of the three heard (was Green OD) | dropped: Attack, Gate |
-| Timmy OD (0x0300001E) | B-Boost (0x0000000B) | Developer's listening, 2026-12-05, DST bank 45: closest of the three heard (was Super OD) | dropped: Mode |
+| TaiChi OD (0x03000010) | Green OD (0x03000000) | Developer's rule, 2026-11-23: same kind: smooth overdrive (Zendrive / TS808) | dropped: Voice; tuned by ear: Gain +5 |
+| Penesas (0x03000014) | Green OD (0x03000000) | Developer's rule, 2026-11-23: same kind: transparent overdrive (Klon / TS808) | tuned by ear: Gain -10 |
+| Precise OD (0x0300001C) | Super OD (0x03000006) | Developer's listening, 2026-12-05, DST bank 41: closest of the three heard (was Green OD) | dropped: Attack, Gate; tuned by ear: Gain -5, Tone +20 |
+| Timmy OD (0x0300001E) | B-Boost (0x0000000B) | Developer's listening, 2026-12-05, DST bank 45: closest of the three heard (was Super OD) | dropped: Mode; tuned by ear: Bass +15, Treble -10 |
 | Lazaro | Sora Fuzz | Developer, 2026-11-23: usable and close either way. Valeton describes this code three ways (Suite: Sora Fuzz, a Tone Bender Mk II; GP-50 manual: a Fuzz Face, likely copied from Red Haze; GP-200: Lazaro, a Big Muff); the same code is kept | moved: Volume 2->1; paired: Sustain = Fuzz (by position); dropped: Tone |
-| Sora Fuzz (0x03000026) | Red Haze (0x03000024) | Developer's listening, 2026-12-05, DST bank 54: closest of the three heard (was Sora Fuzz) | nothing |
-| Chief (0x0300002D) | La Charger (0x03000030) | Developer's rule, 2026-11-23: same kind: amp-in-a-box distortion (Guv'nor / Crunch Box) | moved: Volume 1->2; dropped: Bass, Middle, Treble; set to default: Tone 50 |
+| Sora Fuzz (0x03000026) | Red Haze (0x03000024) | Developer's listening, 2026-12-05, DST bank 54: closest of the three heard (was Sora Fuzz) | tuned by ear: Fuzz -10, VOL +10 |
+| Chief (0x0300002D) | La Charger (0x03000030) | Developer's rule, 2026-11-23: same kind: amp-in-a-box distortion (Guv'nor / Crunch Box) | moved: Volume 1->2; dropped: Bass, Middle, Treble; set to default: Tone 50; tuned by ear: Gain -10, VOL -5, Tone +15 |
 | Master Dist (0x0300002E) | Darktale (0x0300002B) | Developer's listening, 2026-12-05, DST bank 50: closest of the three heard (was SM Dist) | moved: Volume 1->2; dropped: Bass, Contour, Treble; set to default: Filter 50 |
-| Revolt (0x03000032) | SM Dist (0x0300002A) | Developer's rule, 2026-11-23: same kind: distortion | dropped: Mode |
-| Flex OD (0x0300003F) | La Charger (0x03000030) | Developer's listening, 2026-12-05, DST bank 52: closest of the three heard (was SM Dist) | dropped: Mode, Blend |
-| Black Bass (0x03000044) | Darktale (0x0300002B) | Developer's listening, 2026-12-05, DST bank 55: closest of the three heard (was Bass OD) | dropped: Blend, Low, Lo-mid, Hi-mid, Treble, Attack; set to default: Filter 50 |
-| Empire OD (0x03000050) | Green OD (0x03000000) | Developer's listening, 2026-12-05, DST bank 47: closest of the three heard (was Yellow OD) | dropped: Mode |
-| Bass Hammer (0x03000051) | Plustortion (0x03000029) | Developer's listening, 2026-12-05, DST bank 56: closest of the three heard (was Bass OD) | dropped: Master, Bass, Middle, Mid Freq, Treble, Drive; set to default: VOL 50 |
+| Revolt (0x03000032) | SM Dist (0x0300002A) | Developer's rule, 2026-11-23: same kind: distortion | dropped: Mode; tuned by ear: Gain +10, VOL -5 |
+| Flex OD (0x0300003F) | La Charger (0x03000030) | Developer's listening, 2026-12-05, DST bank 52: closest of the three heard (was SM Dist) | dropped: Mode, Blend; tuned by ear: VOL -5, Tone +10 |
+| Black Bass (0x03000044) | Darktale (0x0300002B) | Developer's listening, 2026-12-05, DST bank 55: closest of the three heard (was Bass OD) | dropped: Blend, Low, Lo-mid, Hi-mid, Treble, Attack; set to default: Filter 50; tuned by ear: Filter -30 |
+| Empire OD (0x03000050) | Green OD (0x03000000) | Developer's listening, 2026-12-05, DST bank 47: closest of the three heard (was Yellow OD) | dropped: Mode; tuned by ear: Gain -5, Tone -20 |
+| Bass Hammer (0x03000051) | Plustortion (0x03000029) | Developer's listening, 2026-12-05, DST bank 56: closest of the three heard (was Bass OD) | dropped: Master, Bass, Middle, Mid Freq, Treble, Drive; set to default: VOL 50; tuned by ear: VOL -5 |
 | Flagman Dist (0x03000052) | La Charger (0x03000030) | Developer's listening, 2026-12-05, DST bank 53: closest of the three heard (was SM Dist) | moved: Volume 1->2; dropped: Bass, Treble, Presence, Tight; set to default: Tone 50 |
 | G-Chorus (0x04000001) | A-Chorus (0x04000000) | Developer's rule, 2026-11-23: one chorus is much like another | dropped: Volume; set to default: Tone 50 |
 | C-Chorus (0x04000002) | B-Chorus (0x04000008) | Developer's listening, 2026-11-28, MOD bank 33: closest of the three heard (was A-Chorus) | dropped: Mode; set to default: Depth 50, Rate 0.5, VOL 50, Sync 0 |
@@ -86,48 +86,48 @@ None.
 | S-Phase (0x0400001B) | Jet (0x04000011) | Developer's listening, 2026-11-28, MOD bank 40: closest of the three heard (was O-Phase) | moved: Sync 2->4; dropped: Color; set to default: Depth 50, P.Delay 50, F.Back 50 |
 | Pan Phase (0x0400001E) | O-Phase (0x04000019) | Developer's rule, 2026-11-23: same kind: phaser (its panning is lost) | moved: Phs Rate 1->0, Phs Sync 4->1; paired: Phs Rate = Rate, Phs Sync = Sync; dropped: Phs Depth, Pan Depth, Pan Rate, Pan Sync |
 | Vibe (0x04000020) | M-Vibe (0x0400001F) | Uni-Vibe / Micro-Vibe | moved: Sync 4->2; dropped: Volume, Mode |
-| Triangle Trem (0x04000027) | Bias Trem (0x04000028) | Developer's listening, 2026-11-28, MOD bank 43: closest of the three heard (was Sine Trem) | set to default: Bias 50 |
+| Triangle Trem (0x04000027) | Bias Trem (0x04000028) | Developer's listening, 2026-11-28, MOD bank 43: closest of the three heard (was Sine Trem) | set to default: Bias 50; tuned by ear: Depth -10 |
 | V-Wah (0x05000001) | C-Wah (0x05000008) | The GP-50's only wah (Vox V846 / Cry Baby) | nothing |
 | S-Wah (0x05000006) | C-Wah (0x05000008) | The GP-50's only wah | nothing |
 | B-Wah (0x05000007) | C-Wah (0x05000008) | Developer's rule, 2026-11-23: same kind: wah (the GP-50's only one) | nothing |
 | P-Wah (0x0500000A) | C-Wah (0x05000008) | The GP-50's only wah (a Cry Baby setting / Cry Baby) | dropped: EQ |
-| Dark DLX (0x07000005) | Dark Twin (0x07000004) | Developer's rule, 2026-11-23: same family: Fender blackface clean | moved: Treble 3->4; set to default: Middle 40, Bright 1 |
-| Dark Vibra (0x07000009) | Dark Twin (0x07000004) | Developer's rule, 2026-11-23: same family: Fender blackface clean | moved: Treble 3->4, Bright 4->5; set to default: Middle 40 |
-| Silver Twin (0x0700000D) | Dark Twin (0x07000004) | Fender Twin Reverb, Silverface / Blackface | set to default: Bright 1 |
+| Dark DLX (0x07000005) | Dark Twin (0x07000004) | Developer's rule, 2026-11-23: same family: Fender blackface clean | moved: Treble 3->4; set to default: Middle 40, Bright 1; tuned by ear: Gain +10, VOL +10, Bass +10, Middle -10, Treble +5 |
+| Dark Vibra (0x07000009) | Dark Twin (0x07000004) | Developer's rule, 2026-11-23: same family: Fender blackface clean | moved: Treble 3->4, Bright 4->5; set to default: Middle 40; tuned by ear: Gain +10, VOL +10, Middle +10 |
+| Silver Twin (0x0700000D) | Dark Twin (0x07000004) | Fender Twin Reverb, Silverface / Blackface | set to default: Bright 1; tuned by ear: Bass -20, Treble +20 |
 | SUPDual CL (0x0700000F) | SUPDual OD (0x07000028) | Developer's rule, 2026-11-23: same amp, Supro Dual-Tone (CH1 / CH1+2) | moved: Volume 2->4; paired: Gain = Gain 1, Tone = Tone 1; set to default: Gain 2 50, Tone 2 50 |
-| Foxy 15TB (0x07000010) | Foxy 30N (0x07000011) | Developer's listening, 2026-11-27, AMP-1 bank 36: closest of the three heard (was Foxy Bass) | dropped: Bass, Treble; set to default: Bright 0 |
+| Foxy 15TB (0x07000010) | Foxy 30N (0x07000011) | Developer's listening, 2026-11-27, AMP-1 bank 36: closest of the three heard (was Foxy Bass) | dropped: Bass, Treble; set to default: Bright 0; tuned by ear: Gain +5, Tone Cut -28 |
 | BogSV CL (0x0700001A) | Foxy 30N (0x07000011) | Developer's listening, 2026-11-27, AMP-1 bank 37: none of the three heard was close; Foxy 30N, closest for Foxy 15TB, which sounds very like it, is closer | moved: Bright 5->3; dropped: Presence, Bass, Treble; set to default: Tone Cut 50 |
-| Z38 CL (0x0700001B) | Match CL (0x07000015) | Developer's listening, 2026-11-27, AMP-1 bank 38: closest of the three heard (was Foxy 30N) | dropped: Tone Cut; set to default: PRES 65 |
+| Z38 CL (0x0700001B) | Match CL (0x07000015) | Developer's listening, 2026-11-27, AMP-1 bank 38: closest of the three heard (was Foxy 30N) | dropped: Tone Cut; set to default: PRES 65; tuned by ear: PRES -35, Bass +15, Middle -10, Treble -10 |
 | Knights CL (0x0700001F) | Match CL (0x07000015) | Developer's listening, 2026-11-27, AMP-1 bank 39: closest of the three heard (was Foxy 30N) | moved: Volume 1->2, Bass 2->3, Middle 3->4, Treble 4->5; set to default: PRES 65 |
-| Bad-KT CL (0x07000022) | Match CL (0x07000015) | Developer's rule, 2026-11-23: same kind: class A boutique clean | set to default: Bass 45, Middle 50, Treble 65 |
-| Solo100 CL (0x07000023) | L-Star CL (0x07000019) | Developer's listening, 2026-11-27, AMP-1 bank 42: closest of the three heard (was Dark Twin) | nothing |
-| UK 45+ (0x0700002B) | Bellman 59B (0x07000024) | Developer's listening, 2026-11-27, AMP-1 bank 43: closest of the three heard (was UK 45) | nothing |
-| UK 45JP (0x0700002C) | UK 50JP (0x0700002F) | Developer's listening, 2026-11-27, AMP-1 bank 44: closest of the three heard (was UK 45) | nothing |
-| UK 50 (0x0700002D) | UK 50JP (0x0700002F) | Marshall JMP50, jumped on both | paired: Gain = Gain 1; set to default: Gain 2 50 |
-| UK 50+ (0x0700002E) | UK 800 (0x07000035) | Developer's listening, 2026-11-27, AMP-1 bank 46: closest of the three heard (was UK 50JP) | nothing |
-| UK SLP (0x07000030) | UK 45 (0x0700002A) | Developer's listening, 2026-11-27, AMP-1 bank 47: closest of the three heard (was UK 50JP) | nothing |
-| Mess2C+ 1 (0x07000039) | Mess DualV (0x07000068) | Developer's rule, 2026-11-23: high-gain amps are much alike; same maker (Mesa/Boogie) | nothing |
-| Mess2C+ 2 (0x0700003A) | Mess DualM (0x07000069) | Developer's listening, 2026-11-28, AMP-2 bank 41: closest of the three heard (was Mess DualV) | nothing |
+| Bad-KT CL (0x07000022) | Match CL (0x07000015) | Developer's rule, 2026-11-23: same kind: class A boutique clean | set to default: Bass 45, Middle 50, Treble 65; tuned by ear: PRES +10, VOL +10, Middle +10 |
+| Solo100 CL (0x07000023) | L-Star CL (0x07000019) | Developer's listening, 2026-11-27, AMP-1 bank 42: closest of the three heard (was Dark Twin) | tuned by ear: Gain +10, PRES +10, Middle +10, Treble +10, Bass -5 |
+| UK 45+ (0x0700002B) | Bellman 59B (0x07000024) | Developer's listening, 2026-11-27, AMP-1 bank 43: closest of the three heard (was UK 45) | tuned by ear: Gain -5, Middle -10, Treble +15, PRES +10 |
+| UK 45JP (0x0700002C) | UK 50JP (0x0700002F) | Developer's listening, 2026-11-27, AMP-1 bank 44: closest of the three heard (was UK 45) | tuned by ear: Gain 1 -10, Bass -10, Treble +10 |
+| UK 50 (0x0700002D) | UK 50JP (0x0700002F) | Marshall JMP50, jumped on both | paired: Gain = Gain 1; set to default: Gain 2 50; tuned by ear: Bass +10, Treble -10 |
+| UK 50+ (0x0700002E) | UK 800 (0x07000035) | Developer's listening, 2026-11-27, AMP-1 bank 46: closest of the three heard (was UK 50JP) | tuned by ear: Gain -5, Bass +10, Middle -20, Treble -20 |
+| UK SLP (0x07000030) | UK 45 (0x0700002A) | Developer's listening, 2026-11-27, AMP-1 bank 47: closest of the three heard (was UK 50JP) | tuned by ear: VOL -5, Bass -20 |
+| Mess2C+ 1 (0x07000039) | Mess DualV (0x07000068) | Developer's rule, 2026-11-23: high-gain amps are much alike; same maker (Mesa/Boogie) | tuned by ear: VOL +10 |
+| Mess2C+ 2 (0x0700003A) | Mess DualM (0x07000069) | Developer's listening, 2026-11-28, AMP-2 bank 41: closest of the three heard (was Mess DualV) | tuned by ear: Gain -10, PRES -20, Bass +10 |
 | Mess2C+ 3 (0x0700003B) | Mess DualV (0x07000068) | Developer's rule, 2026-11-23: high-gain amps are much alike; same maker (Mesa/Boogie) | nothing |
-| BogSV OD (0x0700003D) | Bog RedV (0x0700006D) | Developer's rule, 2026-11-23: same maker: Bogner drive | nothing |
-| Juice30 OD (0x0700003E) | UK 800 (0x07000035) | Developer's listening, 2026-11-27, AMP-1 bank 50: closest of the three heard (was Juice R100) | moved: Volume 1->2, Bass 2->3, Middle 3->4, Treble 4->5; set to default: PRES 50 |
-| Flagman 1 (0x07000040) | Flagman+ (0x0700005D) | Friedman BE100: BE channel / HBE channel (more gain) | nothing |
-| Flagman 2 (0x07000041) | Flagman+ (0x0700005D) | Friedman BE100: BE channel / HBE channel (more gain) | nothing |
-| Bog BlueV (0x07000043) | Bog RedV (0x0700006D) | Developer's rule, 2026-11-23: same amp, Bogner XTC (blue / red channel, more gain) | nothing |
-| Bog BlueM (0x07000044) | Bog RedV (0x0700006D) | Developer's rule, 2026-11-23: same amp, Bogner XTC (blue / red channel, more gain) | nothing |
-| Match OD (0x07000048) | Foxy 30TB (0x07000027) | Developer's rule, 2026-11-23: same kind: class A drive (Matchless / AC30) | moved: Treble 5->4; dropped: Presence, Middle; set to default: Tone Cut 50, Char 0 |
-| L-Star OD (0x0700004A) | Solo100 OD (0x07000047) | Developer's listening, 2026-11-28, AMP-2 bank 32: closest of the three heard (was UK 800) | moved: Gain 1->0, Presence 2->1, Volume 3->2, Bass 4->3, Middle 5->4, Treble 6->5; dropped: Input |
-| UK 900 (0x0700004E) | UK 800 (0x07000035) | Marshall JCM900 / JCM800 | nothing |
-| Mess4 LD (0x07000055) | Mess DualM (0x07000069) | Developer's listening, 2026-11-28, AMP-2 bank 43: closest of the three heard (was Mess DualV) | nothing |
-| Mess4 LD 2 (0x07000056) | Mess DualM (0x07000069) | Developer's listening, 2026-11-28, AMP-2 bank 44: closest of the three heard (was Mess DualV) | nothing |
-| Mess4 LD 3 (0x07000057) | Mess DualM (0x07000069) | Developer's listening, 2026-11-28, AMP-2 bank 45: closest of the three heard (was Mess DualV) | nothing |
-| Flagman+ 2 (0x0700005E) | Flagman+ (0x0700005D) | Friedman BE100 HBE channel on both | nothing |
+| BogSV OD (0x0700003D) | Bog RedV (0x0700006D) | Developer's rule, 2026-11-23: same maker: Bogner drive | tuned by ear: Gain -15, PRES -50, VOL -10 |
+| Juice30 OD (0x0700003E) | UK 800 (0x07000035) | Developer's listening, 2026-11-27, AMP-1 bank 50: closest of the three heard (was Juice R100) | moved: Volume 1->2, Bass 2->3, Middle 3->4, Treble 4->5; set to default: PRES 50; tuned by ear: VOL -20, Treble -20 |
+| Flagman 1 (0x07000040) | Flagman+ (0x0700005D) | Friedman BE100: BE channel / HBE channel (more gain) | tuned by ear: Middle +10, Treble +10 |
+| Flagman 2 (0x07000041) | Flagman+ (0x0700005D) | Friedman BE100: BE channel / HBE channel (more gain) | tuned by ear: VOL +10, Middle +10, Treble +10 |
+| Bog BlueV (0x07000043) | Bog RedV (0x0700006D) | Developer's rule, 2026-11-23: same amp, Bogner XTC (blue / red channel, more gain) | tuned by ear: Gain -20, PRES -30, Treble -10 |
+| Bog BlueM (0x07000044) | Bog RedV (0x0700006D) | Developer's rule, 2026-11-23: same amp, Bogner XTC (blue / red channel, more gain) | tuned by ear: Gain -30, Bass +10, Treble +10 |
+| Match OD (0x07000048) | Foxy 30TB (0x07000027) | Developer's rule, 2026-11-23: same kind: class A drive (Matchless / AC30) | moved: Treble 5->4; dropped: Presence, Middle; set to default: Tone Cut 50, Char 0; tuned by ear: Gain +10, VOL +10, Treble +10 |
+| L-Star OD (0x0700004A) | Solo100 OD (0x07000047) | Developer's listening, 2026-11-28, AMP-2 bank 32: closest of the three heard (was UK 800) | moved: Gain 1->0, Presence 2->1, Volume 3->2, Bass 4->3, Middle 5->4, Treble 6->5; dropped: Input; tuned by ear: Gain +10, VOL +10, Bass +10 |
+| UK 900 (0x0700004E) | UK 800 (0x07000035) | Marshall JCM900 / JCM800 | tuned by ear: Gain -10, Middle -10, Treble -10 |
+| Mess4 LD (0x07000055) | Mess DualM (0x07000069) | Developer's listening, 2026-11-28, AMP-2 bank 43: closest of the three heard (was Mess DualV) | tuned by ear: Gain +10, PRES -30, Bass +10, Middle -20, Treble -10 |
+| Mess4 LD 2 (0x07000056) | Mess DualM (0x07000069) | Developer's listening, 2026-11-28, AMP-2 bank 44: closest of the three heard (was Mess DualV) | tuned by ear: PRES -25, VOL +10, Bass +10, Middle +10, Treble -15 |
+| Mess4 LD 3 (0x07000057) | Mess DualM (0x07000069) | Developer's listening, 2026-11-28, AMP-2 bank 45: closest of the three heard (was Mess DualV) | tuned by ear: PRES -25, VOL +10, Bass +10, Middle +10, Treble -15 |
+| Flagman+ 2 (0x0700005E) | Flagman+ (0x0700005D) | Friedman BE100 HBE channel on both | tuned by ear: VOL +10, Treble +10 |
 | Eagle 120+ (0x07000060) | Eagle 120 (0x0700005F) | ENGL Savage 120, another setting | nothing |
-| Dizz VH S (0x07000066) | Dizz VH+ (0x0700006A) | Developer's listening, 2026-11-28, AMP-2 bank 47: closest of the three heard (was Dizz VH) | nothing |
-| Dizz VH+ S (0x0700006B) | Dizz VH (0x07000065) | Developer's listening, 2026-11-28, AMP-2 bank 48: closest of the three heard (was Dizz VH+) | nothing |
+| Dizz VH S (0x07000066) | Dizz VH+ (0x0700006A) | Developer's listening, 2026-11-28, AMP-2 bank 47: closest of the three heard (was Dizz VH) | tuned by ear: VOL +10 |
+| Dizz VH+ S (0x0700006B) | Dizz VH (0x07000065) | Developer's listening, 2026-11-28, AMP-2 bank 48: closest of the three heard (was Dizz VH+) | tuned by ear: VOL +10 |
 | Bog RedM (0x0700006E) | Bog RedV (0x0700006D) | Bogner XTC red channel, modern / vintage | nothing |
 | Knights CL+ (0x0700007B) | Match CL (0x07000015) | Developer's listening, 2026-11-27, AMP-1 bank 40: closest of the three heard (was Foxy 30N) | moved: Volume 1->2, Bass 2->3, Middle 3->4, Treble 4->5; set to default: PRES 65 |
-| Knights OD (0x0700007C) | Foxy 30TB (0x07000027) | Developer's rule, 2026-11-23: same kind: British class A drive | moved: Volume 1->2, Bass 2->3; dropped: Middle; set to default: Tone Cut 50, Char 0 |
+| Knights OD (0x0700007C) | Foxy 30TB (0x07000027) | Developer's rule, 2026-11-23: same kind: British class A drive | moved: Volume 1->2, Bass 2->3; dropped: Middle; set to default: Tone Cut 50, Char 0; tuned by ear: Gain +11, Tone Cut +20, VOL +10, Bass +10 |
 | Mini Bass (0x08000075) | Classic Bass (0x07000073) | Developer's rule, 2026-11-23: same maker: Ampeg bass amp (B-15 / SVT) | moved: Volume 0->5, Treble 2->4; set to default: Gain 50, Middle 50, MidFreq 1 |
 | Bass Pre (0x08000076) | Classic Bass (0x07000073) | Developer's rule, 2026-11-23: same kind: bass amp | moved: Volume 0->5, Bass 2->1, Middle 3->2; dropped: Bright; set to default: Gain 50, MidFreq 1 |
 | SUP ZEP (0x0A000000) | TWD CP 1x8 (0x0A000001) | Developer's rule, 2026-11-23: cab by size: one small speaker | moved: Volume 1->0; dropped: Low Cut, High Cut |
@@ -135,30 +135,30 @@ None.
 | TWD PRC (0x0A000002) | L-Star 1x12 (0x0A000009) | Developer's listening, 2026-11-28, CAB-1 bank 33: closest of the three heard (was Dark VIT 1x12) | moved: Volume 1->0; dropped: Low Cut, High Cut |
 | DARK LUX (0x0A000003) | Dark VIT 1x12 (0x0A000004) | Developer's rule, 2026-11-23: cab by maker and layout: Fender 1x12 | moved: Volume 1->0; dropped: Low Cut, High Cut |
 | ROUT (0x0A000005) | Dark VIT 1x12 (0x0A000004) | Developer's rule, 2026-11-23: cab by layout: American-style 1x12 | moved: Volume 1->0; dropped: Low Cut, High Cut |
-| BogSV (0x0A000006) | L-Star 1x12 (0x0A000009) | Developer's rule, 2026-11-23: cab by layout: boutique 1x12 | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| BogSV (0x0A000006) | L-Star 1x12 (0x0A000009) | Developer's rule, 2026-11-23: cab by layout: boutique 1x12 | moved: Volume 1->0; dropped: Low Cut, High Cut; tuned by ear: VOL +10 |
 | Bad-KT (0x0A000007) | L-Star 1x12 (0x0A000009) | Developer's listening, 2026-11-28, CAB-1 bank 41: closest of the three heard (was Foxy 1x12) | moved: Volume 1->0; dropped: Low Cut, High Cut |
 | TOM OPEN (0x0A00000A) | L-Star 1x12 (0x0A000009) | Developer's listening, 2026-11-28, CAB-1 bank 37: closest of the three heard (was Dark VIT 1x12) | moved: Volume 1->0; dropped: Low Cut, High Cut |
 | TWD LUX (0x0A00000B) | Dark VIT 1x12 (0x0A000004) | Developer's rule, 2026-11-23: cab by maker and layout: Fender 1x12 | moved: Volume 1->0; dropped: Low Cut, High Cut |
 | US STO (0x0A00000C) | L-Star 1x12 (0x0A000009) | Mesa/Boogie 1x12 | moved: Volume 1->0; dropped: Low Cut, High Cut |
 | ACE (0x0A00000D) | L-Star 1x12 (0x0A000009) | Developer's listening, 2026-11-28, CAB-1 bank 39: closest of the three heard (was Foxy 1x12) | moved: Volume 1->0; dropped: Low Cut, High Cut |
 | UK G12 (0x0A00000E) | UK GRN 2x12 (0x0A000013) | Marshall, 1x12 / 2x12 | moved: Volume 1->0; dropped: Low Cut, High Cut |
-| Match (0x0A000010) | Foxy 2x12 (0x0A00000F) | Developer's rule, 2026-11-23: cab by layout: class A 2x12 | moved: Volume 1->0; dropped: Low Cut, High Cut |
-| TWD SUP (0x0A000014) | Dark Twin 2x12 (0x0A000012) | Developer's listening, 2026-11-28, CAB-1 bank 45: closest of the three heard (was Dark CS 2x12) | moved: Volume 1->0; dropped: Low Cut, High Cut |
-| BOUTI (0x0A000015) | Dark CS 2x12 (0x0A00001B) | Developer's rule, 2026-11-23: cab by layout: custom 2x12 | moved: Volume 1->0; dropped: Low Cut, High Cut |
-| SUP (0x0A000017) | Dark Twin 2x12 (0x0A000012) | Developer's listening, 2026-11-28, CAB-1 bank 46: closest of the three heard (was Dark CS 2x12) | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| Match (0x0A000010) | Foxy 2x12 (0x0A00000F) | Developer's rule, 2026-11-23: cab by layout: class A 2x12 | moved: Volume 1->0; dropped: Low Cut, High Cut; tuned by ear: VOL +20 |
+| TWD SUP (0x0A000014) | Dark Twin 2x12 (0x0A000012) | Developer's listening, 2026-11-28, CAB-1 bank 45: closest of the three heard (was Dark CS 2x12) | moved: Volume 1->0; dropped: Low Cut, High Cut; tuned by ear: VOL +15 |
+| BOUTI (0x0A000015) | Dark CS 2x12 (0x0A00001B) | Developer's rule, 2026-11-23: cab by layout: custom 2x12 | moved: Volume 1->0; dropped: Low Cut, High Cut; tuned by ear: VOL +5 |
+| SUP (0x0A000017) | Dark Twin 2x12 (0x0A000012) | Developer's listening, 2026-11-28, CAB-1 bank 46: closest of the three heard (was Dark CS 2x12) | moved: Volume 1->0; dropped: Low Cut, High Cut; tuned by ear: VOL +20 |
 | MATT TWD (0x0A000018) | SUP Star 2x12 (0x0A000019) | Developer's listening, 2026-11-28, CAB-1 bank 44: closest of the three heard (was Foxy 2x12) | moved: Volume 1->0; dropped: Low Cut, High Cut |
-| Freed (0x0A00001A) | TWD CP 1x8 (0x0A000001) | Developer's listening, 2026-11-28, CAB-1 bank 51: none of the 2x12s heard was close (Freed is quiet and small-sounding); TWD CP 1x8, tried by the developer, is closer | moved: Volume 1->0; dropped: Low Cut, High Cut |
-| DB Rock (0x0A00001C) | SUP Star 2x12 (0x0A000019) | Developer's listening, 2026-11-28, CAB-1 bank 52: closest of the three heard (was Dark CS 2x12) | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| Freed (0x0A00001A) | TWD CP 1x8 (0x0A000001) | Developer's listening, 2026-11-28, CAB-1 bank 51: none of the 2x12s heard was close (Freed is quiet and small-sounding); TWD CP 1x8, tried by the developer, is closer | moved: Volume 1->0; dropped: Low Cut, High Cut; tuned by ear: VOL -10 |
+| DB Rock (0x0A00001C) | SUP Star 2x12 (0x0A000019) | Developer's listening, 2026-11-28, CAB-1 bank 52: closest of the three heard (was Dark CS 2x12) | moved: Volume 1->0; dropped: Low Cut, High Cut; tuned by ear: VOL +10 |
 | Blue SK (0x0A00001D) | Dark CS 2x12 (0x0A00001B) | Developer's listening, 2026-11-28, CAB-1 bank 50: closest of the three heard (was Foxy 2x12) | moved: Volume 1->0; dropped: Low Cut, High Cut |
 | Bellman 2 (0x0A00001E) | Bellman 2x12 (0x0A000016) | Fender Bassman, 4x10 / 2x12 | moved: Volume 1->0; dropped: Low Cut, High Cut |
 | UK LD (0x0A00001F) | UK GRN 4x12 (0x0A000022) | Marshall 4x12 | moved: Volume 1->0; dropped: Low Cut, High Cut |
 | UK MD (0x0A000021) | UK GRN 4x12 (0x0A000022) | Marshall 4x12 | moved: Volume 1->0; dropped: Low Cut, High Cut |
-| EV (0x0A000023) | EV 4x12 (0x0A000020) | Peavey 6505 4x12 on both (the GP-50 manual's EV 4x12) | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| EV (0x0A000023) | EV 4x12 (0x0A000020) | Peavey 6505 4x12 on both (the GP-50 manual's EV 4x12) | moved: Volume 1->0; dropped: Low Cut, High Cut; tuned by ear: VOL -5 |
 | Uban (0x0A000027) | Bog 4x12 (0x0A000025) | Bogner 4x12 | moved: Volume 1->0; dropped: Low Cut, High Cut |
 | H-WAY (0x0A00002A) | UK GRN 4x12 (0x0A000022) | Developer's rule, 2026-11-23: cab by layout: British 4x12 | moved: Volume 1->0; dropped: Low Cut, High Cut |
-| UK Dark (0x0A00002B) | UK GRN 4x12 (0x0A000022) | Marshall 4x12 (1968) | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| UK Dark (0x0A00002B) | UK GRN 4x12 (0x0A000022) | Marshall 4x12 (1968) | moved: Volume 1->0; dropped: Low Cut, High Cut; tuned by ear: VOL +5 |
 | Way (0x0A00002C) | UK GRN 4x12 (0x0A000022) | Developer's rule, 2026-11-23: cab by layout: British 4x12 | moved: Volume 1->0; dropped: Low Cut, High Cut |
-| Dumb (0x0A00002D) | UK GRN 4x12 (0x0A000022) | Developer's rule, 2026-11-23: cab by layout: 4x12 | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| Dumb (0x0A00002D) | UK GRN 4x12 (0x0A000022) | Developer's rule, 2026-11-23: cab by layout: 4x12 | moved: Volume 1->0; dropped: Low Cut, High Cut; tuned by ear: VOL +20 |
 | TRP (0x0A00002F) | Eagle 4x12 (0x0A000026) | Developer's rule, 2026-11-23: cab by layout: German high-gain 4x12 (H&K / ENGL) | moved: Volume 1->0; dropped: Low Cut, High Cut |
 | UK 75 (0x0A000030) | UK GRN 4x12 (0x0A000022) | Marshall 4x12 (G12T-75 / Greenback speakers) | moved: Volume 1->0; dropped: Low Cut, High Cut |
 | King (0x0A000031) | Mess 4x12 (0x0A000024) | Mesa/Boogie 4x12 (Road King / Rectifier) | moved: Volume 1->0; dropped: Low Cut, High Cut |
@@ -187,7 +187,7 @@ None.
 | Slapback | Slapback | same code | dropped: Sync |
 | Sweep Echo | Sweep Echo | same code | moved: Time 2->1, Feedback 1->2; paired: Sweep Depth = S-Depth (by position), Sweep Rate = S-Rate (by position), Sweep Sync = S-Sync (by position), Time Sync = D-Sync (by position); limited: Time to 20-1000 |
 | Ring Echo | Ring Echo | same code | moved: Time 2->1, Feedback 1->2; paired: Dly Mix = Mix (by position), Ring Mix = R-Mix (by position); limited: Time to 20-1000 |
-| M-Echo (0x0B00000C) | Tape (0x0B000002) | Developer's rule, 2026-11-23: same kind: tape echo | moved: Sync 5->3, Trail 6->4; limited: Time to 20-1000; dropped: Tone, Mode |
+| M-Echo (0x0B00000C) | Tape (0x0B000002) | Developer's rule, 2026-11-23: same kind: tape echo | moved: Sync 5->3, Trail 6->4; limited: Time to 20-1000; dropped: Tone, Mode; tuned by ear: Mix -10, F.Back -20 |
 | 999 Echo (0x0B000012) | Analog (0x0B000001) | Analog delay (Maxon AD900) | nothing |
 | Vintage Rack (0x0B000014) | Pure (0x0B000000) | Developer's rule, 2026-11-23: same kind: digital delay | moved: Time 2->1, Feedback 1->2, Sync 5->3, Trail 6->4; limited: Time to 20-1000; dropped: Mod, Tone |
 | BBD Delay S (0x0B00001D) | Analog (0x0B000001) | Analog (BBD) delay; stereo on the GP-200 | moved: Sync 6->3, Trail 7->4; limited: Feedback to 0-100; dropped: Time R%, Spread, Level |
@@ -206,10 +206,10 @@ None.
 | Shimmer (0x0C000009) | N-Star (0x0C000006) | Developer's rule, 2026-11-23: same kind: bright, lush reverb (no octave) | moved: Decay 2->1, Trail 5->2; dropped: Pre Delay, Lo End, Hi End |
 | Studio | Air | same code | paired: Hi Damp = Damp (by position); dropped: Pre Delay, Low Damp, Mod |
 | Club (0x0C00000C) | Air (0x0C00000B) | Developer's listening, 2026-12-06, RVB bank 35: closest of the three heard (was Room) | dropped: Pre Delay, Low Damp, Hi Damp, Mod; set to default: Damp 0 |
-| Concert (0x0C00000D) | Room (0x0C000000) | Developer's listening, 2026-12-06, RVB bank 36: closest of the three heard (was Hall) | moved: Trail 6->3; dropped: Pre Delay, Low Damp, Hi Damp, Mod |
-| Arena (0x0C00000E) | Hall (0x0C000001) | The GP-50's biggest room reverb | moved: Trail 6->3; dropped: Pre Delay, Low Damp, Hi Damp, Mod |
-| Amp Spring (0x0C000011) | Spring (0x0C000004) | Spring reverb | moved: Decay 2->1, Trail 6->3; dropped: Pre Delay, Low Damp, Hi Damp, Mod |
-| Tube Spring (0x0C000012) | Spring (0x0C000004) | Spring reverb | moved: Decay 2->1, Trail 6->3; dropped: Pre Delay, Low Damp, Hi Damp, Mod |
+| Concert (0x0C00000D) | Room (0x0C000000) | Developer's listening, 2026-12-06, RVB bank 36: closest of the three heard (was Hall) | moved: Trail 6->3; dropped: Pre Delay, Low Damp, Hi Damp, Mod; tuned by ear: Mix +25, Decay +15 |
+| Arena (0x0C00000E) | Hall (0x0C000001) | The GP-50's biggest room reverb | moved: Trail 6->3; dropped: Pre Delay, Low Damp, Hi Damp, Mod; tuned by ear: Mix +40 |
+| Amp Spring (0x0C000011) | Spring (0x0C000004) | Spring reverb | moved: Decay 2->1, Trail 6->3; dropped: Pre Delay, Low Damp, Hi Damp, Mod; tuned by ear: Mix +25, Decay +25 |
+| Tube Spring (0x0C000012) | Spring (0x0C000004) | Spring reverb | moved: Decay 2->1, Trail 6->3; dropped: Pre Delay, Low Damp, Hi Damp, Mod; tuned by ear: Mix +25, Decay +20 |
 
 ## 5. GP-200 to GP-50: no match
 

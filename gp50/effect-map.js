@@ -162,6 +162,9 @@ function entry(from, to, choice, dst) {
   e.moves = moves;
   if (dropped.length) e.dropped = dropped;
   if (filled.length) e.filled = filled;
+  // Tweaks heard in the sound tests, as offsets (developer, 2026-11-27): added
+  // to whatever value the conversion gives that control, by gp50/convert.js.
+  if (choice?.offsets) e.offsets = Object.entries(choice.offsets).map(([name, by]) => ({ pos: to.controls.find((c) => c.name === name).pos, name, by }));
   return e;
 }
 
@@ -184,6 +187,13 @@ export function buildMap({ gp200, gp50, descriptions = new Map(), choices = {} }
         if (!pick.standIn) throw new Error(`Choice for ${k} gives a stand-in for ${m} but isn't a stand-in`);
         if (!t || t.name !== c.toName || t.module !== m) throw new Error(`Choice for ${k} gives ${c.toName} (${c.to}) for ${m}, but Valeton's files say ${t ? `${t.name} in ${t.module}` : "no such effect"}`);
         if (!e.modules?.includes(m)) throw new Error(`Choice for ${k} gives a stand-in for ${m}, where ${e.name} can't sit`);
+      }
+      if (pick?.offsets && pick.standIn) throw new Error(`Choice for ${k} is a stand-in, which carries no settings, but has offsets`);
+      for (const [name, by] of Object.entries(pick?.offsets ?? {})) {
+        const c = target.controls.find((x) => x.name === name);
+        if (!c) throw new Error(`Choice for ${k} has an offset for ${name}, which ${target.name} doesn't have`);
+        if (c.min !== 0 || c.max !== 100) throw new Error(`Choice for ${k} has an offset for ${name}, which isn't a 0-100 knob (${c.min}-${c.max}); offsets are for those only`);
+        if (typeof by !== "number" || !by || Math.abs(by) >= 100) throw new Error(`Choice for ${k} has offset ${JSON.stringify(by)} for ${name}; it must be a number, not 0, within ±99`);
       }
       for (const [f, t] of Object.entries(pick?.controls ?? {})) {
         if (!e.controls.some((c) => c.name === f) || (t !== null && !target.controls.some((c) => c.name === t))) throw new Error(`Choice for ${k} pairs controls ${f} -> ${t}, not both there`);
@@ -288,6 +298,7 @@ export function renderReview(map) {
     if (clamped.length) out.push("limited: " + clamped.map((m) => `${m.name} to ${m.clamp[0]}-${m.clamp[1]}`).join(", "));
     if (en.dropped?.length) out.push("dropped: " + en.dropped.map((c) => ctl(c) + (c.byChoice ? " (not the same setting)" : "")).join(", "));
     if (en.filled?.length) out.push("set to default: " + en.filled.map((c) => `${c.name} ${c.def}`).join(", "));
+    if (en.offsets?.length) out.push("tuned by ear: " + en.offsets.map((o) => `${o.name} ${o.by > 0 ? "+" : ""}${o.by}`).join(", "));
     return out.join("; ") || "nothing";
   };
   const dirs = [["toGp200", "gp50", "gp200", "GP-50 to GP-200"], ["toGp50", "gp200", "gp50", "GP-200 to GP-50"]];
