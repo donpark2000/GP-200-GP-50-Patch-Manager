@@ -6762,3 +6762,56 @@ pedal writes by Claude.
 Don't purge `GP-200-testing\2026-11-26_module-tests`,
 `GP-200-testing\2026-11-25_round-trip` or the folders listed in the
 2026-11-24 status entry.
+
+## 2026-12-06: Status (start here next session)
+
+Supersedes the status entries above. Topic: **listening done; DLY, RVB
+heard, WAH/NR/same-name settled without listening, SPECIAL skipped**.
+
+**Why this work:** copies between the pedals came out wrong by ear in
+places. The module sound tests (all done now) say which GP-50 effect is
+closest to each GP-200 one and how its settings should be nudged. Those
+results go into the effect map so every conversion, for any patch, gets
+them (developer's "general, good enough" rule, 2026-11-26). Then the web
+app gets GP-50 support and copying (DESIGN.md stage 4, "One app").
+
+**Rules changed this session (developer, 2026-12-06):** every patch gets
+a copy (nothing close -> closest effect, reported; "for now"); in the
+sound tests, a same-name match is settled by its name unless Valeton's
+files disagree, and a module where the GP-50 has one choice is settled
+without listening. Q24 closed (review firmware updates; for others, an
+unknown effect -> best guess, switched off, reported; not yet built).
+DESIGN.md: audit on connect and the unknown-effect report, for stage 4.
+All in RULES.md section 2.
+
+**Known:** results in `GP-200-testing\2026-11-26_module-tests\01-11_*.csv`
+and the listening entries above (AMP 2026-11-27/28 ... RVB 2026-12-06).
+159 banks; the pick won 98, lost 61. Nothing in the map or converter is
+changed yet. Suite 295 pass; branch `gp50-experiments`, pushed, not
+merged; no pedal writes by Claude.
+
+**Next (developer agreed the order, 2026-12-06):**
+1. Apply the listening to the map (`gp50/effect-map-choices.json`, then
+   `tools/make-effect-map.js`): the 61 lost picks -> the winners. No
+   decisions needed; list what changed.
+2. Every tweak -> an offset by the 2026-11-27 rule (added to the patch's
+   value, per pair of effects and setting, kept within 5-95; a setting
+   the GP-200 effect lacks gets the tested value). Mechanical. Bring the
+   developer only the cases the rule doesn't fit: DST banks 50/53 ("off
+   the map": Claude proposed "closest, near the top"), the Hammy and
+   Harmonizer rules (PRE entry), G-Phase off (MOD), the bass-cab
+   question (CAB). The RVB Mix candidate and DLY 34/44 (winners at their
+   own defaults) are noted in their entries. Tests for the offsets.
+3. Then: the web app design for the GP-50 and copying (stage 4), with
+   the DESIGN.md notes (user-customizable rules, audit on connect,
+   unknown-effect report). Also open: the 34 effects that keep the
+   effect and lose a setting; Q23; the four held A/B pairs, rebuilt, as
+   the end check.
+
+The developer asked whether a mapping is "a scaling thing": the map moves,
+pairs, limits and defaults each setting, and tweaks become offsets (not
+ratios), as agreed 2026-11-27.
+
+Don't purge `GP-200-testing\2026-11-26_module-tests`,
+`GP-200-testing\2026-11-25_round-trip` or the folders listed in the
+2026-11-24 status entry.
