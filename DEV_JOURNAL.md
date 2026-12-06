@@ -6707,6 +6707,23 @@ A Mix offset for reverbs may be general; DLY bank 38 went the other way
 **Sound tests so far: 153 banks (AMP, CAB, MOD, PRE, DST, DLY, RVB), the
 pick won 92 and lost 61.** Left: WAH 4, NR 2, SPECIAL 3 optional.
 
+## 2026-12-06: WAH and NR settled without listening (developer)
+
+WAH (V-Wah, S-Wah, B-Wah, P-Wah -> C-Wah) and NR (Gate 2, Gate 3 ->
+Gate): the GP-50 has one effect in each, so every bank was A against B
+alone. **Rule (developer, 2026-12-06):** "If GP-50 only has one choice,
+the choice seems clear without testing." The developer said it of WAH;
+Claude applied it to NR, the same case. All six banks: the map's pick,
+not heard (`10_WAH.csv`, `11_NR.csv`). What isn't measured: any offset a
+single-choice copy might want (e.g. P-Wah's lost EQ); none is planned.
+RULES.md section 2.
+
+**Sound tests: all listening modules done. 159 banks; the pick won 98
+and lost 61.** Ten of the 98 were settled without listening: Rev Echo,
+Plate and Sweet Space (by name), WAH 4 and NR 2 (one choice), PRE's
+Harmonizer 2 (by rule). SPECIAL (3 banks, stand-ins for effects the GP-50 has
+nothing like) stays optional.
+
 ## 2026-12-05: Status (start here next session)
 
 Supersedes the status entries above. Topic: **module sound tests: AMP,
@@ -6733,7 +6750,7 @@ pedal writes by Claude.
    2026-12-05:** `08_DLY` is loaded on the GP-50 (developer); listening
    starts next session, at bank 32. Bank 40's map pick (the GP-50's Rev
    Echo) isn't in the zip: select it by hand to compare. **Update,
-   2026-12-06:** DLY and RVB done (entries above); next is `10_WAH`. To build when the converter
+   2026-12-06:** DLY and RVB done; WAH and NR settled without listening (entries above). SPECIAL optional; next is step 2. To build when the converter
    is next changed: Q24's decision (unknown effect code -> best guess,
    switched off, reported).
 2. When all are in, Claude proposes the map changes module by module, for
