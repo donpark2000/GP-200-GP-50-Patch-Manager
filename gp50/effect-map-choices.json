@@ -875,13 +875,13 @@
       "name": "ADM 1",
       "to": "0x0A000038",
       "toName": "AMPG 4x10",
-      "why": "Developer's rule, 2026-11-23: bass cab"
+      "why": "Developer's rule, 2026-11-23: bass cab; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab"
     },
     "0x0A000033": {
       "name": "Workman 1",
       "to": "0x0A000038",
       "toName": "AMPG 4x10",
-      "why": "Developer's rule, 2026-11-23: bass cab"
+      "why": "Developer's rule, 2026-11-23: bass cab; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab"
     },
     "0x0A000034": {
       "name": "F-TOP",
@@ -893,37 +893,37 @@
       "name": "US BASS",
       "to": "0x0A000038",
       "toName": "AMPG 4x10",
-      "why": "Developer's rule, 2026-11-23: bass cab"
+      "why": "Developer's rule, 2026-11-23: bass cab; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab"
     },
     "0x0A000036": {
       "name": "MATT",
       "to": "0x0A000038",
       "toName": "AMPG 4x10",
-      "why": "Developer's rule, 2026-11-23: bass cab"
+      "why": "Developer's rule, 2026-11-23: bass cab; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab"
     },
     "0x0A000037": {
       "name": "ADM 2",
       "to": "0x0A000038",
       "toName": "AMPG 4x10",
-      "why": "Bass 4x10"
+      "why": "Bass 4x10; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab"
     },
     "0x0A000039": {
       "name": "Workman 2",
       "to": "0x0A000038",
       "toName": "AMPG 4x10",
-      "why": "Bass 4x10"
+      "why": "Bass 4x10; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab"
     },
     "0x0A00003A": {
       "name": "HACK",
       "to": "0x0A000038",
       "toName": "AMPG 4x10",
-      "why": "Developer's rule, 2026-11-23: bass cab"
+      "why": "Developer's rule, 2026-11-23: bass cab; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab"
     },
     "0x0A00003B": {
       "name": "AMPG 2",
       "to": "0x0A000038",
       "toName": "AMPG 4x10",
-      "why": "Ampeg bass cab, 8x10 / 4x10"
+      "why": "Ampeg bass cab, 8x10 / 4x10; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab"
     },
     "0x0A00003D": {
       "name": "AC Dream",

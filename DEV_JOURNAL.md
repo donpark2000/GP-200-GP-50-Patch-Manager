@@ -6795,7 +6795,7 @@ merged; no pedal writes by Claude.
    `tools/make-effect-map.js`): the 61 lost picks -> the winners. No
    decisions needed; list what changed. **Done 2026-12-06** (entry
    "Listening applied to the map"): 53 applied; the 8 bass cabs held for
-   the bass-cab question.
+   the bass-cab question, then kept on AMPG 4x10 (developer, same day).
 2. Every tweak -> an offset by the 2026-11-27 rule (added to the patch's
    value, per pair of effects and setting, kept within 5-95; a setting
    the GP-200 effect lacks gets the tested value). Mechanical. Bring the
@@ -6864,3 +6864,14 @@ of those two banks. The generator itself isn't changed. Suite: 295 pass.
 
 `gp50/CONVERSION_RULES.md` 2.1a added: picks heard by ear win over the
 kind rules of 2.1, with examples, and the bass cabs held.
+
+## 2026-12-06: Bass cabs stay on AMPG 4x10 (developer)
+
+The bass-cab question (2026-11-28, CAB-2), asked after step 1: copy the
+GP-200's bass cabs as the guitar cab heard closer (Mess 4x12 or Bellman
+2x12, heard with a guitar), or keep AMPG 4x10? **Developer: "Keep AMPG
+4x10."** The 8 held entries are unchanged in the map; their reasons in
+`gp50/effect-map-choices.json` now say so, and `gp50/CONVERSION_RULES.md`
+2.1a names it as the exception to "heard picks win". Map regenerated
+(only the reasons changed); suite 295 pass. Step 2's list loses the
+bass-cab question.

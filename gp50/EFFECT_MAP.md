@@ -162,15 +162,15 @@ None.
 | TRP (0x0A00002F) | Eagle 4x12 (0x0A000026) | Developer's rule, 2026-11-23: cab by layout: German high-gain 4x12 (H&K / ENGL) | moved: Volume 1->0; dropped: Low Cut, High Cut |
 | UK 75 (0x0A000030) | UK GRN 4x12 (0x0A000022) | Marshall 4x12 (G12T-75 / Greenback speakers) | moved: Volume 1->0; dropped: Low Cut, High Cut |
 | King (0x0A000031) | Mess 4x12 (0x0A000024) | Mesa/Boogie 4x12 (Road King / Rectifier) | moved: Volume 1->0; dropped: Low Cut, High Cut |
-| ADM 1 (0x0A000032) | AMPG 4x10 (0x0A000038) | Developer's rule, 2026-11-23: bass cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
-| Workman 1 (0x0A000033) | AMPG 4x10 (0x0A000038) | Developer's rule, 2026-11-23: bass cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| ADM 1 (0x0A000032) | AMPG 4x10 (0x0A000038) | Developer's rule, 2026-11-23: bass cab; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| Workman 1 (0x0A000033) | AMPG 4x10 (0x0A000038) | Developer's rule, 2026-11-23: bass cab; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
 | F-TOP (0x0A000034) | AMPG 4x10 (0x0A000038) | Developer's rule, 2026-11-23: bass cab, same maker (Ampeg) | moved: Volume 1->0; dropped: Low Cut, High Cut |
-| US BASS (0x0A000035) | AMPG 4x10 (0x0A000038) | Developer's rule, 2026-11-23: bass cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
-| MATT (0x0A000036) | AMPG 4x10 (0x0A000038) | Developer's rule, 2026-11-23: bass cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
-| ADM 2 (0x0A000037) | AMPG 4x10 (0x0A000038) | Bass 4x10 | moved: Volume 1->0; dropped: Low Cut, High Cut |
-| Workman 2 (0x0A000039) | AMPG 4x10 (0x0A000038) | Bass 4x10 | moved: Volume 1->0; dropped: Low Cut, High Cut |
-| HACK (0x0A00003A) | AMPG 4x10 (0x0A000038) | Developer's rule, 2026-11-23: bass cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
-| AMPG 2 (0x0A00003B) | AMPG 4x10 (0x0A000038) | Ampeg bass cab, 8x10 / 4x10 | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| US BASS (0x0A000035) | AMPG 4x10 (0x0A000038) | Developer's rule, 2026-11-23: bass cab; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| MATT (0x0A000036) | AMPG 4x10 (0x0A000038) | Developer's rule, 2026-11-23: bass cab; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| ADM 2 (0x0A000037) | AMPG 4x10 (0x0A000038) | Bass 4x10; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| Workman 2 (0x0A000039) | AMPG 4x10 (0x0A000038) | Bass 4x10; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| HACK (0x0A00003A) | AMPG 4x10 (0x0A000038) | Developer's rule, 2026-11-23: bass cab; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| AMPG 2 (0x0A00003B) | AMPG 4x10 (0x0A000038) | Ampeg bass cab, 8x10 / 4x10; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
 | AC | AC | same code | dropped: Low Cut, High Cut |
 | AC Dream (0x0A00003D) | AC (0x0A00003C) | Acoustic guitar body (dreadnought 2 / 1) | dropped: Low Cut, High Cut |
 | OM (0x0A00003E) | AC (0x0A00003C) | Acoustic guitar body (the GP-50 has one, a dreadnought) | dropped: Low Cut, High Cut |

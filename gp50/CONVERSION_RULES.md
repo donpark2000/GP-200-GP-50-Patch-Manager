@@ -80,8 +80,9 @@ closer than the pick above, the heard one is the pick: 53 GP-200 effects
 `effect-map-choices.json` with its bank. So the kinds above are where a pick
 started, not always where it ended: e.g. Klon-style Precise OD went to Super
 OD, Timmy OD to B-Boost (a GP-50 PRE effect, so it goes to PRE), C- and
-M-Chorus to B-Chorus, Dual Echo to Pure (its A side). Not yet applied: the
-bass cabs (a guitar cab was closer for 8 of 9, heard with a guitar; open).
+M-Chorus to B-Chorus, Dual Echo to Pure (its A side). **Exception: bass
+cabs stay on AMPG 4x10** (developer, 2026-12-06), though a guitar cab sounded
+closer for 8 of 9 when heard with a guitar.
 
 **2.2 Same name, another code** (4 GP-50 effects: Rev Echo, Plate, Plate L,
 Sweet Space). Mapped to the GP-200's effect of the same name.
