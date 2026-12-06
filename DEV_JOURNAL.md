@@ -7165,9 +7165,8 @@ changed). Branch `gp50-experiments`, pushed, not merged; no pedal writes.
    only if the developer wants them.
 
 Don't purge `GP-200-testing\2026-11-26_module-tests`,
-`GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`,
-`GP-200-testing\2026-12-06_pitch-rules` or the folders listed in the
-2026-11-24 status entry.
+`GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`
+or the folders listed in the 2026-11-24 status entry.
 
 ## 2026-12-06: Copies switched off by a rule: treated like stand-ins (agreed)
 
@@ -7177,3 +7176,7 @@ module, and a CTRL that switched it isn't carried) put to the developer:
 "Keep copies switched off by a rule treated like stand-ins?" Developer:
 "Yes, keep it". Recorded in `CONVERSION_RULES.md` 3.9 and `RULES.md`
 section 2; the status entry above updated. No code change.
+
+**Purged** (developer's OK, 2026-12-06): `GP-200-testing\2026-12-06_pitch-rules`
+sent to the Recycle Bin. It held only the round-trip report (md, csv, log),
+whose results are in the entries above; `tools/round-trip.js` remakes it.
