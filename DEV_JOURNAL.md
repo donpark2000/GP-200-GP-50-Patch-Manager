@@ -6986,3 +6986,64 @@ VOL +10, Tone -20 (68 effects with offsets now). Test: Master Dist Gain
 PASSED, 0 unexplained (the two effects in 2 report lines).
 
 Left: 3 (MOD Rate), 4 (P-Bend), 5 (G-Phase off, Harmonizer, Hammy).
+
+## 2026-12-06: MOD Rate: no rule (carried as it is)
+
+Case 3 of the list. Claude checked: Rate is 0.1-10 Hz, default 0.5, on
+both pedals for all four (Vibrato T -> Vibrato, B-Jet and Trem Jet's Flg
+Rate -> Jet, S-Phase -> Jet), and the map carries it in Hz unchanged. So
+a copy keeps the patch's own rate. Asked whether A had been at the same
+faster rate when the developer raised B's. **Developer: not sure; Rate
+strongly changes how deep the effect sounds, so the change was "more of
+me trying to get a similar 'feel' for the amount of audible effect"** at
+the slow test default, not a difference between the pedals. So no Rate
+offset or rule; nothing changed in the code. (Triangle Trem's Depth -10,
+a 0-100 knob, stays as an offset.) The developer's earlier suggestion
+(test modulation at 30% of the Rate range) matters only if MOD is ever
+tested again.
+
+Left: 4 (P-Bend Hi Pitch tied to Range), 5 (G-Phase off, Harmonizer 1/2,
+Hammy).
+
+## 2026-12-06: Status (start here next session)
+
+Supersedes the status entries above. Topic: **listening applied to the
+map; offsets built**.
+
+**Why this work:** the module sound tests said which GP-50 effect is
+closest to each GP-200 one and how to nudge its settings. Putting that in
+the map and converter makes every copy, of any patch, sound closer
+(developer's "general, good enough" rule, 2026-11-26). Then the web app
+gets GP-50 support and copying (DESIGN.md stage 4).
+
+**Rules changed this session (developer, 2026-12-06):** bass cabs stay
+on AMPG 4x10 (a guitar cab sounded closer with a guitar); a switch or
+menu the GP-200 effect lacks takes the setting chosen by ear
+(`CONVERSION_RULES.md` 3.8); DST Master Dist and Flagman Dist keep their
+offsets; MOD Rate gets no rule. Offsets are built as agreed 2026-11-27
+(3.7), with Claude's reading of the 5-95 limit: an offset never moves a
+value the other way (a patch's own 0 stays 0).
+
+**Known:** 53 picks changed to the ones heard (entry "Listening applied
+to the map"); 68 effects with offsets, 3 with chosen switches/menus
+(entries "Offsets" and after). Suite 299 pass; round trip on the full
+backup PASSED, 0 unexplained (session folder
+`GP-200-testing\2026-12-06_offsets`). Branch `gp50-experiments`, pushed,
+not merged; no pedal writes.
+
+**Next:**
+1. The rest of the list, each needing code and the developer's view:
+   P-Bend -> Pitch Hi Pitch 7 at Range 50 (PRE entry: Range scales the
+   pitch; an offset tied to Range); G-Phase -> O-Phase always off
+   (developer's rule, MOD entry); Harmonizer 1/2 -> Pitch (developer's
+   rule, PRE entry); Hammy -> Pitch (candidate, PRE entry).
+2. Then the stage 4 design (web app: GP-50 and copying), with the
+   DESIGN.md notes (user-customizable rules, audit on connect,
+   unknown-effect report, Q24). Also open: the 34 effects that keep the
+   effect and lose a setting; Q23; the four held A/B pairs, rebuilt, as
+   the end check; possible simplifications (a cab-wide Volume offset, an
+   RVB Mix offset) only if the developer wants them.
+
+Don't purge `GP-200-testing\2026-11-26_module-tests`,
+`GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`
+or the folders listed in the 2026-11-24 status entry.
