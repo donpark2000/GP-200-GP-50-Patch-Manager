@@ -6967,3 +6967,22 @@ Match OD 1).
 
 Left from the list: 1 (DST 50/53 off the map), 3 (MOD Rate), 4 (P-Bend),
 5 (G-Phase off, Harmonizer, Hammy).
+
+## 2026-12-06: DST 50 and 53: offsets kept (developer)
+
+Case 1 of the list. Claude had proposed (2026-12-05) treating Master
+Dist -> Darktale and Flagman Dist -> La Charger as "closest, near the
+top" rather than +40 offsets; on a second look it suggested plain
+offsets, since the 5-95 stop already gives "near the top". Developer:
+inclined to keep the offsets, aware linear scaling pushes some values to
+the end, because without them a patch with a much lower setting would be
+far off. Claude agreed, correcting one point: no value goes past its
+range; the cost is that settings above 55 all land at 95 (Gain 10 -> 50,
+50 -> 90, 70 -> 95). **Developer: "Yes, add them."**
+
+Added: Master Dist Gain +40, VOL +10, Filter -30; Flagman Dist Gain +40,
+VOL +10, Tone -20 (68 effects with offsets now). Test: Master Dist Gain
+10/50/70 -> 50/90/95. Suite 299 pass; round trip on the full backup
+PASSED, 0 unexplained (the two effects in 2 report lines).
+
+Left: 3 (MOD Rate), 4 (P-Bend), 5 (G-Phase off, Harmonizer, Hammy).

@@ -320,7 +320,13 @@
       "name": "Master Dist",
       "to": "0x0300002B",
       "toName": "Darktale",
-      "why": "Developer's listening, 2026-12-05, DST bank 50: closest of the three heard (was SM Dist)"
+      "why": "Developer's listening, 2026-12-05, DST bank 50: closest of the three heard (was SM Dist)",
+      "offsets": {
+        "Gain": 40,
+        "VOL": 10,
+        "Filter": -30
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 50 (off the map; offsets kept, developer 2026-12-06)"
     },
     "0x03000032": {
       "name": "Revolt",
@@ -379,7 +385,13 @@
       "name": "Flagman Dist",
       "to": "0x03000030",
       "toName": "La Charger",
-      "why": "Developer's listening, 2026-12-05, DST bank 53: closest of the three heard (was SM Dist)"
+      "why": "Developer's listening, 2026-12-05, DST bank 53: closest of the three heard (was SM Dist)",
+      "offsets": {
+        "Gain": 40,
+        "VOL": 10,
+        "Tone": -20
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 53 (off the map; offsets kept, developer 2026-12-06)"
     },
     "0x04000001": {
       "name": "G-Chorus",

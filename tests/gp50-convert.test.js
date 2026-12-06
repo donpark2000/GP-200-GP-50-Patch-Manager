@@ -223,6 +223,14 @@ test("offsets heard in the sound tests: added to the patch's value, stopped at 5
   const low = conv(bogsv, (c) => ({ Gain: 0, Presence: 3 })[c.name.trim()] ?? c.def);
   assert.deepEqual([low.v.Gain, low.v.PRES], [0, f32(3)]);
   assert.ok(!/Gain|PRES/.test(low.notes[0] ?? ""), "nothing tuned, nothing reported: " + low.notes[0]);
+  // Master Dist -> Darktale, "off the map" (DST bank 50), offsets kept (developer, 2026-12-06): Gain +40.
+  const [mdCode, mdFx] = byName("Master Dist");
+  const dist = (gain) => {
+    const r = gp200ToGp50(gp200((p) => { const m = p.modules.find((x) => x.module === "DST"); setFx(m, mdCode, mdFx, (c) => (c.name.trim() === "Gain" ? gain : c.def)); m.on = true; }), map);
+    const out = readGp50(r.prst).modules.find((x) => x.code === codeOf(map.toGp50[mdCode].to));
+    return out.values[map.gp50[map.toGp50[mdCode].to].controls.find((c) => c.name === "Gain").pos];
+  };
+  assert.deepEqual([10, 50, 70].map(dist), [50, 90, 95], "a low setting keeps the push; above 55 all stop at 95");
   // Every entry with offsets: at the source's defaults, each offset lands (within 5-95) on the value it would otherwise get.
   let n = 0;
   for (const [k, e] of Object.entries(map.toGp50).filter(([, e]) => e.offsets)) {

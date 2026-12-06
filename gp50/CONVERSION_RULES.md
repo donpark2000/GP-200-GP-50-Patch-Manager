@@ -147,10 +147,12 @@ linear: to the patch's own value, or to the default for a setting the GP-200
 effect lacks (so it gets the value heard). 0-100 knobs only. An offset stops at
 5 and 95 (settings can misbehave at the ends) but never moves a value the other
 way: a patch's own 0 or 100 stays. Each change is reported ("Gain 30 -> 40
-(tuned by ear, +10)"). 66 effects have offsets (`offsets` in
-`effect-map-choices.json`, with the bank they were heard in). Not offsets, so
-far: MOD Rate (in Hz), P-Bend's Hi Pitch, and the two DST effects "off the
-map" (journal, 2026-12-06, "Offsets").
+(tuned by ear, +10)"). 68 effects have offsets (`offsets` in
+`effect-map-choices.json`, with the bank they were heard in), including the
+two DST effects that were "off the map" (Master Dist, Flagman Dist: Gain +40;
+developer, 2026-12-06: kept, since without them a low setting would be far
+off; the cost is that settings above 55 all stop at 95). Not offsets, so far:
+MOD Rate (in Hz) and P-Bend's Hi Pitch (journal, 2026-12-06, "Offsets").
 
 **3.8 A switch or menu the GP-200 effect lacks takes the setting chosen by
 ear** (developer, 2026-12-06), not the GP-50 effect's default: Match OD ->
