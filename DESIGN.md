@@ -362,6 +362,9 @@ decided"):
   (the GP-50 as a backup for the GP-200) and says it's for the GP-200 and
   GP-50, tested with those; not a tool for the whole GP family. The code
   is open for anyone to adapt to another pedal.
+- **Name: "GP-200 & GP-50 Patch Manager"** (developer, 2026-12-06:
+  "the simplest and most accurate"). Where it's served from is still open
+  (journal, "Stage 4: name").
 - **No pedal-to-pedal copy** (closes Q11). Patches are exported from one
   pedal to a file and imported to the other, converted either way. Copies
   are rare and small (a gig needs about 8 patches), so the extra step costs

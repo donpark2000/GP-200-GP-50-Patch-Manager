@@ -7220,3 +7220,16 @@ conversion is the essential path.
 **Next, before the screens** (developer): the site's name and landing page,
 which are GP-200 throughout (address, page titles, the pedal drawing, the
 text).
+
+## 2026-12-06: Stage 4: name (developer)
+
+Claude listed where "GP-200" appears (the address, from the repo name; page
+title and header, description, lead, pedal drawing, connect messages, Help,
+about text, problem report, file names; the stats code and code names, not
+seen by users) and four names: keep "GP-200 Patch Manager"; "GP-200 & GP-50
+Patch Manager"; "GP Patch Manager"; a name of its own with the pedals in a
+subtitle. Developer: **2**, "the simplest and most accurate".
+
+On the address, the developer raised a new site for the new features, the
+old one retired once the new is done, since the old site "does its job very
+well" and shouldn't break during development. Options under discussion.
