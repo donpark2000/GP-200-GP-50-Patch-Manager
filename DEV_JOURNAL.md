@@ -6941,3 +6941,29 @@ second trip. PASSED. "tuned by ear" in 105 report lines.
    (candidate), PRE entry.
 6. AMPG 2's Volume +10 was for Bellman 2x12, not the kept AMPG 4x10:
    dropped.
+
+## 2026-12-06: Switches and menus chosen by ear (developer)
+
+Case 2 of the list above. The developer was confused by Claude's wording
+("settings the GP-200 effect lacks"): every switch and menu changed in
+the tests exists on both pedals. Claude explained: the setting belongs to
+the GP-50 effect (Foxy 30TB's Char), and it's the original GP-200 effect
+(Match OD) that has none, so a copy has nothing to carry and gets the
+GP-50 effect's default; the 2026-11-27 scope (offsets on 0-100 knobs;
+switches and menus not touched) left those at the default. **Developer:
+"Yes, use my choices."** A switch or menu the GP-200 effect lacks takes
+the setting chosen in the test.
+
+Built: `"set"` in `gp50/effect-map-choices.json` (Match OD Char 1 = Hot;
+Saturate Bright 0, +3dB 0; AC Refiner Mode 0 = Standard); the map tool
+refuses a set on a control the source effect has (its own value is
+carried), a knob, a value out of range, an unknown control, or a
+stand-in; `applyChosen` in `gp50/convert.js`, reported "Char set to Hot
+(chosen by ear)"; the sound-test generator's B gets them too.
+`CONVERSION_RULES.md` 3.8. Tests: 299 pass (the converter test fails
+with the choices disabled). Round trip on the full backup: PASSED, 0
+unexplained; chosen settings in 5 of the developer's patches (Saturate 4,
+Match OD 1).
+
+Left from the list: 1 (DST 50/53 off the map), 3 (MOD Rate), 4 (P-Bend),
+5 (G-Phase off, Harmonizer, Hammy).

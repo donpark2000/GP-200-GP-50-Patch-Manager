@@ -46,9 +46,9 @@ None.
 | FAT BB (0x00000019) | Boost (0x0000001A) | Developer's rule, 2026-11-23: same kind: clean boost | dropped: Bass, Treble, Volume, Low Cut; set to default: Gain 20, +3dB 1, Bright 1; tuned by ear: Gain -5 |
 | Gate 2 (0x0000001D) | Gate (0x0000001B) | The GP-50's only noise gate | dropped: Attack, Release |
 | Gate 3 (0x00000021) | Gate (0x0000001B) | The GP-50's only noise gate (Gate 3 is an expander) | dropped: Ratio, Attack, Release, Hold, Hysteresis |
-| AC Refiner (0x01000000) | AC Sim (0x01000001) | Developer's rule, 2026-11-23: same kind: acoustic guitar sound | dropped: Shape; set to default: Body 50, Top 50, Volume 50, Mode 2 |
+| AC Refiner (0x01000000) | AC Sim (0x01000001) | Developer's rule, 2026-11-23: same kind: acoustic guitar sound | dropped: Shape; set to default: Body 50, Top 50, Volume 50, Mode 2; chosen by ear: Mode Standard |
 | P-Bend (0x01000024) | Pitch (0x01000023) | Developer's rule, 2026-11-23: same kind: polyphonic pitch shifter | moved: Dry 3->2; dropped: Wet, Range; set to default: H-VOL 50, L-VOL 50 |
-| Saturate (0x01000033) | Boost (0x0000001A) | Developer's rule, 2026-11-23: nearest kind: light saturation / boost | paired: Saturation = Gain; dropped: Mix, Volume, High Cut; set to default: +3dB 1, Bright 1; tuned by ear: Gain -15 |
+| Saturate (0x01000033) | Boost (0x0000001A) | Developer's rule, 2026-11-23: nearest kind: light saturation / boost | paired: Saturation = Gain; dropped: Mix, Volume, High Cut; set to default: +3dB 1, Bright 1; chosen by ear: Bright Off, +3dB Off; tuned by ear: Gain -15 |
 | Hyper EQ (0x01000043) | Guitar EQ 1 (0x01000035) | Developer's rule, 2026-11-23: same kind: EQ (the bands differ, so set flat; Volume kept) | moved: 125Hz 2->0, 4kHz 7->4, 16kHz 9->3, Volume 10->5; dropped: 31Hz, 63Hz, 250Hz, 500Hz, 1kHz, 2kHz, 8kHz; set to default: 400Hz 0, 800Hz 0 |
 | Hammy (0x01000049) | Pitch (0x01000023) | Developer's rule, 2026-11-23: same kind: pitch shifter | dropped: Range, Harmony, Volume, Position; set to default: High 12, Low -12, Dry 50, H-VOL 50, L-VOL 50 |
 | Harmonizer 1 (0x0100004D) | Pitch (0x01000023) | Developer's rule, 2026-11-23: same kind: harmony (fixed intervals on the GP-50) | dropped: Mix, Key, Mode, Interval, Smooth Mode; set to default: High 12, Low -12, Dry 50, H-VOL 50, L-VOL 50 |
@@ -115,7 +115,7 @@ None.
 | Flagman 2 (0x07000041) | Flagman+ (0x0700005D) | Friedman BE100: BE channel / HBE channel (more gain) | tuned by ear: VOL +10, Middle +10, Treble +10 |
 | Bog BlueV (0x07000043) | Bog RedV (0x0700006D) | Developer's rule, 2026-11-23: same amp, Bogner XTC (blue / red channel, more gain) | tuned by ear: Gain -20, PRES -30, Treble -10 |
 | Bog BlueM (0x07000044) | Bog RedV (0x0700006D) | Developer's rule, 2026-11-23: same amp, Bogner XTC (blue / red channel, more gain) | tuned by ear: Gain -30, Bass +10, Treble +10 |
-| Match OD (0x07000048) | Foxy 30TB (0x07000027) | Developer's rule, 2026-11-23: same kind: class A drive (Matchless / AC30) | moved: Treble 5->4; dropped: Presence, Middle; set to default: Tone Cut 50, Char 0; tuned by ear: Gain +10, VOL +10, Treble +10 |
+| Match OD (0x07000048) | Foxy 30TB (0x07000027) | Developer's rule, 2026-11-23: same kind: class A drive (Matchless / AC30) | moved: Treble 5->4; dropped: Presence, Middle; set to default: Tone Cut 50, Char 0; chosen by ear: Char Hot; tuned by ear: Gain +10, VOL +10, Treble +10 |
 | L-Star OD (0x0700004A) | Solo100 OD (0x07000047) | Developer's listening, 2026-11-28, AMP-2 bank 32: closest of the three heard (was UK 800) | moved: Gain 1->0, Presence 2->1, Volume 3->2, Bass 4->3, Middle 5->4, Treble 6->5; dropped: Input; tuned by ear: Gain +10, VOL +10, Bass +10 |
 | UK 900 (0x0700004E) | UK 800 (0x07000035) | Marshall JCM900 / JCM800 | tuned by ear: Gain -10, Middle -10, Treble -10 |
 | Mess4 LD (0x07000055) | Mess DualM (0x07000069) | Developer's listening, 2026-11-28, AMP-2 bank 43: closest of the three heard (was Mess DualV) | tuned by ear: Gain +10, PRES -30, Bass +10, Middle -20, Treble -10 |

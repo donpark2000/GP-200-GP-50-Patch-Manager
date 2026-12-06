@@ -252,6 +252,7 @@ function convertEffect(src, srcFx, entry, target, note, fxName) {
     }
     values[mv.to] = v;
   }
+  const chosen = applyChosen(values, entry.set);
   const tuned = applyOffsets(values, entry.offsets, (o) => synced && SYNCED.test(o.name)); // a synced one holds a note length
   for (const mv of entry.moves) {
     const t = tuned.get(mv.to);
@@ -267,7 +268,8 @@ function convertEffect(src, srcFx, entry, target, note, fxName) {
   for (const d of dropped) changes.push(CUT.test(d.name) ? `${d.name} (${round(src.values[d.pos])} Hz) dropped` : `${d.name} dropped`);
   // Same or renamed: the effect is the one it was; a control the source lacks
   // starts at its default, which changes nothing worth telling.
-  if (close) for (const f of filled) changes.push(`${f.name} set to ${round(values[f.pos])}${tuned.has(f.pos) ? " (tuned by ear)" : ""}`);
+  const label = (f) => { const c = target.effect.controls.find((x) => x.pos === f.pos); return chosen.has(f.pos) ? `${c.menu?.[values[f.pos]] ?? round(values[f.pos])} (chosen by ear)` : `${round(values[f.pos])}${tuned.has(f.pos) ? " (tuned by ear)" : ""}`; };
+  if (close) for (const f of filled) changes.push(`${f.name} set to ${label(f)}`);
   // A close match only for cut filters at their off ends, with no reason given:
   // the same effect in this patch, so said no more than a rename.
   const onlyCutsOff = close && !entry.why && (entry.dropped?.length || entry.filled?.length) && !dropped.length && !filled.length
@@ -303,7 +305,16 @@ export function applyOffsets(values, offsets = [], skip = () => false) {
   }
   return tuned;
 }
-const CUT =/^(low|high) cut$/i;
+/**
+ * A switch or menu the source effect lacks takes the setting the developer
+ * chose by ear in the sound tests, not the target's default (developer,
+ * 2026-12-06). Changes `values`; returns the positions set.
+ */
+export function applyChosen(values, set = []) {
+  for (const s of set) values[s.pos] = s.value;
+  return new Set(set.map((s) => s.pos));
+}
+const CUT = /^(low|high) cut$/i;
 /** A Low Cut at its lowest or a High Cut at its highest: the filter cuts nothing. */
 const atOffEnd = (c, v) => !!c && CUT.test(c.name) && v === (/^low/i.test(c.name) ? c.min : c.max);
 

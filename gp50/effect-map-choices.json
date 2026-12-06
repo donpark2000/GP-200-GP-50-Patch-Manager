@@ -1,5 +1,5 @@
 {
-  "about": "Judgments the effect map can't take from Valeton's files: near matches (suggested by Claude by the developer's rules, for the developer to review), each with its reason. Used by tools/make-effect-map.js. Between two different effects, controls pair by name only; \"controls\" pairs a control with a differently named one, and null drops it. \"standIn\": an effect with nothing like it on the other pedal is replaced by this one, switched off, at its defaults (no settings carried); \"inModule\" gives the stand-in for another module the effect can sit in. \"offsets\": tweaks heard in the module sound tests (developer, 2026-11-27): by the target control's name, the amount gp50/convert.js adds to the value the control would get (the patch's own, or the default for one the source lacks), stopped at 5 and 95 and never moved the other way; 0-100 knobs only. \"heard\": the sound test they come from.",
+  "about": "Judgments the effect map can't take from Valeton's files: near matches (suggested by Claude by the developer's rules, for the developer to review), each with its reason. Used by tools/make-effect-map.js. Between two different effects, controls pair by name only; \"controls\" pairs a control with a differently named one, and null drops it. \"standIn\": an effect with nothing like it on the other pedal is replaced by this one, switched off, at its defaults (no settings carried); \"inModule\" gives the stand-in for another module the effect can sit in. \"offsets\": tweaks heard in the module sound tests (developer, 2026-11-27): by the target control's name, the amount gp50/convert.js adds to the value the control would get (the patch's own, or the default for one the source lacks), stopped at 5 and 95 and never moved the other way; 0-100 knobs only. \"heard\": the sound test they come from. \"set\": a switch or menu the GP-200 effect lacks, set to the value the developer chose in the sound tests instead of the target's default (developer, 2026-12-06).",
   "conflicts": {},
   "toGp200": {
     "0x03000022": {
@@ -101,7 +101,11 @@
       "name": "AC Refiner",
       "to": "0x01000001",
       "toName": "AC Sim",
-      "why": "Developer's rule, 2026-11-23: same kind: acoustic guitar sound"
+      "why": "Developer's rule, 2026-11-23: same kind: acoustic guitar sound",
+      "set": {
+        "Mode": 0
+      },
+      "heard": "Developer's listening, 2026-12-05, PRE bank 33"
     },
     "0x01000019": {
       "name": "Step Filter",
@@ -141,7 +145,11 @@
       "offsets": {
         "Gain": -15
       },
-      "heard": "Developer's listening, 2026-12-05, PRE bank 34"
+      "heard": "Developer's listening, 2026-12-05, PRE bank 34",
+      "set": {
+        "Bright": 0,
+        "+3dB": 0
+      }
     },
     "0x01000043": {
       "name": "Hyper EQ",
@@ -812,7 +820,10 @@
         "VOL": 10,
         "Treble": 10
       },
-      "heard": "Developer's listening, 2026-11-27, AMP-1 bank 48"
+      "heard": "Developer's listening, 2026-11-27, AMP-1 bank 48",
+      "set": {
+        "Char": 1
+      }
     },
     "0x0700004A": {
       "name": "L-Star OD",

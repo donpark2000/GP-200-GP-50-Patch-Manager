@@ -239,6 +239,25 @@ test("offsets heard in the sound tests: added to the patch's value, stopped at 5
   assert.ok(n >= 60, `checked ${n} entries with offsets`);
 });
 
+test("switches and menus the GP-200 effect lacks: the setting chosen by ear, not the default, reported", () => {
+  // Developer, 2026-12-06: Match OD -> Foxy 30TB Char Hot (AMP-1 48); Saturate -> Boost Bright and +3dB off (PRE 34).
+  const conv = (name, module) => {
+    const [code, fx] = find("gp200", (e, k) => e.name === name && map.toGp50[k]?.set);
+    const r = gp200ToGp50(gp200((p) => { const m = p.modules.find((x) => x.module === module); setFx(m, code, fx); m.on = true; }), map);
+    const to = map.gp50[map.toGp50[code].to];
+    const out = readGp50(r.prst).modules.find((m) => m.code === codeOf(map.toGp50[code].to));
+    return { v: Object.fromEntries(to.controls.map((c) => [c.name, out.values[c.pos]])), def: Object.fromEntries(to.controls.map((c) => [c.name, c.def])), notes: r.notes.join("\n") };
+  };
+  const od = conv("Match OD", "AMP");
+  assert.equal(od.def.Char, 0, "Foxy 30TB's default is Cool");
+  assert.equal(od.v.Char, 1);
+  assert.match(od.notes, /Char set to Hot \(chosen by ear\)/);
+  const sat = conv("Saturate", "PRE");
+  assert.deepEqual([sat.def.Bright, sat.def["+3dB"]], [1, 1], "Boost's defaults are on");
+  assert.deepEqual([sat.v.Bright, sat.v["+3dB"], sat.v.Gain], [0, 0, 35], "as heard in PRE bank 34");
+  assert.match(sat.notes, /Bright set to Off \(chosen by ear\)/);
+});
+
 test("GP-200 to GP-50: a stand-in goes in switched off, at its defaults, and is reported", () => {
   const hit = find("gp200", (e, k) => map.toGp50[k]?.match === "stand-in" && e.modules.includes("MOD"));
   assert.ok(hit, "a stand-in that sits in MOD");

@@ -165,6 +165,9 @@ function entry(from, to, choice, dst) {
   // Tweaks heard in the sound tests, as offsets (developer, 2026-11-27): added
   // to whatever value the conversion gives that control, by gp50/convert.js.
   if (choice?.offsets) e.offsets = Object.entries(choice.offsets).map(([name, by]) => ({ pos: to.controls.find((c) => c.name === name).pos, name, by }));
+  // A switch or menu the source effect lacks: the setting chosen by ear in
+  // the sound tests instead of the target's default (developer, 2026-12-06).
+  if (choice?.set) e.set = Object.entries(choice.set).map(([name, value]) => ({ pos: to.controls.find((c) => c.name === name).pos, name, value }));
   return e;
 }
 
@@ -195,10 +198,18 @@ export function buildMap({ gp200, gp50, descriptions = new Map(), choices = {} }
         if (c.min !== 0 || c.max !== 100) throw new Error(`Choice for ${k} has an offset for ${name}, which isn't a 0-100 knob (${c.min}-${c.max}); offsets are for those only`);
         if (typeof by !== "number" || !by || Math.abs(by) >= 100) throw new Error(`Choice for ${k} has offset ${JSON.stringify(by)} for ${name}; it must be a number, not 0, within ±99`);
       }
+      if (pick?.set && pick.standIn) throw new Error(`Choice for ${k} is a stand-in, which carries no settings, but sets ${Object.keys(pick.set).join(", ")}`);
+      for (const [name, value] of Object.entries(pick?.set ?? {})) {
+        const c = target.controls.find((x) => x.name === name);
+        if (!c) throw new Error(`Choice for ${k} sets ${name}, which ${target.name} doesn't have`);
+        if (!c.menu) throw new Error(`Choice for ${k} sets ${name}, which isn't a switch or menu (a knob takes an offset)`);
+        if (!Number.isInteger(value) || value < c.min || value > c.max) throw new Error(`Choice for ${k} sets ${name} to ${JSON.stringify(value)}, not one of its ${c.min}-${c.max}`);
+      }
       for (const [f, t] of Object.entries(pick?.controls ?? {})) {
         if (!e.controls.some((c) => c.name === f) || (t !== null && !target.controls.some((c) => c.name === t))) throw new Error(`Choice for ${k} pairs controls ${f} -> ${t}, not both there`);
       }
       const en = entry(e, target, pick, dst);
+      for (const s of en.set ?? []) if (!en.filled?.some((f) => f.pos === s.pos)) throw new Error(`Choice for ${k} sets ${s.name}, which ${e.name} has: its own setting is carried`);
       if (conflicts[k] && en.match !== "none") Object.assign(en, { match: "conflict", why: conflicts[k] });
       out[k] = en;
     }
@@ -287,7 +298,7 @@ export function renderReview(map) {
   const fx = (side, k) => map[side][k];
   const ctl = (c) => c.name;
   const label = (side, k) => `${fx(side, k).name} (${k})`;
-  const changes = (en) => {
+  const changes = (en, dir) => {
     const out = [];
     const moved = en.moves.filter((m) => m.from !== m.to);
     if (moved.length) out.push("moved: " + moved.map((m) => `${m.name} ${m.from}->${m.to}`).join(", "));
@@ -298,6 +309,7 @@ export function renderReview(map) {
     if (clamped.length) out.push("limited: " + clamped.map((m) => `${m.name} to ${m.clamp[0]}-${m.clamp[1]}`).join(", "));
     if (en.dropped?.length) out.push("dropped: " + en.dropped.map((c) => ctl(c) + (c.byChoice ? " (not the same setting)" : "")).join(", "));
     if (en.filled?.length) out.push("set to default: " + en.filled.map((c) => `${c.name} ${c.def}`).join(", "));
+    if (en.set?.length) out.push("chosen by ear: " + en.set.map((s) => `${s.name} ${fx(dir === "toGp50" ? "gp50" : "gp200", en.to).controls.find((c) => c.pos === s.pos).menu?.[s.value] ?? s.value}`).join(", "));
     if (en.offsets?.length) out.push("tuned by ear: " + en.offsets.map((o) => `${o.name} ${o.by > 0 ? "+" : ""}${o.by}`).join(", "));
     return out.join("; ") || "nothing";
   };
@@ -323,7 +335,7 @@ export function renderReview(map) {
     const rows = new Map(); // same code and the same changes: one row
     for (const [k, e] of Object.entries(map[dir])) {
       if (e.match !== "close") continue;
-      const c = changes(e);
+      const c = changes(e, dir);
       const g = e.to === k ? `same|${c}` : k;
       if (!rows.has(g)) rows.set(g, { from: [], to: [], why: e.why ?? "same code", c });
       rows.get(g).from.push(e.to === k ? fx(src, k).name : label(src, k));
@@ -351,7 +363,7 @@ export function renderReview(map) {
   L.push("", "## 6. Same effect, settings moved or renamed (for information)", "", "| Direction | Effect | Settings |", "|---|---|---|");
   for (const [dir, src, , title] of dirs) for (const [k, e] of Object.entries(map[dir])) {
     if (e.match !== "same" && e.match !== "rename") continue;
-    const note = changes(e);
+    const note = changes(e, dir);
     if (note !== "nothing" || e.match === "rename") L.push(`| ${title} | ${label(src, k)}${e.match === "rename" ? ` = ${e.toName}` : ""} | ${note} |`);
   }
   return L.join("\n") + "\n";

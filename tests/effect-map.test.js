@@ -186,6 +186,22 @@ test("effect map: offsets heard in the sound tests go into the entry by the targ
   assert.throws(bad({ Mix: 10 }, { standIn: true }), /stand-in, which carries no settings, but has offsets/);
 });
 
+test("effect map: a switch or menu the source lacks can take the setting chosen by ear; anything else is refused, naming it", () => {
+  // Developer, 2026-12-06: Wow & Echo has no Sync, so Pure's Sync can be set as heard.
+  const pick = { name: "Wow & Echo", to: "0x0B000000", toName: "Pure", why: "Heard closest", set: { Sync: 1 } };
+  const map = buildMap({ ...parsed(), choices: { toGp50: { "0x0B000021": pick } } });
+  assert.deepEqual(checkMap(map), []);
+  assert.deepEqual(map.toGp50["0x0B000021"].set, [{ pos: 2, name: "Sync", value: 1 }]);
+  assert.match(renderReview(map), /chosen by ear: Sync On \|/);
+  const bad = (set, extra = {}) => () => buildMap({ ...parsed(), choices: { toGp50: { "0x0B000021": { ...pick, set, ...extra } } } });
+  assert.throws(bad({ Gain: 1 }), /sets Gain, which Pure doesn't have/);
+  assert.throws(bad({ Mix: 30 }), /sets Mix, which isn't a switch or menu/);
+  assert.throws(bad({ Sync: 2 }), /sets Sync to 2, not one of its 0-1/);
+  assert.throws(bad({ Sync: 1 }, { standIn: true }), /stand-in, which carries no settings, but sets Sync/);
+  // Pure to Pure: Pure has its own Sync, which is carried, not chosen.
+  assert.throws(() => buildMap({ ...parsed(), choices: { toGp50: { "0x0B000000": { name: "Pure", to: "0x0B000000", toName: "Pure", why: "x", set: { Sync: 1 } } } } }), /sets Sync, which Pure has: its own setting is carried/);
+});
+
 // Patches in each pedal's real layout: GP-200 blocks at 0xA0, 72 bytes each; GP-50 records 0x3003/0x3004.
 function gp200Patch(code, values) {
   const b = new Uint8Array(1224);

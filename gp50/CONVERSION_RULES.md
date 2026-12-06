@@ -149,8 +149,15 @@ effect lacks (so it gets the value heard). 0-100 knobs only. An offset stops at
 way: a patch's own 0 or 100 stays. Each change is reported ("Gain 30 -> 40
 (tuned by ear, +10)"). 66 effects have offsets (`offsets` in
 `effect-map-choices.json`, with the bank they were heard in). Not offsets, so
-far: tweaks to switches and menus, MOD Rate (in Hz), P-Bend's Hi Pitch, and
-the two DST effects "off the map" (journal, 2026-12-06, "Offsets").
+far: MOD Rate (in Hz), P-Bend's Hi Pitch, and the two DST effects "off the
+map" (journal, 2026-12-06, "Offsets").
+
+**3.8 A switch or menu the GP-200 effect lacks takes the setting chosen by
+ear** (developer, 2026-12-06), not the GP-50 effect's default: Match OD ->
+Foxy 30TB Char Hot; Saturate -> Boost Bright off, +3dB off; AC Refiner -> AC
+Sim Mode Standard (`set` in `effect-map-choices.json`). Reported ("Char set to
+Hot (chosen by ear)"). A switch or menu the GP-200 effect has is carried as
+it is.
 
 ## 4. Modules and chain
 
