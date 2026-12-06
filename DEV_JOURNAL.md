@@ -7233,3 +7233,14 @@ subtitle. Developer: **2**, "the simplest and most accurate".
 On the address, the developer raised a new site for the new features, the
 old one retired once the new is done, since the old site "does its job very
 well" and shouldn't break during development. Options under discussion.
+
+**Decided (developer):** a new repository for the GP-200 & GP-50 app,
+started from this one with its full history; this repository and its site
+left alone, so the working GP-200 app is always available, and as "a
+preferred starting point for someone else wanting to base new projects on
+that base". Development is tested on localhost (a hosted site is needed only
+for phones and tablets, not relevant here). Claude had listed: A, rename this
+repository at the end; B, a new repository now; C, a subfolder of the old
+site. Later decisions: how the old site is retired (a forwarding page, or a
+line pointing to the new app while it keeps working), and whether
+`gp50-experiments` stays in this repository.
