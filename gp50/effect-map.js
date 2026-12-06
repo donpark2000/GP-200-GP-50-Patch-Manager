@@ -24,7 +24,7 @@ export const GP50_VALUES = 8;
 export const MATCHES = ["same", "rename", "close", "stand-in", "conflict", "none", "out of scope"];
 // Effects whose settings don't carry by name but by a rule of the developer's
 // (gp50/convert.js, EFFECT_RULES, has one function for each). GP-200 to GP-50.
-export const RULE_NAMES = ["always off", "hammy", "harmonizer"];
+export const RULE_NAMES = ["always off", "hammy", "harmonizer", "p-bend"];
 
 export const hex = (code) => "0x" + (code >>> 0).toString(16).toUpperCase().padStart(8, "0");
 

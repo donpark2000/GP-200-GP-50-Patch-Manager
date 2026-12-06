@@ -7099,3 +7099,71 @@ unexplained, 123 by rule, 1,844 explained, 0 refused, all settle on a
 second trip. PASSED; the same counts as before. The backup's only uses of
 these effects are four Hammys in WAH, all left out (two off, two on the
 expression pedal, losing PRE as before), so no copy of the backup changes.
+
+## 2026-12-06: P-Bend carried by rule (option A)
+
+Claude proposed two readings of the one P-Bend finding (PRE bank 35: Range
+50 with Hi Pitch 12 sounded about a 5th up, and the developer set the copy
+to High 7): **A**, Range scales each voice's pitch ratio, ratio = 1 +
+(2^(pitch/12) - 1) x Range/100, which gives exactly 1.5, a 5th (+7.02); **B**,
+Range scales the semitones, Hi x Range/100 = +6, one off what was heard.
+Plus: both voices at 0 -> the copy switched off, as for Hammy. Developer:
+"Yes, option A".
+
+**Code:** rule `p-bend` (`gp50/effect-map.js` `RULE_NAMES`;
+`gp50/convert.js` `EFFECT_RULES`; `effect-map-choices.json`). Hi Pitch and
+Low Pitch each go through the formula, rounded (halves away from 0), to
+High and Low. Wet is still dropped and reported; the voice volumes stay at
+Pitch's defaults. Reported: "Hi Pitch +12, Low Pitch 0 at Range 50 -> High
++7, Low 0 semitones (Range scales the pitch)". `CONVERSION_RULES.md` 3.9
+(and 3.7, which listed P-Bend as "not an offset, so far").
+
+**Tests** (304 pass; 1 new): the heard case (Range 50, Hi 12 -> +7); Range
+100 -> the full pitches; Hi 7 / Low -12 at 50 -> +4 / -5; Range 0 -> off;
+one voice shifted keeps it on. Shown to fail: with option B's formula in
+its place, the test failed.
+
+**Real data:** round trip on `GP-200\Backups\2026-09-30_full-backup.zip`
+(`GP-200-testing\2026-12-06_pitch-rules`): PASSED, the same counts (0
+unexplained, 123 by rule, 1,844 explained); no patch in the backup uses
+P-Bend.
+
+The listening list is now done: every finding from the module sound tests
+is in the map or the converter, or settled as no rule (MOD Rate).
+
+## 2026-12-06: Status (start here next session)
+
+Supersedes the status entries above. Topic: **pitch rules (G-Phase,
+Hammy, Harmonizer, P-Bend); listening findings all built**.
+
+**Why this work:** the module sound tests said which GP-50 effect is
+closest to each GP-200 one and how to nudge it. With every finding now in
+the map and converter, any copy of any patch sounds closer (developer's
+"general, good enough" rule, 2026-11-26). Next the web app gets GP-50
+support and copying (DESIGN.md stage 4).
+
+**Rules changed this session (developer, 2026-12-06):** Hammy's candidate
+rule made a rule; P-Bend by option A (Range scales the pitch ratio).
+**Claude's, to confirm:** a copy a rule switches off is treated like a
+stand-in (counts as off when two effects want one module; a CTRL that
+switched it isn't carried). Entry "G-Phase, Hammy and Harmonizer carried
+by rule".
+
+**Known:** `CONVERSION_RULES.md` 3.9 holds the four rules. Suite 304 pass;
+round trip on the full backup PASSED, 0 unexplained (session folder
+`GP-200-testing\2026-12-06_pitch-rules`; none of the backup's copies
+changed). Branch `gp50-experiments`, pushed, not merged; no pedal writes.
+
+**Next:**
+1. The stage 4 design (web app: GP-50 and copying), with the DESIGN.md
+   notes: user-changeable rules, audit on connect, unknown-effect report
+   (Q24), and Q11 (pedal to pedal) and Q13 (driver) to decide there.
+2. Also open: the 34 effects that keep the effect and lose a setting; Q23
+   (Hyper EQ bands); the four held A/B pairs, rebuilt, as the end check;
+   possible simplifications (a cab-wide Volume offset, an RVB Mix offset)
+   only if the developer wants them.
+
+Don't purge `GP-200-testing\2026-11-26_module-tests`,
+`GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`,
+`GP-200-testing\2026-12-06_pitch-rules` or the folders listed in the
+2026-11-24 status entry.

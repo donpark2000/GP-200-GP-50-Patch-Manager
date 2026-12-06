@@ -118,7 +118,9 @@
       "name": "P-Bend",
       "to": "0x01000023",
       "toName": "Pitch",
-      "why": "Developer's rule, 2026-11-23: same kind: polyphonic pitch shifter"
+      "why": "Developer's rule, 2026-11-23: same kind: polyphonic pitch shifter",
+      "rule": "p-bend",
+      "heard": "Developer, 2026-12-05, PRE bank 35 (Hi Pitch 7 at Range 50); rule 2026-12-06"
     },
     "0x0100002E": {
       "name": "Bit Smash",

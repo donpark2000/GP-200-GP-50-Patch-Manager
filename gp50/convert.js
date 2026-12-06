@@ -387,6 +387,22 @@ export const EFFECT_RULES = {
     for (const dir of ["up", "down"]) if (!taken[dir]) { set(PITCH_VOICE[dir].vol, 0); changes.push(`${PITCH_VOICE[dir].pitch} muted (${PITCH_VOICE[dir].vol} 0)`); }
     return { changes, uses: names };
   },
+  // P-Bend -> Pitch (developer, 2026-12-06, option A, from PRE bank 35:
+  // Range 50 with Hi Pitch 12 heard as about a 5th up). Range scales each
+  // voice's pitch ratio: ratio = 1 + (2^(pitch/12) - 1) x Range/100, so Range
+  // 50 at an octave is 1.5, a 5th; Range 100 the full pitch, 0 none. Both
+  // voices at 0 -> the copy is switched off.
+  "p-bend": ({ get, set }) => {
+    const range = get("Range");
+    const bent = (p) => roundAway(12 * Math.log2(1 + (2 ** (p / 12) - 1) * (range / 100)));
+    const hi = bent(get("Hi Pitch")), lo = bent(get("Low Pitch"));
+    set("High", hi);
+    set("Low", lo);
+    const changes = [`Hi Pitch ${signed(round(get("Hi Pitch")))}, Low Pitch ${signed(round(get("Low Pitch")))} at Range ${round(range)} -> High ${signed(hi)}, Low ${signed(lo)} semitones (Range scales the pitch)`];
+    const uses = ["Hi Pitch", "Low Pitch", "Range"];
+    if (!hi && !lo) return { changes, uses, off: `no shift at Range ${round(range)}` };
+    return { changes, uses };
+  },
 };
 
 /**

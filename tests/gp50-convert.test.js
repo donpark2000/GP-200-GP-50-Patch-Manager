@@ -368,6 +368,24 @@ test("Harmonizer 1/2 -> Pitch: octaves, 5ths and 4ths as fixed pitches; anything
   assert.match(both.notes.join("\n"), /PRE: Harmonizer 1 left out \(on, but would be off on the GP-50, no interval a fixed pitch can follow/);
 });
 
+test("P-Bend -> Pitch: Range scales each voice's pitch ratio (developer, option A, PRE bank 35)", () => {
+  // As heard: Range 50 with Hi Pitch 12 is about a 5th up (ratio 1.5).
+  let r = byRule("P-Bend", "PRE", { "Hi Pitch": 12, "Low Pitch": 0, Range: 50 });
+  assert.deepEqual([r.on, r.v.High, r.v.Low], [true, 7, 0]);
+  assert.match(r.text, /PRE: P-Bend -> Pitch, a close match .*: Hi Pitch \+12, Low Pitch 0 at Range 50 -> High \+7, Low 0 semitones \(Range scales the pitch\)/);
+  assert.ok(!/Range dropped|High set to|Low set to/.test(r.text), r.text);
+  assert.match(r.text, /Wet dropped/, "Wet is still lost, and said");
+  r = byRule("P-Bend", "PRE", { "Hi Pitch": 12, "Low Pitch": -12, Range: 100 });
+  assert.deepEqual([r.v.High, r.v.Low], [12, -12], "Range 100: the full pitch");
+  r = byRule("P-Bend", "PRE", { "Hi Pitch": 7, "Low Pitch": -12, Range: 50 });
+  assert.deepEqual([r.v.High, r.v.Low], [4, -5], "ratio 1.25 -> +3.86 -> +4; 0.75 -> -4.98 -> -5");
+  r = byRule("P-Bend", "PRE", { "Hi Pitch": 12, "Low Pitch": -12, Range: 0 });
+  assert.equal(r.on, false, "Range 0: no shift on either voice");
+  assert.match(r.text, /switched off \(no shift at Range 0\)/);
+  r = byRule("P-Bend", "PRE", { "Hi Pitch": 0, "Low Pitch": -12, Range: 10 });
+  assert.deepEqual([r.on, r.v.High, r.v.Low], [true, 0, -1], "one voice shifted is enough");
+});
+
 test("rules: an unknown rule or a rule on a stand-in is refused by the map; every rule name has code", async () => {
   const { buildMap, RULE_NAMES } = await import("../gp50/effect-map.js");
   const { EFFECT_RULES } = await import("../gp50/convert.js");

@@ -151,8 +151,9 @@ way: a patch's own 0 or 100 stays. Each change is reported ("Gain 30 -> 40
 `effect-map-choices.json`, with the bank they were heard in), including the
 two DST effects that were "off the map" (Master Dist, Flagman Dist: Gain +40;
 developer, 2026-12-06: kept, since without them a low setting would be far
-off; the cost is that settings above 55 all stop at 95). Not offsets, so far:
-MOD Rate (in Hz) and P-Bend's Hi Pitch (journal, 2026-12-06, "Offsets").
+off; the cost is that settings above 55 all stop at 95). Not offsets: MOD
+Rate (in Hz; developer, 2026-12-06: no rule, carried as it is) and P-Bend's
+Hi Pitch (a rule instead, 3.9).
 
 **3.8 A switch or menu the GP-200 effect lacks takes the setting chosen by
 ear** (developer, 2026-12-06), not the GP-50 effect's default: Match OD ->
@@ -176,6 +177,14 @@ result is reported, naming the GP-200 settings it used.
   Low; that voice's volume = Hammy's Volume, the other voice's 0. Harmony
   off -> Dry 0, on -> Dry kept. No shift -> the copy is switched off. Lost:
   the glide between notes.
+- **P-Bend -> Pitch** (developer, 2026-12-06, option A; from PRE bank 35,
+  where Range 50 with Hi Pitch 12 sounded about a 5th up). Range scales
+  each voice's pitch ratio: ratio = 1 + (2^(pitch/12) - 1) x Range / 100,
+  semitones = 12 x log2(ratio), rounded. Range 50 at an octave gives 1.5, a
+  5th (+7); Range 100 the full Hi Pitch / Low Pitch; Range 0 none. Both
+  voices at 0 -> the copy is switched off. Wet is dropped and reported. One
+  point heard: good enough, not proven (scaling the semitones instead gives
+  +6, one off what was heard).
 - **Harmonizer 1/2 -> Pitch** (developer, 2026-12-05, PRE banks 37-38). The
   harmonizers follow Key and Mode; Pitch holds a fixed interval, so only
   -Oct, -5th, -4th, +4th, +5th, +Oct carry: -12, -7, -5, +5, +7, +12
