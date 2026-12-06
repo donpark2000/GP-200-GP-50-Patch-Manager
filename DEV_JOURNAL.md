@@ -7249,3 +7249,66 @@ notes: GitHub's free Pages limits (1 GB a site, about 100 GB of traffic a
 month) are far above these sites' needs; the costs are a fix to shared
 GP-200 code made in both (or the old left as is), and stats and problem
 reports in two places. The new repository: `donpark2000/GP-200-GP-50-Patch-Manager`.
+
+## 2026-12-06: Moved to this repository
+
+`donpark2000/GP-200-GP-50-Patch-Manager` created (public, empty; Pages not
+enabled) and given `main` (the live GP-200 app, `58c0117`) and
+`gp50-experiments` (`e27491a`) from `GP-200-Patch-Manager-Web`, full
+history. Cloned to `C:\Users\dpark\Documents\GP-200-GP-50-Patch-Manager` on
+`gp50-experiments`: suite 304 pass, 0 fail, working tree clean afterwards
+(the same count as in the old folder). Claude's memory notes and the local
+Claude settings copied over (memory folders compared: identical), plus a
+note in both memories that the work lives here now (the desktop app tends to
+open sessions in the old folder).
+
+Changed here: CLAUDE.md (a note on where this repo came from; the two
+paths to this folder), README (a "work in progress" note pointing to the
+live GP-200 app). **Not changed yet, on purpose:** the app's own name, links
+and stats paths (`index.html`, `src/core/report.js`, `src/core/stats.js`,
+`test.html`, their tests). They still point at the old repository and site,
+which is right until this app is published; they change with the stage 4
+renaming.
+
+The old repository's CLAUDE.md gets one line saying the work continues
+here; nothing else there changes.
+
+## 2026-12-06: Status (start here next session)
+
+Supersedes the status entries above. Topic: **stage 4 scope and name; the
+new repository**.
+
+**Why this work:** the converter is done (every listening finding built
+in). Stage 4 puts the GP-50 and conversion into the web app, so the GP-50
+can stand in for the GP-200 (the developer's backup pedal) without Claude's
+command line, above all when the GP-200 has failed and only a GP-200 backup
+file and the GP-50 are at hand.
+
+**Decided this session (developer):** no screen for changing the mapping
+rules; scope is the developer's two pedals, not the GP family; no
+pedal-to-pedal copy (Q11 closed): export to a file, import to the other
+pedal, converted in plain view; name "GP-200 & GP-50 Patch Manager"; a new
+repository (this one), the old one and its site left up for good, the two
+sites cross-linked once both are live. DESIGN.md "Stage 4 scope".
+
+**Known:** this repo is a copy of the old one plus the move (entry above).
+Suite 304 pass. Branch `gp50-experiments`; `main` here is still the old GP-200
+app, unpublished (Pages off). No pedal writes this session.
+
+**Next:**
+1. Draft the stage 4 screens: one address that shows which pedal is
+   connected in large type; the GP-50's patch list (00-99, 10-character
+   names); backup and restore for both; a file for the other pedal
+   converted in plain view (notice, report, starting patch, optional save
+   of the converted file); a GP-50 Template screen (probably); both pedals
+   drawn on the landing page (a GP-50 drawing needs a photo from the
+   developer); file names starting with the pedal. Then the renaming of
+   page text, links and stats.
+2. Still open: whether `gp50-experiments` stays in the old repository; the
+   34 effects that keep the effect and lose a setting; Q23; the four held
+   A/B pairs as the end check (stage 3 isn't marked done in DESIGN.md);
+   Q13 (driver note).
+
+Don't purge `GP-200-testing\2026-11-26_module-tests`,
+`GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`
+or the folders listed in the 2026-11-24 status entry.

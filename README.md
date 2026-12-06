@@ -1,3 +1,12 @@
+# GP-200 & GP-50 Patch Manager (in progress)
+
+> **Work in progress.** This repository continues
+> [GP-200 Patch Manager Web](https://github.com/donpark2000/GP-200-Patch-Manager-Web)
+> to cover the Valeton GP-50 too, and to convert patches between the two
+> pedals. It isn't published yet. The working GP-200 app stays where it
+> is: <https://donpark2000.github.io/GP-200-Patch-Manager-Web/>. The text
+> below is still the GP-200 app's.
+
 # GP-200 Patch Manager Web
 
 A browser-based tool for **bulk backup and restore of Valeton GP-200

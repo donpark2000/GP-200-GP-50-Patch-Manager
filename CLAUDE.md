@@ -1,5 +1,11 @@
 # Notes for Claude
 
+This repository is the **GP-200 & GP-50 Patch Manager**, started on
+2026-12-06 from `donpark2000/GP-200-Patch-Manager-Web` with its full
+history (developer's decision; journal, "Stage 4: name"). The old
+repository and its live site are left alone: the working GP-200 app, and a
+clean base for others. All GP-50, copying and stage 4 work happens here.
+
 ## Starting a session
 
 Do this at the start of every session, before anything else, without
@@ -110,7 +116,7 @@ this is the short version:
 
 | Place | Holds | Lifetime |
 |---|---|---|
-| `C:\Users\dpark\Documents\GP-200-Patch-Manager-Web\` (this repo) | code, tests, docs, journal only | permanent (git) |
+| `C:\Users\dpark\Documents\GP-200-GP-50-Patch-Manager\` (this repo) | code, tests, docs, journal only | permanent (git) |
 | `C:\Users\dpark\Documents\GP-200\Backups\` | real patch backups worth keeping | permanent, the developer's |
 | `C:\Users\dpark\Documents\GP-200-testing\<date>_<topic>\` | one hardware test session: exports, logs, CSVs, set files | disposable |
 
@@ -119,7 +125,7 @@ this is the short version:
   scratchpad.
 - Test instructions start with `cd` into the session folder and give repo
   tools by full path, e.g.
-  `node C:\Users\dpark\Documents\GP-200-Patch-Manager-Web\tools\compare-zips.js before.zip after.zip`.
+  `node C:\Users\dpark\Documents\GP-200-GP-50-Patch-Manager\tools\compare-zips.js before.zip after.zip`.
   Keep using the same commands and names from one instruction to the next.
 - Purge: once a session's results (numbers, conclusion, folder name) are in
   `DEV_JOURNAL.md`, ask "OK to purge `<folder>`?"; on a yes, send the whole
