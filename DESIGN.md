@@ -361,6 +361,17 @@ to bring forward when copying reaches the UI): show the user the mapping
 rules (`gp50/CONVERSION_RULES.md`), and let them change them, with their
 choices kept in the browser between visits.
 
+Two more for the same time (developer, 2026-12-06; not for now):
+- **Audit on connect.** After the read on connect, check every patch's
+  effect codes against the effect map. Codes it doesn't know (newer
+  firmware) -> a notice ("N patches use effects this app doesn't know
+  yet"), warn, don't block, and the codes in the debug log. The app can't
+  read the firmware version, so this is how new firmware shows up.
+- **Unknown effect when copying** (Q24, closed 2026-12-06): a best guess,
+  the module switched off, and a line in the patch's report naming the
+  code and the guess; never a refused patch. For the developer's own
+  pedals: review each firmware update and extend the map if needed.
+
 Stage 1 done 2026-11-23 (journal, "GP-50 Edge run with a power cycle").
 Stage 2 done 2026-11-23: the developer reviewed the map ("as good as it is
 going to get without sound tests").
