@@ -6722,7 +6722,8 @@ RULES.md section 2.
 and lost 61.** Ten of the 98 were settled without listening: Rev Echo,
 Plate and Sweet Space (by name), WAH 4 and NR 2 (one choice), PRE's
 Harmonizer 2 (by rule). SPECIAL (3 banks, stand-ins for effects the GP-50 has
-nothing like) stays optional.
+nothing like): skipped (developer, 2026-12-06); the switched-off
+placeholders stay.
 
 ## 2026-12-05: Status (start here next session)
 
@@ -6750,7 +6751,7 @@ pedal writes by Claude.
    2026-12-05:** `08_DLY` is loaded on the GP-50 (developer); listening
    starts next session, at bank 32. Bank 40's map pick (the GP-50's Rev
    Echo) isn't in the zip: select it by hand to compare. **Update,
-   2026-12-06:** DLY and RVB done; WAH and NR settled without listening (entries above). SPECIAL optional; next is step 2. To build when the converter
+   2026-12-06:** DLY and RVB done; WAH and NR settled without listening (entries above). SPECIAL skipped (developer). Next is step 2. To build when the converter
    is next changed: Q24's decision (unknown effect code -> best guess,
    switched off, reported).
 2. When all are in, Claude proposes the map changes module by module, for
