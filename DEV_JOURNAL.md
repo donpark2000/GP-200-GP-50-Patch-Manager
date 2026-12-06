@@ -6602,6 +6602,40 @@ Q16 idea); not tried.
 optional. The developer asked how many were left (surprised at the
 number); Claude offered to settle WAH and NR by rule; not taken up.
 
+## 2026-12-06: Listening, DLY (banks 32-44); DLY module done
+
+Same way (results in chat, Claude writes `08_DLY.csv`).
+
+| Bank | GP-200 effect | Closest | Tweak / note |
+|---|---|---|---|
+| 32 | Digital Delay S | B Pure (pick) | none |
+| 33 | Vintage Rack | B Pure (pick) | none |
+| 34 | Dual Echo | C Pure | none; Pure was at its defaults (Mix 20, Time 500, F.Back 30), none carried from Dual Echo |
+| 35 | 999 Echo | B Analog (pick) | none |
+| 36 | BBD Delay S | B Analog (pick) | none |
+| 37 | Lofi Echo | B Analog (pick) | none |
+| 38 | M-Echo | B Tape (pick) | Mix 10, Feedback 10; "very subtle, almost inaudible; more like a reverb than a delay" |
+| 39 | Tape Delay S | C Tube | none |
+| 40 | Rev Echo | the pick (GP-50 Rev Echo), not heard | developer: keep it; a same-name match, probably shouldn't have been in the test |
+| 41 | Ambience 1 | B Pure (pick) | none |
+| 42 | Ambience 2 | B Pure (pick) | none |
+| 43 | Broken Delay | B Pure (pick) | none |
+| 44 | Ice Delay | C Sweep Echo | none really close |
+
+DLY: the pick won 10 of 13 (40 by the developer's decision, not heard)
+and lost 3. The wins at 34 and 44 were Pure and Sweep Echo at their own
+defaults, so they may say more about settings than about the effect.
+
+**Developer, on bank 44:** "better to do something rather than just throw
+an error and say a patch cannot be mapped." Fits the 2026-11-26 "general,
+good enough" rule; asked whether it is a standing rule of its own.
+
+To check when proposing the map changes: why the test generator listed
+Rev Echo (a GP-50 effect of the same name) at all.
+
+**Sound tests so far: 145 banks (AMP, CAB, MOD, PRE, DST, DLY), the pick
+won 86 and lost 59.** Left: RVB 8, WAH 4, NR 2 (14), SPECIAL 3 optional.
+
 ## 2026-12-05: Status (start here next session)
 
 Supersedes the status entries above. Topic: **module sound tests: AMP,
