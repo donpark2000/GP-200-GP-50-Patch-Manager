@@ -7241,6 +7241,11 @@ preferred starting point for someone else wanting to base new projects on
 that base". Development is tested on localhost (a hosted site is needed only
 for phones and tablets, not relevant here). Claude had listed: A, rename this
 repository at the end; B, a new repository now; C, a subfolder of the old
-site. Later decisions: how the old site is retired (a forwarding page, or a
-line pointing to the new app while it keeps working), and whether
-`gp50-experiments` stays in this repository.
+site. Later decisions: whether `gp50-experiments` stays in this repository.
+
+**The old site isn't retired** (developer: "It does what it does very
+well"): both stay up, with links to each other once both are live. Claude's
+notes: GitHub's free Pages limits (1 GB a site, about 100 GB of traffic a
+month) are far above these sites' needs; the costs are a fix to shared
+GP-200 code made in both (or the old left as is), and stats and problem
+reports in two places. The new repository: `donpark2000/GP-200-GP-50-Patch-Manager`.
