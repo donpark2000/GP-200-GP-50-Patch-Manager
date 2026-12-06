@@ -91,6 +91,11 @@ this is the short version:
   patches made in future, not fix one patch. No patch-specific rules; a
   conversion is never expected to be perfect. Findings from listening
   are held as candidates until enough are in to see a general rule.
+- **Every patch gets a copy** (developer, 2026-12-06, "for now"; may
+  change with experience): when nothing on the other pedal is close, the
+  converter uses the closest effect and says so in the report; it never
+  skips a patch for having no close match. Why: a range copied for a show
+  keeps its order, so swapping pedals never leaves a gap in the set.
 - **Revisit rules when a milestone passes** (developer, 2026-11-25),
   using RULES.md.
   Patch writes only, never firmware, global settings or unknown commands

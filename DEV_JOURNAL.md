@@ -105,6 +105,12 @@ This journal records only what's new or different for the browser.
   Carrying each band to the nearest of the target's (and EQs the other way)
   would need a rule; not a pick by ear (flat at the defaults, all EQs sound
   alike). For the developer: worth a rule? Related to Q16.
+- **Q24. An unknown effect code: refuse the patch, or leave the module
+  out?** (2026-12-06, from the "every patch gets a copy" rule.) The
+  converter refuses a patch whose effect code isn't in the map (newer
+  firmware). Leaving that module out, reported, would keep the patch's
+  place in a copied range. For the developer, when the converter is next
+  changed.
 - **Q20. GP-50 fields taken, not confirmed.** (2026-11-25.) Which 3001 on/off
   bit is which module (taken in module order; CTRL's are, and listening hasn't
   contradicted it), 2001 patch volume, 2002 tempo; and whether the two pedals'
@@ -6629,6 +6635,17 @@ defaults, so they may say more about settings than about the effect.
 **Developer, on bank 44:** "better to do something rather than just throw
 an error and say a patch cannot be mapped." Fits the 2026-11-26 "general,
 good enough" rule; asked whether it is a standing rule of its own.
+**Developer: yes, for now** ("I may change my mind with experience").
+Reason: when a range of patches is copied for a show, their order matters;
+a skipped patch would leave a confusing gap if the GP-50 ever stood in for
+the GP-200. Recorded in CLAUDE.md, RULES.md section 2 and
+`gp50/CONVERSION_RULES.md` principle 2. Claude checked the converter
+(`gp50/convert.js`): it already sends a stand-in for every effect in the
+map, so nothing changes in the code. It still refuses a patch it can't
+read: a layout it doesn't know, or an effect code missing from the map
+(newer firmware). Those are unknown data, not "nothing close"; whether
+the second should leave the module out and report it, instead of refusing
+the whole patch, is Q24.
 
 To check when proposing the map changes: why the test generator listed
 Rev Echo (a GP-50 effect of the same name) at all.

@@ -21,7 +21,10 @@ pedals": "Effect map" and "Converter rules"), the effect map, the converter
 2. **Never fail silently.** Every substitution, dropped setting, limited
    value and left-out module goes in the patch's report, in playing order. A
    patch that can't be converted is refused with the reason (an unknown effect
-   code, an effect without a map entry, a "conflict" entry).
+   code, an effect without a map entry, a "conflict" entry). **Having no
+   close match is never a reason to refuse** (developer, 2026-12-06): the
+   closest effect goes over and the report says so, so a range copied for
+   a show keeps its order.
 3. **Facts from Valeton's own files; judgments kept apart.** The effect list,
    control positions, ranges and defaults come from Valeton's installed files
    (the GP-200 editor's `algorithm.xml`, Valeton Suite's `module50_data.json`).
