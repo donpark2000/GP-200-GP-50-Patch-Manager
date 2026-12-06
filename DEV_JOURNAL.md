@@ -6681,6 +6681,32 @@ devices if they were not at least similar." RVB banks 32 (Plate) and 33
 section 2 and a comment in `gp50/sound-tests.js` (the generator isn't
 changed; it only matters if more tests are made).
 
+## 2026-12-06: Listening, RVB (banks 32-39); RVB module done
+
+Same way (results in chat, Claude writes `09_RVB.csv`). "From" is what the
+copy carried (A's value by control name; every A at its GP-200 defaults).
+
+| Bank | GP-200 effect | Closest | Tweak (from) |
+|---|---|---|---|
+| 32 | Plate | the pick (GP-50 Plate), not heard | settled by name (entry above) |
+| 33 | Sweet Space | the pick (GP-50 Sweet Space), not heard | settled by name |
+| 34 | Shimmer | B N-Star (pick) | none |
+| 35 | Club | C Air | none |
+| 36 | Concert | D Room | Mix 50 (25), Decay 65 (50) |
+| 37 | Arena | B Hall (pick) | Mix 65 (25) |
+| 38 | Amp Spring | B Spring (pick) | Mix 50 (25), Decay 75 (50) |
+| 39 | Tube Spring | B Spring (pick) | Mix 50 (25), Decay 70 (50) |
+
+RVB: the pick won 6 of 8 (32-33 by name) and lost 2. Candidate (Claude,
+held): in four of the six banks heard, the GP-50 copy needed more Mix
+than the GP-200 value carried (25 -> 50-65) and, where Decay was 50, more
+Decay (-> 65-75); 34-35 needed nothing. Arena (Decay 70) kept its Decay.
+A Mix offset for reverbs may be general; DLY bank 38 went the other way
+(M-Echo, Mix and Feedback down to 10).
+
+**Sound tests so far: 153 banks (AMP, CAB, MOD, PRE, DST, DLY, RVB), the
+pick won 92 and lost 61.** Left: WAH 4, NR 2, SPECIAL 3 optional.
+
 ## 2026-12-05: Status (start here next session)
 
 Supersedes the status entries above. Topic: **module sound tests: AMP,
@@ -6707,7 +6733,7 @@ pedal writes by Claude.
    2026-12-05:** `08_DLY` is loaded on the GP-50 (developer); listening
    starts next session, at bank 32. Bank 40's map pick (the GP-50's Rev
    Echo) isn't in the zip: select it by hand to compare. **Update,
-   2026-12-06:** DLY done (entry above); next is `09_RVB`. To build when the converter
+   2026-12-06:** DLY and RVB done (entries above); next is `10_WAH`. To build when the converter
    is next changed: Q24's decision (unknown effect code -> best guess,
    switched off, reported).
 2. When all are in, Claude proposes the map changes module by module, for
