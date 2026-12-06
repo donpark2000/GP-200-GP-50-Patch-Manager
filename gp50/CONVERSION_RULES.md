@@ -73,6 +73,16 @@ lacks goes to one of the same kind, even if it's a different model:
 - the GP-50's only wah, gate, acoustic sim and pitch shifter take every
   effect of that kind.
 
+**2.1a Picks heard by ear win** (developer's listening, module sound tests,
+2026-11-27 to 2026-12-06). Where the developer heard another GP-50 effect as
+closer than the pick above, the heard one is the pick: 53 GP-200 effects
+(AMP 18, CAB 10, MOD 5, DST 15, DLY 3, RVB 2), each in
+`effect-map-choices.json` with its bank. So the kinds above are where a pick
+started, not always where it ended: e.g. Klon-style Precise OD went to Super
+OD, Timmy OD to B-Boost (a GP-50 PRE effect, so it goes to PRE), C- and
+M-Chorus to B-Chorus, Dual Echo to Pure (its A side). Not yet applied: the
+bass cabs (a guitar cab was closer for 8 of 9, heard with a guitar; open).
+
 **2.2 Same name, another code** (4 GP-50 effects: Rev Echo, Plate, Plate L,
 Sweet Space). Mapped to the GP-200's effect of the same name.
 

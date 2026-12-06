@@ -6793,7 +6793,9 @@ merged; no pedal writes by Claude.
 **Next (developer agreed the order, 2026-12-06):**
 1. Apply the listening to the map (`gp50/effect-map-choices.json`, then
    `tools/make-effect-map.js`): the 61 lost picks -> the winners. No
-   decisions needed; list what changed.
+   decisions needed; list what changed. **Done 2026-12-06** (entry
+   "Listening applied to the map"): 53 applied; the 8 bass cabs held for
+   the bass-cab question.
 2. Every tweak -> an offset by the 2026-11-27 rule (added to the patch's
    value, per pair of effects and setting, kept within 5-95; a setting
    the GP-200 effect lacks gets the tested value). Mechanical. Bring the
@@ -6815,3 +6817,50 @@ ratios), as agreed 2026-11-27.
 Don't purge `GP-200-testing\2026-11-26_module-tests`,
 `GP-200-testing\2026-11-25_round-trip` or the folders listed in the
 2026-11-24 status entry.
+
+## 2026-12-06: Listening applied to the map (step 1)
+
+The developer's go-ahead for step 1 of the status above. The sheets
+(`GP-200-testing\2026-11-26_module-tests\01-11_*.csv`) give 61 lost picks
+(C 30, D 29, and 2 where the developer named another effect: BogSV CL ->
+Foxy 30N, Freed -> TWD CP 1x8). Claude read them with a scratch script,
+matched names to codes in `gp50/effect-map.json`, and wrote each winner
+into `gp50/effect-map-choices.json` (`toGp50`), its reason citing the
+module, date and bank ("closest of the three heard (was ...)"). Then
+`tools/make-effect-map.js` (OK; GP-200 to GP-50 still close 195,
+same 69, rename 4, stand-in 6, none 1, out of scope 30).
+
+**Applied: 53** (AMP 18, CAB 10, MOD 5, DST 15, DLY 3, RVB 2); the list is
+the `toGp50` entries whose reason starts "Developer's listening".
+**Held: the 8 bass cabs** (ADM 1, ADM 2, Workman 1, Workman 2, US BASS,
+MATT, HACK, AMPG 2; a guitar cab won, heard with a guitar). Moving them
+would decide the open bass-cab question (2026-11-28, CAB-2), so they stay
+on AMPG 4x10 until the developer decides (step 2's list).
+
+Details worth knowing:
+- **Tube (DST)** had no choice entry before (its code was taken as is,
+  Green OD); it has one now (Super OD). Its name is shared with the DLY
+  Tube, so the script took the DST one.
+- **Control pairings from the old picks**, checked against the new target:
+  UK 45JP, UK 50+ and UK SLP's Gain/Gain 1 pairings now pair by name, so
+  were dropped; M-Chorus's Filter -> Tone and Black Bass's Low -> Bass have
+  no place on B-Chorus or Darktale (dropped, as heard: the copies lost
+  them). Dual Echo keeps its A side paired to Pure (Mix, Time, F.Back,
+  Sync), the general rule; note the developer heard Pure at its own
+  defaults (DLY entry).
+- **Timmy OD now goes to B-Boost, a GP-50 PRE effect**, so it lands in PRE
+  (rule: an effect goes to its target's module); where a patch also has a
+  GP-200 PRE, the existing two-for-one rule picks one and reports the
+  other. P-Boost and 14 Boost (to Micro Boost) were PRE already.
+- Offsets (the tweaks) are **not** applied: step 2.
+
+**The sound-test generator** (`gp50/sound-test-choices.json`) refused
+the new map (4 tests failed): an alternative (C/D) may not be the map's
+pick, and now 51 were. Fix: in each such test the winner's place among the
+alternatives was given to the old pick, so each bank still holds the
+same three effects heard, B now the winner. BogSV CL and Freed (the winner
+wasn't among those heard) keep their alternatives; the old pick drops out
+of those two banks. The generator itself isn't changed. Suite: 295 pass.
+
+`gp50/CONVERSION_RULES.md` 2.1a added: picks heard by ear win over the
+kind rules of 2.1, with examples, and the bass cabs held.
