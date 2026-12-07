@@ -192,10 +192,11 @@ test("round-trip tool: reports, CSV and log for a GP-50 backup; pairs zip for a 
 
 test("round-trip tool: a patch the converter refuses fails the run (exit 1) and is listed", async (t) => {
   const s = session(t);
-  const bad = gp200((p) => { mod(p, "AMP").code = 0x07fffff0; mod(p, "AMP").on = true; });
+  // A setting outside its menu: the Hammy rule refuses it after the patch reads fine.
+  const bad = gp200((p) => { const m = mod(p, "PRE"); m.code = 0x01000049; m.values[0] = 9; m.on = true; });
   const f = s.zip("bad.zip", [{ name: "1A_bad.prst", data: bad }, { name: "1B_ok.prst", data: gp200() }]);
   assert.equal(await s.run(f, "--out", s.dir), 1);
   assert.match(s.printed.join("\n"), /1 refused.*FAILED/);
   const md = readFileSync(path.join(s.dir, readdirSync(s.dir).find((x) => x.endsWith(".md"))), "utf8");
-  assert.match(md, /Refused: 1A_bad\.prst: AMP: effect code 0x07FFFFF0 isn't in the effect map/);
+  assert.match(md, /Refused: 1A_bad\.prst: Hammy: Range .* isn't one the rule knows/);
 });

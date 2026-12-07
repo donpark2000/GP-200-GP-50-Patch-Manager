@@ -117,9 +117,10 @@ This journal records only what's new or different for the browser.
 - **Q24. An unknown effect code: closed 2026-12-06** (developer). For the
   developer's own pedals: review each firmware update and extend the map
   if it needs it. For other people on other firmware: a best guess, with
-  the module switched off, reported, rather than refusing the patch. Not
-  yet built: the converter still refuses (`gp50/convert.js`, "isn't in
-  the effect map"). Original question below.
+  the module switched off, reported, rather than refusing the patch.
+  *2026-12-07:* the guess chosen (developer, option A: the target's
+  default effect for that module) and built (entry "Unknown effect codes:
+  the target's default, switched off"). Original question below.
   - **Q24. An unknown effect code: refuse the patch, or leave the module
     out?** (2026-12-06, from the "every patch gets a copy" rule.) The
     converter refuses a patch whose effect code isn't in the map (newer
@@ -7890,6 +7891,53 @@ session's preview couldn't start on it.
 
 Next: step 4, the screens.
 
+## 2026-12-07: Unknown effect codes: the target's default, switched off (Q24)
+
+Asked at the end of step 3: how to make Q24's "best guess" for an effect
+code the map doesn't know. Claude's options: **A**, the target pedal's own
+default effect for that module (the one in its empty patch), switched off,
+the code named in the report; **B**, the known effect with the nearest code
+in the same group, switched off (looks more specific, but codes near each
+other aren't necessarily alike). Claude recommended A. Developer: **"Use A"**.
+
+**Built** (`src/core/gp50/convert.js`, `unknownWant`; `CONVERSION_RULES.md`
+2.6): the module keeps its place in the chain and gets the target's default
+effect for it (the GP-50's empty patch "GP-50", the GP-200's skeleton "It's
+GP-200"), switched off at its defaults. Report line, e.g. "AMP: effect code
+0x07FFFFF0 (not known to this app; newer firmware?) -> <effect>, the
+GP-50's default for AMP, switched off at its defaults". Also:
+- No CTRL switches it on ("CTRL 1: AMP not carried: its effect isn't known,
+  so the module stays off"), as for a stand-in (rule 6.4). **Claude's,
+  by analogy with the agreed stand-in rule; to confirm** (RULES.md).
+- Where the target has no such module (an unknown code in the GP-200's WAH,
+  to the GP-50), it's left out and reported; an unknown code in the PRE
+  module would anyway lose PRE to the patch's own PRE effect.
+- An unknown NAM/SnapTone or user-IR code is out of scope, like a known one
+  (before, the "not in the map" refusal came first).
+- The converter still refuses unreadable data: a layout it doesn't know, a
+  setting outside its range for a rule (Hammy's Range), a "conflict" entry
+  (none in the map). In the app, such a patch keeps its place, left
+  unchanged (step 3).
+
+**Tests** (suite 334, all pass): `tests/gp50-convert.test.js`, 1 new: both
+directions, the default code, off, at its defaults, first in the chain,
+CTRL 1 keeps DST but not the unknown AMP, WAH left out, unknown user IR and
+NAM codes out of scope. Shown to fail four ways (the copy left on in either
+direction, the CTRL check removed, the GP-200 side leaving it out). Two
+tests that expected the old refusal changed: "refusals say why" lost its
+two unknown-code lines (now in the new test); the round-trip tool's
+refusal test now uses a Hammy whose Range is outside its menu, which the
+converter refuses after the patch reads (a chain order it can't read
+throws before the round trip starts, out of that test's path).
+
+**Real patches unchanged:** every patch of the 2026-09-30 GP-200 backup,
+the 2026-11-24 GP-200 backup and the 2026-11-24 GP-50 backup
+(`GP-200-testing6-11-24_ctrl-pairs`), 612 in all, converted by the
+committed converter and by the new one: same bytes and same report lines
+for all 612 (none has an unknown code). The comparison shown to fail: with
+the patch volume limit planted at 99, it named the one patch at 100
+(26-D Demetrio S).
+
 ## 2026-12-07: Status (start here next session)
 
 Supersedes the status entries above. Topic: **stage 4 build, step 3
@@ -7909,8 +7957,11 @@ pedal's in their own order with a report each, and keeps a refused
 patch's place; the effect map loads as a JSON module on first use (checked
 in Chrome). Suite 333 pass. Branch `gp50-experiments`, pushed.
 
-**Next:** Q24's best guess (asked at the end of the session, see the
-journal's answer), then step 4, the screens: both pedals connected, home
+**Also done:** Q24's guess (entry above: the target's default effect for
+the module, switched off). One point to confirm with the developer: no
+CTRL switches that module on (RULES.md, "Claude, not confirmed").
+
+**Next:** step 4, the screens: both pedals connected, home
 drawings and header chips, picking a pedal, plug and unplug, the GP-50
 list, the convert-or-cancel question and per-patch report on Restore and
 Template, the write confirmation naming the pedal. Then 5 (text) and 6

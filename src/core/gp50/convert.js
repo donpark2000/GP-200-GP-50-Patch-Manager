@@ -232,6 +232,10 @@ function convertEffect(src, srcFx, entry, target, note, fxName, offAnyway = fals
     note(`${src.module}: ${fxName} -> ${target.effect.name}, a stand-in, switched off at its defaults (${entry.why})`);
     return { values };
   }
+  if (entry.match === "unknown") {
+    note(`${src.module}: ${fxName} -> ${target.effect.name}, the ${target.pedal}'s default for ${src.module}, switched off at its defaults`);
+    return { values, off: true };
+  }
   const isSync = (c) => c && SYNC.test(c.name) && c.max === 1;
   const synced = srcFx.controls.some((c) => isSync(c) && src.values[c.pos] === 1);
   const syncCarried = synced && entry.moves.some((mv) => isSync(srcFx.controls.find((c) => c.pos === mv.from)) && src.values[mv.from] === 1);
@@ -477,9 +481,29 @@ const FIRST = -1, LAST = 100;
 
 /** Source module name -> target module name, for each effect that went over (gp50/roundtrip.js reads it). */
 /** How a left-out effect was: off, or on but to be off on the target (and why); nothing when it would have been on. */
-const wasState = (w, pedal) => (!w.on ? " (was off)" : w.onThere ? "" : ` (on, but would be off on the ${pedal}, ${w.entry.match === "stand-in" ? "a stand-in" : w.expWah ? "the expression pedal worked it" : w.offByRule})`);
+const wasState = (w, pedal) => (!w.on ? " (was off)" : w.onThere ? "" : ` (on, but would be off on the ${pedal}, ${w.entry.match === "stand-in" ? "a stand-in" : w.entry.match === "unknown" ? "its effect isn't known" : w.expWah ? "the expression pedal worked it" : w.offByRule})`);
 
 const placedModules = (won, targetModules) => Object.fromEntries([...won].map(([at, w]) => [w.src.module, targetModules[at]]));
+
+/**
+ * An effect code the map doesn't know (newer firmware; Q24, developer
+ * 2026-12-06 and 2026-12-07, option A): every patch still gets a copy, so
+ * the module keeps its place in the chain, holding the target pedal's own
+ * default effect for that module (the one in its empty patch), switched off
+ * at its defaults; the report names the code. Like a stand-in, no CTRL
+ * switches it on. Null when the target has no such module (the GP-200's WAH
+ * on the GP-50): the caller says it's left out.
+ */
+function unknownWant(m, k, { pedal, modules, defaults, effects }) {
+  const at = modules.indexOf(m.module);
+  if (at < 0) return null;
+  const to = hex(defaults[at].code);
+  const target = effects[to];
+  if (!target) throw new Error(`${pedal} default effect ${to} for ${m.module} isn't in the effect map`);
+  const fx = { name: `effect code ${k} (not known to this app; newer firmware?)`, modules: [m.module], controls: [] };
+  const entry = { match: "unknown", off: true, moves: [] };
+  return { src: m, entry, to, target, fx, on: m.on, expWah: false, offByRule: undefined, onThere: false, natural: true, places: [at] };
+}
 
 /**
  * A GP-200 .prst as a GP-50 .prst. Returns { prst, name, source, notes,
@@ -495,14 +519,20 @@ export function gp200ToGp50(prst, map, { log = () => {} } = {}) {
   const name = shortenName(p.name);
   if (name !== p.name.trim()) notes.at(FIRST)(`Name shortened: "${p.name.trim()}" -> "${name}" (the GP-50 takes 10 characters)`);
   const onExp = new Set(p.exp.filter((e) => e.module !== NO_MODULE).map((e) => e.module));
+  const emptyGp50 = readGp50(gp50EmptyPrst());
   const wants = [];
   for (const m of p.modules) {
     if (m.module === "VOL") continue; // a volume pedal: the GP-50 has no such module, and no expression pedal
     const note = notes.at(pos(m));
     const k = hex(m.code);
     const fx = map.gp200[k];
-    if (!fx) throw new Error(`${m.module}: effect code ${k} isn't in the effect map (newer firmware?)`);
-    if (outOfScope(m.code)) { note(`${m.module}: ${fx.name} left out (NAM/SnapTone and user IRs aren't copied)${m.on ? "" : " (was off)"}`); continue; }
+    if (outOfScope(m.code)) { note(`${m.module}: ${fx?.name ?? `effect code ${k}`} left out (NAM/SnapTone and user IRs aren't copied)${m.on ? "" : " (was off)"}`); continue; }
+    if (!fx) {
+      const w = unknownWant(m, k, { pedal: "GP-50", modules: GP50_MODULES, defaults: emptyGp50.modules, effects: map.gp50 });
+      if (w) wants.push(w);
+      else note(`${m.module}: effect code ${k} (not known to this app; newer firmware?) left out${m.on ? "" : " (was off)"}: the GP-50 has no ${m.module} module`);
+      continue;
+    }
     const entry = map.toGp50[k];
     if (!entry) throw new Error(`${m.module}: ${fx.name} (${k}) has no entry in the effect map`);
     if (entry.match === "none") { note(`${m.module}: ${fx.name} left out, the GP-50 has nothing like it${m.on ? "" : " (was off)"}`); continue; }
@@ -523,15 +553,14 @@ export function gp200ToGp50(prst, map, { log = () => {} } = {}) {
     notes.at(pos(w.src))(`${w.src.module}: ${w.fx.name} left out${wasState(w, "GP-50")}: the GP-50 has one ${w.target.module} module, taken by ${holder.fx.name} from ${holder.src.module}`);
   }
   // Modules with no source keep the empty patch's effect, off.
-  const empty = readGp50(gp50EmptyPrst());
-  const modules = empty.modules.map((m) => ({ ...m, on: false }));
+  const modules = emptyGp50.modules.map((m) => ({ ...m, on: false }));
   for (const [at, w] of won) {
     const note = notes.at(pos(w.src));
     const out = modules[at];
     out.code = Number(w.to) >>> 0;
-    const conv = convertEffect(w.src, w.fx, w.entry, { effect: w.target, width: GP50_VALUES }, note, w.fx.name, w.expWah);
+    const conv = convertEffect(w.src, w.fx, w.entry, { effect: w.target, width: GP50_VALUES, pedal: "GP-50" }, note, w.fx.name, w.expWah);
     out.values = conv.values;
-    out.on = w.on && w.entry.match !== "stand-in" && !conv.off;
+    out.on = w.on && !w.entry.off && !conv.off;
     // DESIGN.md: a wah worked by the expression pedal is switched off.
     if (out.on && onExp.has(w.src.index) && w.fx.modules.includes("WAH")) {
       out.on = false;
@@ -557,6 +586,7 @@ export function gp200ToGp50(prst, map, { log = () => {} } = {}) {
       if (!hit) { last(`${what} not carried: that module isn't in the GP-50 patch`); continue; }
       const [at, w] = hit;
       if (w.entry.match === "stand-in") { last(`${what} not carried: its stand-in stays off`); continue; }
+      if (w.entry.match === "unknown") { last(`${what} not carried: its effect isn't known, so the module stays off`); continue; }
       // Switched off by a rule: like a stand-in, it stays off, so no CTRL switches it on.
       if (w.offByRule) { last(`${what} not carried: ${w.target.name} stays off (${w.offByRule})`); continue; }
       if (w.on && !modules[at].on) { last(`${what} not carried: the wah stays off (the expression pedal worked it)`); continue; }
@@ -588,8 +618,11 @@ export function gp50ToGp200(prst, map, { log = () => {} } = {}) {
     const note = notes.at(pos(m));
     const k = hex(m.code);
     const fx = map.gp50[k];
-    if (!fx) throw new Error(`${m.module}: effect code ${k} isn't in the effect map (newer firmware?)`);
-    if (outOfScope(m.code) || m.module === "NAM") { if (m.on) note(`${m.module}: ${fx.name} left out (NAM/SnapTone and user IRs aren't copied)`); continue; }
+    if (outOfScope(m.code) || m.module === "NAM") { if (m.on) note(`${m.module}: ${fx?.name ?? `effect code ${k}`} left out (NAM/SnapTone and user IRs aren't copied)`); continue; }
+    if (!fx) {
+      wants.push(unknownWant(m, k, { pedal: "GP-200", modules: GP200_MODULES, defaults: base.modules, effects: map.gp200 }));
+      continue;
+    }
     const entry = map.toGp200[k];
     if (!entry) throw new Error(`${m.module}: ${fx.name} (${k}) has no entry in the effect map`);
     if (entry.match === "none") { note(`${m.module}: ${fx.name} left out, the GP-200 has nothing like it${m.on ? "" : " (was off)"}`); continue; }
@@ -610,8 +643,8 @@ export function gp50ToGp200(prst, map, { log = () => {} } = {}) {
     const note = notes.at(pos(w.src));
     const out = modules[at];
     out.code = Number(w.to) >>> 0;
-    out.values = convertEffect(w.src, w.fx, w.entry, { effect: w.target, width: GP200_VALUES }, note, w.fx.name).values;
-    out.on = w.on && w.entry.match !== "stand-in";
+    out.values = convertEffect(w.src, w.fx, w.entry, { effect: w.target, width: GP200_VALUES, pedal: "GP-200" }, note, w.fx.name).values;
+    out.on = w.on && !w.entry.off;
     if (GP200_MODULES[at] !== w.src.module) note(`${w.src.module}: ${w.target.name} goes in the GP-200's ${GP200_MODULES[at]} module`);
   }
   const order = chainOrder(p.order, won, GP200_DEFAULT_ORDER);
@@ -627,6 +660,7 @@ export function gp50ToGp200(prst, map, { log = () => {} } = {}) {
       if (!hit) { last(`${what} not carried: that module isn't in the GP-200 patch`); continue; }
       const [at, w] = hit;
       if (w.entry.match === "stand-in") { last(`${what} not carried: its stand-in stays off`); continue; }
+      if (w.entry.match === "unknown") { last(`${what} not carried: its effect isn't known, so the module stays off`); continue; }
       ctrlMasks[n] |= 1 << at;
       if (GP200_MODULES[at] !== m.module) last(`${what} switches the GP-200's ${GP200_MODULES[at]} module`);
     }

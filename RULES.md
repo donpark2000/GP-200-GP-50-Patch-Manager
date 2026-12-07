@@ -50,6 +50,8 @@ of a stage), not only when one gets in the way.
 | Conversion rules are general and "good enough", for any patch (custom ones in future too); no patch-specific rules; listening findings held as candidates until a general rule shows | Developer, 2026-11-26 |
 | A copy a conversion rule switches off is treated like a stand-in: off when two effects want one module, a CTRL that switched it not carried | Claude, agreed: developer "Yes, keep it" (2026-12-06) |
 | Every patch gets a copy: nothing close -> the closest effect, reported; never skip a patch for want of a close match (a range copied for a show keeps its order) | Developer, 2026-12-06 ("for now"; may change with experience) |
+| An unknown effect code (newer firmware): the target pedal's default effect for that module, switched off, reported (Q24) | Developer, 2026-12-06 (a best guess, switched off, reported); option A, 2026-12-07 |
+| ... and no CTRL switches that module on (as for a stand-in) | Claude, not confirmed (2026-12-07; asked) |
 | Sound tests: a same-name match (another code) is settled by its name, not heard, unless Valeton's files disagree on what the effect is (as for Sora Fuzz) | Developer, 2026-12-06 |
 | Sound tests: when the GP-50 has only one effect to choose (WAH, NR), the pick is settled without listening | Developer, 2026-12-06 (said of WAH; Claude applied it to NR) |
 | Files: code in the repo, backups in `GP-200\Backups`, test output in dated session folders | Not traced (2026-10-01) |

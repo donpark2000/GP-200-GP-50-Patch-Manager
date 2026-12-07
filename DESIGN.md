@@ -417,6 +417,10 @@ Two more for the same time (developer, 2026-12-06; not for now):
   the module switched off, and a line in the patch's report naming the
   code and the guess; never a refused patch. For the developer's own
   pedals: review each firmware update and extend the map if needed.
+  **The guess** (developer, 2026-12-07, option A; built): the target
+  pedal's own default effect for that module, switched off at its
+  defaults, in the module's place in the chain; no CTRL switches it on
+  (`gp50/CONVERSION_RULES.md` 2.6).
 
 Stage 1 done 2026-11-23 (journal, "GP-50 Edge run with a power cycle").
 Stage 2 done 2026-11-23: the developer reviewed the map ("as good as it is

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { CTRL_RANK, GP200_CTRLS, GP50_CTRL_MAX, gp200ToGp50, gp50EmptyPrst, gp50ToGp200, readGp200, readGp50, shortenName, writeGp200, writeGp50 } from "../src/core/gp50/convert.js";
-import { GP200_MODULES, GP50_MODULES } from "../src/core/gp50/effect-map.js";
+import { GP200_MODULES, GP50_MODULES, hex } from "../src/core/gp50/effect-map.js";
 import { fileProblem } from "../src/core/gp50/restore.js";
 import { CHECKSUM_OFF, prstChecksum, prstFileName } from "../src/core/prst.js";
 import { skeletonBytes } from "../src/core/skeleton.js";
@@ -534,13 +534,50 @@ test("names on the way over: shortened and reported, and a GP-50 name fits the G
 test("refusals say why", () => {
   assert.throws(() => gp200ToGp50(gp50EmptyPrst(), map), /Not a GP-200 patch \(552 bytes\)/);
   assert.throws(() => gp50ToGp200(skeletonBytes(), map), /Not a GP-50 patch \(1224 bytes\)/);
-  assert.throws(() => gp200ToGp50(gp200((p) => { p.modules[3].code = 0x7ffffff0; }), map), /^Error: AMP: effect code 0x7FFFFFF0 isn't in the effect map/);
   assert.throws(() => gp200ToGp50(gp200(() => {}, (out) => { out[0xa0 + 72 * 2] = 0x15; }), map), /module DST's block isn't laid out as expected/);
   assert.throws(() => gp200ToGp50(gp200(() => {}, (out) => { out[0x94] = out[0x95]; }), map), /chain order .* isn't the 11 modules once each/);
   const broken = gp50EmptyPrst();
   broken[148] = 0x99;
   assert.throws(() => readGp50(broken), /record 3001 isn't where it is/);
-  assert.throws(() => gp50ToGp200(gp50((p) => { p.modules[3].code = 0x7ffffff0; }), map), /AMP: effect code 0x7FFFFFF0 isn't in the effect map/);
+});
+
+test("an effect code the map doesn't know: the target's default for that module, switched off, in its place, reported (Q24, option A)", () => {
+  const empty50 = readGp50(gp50EmptyPrst()), base200 = readGp200(skeletonBytes());
+  const unknown = "(not known to this app; newer firmware?)";
+  // GP-200 -> GP-50: AMP unknown, on, first in the chain, on CTRL 1 with DST; WAH unknown; an unknown user IR code.
+  const r = gp200ToGp50(gp200((p) => {
+    p.modules[3].code = 0x07fffff0; p.modules[3].on = true; p.modules[3].values = p.modules[3].values.map(() => 77);
+    p.modules[2].on = true;
+    p.modules[1].code = 0x05fffff0; p.modules[1].on = true;
+    p.modules[5].code = 0x0a1ffff0;
+    p.order = [3, ...p.order.filter((i) => i !== 3)];
+    p.ctrlMasks[0] = (1 << 3) | (1 << 2);
+  }, noExp), map);
+  const q = readGp50(r.prst);
+  const amp50 = map.gp50[hex(empty50.modules[3].code)];
+  assert.equal(q.modules[3].code, empty50.modules[3].code, "the GP-50's own default amp");
+  assert.equal(q.modules[3].on, false);
+  assert.deepEqual(q.modules[3].values.slice(0, amp50.controls.length), amp50.controls.slice().sort((a, b) => a.pos - b.pos).map((c) => Math.fround(c.def)), "at its defaults, nothing carried");
+  assert.equal(q.order[0], 3, "AMP keeps its place first in the chain");
+  assert.equal(q.ctrlMasks[0], 1 << 2, "CTRL 1 keeps DST, not the unknown AMP");
+  assert.ok(r.notes.includes(`AMP: effect code 0x07FFFFF0 ${unknown} -> ${amp50.name}, the GP-50's default for AMP, switched off at its defaults`), r.notes.join(" | "));
+  assert.ok(r.notes.includes(`WAH: effect code 0x05FFFFF0 ${unknown} left out: the GP-50 has no WAH module`));
+  assert.ok(r.notes.includes("CAB: effect code 0x0A1FFFF0 left out (NAM/SnapTone and user IRs aren't copied) (was off)"));
+  assert.ok(r.notes.includes("CTRL 1: AMP not carried: its effect isn't known, so the module stays off"));
+  // GP-50 -> GP-200: AMP unknown, on, on CTRL 1; an unknown NAM code, on.
+  const b = gp50ToGp200(gp50((p) => {
+    p.modules[3].code = 0x07fffff0; p.modules[3].on = true;
+    p.modules[9].code = 0x0f0000ff; p.modules[9].on = true;
+    p.ctrlMasks[0] = 1 << 3;
+  }), map);
+  const g = readGp200(b.prst);
+  const amp200 = map.gp200[hex(base200.modules[3].code)];
+  assert.equal(g.modules[3].code, base200.modules[3].code, "the GP-200's own default amp");
+  assert.equal(g.modules[3].on, false);
+  assert.equal((g.ctrlMasks[0] >>> 3) & 1, 0, "no CTRL switches it on");
+  assert.ok(b.notes.includes(`AMP: effect code 0x07FFFFF0 ${unknown} -> ${amp200.name}, the GP-200's default for AMP, switched off at its defaults`), b.notes.join(" | "));
+  assert.ok(b.notes.includes("NAM: effect code 0x0F0000FF left out (NAM/SnapTone and user IRs aren't copied)"));
+  assert.ok(b.notes.includes("CTRL 1: AMP not carried: its effect isn't known, so the module stays off"));
 });
 
 test("every GP-200 module index in the converter matches the file's block order", () => {

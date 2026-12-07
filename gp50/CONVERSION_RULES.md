@@ -20,8 +20,9 @@ pedals": "Effect map" and "Converter rules"), the effect map, the converter
    pedal is easier than building a patch from scratch.
 2. **Never fail silently.** Every substitution, dropped setting, limited
    value and left-out module goes in the patch's report, in playing order. A
-   patch that can't be converted is refused with the reason (an unknown effect
-   code, an effect without a map entry, a "conflict" entry). **Having no
+   patch that can't be converted is refused with the reason (a layout the
+   converter doesn't know, a setting outside its range for a rule, a
+   "conflict" entry). An unknown effect code isn't a reason (rule 2.6). **Having no
    close match is never a reason to refuse** (developer, 2026-12-06): the
    closest effect goes over and the report says so, so a range copied for
    a show keeps its order.
@@ -106,6 +107,16 @@ that would switch it on is dropped from that CTRL (rule 6.4).
 
 **2.5 No match, no stand-in.** The GP-200's Volume module (a volume pedal):
 the GP-50 has no such module and no built-in expression pedal. Left out.
+
+**2.6 An effect code the map doesn't know** (newer firmware; Q24, developer
+2026-12-06: "a best guess, the module switched off, reported"; option A
+chosen 2026-12-07). The module keeps its place in the chain and gets the
+target pedal's own default effect for that module (the one its empty patch
+has: "GP-50" or "It's GP-200"), switched off at its defaults; the report
+names the code. Like a stand-in, no CTRL switches it on (6.4). Where the
+target has no such module (an unknown code in the GP-200's WAH, going to the
+GP-50), it's left out and reported. An unknown NAM/SnapTone or user IR code
+is out of scope, as a known one.
 
 ## 3. Matching settings within an effect
 
@@ -264,7 +275,8 @@ wah. The next one in the ranking moves up. Two GP-200 modules that land on one
 GP-50 module count once.
 
 **6.4 Left out, and reported:** a CTRL on a module that didn't go over, on a
-stand-in, on an expression-pedal wah, or on a copy a rule switched off (3.9).
+stand-in, on an expression-pedal wah, on a copy a rule switched off (3.9), or
+on a module whose effect code isn't known (2.6).
 GP-200 CTRL 3-8 have nowhere to go on
 the GP-50. GP-50 to GP-200, CTRL 3-8 are none.
 
