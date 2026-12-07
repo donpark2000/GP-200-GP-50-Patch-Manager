@@ -7,7 +7,7 @@
 // unacknowledged frame makes it drop the whole write. As our pedal did, a read
 // during a write makes it answer the last frame 14 08 01 and store nothing.
 
-import { BODY_LEN, frameToWire, KIND_READ, NAME_COUNT, parseFrame, READ_SLOT_PATCH, READS } from "./protocol.js";
+import { BODY_LEN, frameToWire, KIND_READ, NAME_COUNT, parseFrame, READ_SLOT_PATCH, READS } from "../src/core/gp50/protocol.js";
 
 export class FakeGp50 {
   constructor({ slot = 2, firmware = [1, 1, 0], faults = (frames) => frames, writable = false, ackFaults = (acks) => acks, storeFault = (_, data) => data, later = (fn) => setTimeout(fn, 1) } = {}) {

@@ -1,9 +1,9 @@
 // The GP-50 write test's steps (DEV_JOURNAL.md, 2026-11-22). No DOM code.
 
-import { readAllSlots, slotRanges } from "./backup.js";
-import { diffOffsets, NAME_COUNT } from "./protocol.js";
-import { writePatches } from "./restore.js";
-import { assertPrst } from "./write-protocol.js";
+import { readAllSlots, slotRanges } from "../src/core/gp50/backup.js";
+import { diffOffsets, NAME_COUNT } from "../src/core/gp50/protocol.js";
+import { writePatches } from "../src/core/gp50/restore.js";
+import { assertPrst } from "../src/core/gp50/write-protocol.js";
 
 /** "US Lead", byte for byte the patch in the captured Suite write. */
 export const FIRST_SOURCE = 15;
@@ -71,7 +71,7 @@ export async function checkAll(reader, expected, opts) {
  * or this page put it there (`touched`), so nothing can be lost, and only
  * while the pedal isn't on a slot this stage writes (what a write does to the
  * selected patch wasn't known when this was built).
- * @param {import("./writer.js").Gp50Writer} writer
+ * @param {import("../src/core/gp50/writer.js").Gp50Writer} writer
  */
 export async function runStage(writer, stage, reference, { touched = new Set(), ...opts } = {}) {
   const items = STAGES[stage].map.map(([slot, source]) => ({ slot, prst: reference[source] }));

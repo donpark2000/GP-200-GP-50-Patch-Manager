@@ -197,3 +197,43 @@ test("index.html: Help explains why a template is useful, then how", () => {
     assert.match(t, want);
   assert.ok(t.indexOf("on stage") < t.indexOf("How it works"), "why comes before how");
 });
+
+// Stage 4 moved GP-50 code into the app; publishing copies only the pages and
+// src/, so a module the page imports from elsewhere (gp50/, tests/) would
+// fail on the live site only. Follow every import from the published pages.
+const LOCALHOST_ONLY = new Set([
+  // ?dev&fake on localhost only (src/ui/fake-dev.js): the suite's fake pedal.
+  "../../tests/helpers/fake-pedal.js",
+]);
+
+/** Every relative module a file imports, statically or with import(), followed through. */
+function importsFrom(site, file, seen = new Map()) {
+  if (seen.has(file)) return seen;
+  const path = join(site, file);
+  seen.set(file, existsSync(path));
+  if (!seen.get(file)) return seen;
+  for (const [, spec] of readFileSync(path, "utf8").matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)"(\.{1,2}\/[^"]+)"/g)) {
+    if (LOCALHOST_ONLY.has(spec)) continue;
+    importsFrom(site, join(dirname(file), spec).split("\\").join("/"), seen);
+  }
+  return seen;
+}
+
+test("published site: every module the pages load is in it (no import from gp50/ or tests/)", (t) => {
+  const site = realSite(t);
+  assert.deepEqual(stampSite(site, "abc1234").problems, []);
+  let checked = 0;
+  for (const page of ["index.html", "test.html"]) {
+    for (const [, src] of readFileSync(join(site, page), "utf8").matchAll(/<script type="module" src="([^"]+)"/g)) {
+      const seen = importsFrom(site, src);
+      const missing = [...seen].filter(([, ok]) => !ok).map(([f]) => f);
+      assert.deepEqual(missing, [], `${page} loads modules the published site doesn't have`);
+      checked += seen.size;
+    }
+  }
+  assert.ok(checked > 20, `followed ${checked} module(s)`);
+  // And it can fail: a module importing from outside src/.
+  writeFiles(site, { "v/abc1234/src/core/bad.js": 'import "../../../../gp50/device.js";\n' });
+  const bad = importsFrom(site, "v/abc1234/src/core/bad.js");
+  assert.deepEqual([...bad].filter(([, ok]) => !ok).map(([f]) => f), ["gp50/device.js"]);
+});

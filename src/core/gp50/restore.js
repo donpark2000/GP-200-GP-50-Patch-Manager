@@ -4,7 +4,7 @@
 // else alphabetical; consecutive slots; a file that can't be used keeps its
 // position and that slot is left unchanged.
 
-import { expandSources } from "../src/core/upload.js";
+import { expandSources } from "../upload.js";
 import { diffOffsets, NAME_COUNT } from "./protocol.js";
 import { assertPrst } from "./write-protocol.js";
 

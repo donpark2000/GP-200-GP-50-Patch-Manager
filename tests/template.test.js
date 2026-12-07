@@ -4,7 +4,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { GP200 } from "../src/core/device.js";
+import { Gp200Pedal } from "../src/core/gp200-pedal.js";
 import { readPatchList } from "../src/core/export.js";
 import { Logger } from "../src/core/log.js";
 import { exportPrst, extractNameField } from "../src/core/prst.js";
@@ -29,8 +29,8 @@ const template = { name: "Template.prst", data: prstNamed("Template") };
 function setup(pedalOpts = {}) {
   const pedal = new FakePedal({ defaultDump: baseDump(), ...pedalOpts });
   const log = new Logger();
-  const dev = new GP200({ input: pedal.input, output: pedal.output, log, timeoutMs: 50, timing: NO_DELAY });
-  return { pedal, log, dev };
+  const ped = new Gp200Pedal({ input: pedal.input, output: pedal.output, log, deviceOptions: { timeoutMs: 50, timing: NO_DELAY } });
+  return { pedal, log, dev: ped.device, ped };
 }
 
 // ---- Labels -----------------------------------------------------------------
@@ -126,13 +126,13 @@ function rangePedal() {
 }
 
 test("template end to end: re-check passes, empty slots written and verified, patches untouched", async () => {
-  const { pedal, dev, log } = rangePedal();
+  const { pedal, dev, ped, log } = rangePedal();
   await dev.connect(); // the pedal ignores uploads until editor mode, as the real one does
   const { names } = await readPatchList(dev, { skeleton: skeletonBytes(), log });
   const plan = planTemplate(template, range, (s) => names[s]);
   assert.deepEqual(plan.items.map((i) => i.label), ["64A", "64D"]);
 
-  const check = await recheckTemplate(dev, plan, { skeleton: skeletonBytes(), log });
+  const check = await recheckTemplate(ped, plan, { log });
   assert.ok(check.ok);
   assert.deepEqual(check.changed, []);
 
@@ -145,10 +145,10 @@ test("template end to end: re-check passes, empty slots written and verified, pa
 });
 
 test("template re-check: a patch saved on the pedal after the plan stops the write", async () => {
-  const { pedal, dev, log } = rangePedal();
+  const { pedal, ped, log } = rangePedal();
   const plan = planTemplate(template, range, (s) => current.get(s) ?? "Lead");
   pedal.dumps.set(252, dumpWithName("New Song")); // saved on the pedal since the list was read
-  const check = await recheckTemplate(dev, plan, { skeleton: skeletonBytes(), log });
+  const check = await recheckTemplate(ped, plan, { log });
   assert.ok(!check.ok);
   assert.deepEqual(check.changed, [{ label: "64A", was: EMPTY_PATCH_NAME, now: "New Song" }]);
   assert.equal(pedal.writes.size, 0, "the re-check itself never writes");
@@ -156,23 +156,23 @@ test("template re-check: a patch saved on the pedal after the plan stops the wri
 });
 
 test("template re-check: a slot that can't be read, or a kept slot that became empty, also stops it", async () => {
-  const { dev, log } = setup({
+  const { ped, log } = setup({
     dumps: new Map([[253, dumpWithName("Hard Rock")]]),
     faults: (slot) => (slot === 255 ? [] : undefined), // 64D now unreadable
   });
   // Planned with 64C holding "Lead" (kept); since then it was cleared to empty.
   const plan = planTemplate(template, range, (s) => (s === 254 ? "Lead" : current.get(s)));
-  const check = await recheckTemplate(dev, plan, { skeleton: skeletonBytes(), log });
+  const check = await recheckTemplate(ped, plan, { log });
   assert.ok(!check.ok);
   assert.deepEqual(check.changed.map((c) => [c.label, c.was, c.now]),
     [["64D", EMPTY_PATCH_NAME, null], ["64C", "Lead", EMPTY_PATCH_NAME]]);
 });
 
 test("template re-check in 'every slot' mode: a changed name stops it too", async () => {
-  const { pedal, dev, log } = rangePedal();
+  const { pedal, ped, log } = rangePedal();
   const plan = planTemplate(template, range, (s) => extractNameField(pedal.dumpOf(s)), "all");
   pedal.dumps.set(253, dumpWithName("Hard Rock v2"));
-  const check = await recheckTemplate(dev, plan, { skeleton: skeletonBytes(), log });
+  const check = await recheckTemplate(ped, plan, { log });
   assert.deepEqual(check.changed, [{ label: "64B", was: "Hard Rock", now: "Hard Rock v2" }]);
   assert.equal(slotToLabel(plan.items[1].slot), "64B");
 });

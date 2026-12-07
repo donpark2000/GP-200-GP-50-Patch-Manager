@@ -10,16 +10,18 @@
 // the range just before the write starts, so a patch saved on the pedal in
 // the meantime is never overwritten as "empty". The write itself is the
 // restore's (upload.js writeSlots): same verify, same pacing.
+//
+// Stage 4: for either pedal. `kind` is the pedal's (pedals.js KINDS; the
+// GP-200's by default); the GP-50's empty patch is named "GP-50"
+// (developer, 2026-12-07, queue item 5).
 
-import { findIrNamDependencies, isPrst, prstFileName, CONTENT_FILE_START } from "./prst.js";
-import { readSlots } from "./export.js";
-import { slotToLabel } from "./slots.js";
+import { GP200_KIND } from "./gp200-pedal.js";
 
 /** The name a slot has when it holds no patch of the user's. Only this
  *  name counts as empty: no other name says a slot is free (developer). */
-export const EMPTY_PATCH_NAME = "It's GP-200";
+export const EMPTY_PATCH_NAME = GP200_KIND.emptyName;
 
-export const isEmptyPatchName = (name) => name === EMPTY_PATCH_NAME;
+export const isEmptyPatchName = GP200_KIND.isEmpty;
 
 /**
  * Which slots of `slots` get the template, and which are kept.
@@ -28,29 +30,28 @@ export const isEmptyPatchName = (name) => name === EMPTY_PATCH_NAME;
  * @param {(slot: number) => string|null|undefined} nameOf current patch name;
  *   null/undefined if it couldn't be read
  * @param {"empty"|"all"} mode
+ * @param {object} [kind] the pedal's (pedals.js KINDS)
  */
-export function planTemplate(file, slots, nameOf, mode = "empty") {
+export function planTemplate(file, slots, nameOf, mode = "empty", kind = GP200_KIND) {
   if (mode !== "empty" && mode !== "all") throw new RangeError(`unknown template mode "${mode}"`);
-  if (!isPrst(file.data)) throw new Error(`${file.name} is not a valid .prst file.`);
-  const patchName = prstFileName(file.data);
-  const irNam = findIrNamDependencies(file.data.subarray(CONTENT_FILE_START));
+  const { patchName, irNam } = kind.checkFile(file);
   const items = [];
   const kept = [];
   const unread = [];
   let empty = 0;
   for (const slot of slots) {
-    const label = slotToLabel(slot);
+    const label = kind.label(slot);
     const current = nameOf(slot) ?? null;
     if (current === null) unread.push(label);
-    else if (isEmptyPatchName(current)) empty++;
+    else if (kind.isEmpty(current)) empty++;
     // A slot whose name couldn't be read isn't known to be empty, so the
     // default mode keeps it; "every slot" writes it, as the CLI does.
-    const write = mode === "all" || isEmptyPatchName(current);
+    const write = mode === "all" || kind.isEmpty(current);
     if (write) items.push({ fileName: file.name, data: file.data, slot, label, patchName, irNam, replaces: current });
     else kept.push({ slot, label, name: current });
   }
   return {
-    fileName: file.name, patchName, irNam, mode, slots: [...slots], items, kept, unread,
+    fileName: file.name, patchName, irNam, mode, slots: [...slots], items, kept, unread, kind,
     counts: { slots: slots.length, empty, users: slots.length - empty - unread.length, write: items.length, keep: kept.length },
   };
 }
@@ -58,7 +59,7 @@ export function planTemplate(file, slots, nameOf, mode = "empty") {
 /** One-line summary for the confirmation and the log. */
 export function templateSummary(plan) {
   const c = plan.counts;
-  const range = `${slotToLabel(plan.slots[0])} to ${slotToLabel(plan.slots[plan.slots.length - 1])}`;
+  const range = `${plan.kind.label(plan.slots[0])} to ${plan.kind.label(plan.slots[plan.slots.length - 1])}`;
   const what = `"${plan.patchName}" (${plan.fileName}) into ${range}: ${c.slots} slot(s), ` +
     `${c.empty} empty, ${c.users} with your patches` + (plan.unread.length ? `, ${plan.unread.length} unread` : "");
   if (plan.mode === "all") return `${what}. Every slot in the range: writes ${c.write}.`;
@@ -87,13 +88,12 @@ export function templateWarnings(plan) {
  * and in the default mode every kept slot must still not be empty. On a
  * change, nothing should be written; the UI re-plans with the fresh names
  * and asks again.
+ * @param {{readNamesOf: (slots: number[]) => Promise<Map<number, string|null>>}} pedal a connection (pedals.js openPedal)
  * @returns {Promise<{ok: boolean, names: Map<number, string|null>, changed: {label: string, was: string|null, now: string|null}[]}>}
  */
-export async function recheckTemplate(device, plan, { skeleton, log }) {
+export async function recheckTemplate(pedal, plan, { log }) {
   log.info(`Template: re-reading ${plan.slots.length} slot(s) before writing`);
-  const read = await readSlots(device, plan.slots, { skeleton, log });
-  const names = new Map(plan.slots.map((s) => [s, null]));
-  for (const e of read.entries) names.set(e.slot, e.name);
+  const names = await pedal.readNamesOf(plan.slots);
   const changed = [];
   for (const it of plan.items) {
     const now = names.get(it.slot);
@@ -102,7 +102,7 @@ export async function recheckTemplate(device, plan, { skeleton, log }) {
   if (plan.mode === "empty") {
     for (const k of plan.kept) {
       const now = names.get(k.slot);
-      if (isEmptyPatchName(now) || (k.name === null && now !== null)) changed.push({ label: k.label, was: k.name, now });
+      if (plan.kind.isEmpty(now) || (k.name === null && now !== null)) changed.push({ label: k.label, was: k.name, now });
     }
   }
   if (changed.length) {

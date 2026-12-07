@@ -6,12 +6,45 @@
 // the CLI's auto-detect ("gp" and "200" in the name, findGp200Ports); the
 // GP-50's is isGp50Name ("GP-50" not followed by a digit). Real names seen:
 // "GP-200", "Valeton GP-200 Subdevice", "GP-50", "Valeton GP-50 Subdevice".
+//
+// The app's pedal interface, one module per pedal (gp200-pedal.js,
+// gp50-pedal.js), in two parts:
+// - a kind (KINDS[kind]), what is known without the pedal: count,
+//   emptyName / isEmpty(name), label(slot) for files and the log,
+//   displayLabel(slot), parseLabel(text), isPatchFile(data),
+//   checkFile({name, data}) -> {patchName, irNam} or throws,
+//   orderFiles(entries) -> {ordered, orderedBy},
+//   planRestore(ordered, start) -> {items, skipped, overflow},
+//   restoreWarnings(plan), backupFile(slots, readResult) -> {fileName, bytes}|null;
+// - a connection (openPedal), the pedal itself: connect(), close(),
+//   readNames() -> {names, skipped}, readNamesOf(slots) -> Map,
+//   readPatches(slots) -> {entries, skipped, warnings, cancelled, elapsedMs},
+//   write(items, {confirmed: true}) -> {results, failed, cancelled, stopped}.
 
 import { findGp200Ports } from "./device.js";
-import { isGp50Name } from "../../gp50/device.js";
+import { GP200_KIND, Gp200Pedal } from "./gp200-pedal.js";
+import { GP50_KIND, Gp50Pedal } from "./gp50-pedal.js";
+import { fileKind } from "./gp50/restore.js";
+import { isGp50Name } from "./gp50/device.js";
 
 /** The pedals the app knows, in the order they're shown. */
 export const PEDAL_KINDS = ["GP-200", "GP-50"];
+
+export const KINDS = Object.freeze({ "GP-200": GP200_KIND, "GP-50": GP50_KIND });
+
+/** Which pedal a .prst is for, by its content, never its name: "GP-200", "GP-50" or null. */
+export const pedalOfFile = fileKind;
+
+/**
+ * A connection to one pedal over its port pair (findPedals' `found`).
+ * @param {"GP-200"|"GP-50"} kind
+ * @param {{input: object, output: object, log: import("./log.js").Logger, deviceOptions?: object}} opts
+ */
+export function openPedal(kind, opts) {
+  if (kind === "GP-200") return new Gp200Pedal(opts);
+  if (kind === "GP-50") return new Gp50Pedal(opts);
+  throw new Error(`no pedal called "${kind}"`);
+}
 
 const isGp200Name = (name) => findGp200Ports([{ name: name ?? "" }]).length === 1;
 

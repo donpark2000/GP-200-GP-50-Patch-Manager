@@ -4,18 +4,18 @@
 // file reads the inputs, renders, and logs. The developer test page
 // (test.html, src/ui/testpage.js) runs the same core.
 
-import { CLI_WRITE_TIMING, findGp200Ports, GP200, WRITE_TIMING } from "../core/device.js";
-import { exportWarnings, packageExport, readPatchList, readSlots } from "../core/export.js";
+import { CLI_WRITE_TIMING, findGp200Ports, WRITE_TIMING } from "../core/device.js";
+import { GP200_KIND } from "../core/gp200-pedal.js";
+import { openPedal } from "../core/pedals.js";
 import { Logger } from "../core/log.js";
 import { browserSummary, issueUrl } from "../core/report.js";
 import {
   afterNames, backupSummary, clickRange, dragRange, parseRange, parseStart, restoreConfirmText, restoreSummary,
   screenAfterConnect, SCREENS, templateConfirmText, templateMarks, templateScreenSummary,
 } from "../core/screens.js";
-import { skeletonBytes } from "../core/skeleton.js";
 import { slotToDisplayLabel, TOTAL_SLOTS } from "../core/slots.js";
-import { isEmptyPatchName, planTemplate, recheckTemplate, templateSummary, templateWarnings } from "../core/template.js";
-import { expandSources, orderEntries, planUpload, planWarnings, writeSlots } from "../core/upload.js";
+import { planTemplate, recheckTemplate, templateSummary, templateWarnings } from "../core/template.js";
+import { expandSources } from "../core/upload.js";
 import { createZip } from "../core/zip.js";
 import { makeStats } from "./stats.js";
 import { VERSION } from "../version.js";
@@ -35,7 +35,7 @@ const state = {
   screen: "home",
   shown: null, // the screen last shown (a pedal screen shows the welcome panel until connected): its landing is counted
   midi: null,
-  device: null,
+  pedal: null, // the connected pedal (src/core/pedals.js openPedal)
   wasConnected: false, // connected earlier this visit (screenAfterConnect)
   // names[slot]: undefined = not read yet, null = couldn't be read, else the patch name
   names: new Array(TOTAL_SLOTS).fill(undefined),
@@ -55,6 +55,8 @@ const state = {
 };
 
 const nameOf = (slot) => state.names[slot] ?? null;
+/** The pedal worked on, or the GP-200 before Connect (stage 4: the GP-50 comes with the two-pedal screens). */
+const pedalKind = () => state.pedal?.kind ?? GP200_KIND;
 
 // ---- Start-up ---------------------------------------------------------------
 
@@ -133,7 +135,7 @@ function show(name) {
   // The home page (the title links to it) is the welcome panel. Until the
   // pedal is connected, the pedal screens show it too, with its one
   // control, Connect (developer, 2026-10-02).
-  const welcome = name === "home" || (PEDAL_SCREENS.includes(name) && !state.device);
+  const welcome = name === "home" || (PEDAL_SCREENS.includes(name) && !state.pedal);
   const shown = welcome ? "home" : name;
   if (shown !== state.shown) stats.landing(shown);
   state.shown = shown;
@@ -258,7 +260,7 @@ function paintList(decorate) {
     const c = cells[s];
     const n = state.names[s];
     c.className = "cell" + (s % 4 === 0 && s % 32 !== 0 ? " bankstart" : "") +
-      (n === undefined || isEmptyPatchName(n) ? " def" : "") + (n === null ? " unread" : "") +
+      (n === undefined || pedalKind().isEmpty(n) ? " def" : "") + (n === null ? " unread" : "") +
       (state.failedSlots.has(s) ? " bad" : "");
     c.querySelector(".nm").textContent = n === undefined ? "" : n === null ? "(couldn't read)" : n;
     c.title = n === undefined ? lab(s) : `${lab(s)} ${n ?? "(couldn't read)"}` +
@@ -292,7 +294,7 @@ function paint() {
 /** The reason a button is greyed out, or "" if it can be pressed. */
 function blocker(extra) {
   if (state.busy) return busyText();
-  if (!state.device) return NOT_CONNECTED;
+  if (!state.pedal) return NOT_CONNECTED;
   return extra ?? "";
 }
 
@@ -315,7 +317,7 @@ function restorePlan() {
   if (error) return { st, error };
   if (st.error) return { st, error: picked ? st.error : "Enter a start slot and choose files" };
   if (!picked) return { st, error: "Choose files to restore" };
-  const plan = planUpload(picked.ordered, st.slot);
+  const plan = pedalKind().planRestore(picked.ordered, st.slot);
   if (!plan.items.length) return { st, plan, error: "Nothing to write" };
   return { st, plan };
 }
@@ -329,7 +331,7 @@ function paintRestore() {
   const sum = plan ? restoreSummary(plan, nameOf) : null;
   $("sum-restore").textContent = sum?.text ?? "";
   $("over-restore").textContent = sum?.overflowText ?? "";
-  showList($("warn-restore"), [...(state.restore.picked?.notes ?? []), ...(plan ? planWarnings(plan).filter((w) => !w.includes("don't fit")) : [])]);
+  showList($("warn-restore"), [...(state.restore.picked?.notes ?? []), ...(plan ? pedalKind().restoreWarnings(plan).filter((w) => !w.includes("don't fit")) : [])]);
   const after = state.restore.showAfter && plan ? afterNames(plan.items) : null;
   paintList((cells) => {
     if (!plan) {
@@ -357,9 +359,9 @@ function templatePlan() {
   if (r.error) return r;
   if (state.template.error) return { slots: r.slots, error: state.template.error };
   if (!state.template.file) return { slots: r.slots, error: "Choose a .prst file" };
-  if (!state.device) return { slots: r.slots, error: NOT_CONNECTED };
+  if (!state.pedal) return { slots: r.slots, error: NOT_CONNECTED };
   const mode = $("tmode-all").checked ? "all" : "empty";
-  const plan = planTemplate(state.template.file, r.slots, nameOf, mode);
+  const plan = planTemplate(state.template.file, r.slots, nameOf, mode, pedalKind());
   return { slots: r.slots, plan, error: plan.items.length ? null : "Nothing to write" };
 }
 
@@ -415,15 +417,15 @@ async function onConnect() {
       log.warn("Couldn't pick the GP-200's ports automatically; choose them from the lists.");
       return;
     }
-    if (state.device) state.device.close();
+    if (state.pedal) state.pedal.close();
     log.info(`Connecting: in="${input.name}" out="${output.name}"`);
-    state.device = new GP200({ input, output, log });
-    await state.device.connect();
+    state.pedal = openPedal("GP-200", { input, output, log });
+    await state.pedal.connect();
     $("port-picker").hidden = true;
     setConn(`Connected: ${input.name}`, true);
     await afterConnect();
   } catch (e) {
-    state.device = null;
+    state.pedal = null;
     const msg = e?.name === "SecurityError" || e?.name === "NotAllowedError"
       ? "MIDI access was blocked. Allow it from the icon in the address bar, then press “Connect to pedal” again."
       : `Couldn't connect: ${e?.message ?? e}`;
@@ -441,8 +443,8 @@ async function onConnect() {
 async function connectFake() {
   const { fakePorts } = await import("./fake-dev.js");
   const { input, output } = await fakePorts(log);
-  state.device = new GP200({ input, output, log });
-  await state.device.connect();
+  state.pedal = openPedal("GP-200", { input, output, log });
+  await state.pedal.connect();
   setConn(`Connected: ${input.name}`, true);
   await afterConnect();
 }
@@ -484,11 +486,11 @@ function fillPortPickers() {
 function onPortStateChange(e) {
   const p = e.port;
   log.info(`MIDI port ${p.type} "${p.name}" is now ${p.state}/${p.connection}`);
-  const d = state.device;
+  const d = state.pedal;
   if (p.state === "disconnected" && d && (p.id === d.input.id || p.id === d.output.id)) {
     dropConnection("Disconnected", "The pedal was disconnected. Plug it back in and press “Connect to pedal”.");
   }
-  if (!state.device) fillPortPickers();
+  if (!state.pedal) fillPortPickers();
 }
 
 /**
@@ -498,8 +500,8 @@ function onPortStateChange(e) {
  */
 function dropConnection(status, msg) {
   log.warn(`Connection dropped: ${msg}`);
-  state.device?.close();
-  state.device = null;
+  state.pedal?.close();
+  state.pedal = null;
   state.names.fill(undefined); // the list shows the pedal; with no pedal, nothing
   setConn(status);
   setConnected(false);
@@ -518,9 +520,7 @@ async function refreshList(what, keepMessage = false) {
   if (!wasBusy) setBusy("connect");
   const previous = keepMessage ? [$("prog-label").innerHTML, $("prog-time").textContent] : null;
   try {
-    const { names, skipped } = await readPatchList(state.device, {
-      skeleton: skeletonBytes(),
-      log,
+    const { names, skipped } = await state.pedal.readNames({
       onProgress: ({ done, total }) => {
         if (!keepMessage) setProgress(`${what}: ${done} of ${total}`);
       },
@@ -543,20 +543,18 @@ async function refreshList(what, keepMessage = false) {
 
 async function onBackup() {
   const r = parseRange($("from").value, $("to").value);
-  if (r.error || !state.device) return;
+  if (r.error || !state.pedal) return;
   const slots = r.slots;
   showList($("warn-backup"), []);
   setBusy("backup");
   log.info(`Backing up ${slots.length} slot(s): ${lab(slots[0])} to ${lab(slots.at(-1))}`);
   try {
-    const result = await readSlots(state.device, slots, {
-      skeleton: skeletonBytes(),
-      log,
+    const result = await state.pedal.readPatches(slots, {
       onProgress: ({ done, total, label }) => setProgress(`Reading ${done} of ${total}: ${label}`),
     });
     for (const e of result.entries) state.names[e.slot] = e.name; // just read from the pedal
     for (const l of result.skipped) state.names[parseStart(l).slot] = null;
-    const pkg = packageExport(slots, result);
+    const pkg = pedalKind().backupFile(slots, result);
     if (pkg) {
       download(pkg.fileName, pkg.bytes, pkg.fileName.endsWith(".zip") ? "application/zip" : "application/octet-stream");
       log.info(`Saved ${pkg.fileName} (${result.entries.length} patch(es))`);
@@ -566,7 +564,7 @@ async function onBackup() {
     } else {
       setProgress("Nothing could be read; nothing saved.", "failed");
     }
-    const warnings = exportWarnings(result);
+    const { warnings } = result;
     for (const w of warnings) log.warn(w);
     showList($("warn-backup"), warnings);
   } catch (e) {
@@ -589,7 +587,7 @@ async function onRestoreFiles() {
   try {
     const picked = await Promise.all(files.map(async (f) => ({ name: f.name, data: new Uint8Array(await f.arrayBuffer()) })));
     const { entries, notes } = await expandSources(picked);
-    const { ordered, orderedBy } = orderEntries(entries);
+    const { ordered, orderedBy } = pedalKind().orderFiles(entries);
     state.restore.picked = { ordered, notes };
     const source = files.length === 1 ? files[0].name : `${files.length} files`;
     $("files-text").textContent = `${source}: ${entries.length} patch(es), in order of ${orderedBy}`;
@@ -605,15 +603,15 @@ async function onRestoreFiles() {
 
 async function onRestore() {
   const { plan } = restorePlan();
-  if (!plan?.items.length || !state.device) return;
+  if (!plan?.items.length || !state.pedal) return;
   const n = plan.items.length;
   if (!await confirmDialog(restoreConfirmText(plan, nameOf), `Restore ${n} patch${n === 1 ? "" : "es"}`)) {
     log.info("Restore cancelled at the confirmation; nothing written");
     return;
   }
-  for (const w of planWarnings(plan)) log.warn(w);
+  for (const w of pedalKind().restoreWarnings(plan)) log.warn(w);
   await runWrite("restore", plan.items, `Restoring ${n} patch(es) to ${lab(plan.items[0].slot)}-${lab(plan.items.at(-1).slot)}`,
-    `Restored ${n} patch${n === 1 ? "" : "es"}`);
+    `Restored ${n} patch${n === 1 ? "" : "es"}`, { confirmed: true });
 }
 
 // ---- Template ---------------------------------------------------------------
@@ -628,7 +626,7 @@ async function onTemplateFile() {
   const data = new Uint8Array(await f.arrayBuffer());
   state.template.file = { name: f.name, data };
   try {
-    const name = planTemplate(state.template.file, [0], () => null).patchName; // validates the file
+    const name = pedalKind().checkFile(state.template.file).patchName; // validates the file
     $("tfile-text").textContent = `${f.name} ("${name}")`;
     log.info(`Template file: ${f.name}, patch "${name}"`);
   } catch (e) {
@@ -641,7 +639,7 @@ async function onTemplateFile() {
 
 async function onTemplate() {
   const { plan } = templatePlan();
-  if (!plan?.items.length || !state.device) return;
+  if (!plan?.items.length || !state.pedal) return;
   const n = plan.items.length;
   if (!await confirmDialog(templateConfirmText(plan), `Write to ${n} slot${n === 1 ? "" : "s"}`)) {
     log.info("Template cancelled at the confirmation; nothing written");
@@ -653,7 +651,7 @@ async function onTemplate() {
   let check;
   try {
     setProgress("Checking the range on the pedal before writing");
-    check = await recheckTemplate(state.device, plan, { skeleton: skeletonBytes(), log });
+    check = await recheckTemplate(state.pedal, plan, { log });
     for (const [s, name] of check.names) state.names[s] = name; // the list shows what was just read
   } catch (e) {
     log.error(`Template stopped: ${e?.stack ?? e}`);
@@ -670,27 +668,26 @@ async function onTemplate() {
     return;
   }
   await runWrite("template", plan.items, `Writing ${plan.fileName} to ${n} slot(s)`,
-    `Wrote ${plan.fileName} to ${n} slot${n === 1 ? "" : "s"}`);
+    `Wrote ${plan.fileName} to ${n} slot${n === 1 ? "" : "s"}`, { confirmed: true });
 }
 
 // ---- Writing (restore and template) -----------------------------------------
 
-async function runWrite(kind, items, what, doneText) {
+async function runWrite(kind, items, what, doneText, { confirmed }) {
   const n = items.length;
   state.failedSlots.clear();
   state.failedReadbacks = [];
   setBusy(kind);
   log.info(what);
   const cli = DEV && $("pacing").value === "cli";
-  state.device.timing = cli ? CLI_WRITE_TIMING : WRITE_TIMING;
+  state.pedal.timing = cli ? CLI_WRITE_TIMING : WRITE_TIMING;
   const started = performance.now();
   startTimer(started);
   setBar(0);
   let out = null;
   try {
-    out = await writeSlots(state.device, items, {
-      skeleton: skeletonBytes(),
-      log,
+    out = await state.pedal.write(items, {
+      confirmed,
       isCancelled: () => state.cancelRequested,
       wasHidden,
       onProgress: ({ done, total }) => {
@@ -908,7 +905,7 @@ function onReport() {
     version: VERSION,
     browser: browserSummary(navigator.userAgentData, navigator.userAgent),
     page: location.host || location.protocol,
-    connected: Boolean(state.device),
+    connected: Boolean(state.pedal),
     screen: state.screen,
     lastError: log.lastError,
     logFile,
@@ -961,6 +958,6 @@ function environmentInfo() {
   }
   lines.push(`Page: ${document.hidden ? "hidden" : "visible"}; screen: ${state.screen}; developer tools: ${DEV ? "shown" : "off"}; ` +
     `screen wake lock: ${navigator.wakeLock ? "available" : "not available"}; window ${innerWidth}x${innerHeight}`);
-  lines.push(`Connected: ${state.device ? `in="${state.device.input.name}" out="${state.device.output.name}"` : "no"}`);
+  lines.push(`Connected: ${state.pedal ? `in="${state.pedal.input.name}" out="${state.pedal.output.name}"` : "no"}`);
   return lines;
 }

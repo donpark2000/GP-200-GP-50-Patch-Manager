@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { CTRL_RANK, GP200_CTRLS, GP50_CTRL_MAX, gp200ToGp50, gp50EmptyPrst, gp50ToGp200, readGp200, readGp50, shortenName, writeGp200, writeGp50 } from "../gp50/convert.js";
 import { GP200_MODULES, GP50_MODULES } from "../gp50/effect-map.js";
-import { fileProblem } from "../gp50/restore.js";
+import { fileProblem } from "../src/core/gp50/restore.js";
 import { CHECKSUM_OFF, prstChecksum, prstFileName } from "../src/core/prst.js";
 import { skeletonBytes } from "../src/core/skeleton.js";
 

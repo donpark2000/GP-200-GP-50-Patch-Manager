@@ -30,7 +30,7 @@
 // Not yet confirmed on the pedal: which 3001 bit is which module (taken in
 // module order, as CTRL's are), the GP-50's tempo and volume fields.
 
-import { buildPrst, BODY_LEN, PRST_LEN as GP50_LEN } from "./protocol.js";
+import { buildPrst, BODY_LEN, PRST_LEN as GP50_LEN } from "../src/core/gp50/protocol.js";
 import { GP200_MODULES, GP50_MODULES, GP200_VALUES, GP50_VALUES, hex, outOfScope } from "./effect-map.js";
 import { skeletonBytes } from "../src/core/skeleton.js";
 import { CHECKSUM_OFF, PRST_LEN as GP200_LEN, prstChecksum } from "../src/core/prst.js";

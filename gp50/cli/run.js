@@ -41,7 +41,7 @@ import { labelToSlot, slotToLabel } from "../../src/core/slots.js";
 import { readZip } from "../../src/core/unzip.js";
 import { createZip } from "../../src/core/zip.js";
 import { parseReference } from "../write-steps.js";
-import { Gp50Writer } from "../writer.js";
+import { Gp50Writer } from "../../src/core/gp50/writer.js";
 import { ANY_PATCH, backup, check, NeedsAnswer, restore, roundTrip, shifted, SKIP_FLAG } from "./commands.js";
 import { convertFiles, readGp200Slots, sheet } from "./copy.js";
 import { ALL_GP200_SLOTS, gp200Backup, gp200Reference, gp200Restore } from "./gp200.js";

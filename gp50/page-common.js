@@ -2,7 +2,7 @@
 // button's action at a time. Sends nothing itself.
 
 import { Logger } from "../src/core/log.js";
-import { isGp50Name } from "./device.js";
+import { isGp50Name } from "../src/core/gp50/device.js";
 
 const LOG_LINES_SHOWN = 1000;
 

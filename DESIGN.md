@@ -84,6 +84,18 @@ Two layers, kept strictly apart:
    2026-10-02: keep the proven interface rather than replace it; one
    repo, so the core is never copied).
 
+**Both pedals in the core** (stage 4, Claude, 2026-12-07; journal "Stage 4
+build, step 2"). Publishing copies only the pages and `src/`, so the GP-50
+code the app uses lives in `src/core/gp50/` (moved from `gp50/`); the GP-50
+test pages, the command-line runner and the converter stay in `gp50/` and
+import it from there. The app reaches either pedal through one interface
+(`src/core/pedals.js`): a *kind* (count, labels, file names, file checks,
+restore plan; no pedal needed) and a *connection* (connect, read names,
+read patches, write with read-back; a write refused unless the user
+confirmed), one module per pedal (`gp200-pedal.js`, `gp50-pedal.js`) over
+the code each pedal already had. A test follows every import from the
+published pages and fails on one the site wouldn't have.
+
 A **debug log** is built in from the start (standards §1): an on-screen log
 panel plus "save log to file", including browser, OS, and MIDI port
 details, so a user can send it back for support.

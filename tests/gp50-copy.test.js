@@ -7,12 +7,12 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "n
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { slotFileName } from "../gp50/backup.js";
+import { slotFileName } from "../src/core/gp50/backup.js";
 import { isGp200Read, readOnly } from "../gp50/cli/copy.js";
 import { freeTag, main } from "../gp50/cli/run.js";
 import { gp200ToGp50, gp50EmptyPrst, readGp200, readGp50, writeGp50 } from "../gp50/convert.js";
 import { FakeGp50 } from "../gp50/fake-gp50.js";
-import { buildPrst, toHex } from "../gp50/protocol.js";
+import { buildPrst, toHex } from "../src/core/gp50/protocol.js";
 import { buildEnterEditorMode, buildIdentityQuery, buildPresetChange, buildReadRequest, buildUploadChunks, buildUploadImage } from "../src/core/sysex.js";
 import { readZip } from "../src/core/unzip.js";
 import { createZip } from "../src/core/zip.js";

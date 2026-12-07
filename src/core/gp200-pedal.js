@@ -1,0 +1,95 @@
+// The GP-200 behind the app's pedal interface (stage 4; the interface is
+// described in pedals.js). Only wraps what the GP-200 app already does:
+// device.js for the MIDI, export.js / upload.js for backup and restore.
+// No DOM code.
+
+import { GP200, WRITE_TIMING } from "./device.js";
+import { packageExport, readPatchList, readSlots, exportWarnings } from "./export.js";
+import { CONTENT_FILE_START, findIrNamDependencies, isPrst, prstFileName } from "./prst.js";
+import { skeletonBytes } from "./skeleton.js";
+import { labelToSlot, slotToDisplayLabel, slotToLabel, TOTAL_SLOTS } from "./slots.js";
+import { orderEntries, planUpload, planWarnings, writeSlots } from "./upload.js";
+
+/** What the app needs to know about the GP-200 without talking to it. */
+export const GP200_KIND = Object.freeze({
+  kind: "GP-200",
+  count: TOTAL_SLOTS,
+  /** The name a patch has when it holds nothing of the user's (developer). */
+  emptyName: "It's GP-200",
+  isEmpty: (name) => name === "It's GP-200",
+  /** "12A": file names and the log, as the CLI. */
+  label: slotToLabel,
+  /** "12-A": how Valeton shows it. */
+  displayLabel: slotToDisplayLabel,
+  /** "12A", "12-A", " 12a " -> slot; RangeError if it isn't one. */
+  parseLabel: labelToSlot,
+  /** Starts "TSRP", 1224 bytes (DESIGN.md, "Which pedal a file is for"). */
+  isPatchFile: isPrst,
+  /** The patch in a file the app will write, or why not (throws). */
+  checkFile(file) {
+    if (!isPrst(file.data)) throw new Error(`${file.name} is not a valid .prst file.`);
+    return { patchName: prstFileName(file.data), irNam: findIrNamDependencies(file.data.subarray(CONTENT_FILE_START)) };
+  },
+  orderFiles: orderEntries,
+  planRestore: planUpload,
+  restoreWarnings: planWarnings,
+  backupFile: packageExport,
+});
+
+/** A connected GP-200. */
+export class Gp200Pedal {
+  /**
+   * @param {object} opts
+   * @param {{onmidimessage: any, id?: string, name?: string}} opts.input
+   * @param {{send: (data: Uint8Array) => void, id?: string, name?: string}} opts.output
+   * @param {import("./log.js").Logger} opts.log
+   * @param {object} [opts.deviceOptions] passed to GP200 (tests: shorter timeouts)
+   */
+  constructor({ input, output, log, deviceOptions = {} }) {
+    Object.assign(this, { input, output, log, kind: GP200_KIND });
+    this.device = new GP200({ input, output, log, ...deviceOptions });
+    this.skeleton = skeletonBytes();
+  }
+
+  /** The write pacing (the developer's ?dev switch sets it). */
+  get timing() { return this.device.timing; }
+  set timing(t) { this.device.timing = t ?? WRITE_TIMING; }
+
+  connect() { return this.device.connect(); }
+
+  close() { this.device.close(); }
+
+  /** Every patch's name (the list). @returns {{names: (string|null)[], skipped: string[]}} */
+  async readNames({ onProgress, isCancelled } = {}) {
+    const { names, skipped } = await readPatchList(this.device, { skeleton: this.skeleton, log: this.log, onProgress, isCancelled });
+    return { names, skipped };
+  }
+
+  /** The names of some patches, read now (Template's check before writing). */
+  async readNamesOf(slots) {
+    const read = await readSlots(this.device, slots, { skeleton: this.skeleton, log: this.log });
+    const names = new Map(slots.map((s) => [s, null]));
+    for (const e of read.entries) names.set(e.slot, e.name);
+    return names;
+  }
+
+  /**
+   * Back up `slots`. Entries carry the CLI's file names.
+   * @returns {{entries: {slot, label, name, fileName, data}[], skipped: string[], warnings: string[], cancelled: boolean, elapsedMs: number}}
+   */
+  async readPatches(slots, { onProgress, isCancelled } = {}) {
+    const result = await readSlots(this.device, slots, { skeleton: this.skeleton, log: this.log, onProgress, isCancelled });
+    return { ...result, warnings: exportWarnings(result) };
+  }
+
+  /**
+   * Write planned items (kind.planRestore's, or Template's) and read each
+   * back. Refuses unless the user confirmed in the app.
+   * @returns {{results: object[], failed: object[], cancelled: boolean, stopped: string|null}}
+   */
+  async write(items, { confirmed = false, onProgress, isCancelled, wasHidden } = {}) {
+    if (confirmed !== true) throw new Error("Refused: the write wasn't confirmed");
+    const out = await writeSlots(this.device, items, { skeleton: this.skeleton, log: this.log, onProgress, isCancelled, wasHidden });
+    return { ...out, stopped: null };
+  }
+}

@@ -3,19 +3,22 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { slotFileName } from "../gp50/backup.js";
+import { slotFileName } from "../src/core/gp50/backup.js";
 import { FakeGp50 } from "../gp50/fake-gp50.js";
-import { buildPrst, buildRead, frameToWire, parseFrame, READS, toHex } from "../gp50/protocol.js";
-import { assertPrst, buildPatchWrite, encodePatchWrite, WriteGate } from "../gp50/write-protocol.js";
+import { buildPrst, buildRead, frameToWire, parseFrame, READS, toHex } from "../src/core/gp50/protocol.js";
+import { assertPrst, buildPatchWrite, encodePatchWrite, WriteGate } from "../src/core/gp50/write-protocol.js";
 import { checkAll, expectedAfter, parseReference, runStage, STAGES } from "../gp50/write-steps.js";
-import { Gp50Writer } from "../gp50/writer.js";
+import { Gp50Writer } from "../src/core/gp50/writer.js";
 import { Logger } from "../src/core/log.js";
 import { readZip } from "../src/core/unzip.js";
 import { createZip } from "../src/core/zip.js";
 
 const CAPTURE = JSON.parse(readFileSync(new URL("fixtures/gp50_suite_write.json", import.meta.url), "utf8"));
 const US_LEAD = new Uint8Array(Buffer.from(CAPTURE.prst_b64, "base64"));
-const source = (f) => readFileSync(new URL(`../gp50/${f}`, import.meta.url), "utf8");
+// The GP-50 modules the app uses moved to src/core/gp50/ (stage 4); the pages, CLI and fake stay in gp50/.
+const GP50_IN_SRC = ["protocol.js", "device.js", "writer.js", "write-protocol.js", "backup.js", "restore.js"];
+const sourceUrl = (f) => new URL(GP50_IN_SRC.includes(f) ? `../src/core/gp50/${f}` : `../gp50/${f}`, import.meta.url);
+const source = (f) => readFileSync(sourceUrl(f), "utf8");
 
 // setImmediate and no pauses: timers are 15 ms steps on Windows, and there are thousands.
 function setup(opts) {
@@ -102,14 +105,16 @@ test("gp50 write safety: the one send() is right after its gate; the read-only p
   assert.match(source("writer.js"), /gate\.check\(msg\);\s+this\.output\.send\(msg\);/);
   for (const f of ["write-protocol.js", "write-steps.js", "write-page.js", "write.html", "page-common.js"]) assert.doesNotMatch(source(f), /\.send\(/, f);
   // Everything page.js loads, followed through.
-  const seen = new Set();
-  const follow = (f) => {
-    if (seen.has(f)) return;
-    seen.add(f);
-    for (const [, dep] of source(f).matchAll(/(?:from|import)\s*\(?\s*"\.\/([^"]+)"/g)) follow(dep);
+  const seen = new Set(); // paths from the repo root
+  const root = new URL("../", import.meta.url);
+  const follow = (url) => {
+    const path = url.href.slice(root.href.length);
+    if (seen.has(path)) return;
+    seen.add(path);
+    for (const [, dep] of readFileSync(url, "utf8").matchAll(/(?:from|import)\s*\(?\s*"(\.{1,2}\/[^"]+)"/g)) follow(new URL(dep, url));
   };
-  follow("page.js");
-  assert.ok(seen.has("device.js") && seen.has("page-common.js"), [...seen].join());
+  follow(sourceUrl("page.js"));
+  assert.ok(seen.has("src/core/gp50/device.js") && seen.has("gp50/page-common.js"), [...seen].join());
   for (const f of seen) assert.doesNotMatch(f, /write/, `page.js loads ${f}`);
   assert.doesNotMatch(source("index.html"), /write/);
 });

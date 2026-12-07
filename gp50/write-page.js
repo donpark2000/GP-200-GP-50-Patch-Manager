@@ -4,11 +4,11 @@
 
 import { readZip } from "../src/core/unzip.js";
 import { createZip } from "../src/core/zip.js";
-import { slotFileName, slotRanges } from "./backup.js";
+import { slotFileName, slotRanges } from "../src/core/gp50/backup.js";
 import { $, download, fileStamp, startPage } from "./page-common.js";
-import { describeDiff } from "./restore.js";
+import { describeDiff } from "../src/core/gp50/restore.js";
 import { checkAll, expectedAfter, parseReference, runStage, STAGES } from "./write-steps.js";
-import { Gp50Writer } from "./writer.js";
+import { Gp50Writer } from "../src/core/gp50/writer.js";
 
 const WRITE_BUTTONS = { "write-first": "first", "write-copy": "copy", "write-reference": "reference" };
 

@@ -1092,6 +1092,12 @@ entry of that date). The skill's source now lives in the private repo
    24-item folder for one zip among three that differed only in the UTC
    time at the end of a 38-character name, and couldn't find it
    (2026-11-25).
+13. **Test what is published, not the repo.** When the publish step copies
+   only some of the files, a test assembles the site the same way and
+   follows every import from its pages, failing on one the site wouldn't
+   have. Evidence: the web app began importing GP-50 code from a folder
+   the publish step doesn't copy; every test passed on the repo, and it
+   would have failed only on the live site (2026-12-07).
 
 ## 2026-10-01: Status at end of day (start here next session)
 
@@ -7659,3 +7665,94 @@ Order (each with tests and debug-log lines, committed and pushed):
    stats.
 6. The stage's gate: suite passes; a full round trip on each pedal; one run
    in Edge (developer).
+
+## 2026-12-07: Stage 4 build, step 2: one pedal interface; GP-50 code moved into src/
+
+(The effort level: Claude said this session ran at low effort and
+suggested high; it was already Opus 5.5 at high. Claude can't read the
+effort setting, and shouldn't have said it could.)
+
+**The interface** (`src/core/pedals.js`, described there), in two parts:
+- a *kind*, `KINDS["GP-200"]` / `KINDS["GP-50"]`: count, empty-patch name,
+  labels (GP-200 "12A" for files and "12-A" on screen; GP-50 "07"), label
+  parsing, file checks, file ordering, restore plan and warnings, the
+  backup file. No pedal needed.
+- a *connection*, `openPedal(kind, ports)`: `connect`, `readNames`,
+  `readNamesOf`, `readPatches`, `write`, `close`. `write` refuses unless
+  passed `confirmed: true`, for both pedals (the app passes it only after
+  its confirmation dialog).
+- `gp200-pedal.js` wraps `device.js`, `export.js`, `upload.js` unchanged;
+  `gp50-pedal.js` wraps the GP-50 writer, `readAllSlots` and
+  `writePatches` unchanged. GP-50 specifics: the list is one read of all
+  100 names (3 attempts, each failure logged); Connect reads the firmware
+  version and the selected patch, for the log, and fails if the pedal
+  doesn't answer; the first problem in a write stops the run (DESIGN.md
+  "GP-50 writes"), reported as `stopped`; file names as agreed
+  (`14_70 Britain.prst`, `gp50_10_to_19.zip`, `gp50_all_patches.zip`), the
+  name made safe by the GP-200's own rule. The runner and the GP-50 test
+  pages keep their `14-70 Britain.prst` names (`slotFileName`); Restore
+  reads both.
+- `template.js` takes a kind (the GP-200's by default), so Template works
+  on either pedal: on the GP-50 only patches named "GP-50" are empty.
+  `recheckTemplate` now takes a connection (`readNamesOf`).
+- `src/ui/app.js` uses the GP-200 connection through the interface; no
+  visible change.
+
+**Change of approach: the GP-50 code moved into `src/`.** Before:
+the GP-50 modules lived in `gp50/`, unpublished, and the app never loaded
+them. Found while wiring: publishing copies only `index.html`, `src/` and
+`LICENSE` (ci.yml), and `stamp-site.js` moves `src/` into `v/<stamp>/`, so
+an app module importing `../../gp50/...` works on localhost and fails only
+on the live site. Now: the six modules the app needs (`protocol`, `device`,
+`writer`, `write-protocol`, `backup`, `restore`) are in `src/core/gp50/`
+(`git mv`, history kept); 45 imports in 20 files were rewritten by a
+script that resolves each import (a plain text search would also have hit
+`src/core/device.js`, the GP-200's). The converter and effect map stay in
+`gp50/` until step 3 needs them in the app (the effect map's JSON then
+needs loading in the browser too). Nothing the developer runs changed
+(`gp50/cli/run.js`, `gp50/index.html`, `gp50/write.html`; both pages load
+on `?fake` with no console errors; the runner prints its commands).
+What this means for safety: the GP-50 write code is now in the published
+folder, as stage 4 needs (the app writes to either pedal on Restore and
+Template, after confirmation; CLAUDE.md). The GP-50 test pages stay
+unpublished (`tests/gp50.test.js`, "gp50 is not published").
+
+**Tests** (suite 324, all pass):
+- `tests/pedal-interface.test.js`, 12: labels both ways and bad labels;
+  the agreed file names; which pedal a file is for, by content; GP-50
+  restore plan (ordered by number, a GP-200 file keeps its place and is
+  skipped, overflow past 99); GP-50 connect, names (one lost reply read
+  again; three fail), a silent pedal fails Connect; GP-50 backup zip and
+  single file; GP-50 write refused unless confirmed (nothing sent), then
+  written and read back; a read-back difference stops the run, the rest
+  unwritten; GP-50 Template ("GP-50" = empty, re-check catches a patch
+  saved since); the GP-200 through the same calls.
+- `tests/site.test.js`, 1 new: follows every import from the published
+  pages through the assembled, stamped site; fails on a module the site
+  doesn't have (shown with a planted `../../../../gp50/device.js`). The
+  suite's fake pedal, imported only on localhost with `?dev&fake`, is the
+  one listed exception.
+- The three source-scanning safety tests now read the moved files where
+  they are; the "read-only page loads no write code" check follows any
+  relative import (was `./` only), shown to fail with a planted writer
+  import in `gp50/page.js`.
+- Shown to fail: with the GP-50 write's confirmation check removed and
+  its empty-patch test always true, 3 of 12 failed.
+
+**In the app, on the fake GP-200** (`?dev&fake`, built-in browser):
+connect and list (256 names); backup 1-A to 1-C saved as
+`gp200_1A_to_1C.zip`; that zip restored to 64-A to 64-C: "Restored 3
+patches, all verified"; a one-patch backup (`2A_Clean 2.prst`) as a
+template on 63-A to 63-D: re-check, "range unchanged", 4 written, all
+verified. No console errors. (Downloads were caught in the page, not saved.)
+
+**Lesson, proposed for the standards skill:** "Test what is published,
+not the repo. When the publish step copies a subset of the files, a test
+should assemble the site the same way and follow every import from its
+pages; code that works locally can be missing only from the live site."
+Evidence above: an app import from `gp50/` would have passed every test
+and failed only once published.
+
+Next: step 3, files on Restore and Template (each file's pedal by its
+content, convert-or-cancel, the per-patch report, both pedals' files in
+one choice refused); the converter moves into `src/` with it.

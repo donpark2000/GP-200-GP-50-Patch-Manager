@@ -9,9 +9,9 @@ import { readSlots } from "../../src/core/export.js";
 import { skeletonBytes } from "../../src/core/skeleton.js";
 import { slotToLabel } from "../../src/core/slots.js";
 import { CMD_REQUEST, HEADER } from "../../src/core/sysex.js";
-import { slotFileName } from "../backup.js";
+import { slotFileName } from "../../src/core/gp50/backup.js";
 import { gp200ToGp50, gp50ToGp200 } from "../convert.js";
-import { fileKind } from "../restore.js";
+import { fileKind } from "../../src/core/gp50/restore.js";
 
 // The GP-200 messages the runner may send: identity query (0x04), dump read
 // (0x10), name read (0x20). Never enter editor mode (0x12), an upload or a

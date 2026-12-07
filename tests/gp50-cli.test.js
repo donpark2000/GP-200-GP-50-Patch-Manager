@@ -5,21 +5,24 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "n
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { slotFileName } from "../gp50/backup.js";
+import { slotFileName } from "../src/core/gp50/backup.js";
 import { ANY_PATCH, shifted } from "../gp50/cli/commands.js";
 import { main } from "../gp50/cli/run.js";
 import { connect, SysexStream } from "../gp50/cli/winmm.js";
 import { FakeGp50 } from "../gp50/fake-gp50.js";
-import { buildPrst, buildRead, parseFrame, READS, toHex } from "../gp50/protocol.js";
-import { fileKind, fileProblem, orderPatches, planRestore, writePatches } from "../gp50/restore.js";
-import { buildPatchWrite, WriteGate } from "../gp50/write-protocol.js";
-import { Gp50Writer } from "../gp50/writer.js";
+import { buildPrst, buildRead, parseFrame, READS, toHex } from "../src/core/gp50/protocol.js";
+import { fileKind, fileProblem, orderPatches, planRestore, writePatches } from "../src/core/gp50/restore.js";
+import { buildPatchWrite, WriteGate } from "../src/core/gp50/write-protocol.js";
+import { Gp50Writer } from "../src/core/gp50/writer.js";
 import { Logger } from "../src/core/log.js";
 import { readZip } from "../src/core/unzip.js";
 import { createZip } from "../src/core/zip.js";
 
 const FAST = { timeoutMs: 100, settleMs: 0, quietMs: 20, ackTimeoutMs: 100, frameGapMs: 0, writeSettleMs: 0 };
-const source = (f) => readFileSync(new URL(`../gp50/${f}`, import.meta.url), "utf8");
+// The GP-50 modules the app uses moved to src/core/gp50/ (stage 4); the pages, CLI and fake stay in gp50/.
+const GP50_IN_SRC = ["protocol.js", "device.js", "writer.js", "write-protocol.js", "backup.js", "restore.js"];
+const sourceUrl = (f) => new URL(GP50_IN_SRC.includes(f) ? `../src/core/gp50/${f}` : `../gp50/${f}`, import.meta.url);
+const source = (f) => readFileSync(sourceUrl(f), "utf8");
 const GP200 = readFileSync(new URL("fixtures/skeleton.prst", import.meta.url));
 
 const contents = (pedal) => pedal.names.map((n, i) => buildPrst(n, pedal.bodies[i]));

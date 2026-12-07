@@ -2,13 +2,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { identicalGroups, readAllSlots, slotFileName, slotRanges } from "../gp50/backup.js";
-import { Gp50Reader, isGp50Name } from "../gp50/device.js";
+import { identicalGroups, readAllSlots, slotFileName, slotRanges } from "../src/core/gp50/backup.js";
+import { Gp50Reader, isGp50Name } from "../src/core/gp50/device.js";
 import { FakeGp50 } from "../gp50/fake-gp50.js";
 import {
   assertReadOnly, buildPrst, buildRead, buildSlotRead, crc8, decodeNames, decodeSettings, decodeSlot, decodeSlotPatch, diffOffsets,
   frameToWire, parseFrame, READS, toHex,
-} from "../gp50/protocol.js";
+} from "../src/core/gp50/protocol.js";
 import { Logger } from "../src/core/log.js";
 
 const unhex = (s) => s.match(/../g).map((h) => parseInt(h, 16));
@@ -79,7 +79,8 @@ test("gp50 safety: a slot read for slots 0-99 only, and never its write twin", (
 });
 
 test("gp50 safety: one send() in the experiment, right after the gate; none in the page", () => {
-  const read = (f) => readFileSync(new URL(`../gp50/${f}`, import.meta.url), "utf8");
+  // device.js, protocol.js and backup.js moved to src/core/gp50/ (stage 4).
+  const read = (f) => readFileSync(new URL(f.endsWith(".js") && f !== "page.js" ? `../src/core/gp50/${f}` : `../gp50/${f}`, import.meta.url), "utf8");
   assert.equal(read("device.js").split(".send(").length - 1, 1);
   assert.match(read("device.js"), /assertReadOnly\(msg\);\s+this\.output\.send\(msg\);/);
   for (const f of ["page.js", "protocol.js", "backup.js", "index.html"]) assert.doesNotMatch(read(f), /\.send\(/, f);

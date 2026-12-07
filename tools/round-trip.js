@@ -24,7 +24,7 @@ import { parseLeadingSlotLabel } from "../src/core/upload.js";
 import { readZip } from "../src/core/unzip.js";
 import { createZip } from "../src/core/zip.js";
 import { pairFiles, pairSheet, pickPairs } from "../gp50/ab-pairs.js";
-import { fileKind } from "../gp50/restore.js";
+import { fileKind } from "../src/core/gp50/restore.js";
 import { mapAsymmetries, roundTripAll, SIDES, tally } from "../gp50/roundtrip.js";
 
 export const MAP_FILE = new URL("../gp50/effect-map.json", import.meta.url);

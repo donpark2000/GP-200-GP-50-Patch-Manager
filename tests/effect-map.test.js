@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { buildMap, checkMap, hex, mapControls, outOfScope, parseGp200Descriptions, parseGp200Xml, parseGp50Json, patchEffects, renderReview } from "../gp50/effect-map.js";
-import { buildPrst } from "../gp50/protocol.js";
+import { buildPrst } from "../src/core/gp50/protocol.js";
 import { checkPatches, DEFAULT_GP200, DEFAULT_GP50, makeFiles, OUT_JSON, OUT_MD, stringify } from "../tools/make-effect-map.js";
 
 // Small stand-ins for Valeton's files, in their real shapes (DEV_JOURNAL.md, 2026-11-23).

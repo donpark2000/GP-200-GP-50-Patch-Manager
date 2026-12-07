@@ -1,9 +1,9 @@
 // What the GP-50 command-line runner does, once connected. Nothing here opens
 // a port, so the tests use the fake pedal.
 
-import { readAllSlots, slotFileName, slotRanges } from "../backup.js";
-import { diffOffsets, NAME_COUNT } from "../protocol.js";
-import { describeDiff, planRestore, writePatches } from "../restore.js";
+import { readAllSlots, slotFileName, slotRanges } from "../../src/core/gp50/backup.js";
+import { diffOffsets, NAME_COUNT } from "../../src/core/gp50/protocol.js";
+import { describeDiff, planRestore, writePatches } from "../../src/core/gp50/restore.js";
 import { checkAll, onlyKnown } from "../write-steps.js";
 
 /** CLAUDE.md lets the runner write any GP-50 patch (stages 1-3 of DESIGN.md "Both pedals"). */

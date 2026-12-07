@@ -2,10 +2,10 @@
 // device.js. gp50/?fake uses the fake pedal.
 
 import { createZip } from "../src/core/zip.js";
-import { identicalGroups, readAllSlots, slotFileName, slotRanges } from "./backup.js";
-import { Gp50Reader } from "./device.js";
+import { identicalGroups, readAllSlots, slotFileName, slotRanges } from "../src/core/gp50/backup.js";
+import { Gp50Reader } from "../src/core/gp50/device.js";
 import { $, download, fileStamp, startPage } from "./page-common.js";
-import { buildPrst, diffOffsets, toHex } from "./protocol.js";
+import { buildPrst, diffOffsets, toHex } from "../src/core/gp50/protocol.js";
 
 const page = startPage({
   title: "GP-50 read-only test",
