@@ -98,12 +98,6 @@ This journal records only what's new or different for the browser.
   bit is which module (taken in module order; CTRL's are, and listening hasn't
   contradicted it), 2001 patch volume, 2002 tempo; and whether the two pedals'
   volume scales mean the same loudness. Small write tests settle the fields.
-- **Q25. What counts as an empty GP-50 patch, for Template?** (2026-12-06,
-  stage 4 draft.) On the GP-200 it's the name "It's GP-200"; all 100 GP-50
-  patches carry factory names, and no "empty" name is known. Options: a name
-  the developer picks, every patch (no "empty only" on the GP-50), or a
-  factory default the pedal has. For the developer.
-
 ## Resolved
 
 - **Q11. Copy pedal to pedal, with no files in between? Closed 2026-12-06: not
@@ -7382,12 +7376,41 @@ What the draft proposes (Claude's, for the developer to decide):
    GP-200 backup, 256 patches, onto the GP-50's 100): "Patches from the
    file: From / To", a new control. Not needed the other way.
 5. **Template on the GP-50:** the same screen; a file for the other pedal
-   converted as on Restore. What counts as empty: Q25.
+   converted as on Restore. What counts as an empty GP-50 patch: to ask
+   (all 100 carry factory names; the GP-200's empty is "It's GP-200").
 6. **Home and Help:** text for both pedals, both drawings; Help gains
    "Which pedals?", "Copying between the pedals" and "If the GP-200
    fails".
 
-Not in the draft, to decide later: files from both pedals in one choice
-(proposal: refused, with the reason); the "tested with" line needs the
-GP-50's firmware version (from the developer); the drawings aren't to
-scale with each other.
+Not in the draft: files from both pedals in one choice (proposal:
+refused, with the reason); the drawings aren't to scale with each other.
+
+## 2026-12-06: One question at a time (developer)
+
+The reply presenting the draft asked about six proposals and two questions
+at once. Developer: "too many things for me to respond to and keep track
+of. Lets just do one question at a time. It makes it much easier to ask
+nuances about a specific question." And: "I often have the feeling that you
+are keeping old questions open without me even knowing it, but when you
+bring them up, so much context has passed by, I can't remember. I prefer to
+close questions as they come up, while the context is clear. I may choose
+to divert some, but I would like to control that."
+
+Recorded in RULES.md section 4 (memories "Clear questions" and "Record open
+questions", both updated): one question per reply, asked when it comes up;
+several to decide (as the draft's) are a queue, asked one by one; the open
+questions list holds only what the developer chose to put off, plus
+technical unknowns Claude is still working on. This replaces the 2026-10-02
+practice of saving questions for checkpoints. Q25 (an empty GP-50 patch),
+added to the list in the entry above, came off it again: it's in the
+draft's queue instead. The older ones (Q13-Q23) were listed under the old
+practice.
+
+**GP-50 firmware: 1.1.0** (developer, "the most recent"), for the welcome
+page's "tested with" line.
+
+**The draft's queue,** in order: 1 which pedal (header chip, dimmed
+drawing); 2 the GP-50 list and file names; 3 the conversion panel on
+Restore (and the report wording); 4 choosing patches from a file bigger
+than the pedal; 5 Template on the GP-50 (what counts as empty); 6 Home
+and Help text; then files from both pedals in one choice.

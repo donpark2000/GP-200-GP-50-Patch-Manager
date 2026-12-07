@@ -80,11 +80,11 @@ are mostly marked "developer" in DESIGN.md itself, and aren't repeated here.
 | Work in stages | Unattended stages; report at stage ends | Developer, 2026-11-22 | **Updated 2026-11-25** (developer: yes): its write limits dropped, pointing to CLAUDE.md and RULES.md instead |
 | Speed goal | Don't offer to drop fast restore; set pass criteria before tests | Developer, 2026-10-01 | Stands |
 | Consistency, explain changes | Reuse the developer's commands and names; say why when changing | Developer, 2026-10-01 | Stands |
-| Clear questions | One plain question, apart from the background | Developer, 2026-10-01 | Stands |
+| Clear questions | One question per reply, asked when it comes up, plain and apart; a queue asked one by one | Developer, 2026-10-01; 2026-12-06 | **Updated 2026-12-06** (developer: "one question at a time") |
 | Flag long sessions | Say so at a break; status entry and commit first | Developer, 2026-10-01 | Stands |
 | Handoff: all published | Commit, push and publish (with OK) before a new session | Developer, 2026-10-04 | Stands |
 | Push after commit | Push after commits; never merge or publish without asking | Developer, 2026-10-02 | Stands |
-| Record open questions | Keep logging them; review at checkpoints | Developer, 2026-10-02 | Stands |
+| Record open questions | Ask as they arise, not at checkpoints; the list holds what the developer chose to put off, and technical unknowns | Developer, 2026-10-02; 2026-12-06 | **Updated 2026-12-06** (developer: "close questions as they come up") |
 | Say "patch", not "slot" | In messages | Developer, 2026-11-22 | Stands |
 | Model and effort | Suggest model and effort before new work | Developer, 2026-11-23 | Stands |
 | ai-dev-practices repo | Commit skill changes to that repo; say if the loaded skill differs | Not traced (2026-10-06) | Stands |
