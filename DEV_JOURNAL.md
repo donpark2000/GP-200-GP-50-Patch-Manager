@@ -7439,3 +7439,32 @@ On the draft (canvas link in the entry above), the developer's first look:
   GP-50 50-54).
 
 Queue item 1 (which pedal: header chip, dimmed drawing) still open.
+
+**Later the same day (developer):** the GP-50 drawing a little bigger
+than true scale, to be easier to see: 26 to 15 (260 px and 150 px), the
+two drawings centred on each other. One Help, as the draft has.
+
+**Both pedals connected, one worked on** (developer chose this over one
+pedal at a time, 2026-12-07). Claude's pros and cons: one at a time keeps
+every write on the only pedal there, keeps each screen simple, and loses
+little (copying goes through a file anyway); against it, swapping cables
+to back up one pedal and restore to the other, and a landing page that
+can't show both. The developer isn't worried about writing to the wrong
+pedal: a file for the other pedal is always met by the convert-or-cancel
+question (queue item 3), so a wrong pick shows itself before anything is
+written. Drafted:
+- Home stays on the landing page after Connect (no jump to Back up); the
+  drawings show each pedal as working on it, connected, or not connected
+  (dimmed); clicking a connected pedal's drawing picks it.
+- The header has a chip per connected pedal; the one worked on is filled
+  and large, the other dashed; clicking a chip picks it. Back up, Restore
+  and Template work on the picked pedal, as before; the menu is unchanged.
+- The app notices a pedal plugged in or unplugged after Connect (Web MIDI
+  reports port changes). Unplugging the pedal being worked on goes back to
+  the home page with the chosen file cleared, and the other pedal (if
+  there) is picked; nothing carries over to it.
+- The write confirmation names the pedal: "Restore 10 patches to the
+  GP-200?".
+- To confirm when the app is built: the code finds the GP-200 by port name
+  (`src/core/device.js`, `/gp/i` and `/200/`), so two pedals need two
+  device objects, one per port pair.
