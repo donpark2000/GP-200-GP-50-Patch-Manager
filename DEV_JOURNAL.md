@@ -98,6 +98,11 @@ This journal records only what's new or different for the browser.
   bit is which module (taken in module order; CTRL's are, and listening hasn't
   contradicted it), 2001 patch volume, 2002 tempo; and whether the two pedals'
   volume scales mean the same loudness. Small write tests settle the fields.
+- **Q25. Review a couple of conversion reports** (developer, 2026-12-07,
+  put off to a later session). Including an unknown effect code (rule 2.6)
+  and its CTRL assignment dropped. Claude makes examples from real patches
+  with one code changed, converted both ways; see the 2026-12-07 status
+  entry.
 ## Resolved
 
 - **Q11. Copy pedal to pedal, with no files in between? Closed 2026-12-06: not
@@ -7975,6 +7980,14 @@ in Chrome). Suite 333 pass. Branch `gp50-experiments`, pushed.
 **Also done:** Q24's guess (entry above: the target's default effect for
 the module, switched off, and no CTRL switches it on, confirmed by the
 developer).
+
+**To do (developer, 2026-12-07, put off to a later session):** review a
+couple of conversion reports, including the cases just built: an unknown
+effect code (the target's default, switched off) and its CTRL assignment
+dropped. No real patch has an unknown code (612 checked), so Claude makes
+the examples: a few real patches with one module's code changed to an
+unknown one, one of them on a CTRL, converted both ways, the reports as the
+app will show them (`reportLine`). Listed under "Open questions" (Q25).
 
 **Next:** step 4, the screens: both pedals connected, home
 drawings and header chips, picking a pedal, plug and unplug, the GP-50
