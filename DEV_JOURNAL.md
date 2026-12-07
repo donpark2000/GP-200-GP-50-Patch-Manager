@@ -7539,3 +7539,53 @@ each patch's report lists what changed; go through and listen, a better
 starting point than recreating from scratch. Claude's edits: "pedal"
 throughout, "as close as it can" (rules are "good enough", not best
 possible), the report pointer, the PRE/WAH and name points.
+
+**Help, last changes** (developer): names and patch counts (GP-200 256,
+GP-50 100) are bullets in the "For example" list; "If the GP-200 fails"
+is replaced by "A file with more patches than fit", for either pedal:
+those that fit go in, in order, the rest are listed; to restore others,
+copy the wanted .prst files out of the zip and choose them on Restore.
+
+## 2026-12-07: Status (start here next session)
+
+Supersedes the status entries above. Topic: **stage 4 screens, the
+draft's decisions**.
+
+**Why this work:** stage 4 puts the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line,
+above all when the GP-200 has failed and only a GP-200 backup file and the
+GP-50 are at hand. The screens are agreed on a mockup first, one decision
+at a time, then built.
+
+**Decided this session (developer; entries above, from "Stage 4 draft,
+first comments"):** drawings to scale but the GP-50 a little bigger
+(26:15), centred; the GP-200 app's dark theme; both pedals may be
+connected, one worked on at a time (picked by its drawing or header chip);
+home stays on the landing page after Connect; the GP-50 list (00-99, 10 x
+10); file names (`gp50_all_patches.zip`, `gp50_10_to_19.zip`,
+`14_70 Britain.prst`); a file too big restores what fits and lists the
+rest (as the app and CLI already do); "GP-50" is the GP-50's empty patch;
+the home sentence; Help's conversion text (developer's wording).
+
+**Draft:** https://claude.ai/artifact/6GEYLAMrdzN5VasBWucMR9 (private
+canvas, `project/Main.dc.html`). Suite 304 pass (no code changed this
+session). Branch `gp50-experiments`, pushed.
+
+**Next:**
+1. Developer to confirm the Help section as last changed (they said they
+   would, then start a new session).
+2. Item 3 (convert-or-cancel question on Restore) is drafted; the developer
+   moved on without comment: stands as drafted, not confirmed.
+3. Last queue item: files from both pedals in one choice (draft's
+   proposal: refused, with the reason).
+4. Then build stage 4 from the agreed draft, and the renaming of page
+   text, links and stats.
+5. Still open from before: whether `gp50-experiments` stays in the old
+   repository; the 34 effects that keep the effect and lose a setting;
+   Q23; the four held A/B pairs as the end check; Q13 (driver note).
+
+Don't purge `GP-200-testing\2026-11-26_module-tests`,
+`GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`
+or the folders listed in the 2026-11-24 status entry.
+`GP-200-testing\2026-12-06_stage4-mockup` holds the converter reports the
+draft uses; keep it until stage 4 is built.
