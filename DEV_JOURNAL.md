@@ -98,6 +98,11 @@ This journal records only what's new or different for the browser.
   bit is which module (taken in module order; CTRL's are, and listening hasn't
   contradicted it), 2001 patch volume, 2002 tempo; and whether the two pedals'
   volume scales mean the same loudness. Small write tests settle the fields.
+- **Q25. What counts as an empty GP-50 patch, for Template?** (2026-12-06,
+  stage 4 draft.) On the GP-200 it's the name "It's GP-200"; all 100 GP-50
+  patches carry factory names, and no "empty" name is known. Options: a name
+  the developer picks, every patch (no "empty only" on the GP-50), or a
+  factory default the pedal has. For the developer.
 
 ## Resolved
 
@@ -7339,3 +7344,50 @@ off centre as the camera saw them, looked "like little joysticks rather
 than switches to step on"; asked for the GP-200 drawing's look). Now seen
 from above: the cap centred in the chrome nut, with faint rings like the
 GP-200's toppers but dark metal, as the GP-50 has no plastic toppers.
+
+## 2026-12-06: Stage 4 screens: first draft (mockup)
+
+A throwaway clickable mockup, as for the GP-200 screens (2026-10-02): a
+private Claude design canvas, "GP-200 & GP-50 Patch Manager: stage 4
+screens (draft)", https://claude.ai/artifact/6GEYLAMrdzN5VasBWucMR9. No app
+code; nothing in the repo but this entry. A bar at its top (mockup only)
+picks the connected pedal and the file chosen on Restore. Built from real
+data: both pedals' names from the full backups of 2026-11-24
+(`GP-200-testing\2026-11-24_ctrl-pairs`), and the converter's real reports
+(`gp50/cli/run.js convert`): GP-200 33-A to 35-D to GP-50 50-61 (12
+patches, all with changes, 4 to 9 each) and GP-50 10-19 to GP-200 45-A to
+47-B (10 patches, 2 with one change each). Outputs in
+`GP-200-testing\2026-12-06_stage4-mockup`.
+
+What the draft proposes (Claude's, for the developer to decide):
+1. **Which pedal:** the header shows it in large type on a chip in the
+   pedal's colour; the home page says "Connected to the GP-50." and dims
+   the other pedal's drawing. Connect finds out which pedal it is; to
+   switch, unplug one and connect the other.
+2. **The GP-50's list:** 00-99 in 10 columns of 10, "14 70 Britain";
+   ranges, clicks, drags, Back up, the colours: as on the GP-200. File
+   names start with the pedal: `gp50_all_patches.zip`,
+   `gp50_10_to_19.zip`, one patch `14-70 Britain.prst` (the runner's
+   style).
+3. **A file for the other pedal, on Restore:** the file's pedal comes from
+   its content. A framed panel (its own colour, purple) says "Converting
+   GP-200 patches for the GP-50", "a copy is close, not exact", and lists
+   each patch (source -> target, number of changes); a click opens its
+   report. The report lines are the converter's, less the "(Developer's
+   rule/listening ...)" notes, which say where a rule came from, not what
+   changed. The button reads "Convert and restore 12 patches", and so
+   does the confirmation. "Save converted file"
+   (`gp50_converted_from_gp200_33-A_to_35-D.zip`) and "Save report".
+4. **A file bigger than the pedal** (the failed-GP-200 case: a full
+   GP-200 backup, 256 patches, onto the GP-50's 100): "Patches from the
+   file: From / To", a new control. Not needed the other way.
+5. **Template on the GP-50:** the same screen; a file for the other pedal
+   converted as on Restore. What counts as empty: Q25.
+6. **Home and Help:** text for both pedals, both drawings; Help gains
+   "Which pedals?", "Copying between the pedals" and "If the GP-200
+   fails".
+
+Not in the draft, to decide later: files from both pedals in one choice
+(proposal: refused, with the reason); the "tested with" line needs the
+GP-50's firmware version (from the developer); the drawings aren't to
+scale with each other.
