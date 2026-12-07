@@ -7938,6 +7938,21 @@ for all 612 (none has an unknown code). The comparison shown to fail: with
 the patch volume limit planted at 99, it named the one patch at 100
 (26-D Demetrio S).
 
+**CTRL confirmed** (developer, on Claude's question "Should a CTRL be kept
+from switching on a module whose effect the app didn't know?"): "if a
+module was assigned to a ctrl, and its initial state was on, our rule for
+an unknown state would make it off. And stepping on the ctrl would then
+turn something on that could be completely inappropriate. Probably better
+to drop the ctrl assignment - at least then stepping on it does nothing
+rather than something completely unexpected. The patch conversion summary
+should of course include the decision to unassign the control." Claude
+confirmed the reading, adding: a CTRL toggles from the stored state, so the
+copy (always stored off) would be switched on whatever the original was;
+only that module leaves the CTRL, the others on it go over; the report
+line ("CTRL 1: AMP not carried: its effect isn't known, so the module
+stays off") was already built. RULES.md now says "Claude, agreed". No code
+change.
+
 ## 2026-12-07: Status (start here next session)
 
 Supersedes the status entries above. Topic: **stage 4 build, step 3
@@ -7958,8 +7973,8 @@ patch's place; the effect map loads as a JSON module on first use (checked
 in Chrome). Suite 333 pass. Branch `gp50-experiments`, pushed.
 
 **Also done:** Q24's guess (entry above: the target's default effect for
-the module, switched off). One point to confirm with the developer: no
-CTRL switches that module on (RULES.md, "Claude, not confirmed").
+the module, switched off, and no CTRL switches it on, confirmed by the
+developer).
 
 **Next:** step 4, the screens: both pedals connected, home
 drawings and header chips, picking a pedal, plug and unplug, the GP-50

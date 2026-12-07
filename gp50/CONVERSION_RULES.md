@@ -113,7 +113,10 @@ the GP-50 has no such module and no built-in expression pedal. Left out.
 chosen 2026-12-07). The module keeps its place in the chain and gets the
 target pedal's own default effect for that module (the one its empty patch
 has: "GP-50" or "It's GP-200"), switched off at its defaults; the report
-names the code. Like a stand-in, no CTRL switches it on (6.4). Where the
+names the code. Like a stand-in, no CTRL switches it on (6.4; developer,
+2026-12-07: stepping on the CTRL should do nothing rather than switch on an
+effect that could be completely inappropriate), and the report says so;
+other modules on that CTRL are carried as usual. Where the
 target has no such module (an unknown code in the GP-200's WAH, going to the
 GP-50), it's left out and reported. An unknown NAM/SnapTone or user IR code
 is out of scope, as a known one.
