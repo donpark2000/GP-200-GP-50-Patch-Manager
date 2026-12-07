@@ -7572,8 +7572,7 @@ canvas, `project/Main.dc.html`). Suite 304 pass (no code changed this
 session). Branch `gp50-experiments`, pushed.
 
 **Next:**
-1. Developer to confirm the Help section as last changed (they said they
-   would, then start a new session).
+1. Help confirmed as last changed (developer, "Help is good").
 2. Item 3 (convert-or-cancel question on Restore) is drafted; the developer
    moved on without comment: stands as drafted, not confirmed.
 3. Last queue item: files from both pedals in one choice (draft's
