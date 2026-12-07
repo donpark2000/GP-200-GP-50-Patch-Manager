@@ -7468,3 +7468,6 @@ written. Drafted:
 - To confirm when the app is built: the code finds the GP-200 by port name
   (`src/core/device.js`, `/gp/i` and `/200/`), so two pedals need two
   device objects, one per port pair.
+
+**Queue item 1 closed** (developer, "Yes, looks good"): the connected
+pedals shown as drafted above. Next: item 2, the GP-50 list and file names.
