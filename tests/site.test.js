@@ -37,13 +37,14 @@ test("stamp-site: the real pages point into v/<stamp>/ and every file is there",
   const r = stampSite(site, "abc1234");
   assert.deepEqual(r.problems, []);
   assert.equal(r.pages, 2);
-  assert.equal(r.refs, 5, "app.css, app.js, pedal.svg, testpage.css, testpage.js");
+  assert.equal(r.refs, 6, "app.css, app.js, pedal.svg, pedal-gp50.svg, testpage.css, testpage.js");
   assert.equal(existsSync(join(site, "src")), false, "src/ moved, not copied");
   assert.equal(existsSync(join(site, "v/abc1234/src/core/slots.js")), true);
   const index = readFileSync(join(site, "index.html"), "utf8");
   assert.match(index, /<script type="module" src="v\/abc1234\/src\/ui\/app\.js"><\/script>/);
   assert.match(index, /href="v\/abc1234\/src\/ui\/app\.css"/);
-  assert.match(index, /<img class="pedal-art" src="v\/abc1234\/src\/ui\/pedal\.svg"/);
+  assert.match(index, /<img src="v\/abc1234\/src\/ui\/pedal\.svg"/);
+  assert.match(index, /<img src="v\/abc1234\/src\/ui\/pedal-gp50\.svg"/);
   assert.match(index, /href="#home"/, "in-page links unchanged");
   assert.match(index, /href="https:\/\/gp200studio\.com\/"/, "other sites unchanged");
   assert.match(readFileSync(join(site, "test.html"), "utf8"), /href="\.\/"/, "the test page's link home unchanged");
@@ -122,17 +123,21 @@ test("index.html: Valeton's editor may stay open; closing it is only a troublesh
   assert.match(help, /Pedal not found:<\/b>[^<]*close Valeton's editor[\s\S]*?on\s+some computers/);
 });
 
-test("index.html: the welcome page's pedal drawing exists, loads nothing from outside, and has no Valeton name", () => {
+test("index.html: the welcome page draws both pedals, each a button with its name, loading nothing from outside, no Valeton name", () => {
   const html = readFileSync(join(REPO, "index.html"), "utf8");
   const section = html.slice(html.indexOf('id="scr-connect"'), html.indexOf("</section>", html.indexOf('id="scr-connect"')));
-  const img = section.match(/<img class="pedal-art" src="([^"]+)" alt="([^"]+)"/);
-  assert.ok(img, "the drawing is on the welcome page, with alt text");
-  assert.ok(img[1].startsWith("src/"), "under src/, so the publish stamp moves it with the code");
-  const svg = readFileSync(join(REPO, img[1]), "utf8");
-  assert.match(svg, /^<svg [^>]*viewBox="0 0 640 420"/);
-  assert.doesNotMatch(svg, /valeton/i);
-  const outside = [...svg.matchAll(/(?:href|src)="(?!#)([^"]*)"/g)].map((m) => m[1]);
-  assert.deepEqual(outside, [], "only references inside the file");
+  const picks = [...section.matchAll(/<button type="button" class="pedal-pick[^"]*" id="[^"]+" data-kind="([^"]+)"[^>]*>\s*<img src="([^"]+)" alt="" width="\d+" height="(\d+)"><span class="cap">([^<]+)<\/span><\/button>/g)];
+  assert.deepEqual(picks.map((m) => [m[1], m[2], m[3], m[4]]), [
+    ["GP-200", "src/ui/pedal.svg", "260", "GP-200"],
+    ["GP-50", "src/ui/pedal-gp50.svg", "150", "GP-50"],
+  ], "both drawings, 260 and 150 px high (developer, 2026-12-07), named by the caption");
+  for (const [, , file] of picks) {
+    const svg = readFileSync(join(REPO, file), "utf8");
+    assert.match(svg, /^<svg [^>]*viewBox="0 0 \d+ \d+"/);
+    assert.doesNotMatch(svg, /valeton/i);
+    const outside = [...svg.matchAll(/(?:href|src)="(?!#)([^"]*)"/g)].map((m) => m[1]);
+    assert.deepEqual(outside, [], `${file}: only references inside the file`);
+  }
 });
 
 test("src/ui/pedal-gp50.svg: the GP-50 drawing is a whole SVG, loads nothing from outside, and has no Valeton name", () => {
@@ -202,8 +207,9 @@ test("index.html: Help explains why a template is useful, then how", () => {
 // src/, so a module the page imports from elsewhere (gp50/, tests/) would
 // fail on the live site only. Follow every import from the published pages.
 const LOCALHOST_ONLY = new Set([
-  // ?dev&fake on localhost only (src/ui/fake-dev.js): the suite's fake pedal.
+  // ?dev&fake on localhost only (src/ui/fake-dev.js): the suite's fake pedals.
   "../../tests/helpers/fake-pedal.js",
+  "../../gp50/fake-gp50.js",
 ]);
 
 /** Every relative module a file imports, statically or with import(), followed through. */
@@ -257,4 +263,17 @@ test("published site: every module in src/ finds what it imports, the effect map
   // And it can fail: the map imported from where it was before (gp50/).
   writeFiles(site, { [`${root}/core/old-map.js`]: 'const m = import("../../../../gp50/effect-map.json", { with: { type: "json" } });\n' });
   assert.deepEqual([...importsFrom(site, `${root}/core/old-map.js`)].filter(([, ok]) => !ok).map(([f]) => f), ["gp50/effect-map.json"]);
+});
+
+// Seen in the browser, stage 4 step 4: the convert question and the write
+// confirmation reuse their dialogs, and a dialog's close event comes a
+// moment after close(); Cancel on one question then cancelled the next.
+test("app.js: a dialog's leftover close event can't cancel the next question; the write's labels stay its pedal's", () => {
+  const app = readFileSync(join(REPO, "src/ui/app.js"), "utf8");
+  const dialog = app.slice(app.indexOf("function dialog("), app.indexOf("function confirmDialog("));
+  assert.match(dialog, /dlg\.onclose = \(\) => \{ if \(!dlg\.open\) done\(false\); \};/, "Esc (closed) cancels; a close event while open is ignored");
+  assert.doesNotMatch(dialog, /dlg\.onclose = \(\) => done\(false\)/);
+  const write = app.slice(app.indexOf("async function runWrite("), app.indexOf("// ---- Busy state"));
+  assert.match(write, /const wl = KINDS\[k\]\.displayLabel;/);
+  assert.doesNotMatch(write, /\blab\(/, "lab() follows the pedal worked on, which changes if the written one is unplugged");
 });

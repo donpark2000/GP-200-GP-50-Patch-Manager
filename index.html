@@ -20,6 +20,8 @@
     </nav>
     <div class="conn">
       <span id="conn-status" class="conn-status">Not connected</span>
+      <span id="working-label" class="working-label" hidden>Working on</span>
+      <span id="chips" class="chips" role="group" aria-label="Pedal to work on"></span>
     </div>
   </header>
 
@@ -39,22 +41,35 @@
     <p><b>First:</b> connect the pedal to this computer with a USB cable. Valeton's editor can stay open, but
       don't use it while this app is reading or writing the pedal.</p>
     <div id="port-picker" class="strip" hidden>
-      <span>More than one device could be the GP-200. Pick its ports, then press &ldquo;Connect to pedal&rdquo;:</span>
+      <span id="port-picker-text">Couldn't tell which device is the pedal. Pick it and its ports, then press &ldquo;Connect to pedal&rdquo;:</span>
+      <label>Pedal <select id="port-kind"><option>GP-200</option><option>GP-50</option></select></label>
       <label>Input <select id="in-port"></select></label>
       <label>Output <select id="out-port"></select></label>
     </div>
     <p><button type="button" class="big" id="connect">Connect to pedal</button></p>
-    <p class="connect-msg" id="connect-msg" role="status"></p>
     </div>
-    <p class="connected-note" id="connected-note" hidden>Connected to the pedal. Go to <a href="#backup">Back up</a>,
-      <a href="#restore">Restore</a> or <a href="#template">Template</a>.</p>
+    <div id="connected-note" hidden>
+      <p class="home-head" id="home-head"></p>
+      <p id="home-line"></p>
+      <p class="connected-note">Go to <a href="#backup">Back up</a>, <a href="#restore">Restore</a> or
+        <a href="#template">Template</a> for the <span id="home-pedal"></span>.</p>
+    </div>
+    <p class="connect-msg" id="connect-msg" role="status"></p>
     <p class="note">Tested with a GP-200 on firmware 1.8.0; other models and firmware at your own risk (see
       <a href="#help">Help</a>). Works in Chrome and Edge on a computer. The browser will ask to allow MIDI access: choose Allow.
       Questions? See <a href="#help">Help</a>.</p>
   </div>
-  <!-- Drawn from a photo of the developer's own pedal (2026-10-05); the
-       Valeton name is left off, as the app isn't Valeton's. -->
-  <img class="pedal-art" src="src/ui/pedal.svg" alt="Drawing of a GP-200 pedal" width="640" height="420">
+  <!-- Drawn from photos of the developer's own pedals (GP-200 2026-10-05,
+       GP-50 2026-12-06); the Valeton name is left off, as the app isn't
+       Valeton's. Drawn 260 and 150 px high, the GP-50 a little bigger than
+       true scale (developer, 2026-12-07). Once connected, a click picks the
+       pedal to work on. -->
+  <div class="pedals" id="pedals">
+    <button type="button" class="pedal-pick absent" id="pick-gp200" data-kind="GP-200" disabled>
+      <img src="src/ui/pedal.svg" alt="" width="396" height="260"><span class="cap">GP-200</span></button>
+    <button type="button" class="pedal-pick absent" id="pick-gp50" data-kind="GP-50" disabled>
+      <img src="src/ui/pedal-gp50.svg" alt="" width="106" height="150"><span class="cap">GP-50</span></button>
+  </div>
   </section>
 
   <section id="scr-backup" aria-label="Back up">
@@ -93,6 +108,13 @@
     </div>
     <p class="sum"><span id="sum-restore"></span> <span class="warnline" id="over-restore"></span></p>
     <ul class="warnings" id="warn-restore"></ul>
+    <div class="convert" id="conv-restore" hidden>
+      <p class="conv-head"><b class="conv-title"></b> <span class="conv-sub"></span></p>
+      <div class="conv-rows"></div>
+      <p class="grp"><button type="button" class="quiet" id="save-converted">Save converted file</button>
+        <span class="note" id="save-converted-text"></span>
+        <button type="button" class="quiet" id="save-report">Save report</button></p>
+    </div>
   </section>
 
   <section id="scr-template" aria-label="Template" hidden>
@@ -107,7 +129,7 @@
         <span class="files" id="tfile-text">No file chosen</span>
       </div>
       <div class="grp" role="radiogroup" aria-label="Which slots get the patch">
-        <label><input type="radio" name="tmode" id="tmode-empty" value="empty" checked> Empty slots only (&ldquo;It's GP-200&rdquo;)</label>
+        <label><input type="radio" name="tmode" id="tmode-empty" value="empty" checked> <span id="tmode-empty-text">Empty slots only (&ldquo;It's GP-200&rdquo;)</span></label>
         <label><input type="radio" name="tmode" id="tmode-all" value="all"> Every slot in the range</label>
       </div>
       <div class="grp">
@@ -121,6 +143,11 @@
     </div>
     <p class="sum" id="sum-template"></p>
     <ul class="warnings" id="warn-template"></ul>
+    <div class="convert" id="conv-template" hidden>
+      <p class="conv-head"><b class="conv-title"></b> <span class="conv-sub"></span></p>
+      <div class="conv-rows"></div>
+      <p class="grp"><button type="button" class="quiet" id="tsave-report">Save report</button></p>
+    </div>
   </section>
 
   <div class="prog" id="prog" role="status">
@@ -272,6 +299,18 @@
     <span id="version">Version</span>
   </footer>
 </div>
+
+<!-- Files for the other pedal: asked as soon as they're chosen (journal
+     2026-12-07, queue item 3). Cancel clears the choice. -->
+<dialog id="ask" class="ask" aria-labelledby="ask-title">
+  <h3 id="ask-title"></h3>
+  <p id="ask-text"></p>
+  <p class="note" id="ask-note"></p>
+  <div class="dlgbtns">
+    <button type="button" class="quiet" id="ask-cancel">Cancel</button>
+    <button type="button" id="ask-ok">Convert</button>
+  </div>
+</dialog>
 
 <dialog id="confirm" aria-labelledby="confirm-title">
   <h3 id="confirm-title">Overwrite patches on the pedal?</h3>

@@ -198,6 +198,7 @@ test("GP-50 template: empty means \"GP-50\", its labels, the title names the ped
   assert.equal(templateScreenSummary(plan).text, "4 slots, 10 to 13 (2 empty, 1 of your patches, 1 not read). Writes 2. Keeps 2: 10 Mine, 12 (not read).");
   assert.match(templateConfirmText(plan), /^Write Base\.prst to 2 slots between 10 and 13\? 2 kept\./);
   assert.equal(templateConfirmTitle(plan), "Write Base.prst to 2 patches on the GP-50?");
+  assert.match(templateConfirmText(plan, true), /2 kept\. The copy is close, not exact: see the report\. If you haven't/);
 });
 
 test("home view: which pedal is worked on, the other connected or not", () => {

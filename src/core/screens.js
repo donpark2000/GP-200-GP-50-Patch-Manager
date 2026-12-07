@@ -156,14 +156,15 @@ export function templateScreenSummary(plan) {
   return { text, yoursWritten };
 }
 
-/** Confirmation text for a template write. */
-export function templateConfirmText(plan) {
+/** Confirmation text for a template write; `converted`: the file was the other pedal's. */
+export function templateConfirmText(plan, converted = false) {
   const { yoursWritten } = templateScreenSummary(plan);
   const kind = plan.kind;
   return `Write ${plan.fileName} to ${plural(plan.items.length, "slot")} between ` +
     `${kind.displayLabel(plan.slots[0])} and ${kind.displayLabel(plan.slots[plan.slots.length - 1])}?` +
     (yoursWritten ? ` ${yoursWritten} of them ${yoursWritten === 1 ? "holds" : "hold"} your own patches.` : "") +
-    (plan.counts.keep ? ` ${plan.counts.keep} kept.` : "") + ` ${BACKUP_FIRST}`;
+    (plan.counts.keep ? ` ${plan.counts.keep} kept.` : "") +
+    (converted ? " The copy is close, not exact: see the report." : "") + ` ${BACKUP_FIRST}`;
 }
 
 /** slot -> name each written slot will have afterwards ("After" view). */

@@ -406,6 +406,21 @@ draft, first comments" and "Stage 4 build, step 3"; `src/core/pedal-files.js`):
   listening, ...)"); they say why, not what changed (the draft).
 - Files for both pedals in one choice are refused (developer, 2026-12-07),
   with each pedal's count and files; nothing converted or written.
+- After Convert, a report panel: one row per patch (where it came from,
+  what it becomes and where it goes, its changes), with Save report, and
+  on Restore Save converted file (the copies named for the patches they'd
+  go to). The write confirmation names the pedal and says the copies are
+  close, not exact (draft; built 2026-12-07, journal "Stage 4 build,
+  step 4").
+
+**Both pedals connected** (developer, 2026-12-07; built in step 4): one
+worked on, picked by its header chip or home drawing; Home stays after
+Connect; after the first Connect, pedals plugged in or unplugged are
+noticed; unplugging the one worked on goes Home, its files cleared, the
+other picked. Picking the other pedal clears both screens' files and boxes
+(Claude, 2026-12-07: the pedals label patches differently; for the
+developer to look at). The manual port picker names the pedal and shows
+only when no pedal is found by its ports' names.
 
 Two more for the same time (developer, 2026-12-06; not for now):
 - **Audit on connect.** After the read on connect, check every patch's

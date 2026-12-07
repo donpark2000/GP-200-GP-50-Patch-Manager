@@ -90,7 +90,7 @@ test("stats: the app counts a landing for every screen shown and each action onc
   for (const a of ["connect", "backup"]) {
     assert.equal(app.split(`stats.action("${a}")`).length - 1, 1, `${a}: counted once`);
   }
-  assert.equal(app.split("stats.action(kind)").length - 1, 1, "restore and template: counted once, in runWrite");
+  assert.equal(app.split("stats.action(job)").length - 1, 1, "restore and template: counted once, in runWrite");
   assert.doesNotMatch(read("src/ui/testpage.js"), /stats/);
   assert.doesNotMatch(read("test.html"), /stats/i);
 });

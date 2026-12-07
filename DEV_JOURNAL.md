@@ -8005,3 +8005,164 @@ Don't purge `GP-200-testing\2026-11-26_module-tests`,
 `GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`,
 `GP-200-testing\2026-12-06_stage4-mockup` (until stage 4 is built) or the
 folders listed in the 2026-11-24 status entry.
+
+## 2026-12-07: Stage 4 build, step 4: the screens
+
+The developer's go-ahead ("Yes, start step 4"). Built from the agreed draft
+(canvas in the entry "Stage 4 draft, first comments"), in two commits:
+core first, then the app.
+
+**Core (Node-tested, `src/core/screens.js`):** every screen text takes the
+pedal worked on (GP-200 by default, so the GP-200's texts are unchanged,
+word for word): range and start boxes in the pedal's own labels and
+examples ("e.g. 14" on the GP-50), backup file names as agreed
+(`gp50_10_to_19.zip`, `14_70 Britain.prst`), "empty" by the pedal's own
+empty name, overflow "after 99". New: the write confirmation's title names
+the pedal ("Restore 12 converted patches to the GP-50?", "Write Base.prst
+to 4 patches on the GP-50?") and says a converted copy is close, not
+exact; `homeView` (head line, other-pedal line, each drawing's state and
+caption); `convertQuestion` (as drafted: "gp200_33A_to_35D.zip holds 12
+GP-200 patches. Convert them for the GP-50 and restore them to patches 50
+to 61?", Template's "... and use it as the template?"); `reportRows`
+(source label and name -> target label and name, the lines as
+`reportLine` gives them, "No changes: ..." for none), `reportHeading`,
+`reportText` (Save report), `convertedZipName`. Each pedal's kind gained
+`example`, `startExample`, `filePrefix`, `zipName`, `patchFileName`,
+`fileSlot`. `screenAfterConnect` now keeps the screen showing (Home stays
+Home, developer 2026-12-07); it was Back up.
+
+**The app (`src/ui/app.js`, `index.html`, `app.css`):**
+- Connect asks for MIDI once, then sorts the ports into pedals
+  (`findPedals`), connects each one found and reads its list, the one
+  worked on first. After that first Connect, a pedal plugged in is
+  connected by itself; a connected pedal's port going away drops it at
+  once. Unplugging the pedal worked on goes Home, clears its files, picks
+  the other (draft). Events are taken 300 ms after the last one (a cable
+  sends one per port); a pedal plugged in during a job is connected when
+  the job ends.
+- Header: "Working on" and a chip per connected pedal (worked on filled
+  and large, the other dashed; click to pick). Home: the two drawings at
+  260 and 150 px, centred on each other, each "working on it" (outlined),
+  "connected, click to work on it" (dimmed a little) or "not connected"
+  (dimmed more); the head and line from `homeView`.
+- The list is built for the pedal worked on: the GP-200's 64 banks of 4,
+  the GP-50's 10 columns of 10 (5 of 20 below 1200 px), no bank lines.
+- Restore and Template: files for the other pedal bring the question as
+  soon as they're chosen; Cancel clears the choice; Convert converts them
+  (`convertFiles`) and shows the report panel (one row per patch, the
+  first open, a click opens another), "Restore 12 converted patches",
+  then the write confirmation. Restore's panel has Save converted file
+  (the copies named for the patches they'd go to, so it needs a start)
+  and Save report; Template's has Save report.
+- The manual port picker gained a "Pedal" choice; it shows only when no
+  pedal could be connected by its ports' names (the plan in "step 1").
+- **Claude's choices, for the developer to look at:** picking the other
+  pedal clears both screens' files and boxes (labels differ; a file chosen
+  for one pedal would be the other's for the next; the draft reset the
+  boxes, not the file); the convert question also says what won't fit
+  (proposed in "Stage 4 draft, first comments", not answered); the GP-200's
+  "slot" wording and the old home text are left for step 5 (text).
+
+**Checked in the built-in browser, `?dev&fake`, both fake pedals**
+(`fake-dev.js` now gives a fake MIDI access holding both, with
+`fakeMidi.unplug("GP-50")` / `plug` sending the port events a cable
+would; the fake GP-50 is writable, 00-19 hold the GP-200 skeleton
+converted):
+- Connect: both chips, Home stays, GP-200 picked; the GP-50's drawing
+  picks it; its Back up shows 00-99 in 10 x 10, "All 100 slots: 00 to 99,
+  saved as gp50_all_patches.zip".
+- GP-50 10-12 backed up (`gp50_10_to_12.zip`, caught in the page), GP-200
+  picked by its chip, zip chosen on Restore at 40-A: the question as
+  drafted; Convert: report panel, "Restore 3 converted patches",
+  confirmation "Restore 3 converted patches to the GP-200?"; written, all
+  verified, list re-read (40-A to 40-C "Fake 10" to "Fake 12").
+- GP-200 1-A to 1-D backed up, GP-50 picked (boxes and files reset), zip at
+  60: 4 rows, 5 changes each; Save converted file
+  (`gp50_converted_from_gp200_1A_to_1D.zip`) and Save report
+  (`gp50_conversion_report_from_gp200_1A_to_1D.txt`, read back); restored,
+  all verified; the saved converted zip chosen again: no question, "in
+  order of patch number".
+- Cancel clears the choice; a GP-200 and a GP-50 .prst in one choice:
+  refused with each pedal's count and file; Template on the GP-50 with a
+  GP-200 patch: its question, report, "Empty slots only (“GP-50”)",
+  confirmation naming the pedal, 80-83 written, all verified.
+- Unplug the pedal worked on: Home, the other picked; plug it back:
+  connected by itself, the one worked on kept; both unplugged: Connect
+  shows again with "The GP-50 was disconnected. Plug it back in ...";
+  one plugged in: connected by itself.
+- GP-50 unplugged mid-restore (3rd of 10): the write stopped ("Stopped
+  after 2 of 10, all verified: ... no reply"), Home shows that result and
+  "The GP-50 was unplugged during the write", the GP-200 worked on.
+- No console errors from the new code.
+
+**Found and fixed while checking (three):**
+1. Cancel on one question cancelled the next one (Template's, ~1 s
+   later): a dialog's close event comes a moment after `close()`, and the
+   leftover one reached the next question, which shares the dialog. Now
+   a close event while the dialog is open is ignored (Esc closes it
+   first, so Esc still cancels). Shown again with the same sequence after
+   the fix; a test reads the guard in `app.js` and was shown to fail
+   without it. (Evidence for the skill's "check a screen after every way
+   into it": every earlier check opened the question fresh.)
+2. Both pedals unplugged offered the manual port picker: the unplugged
+   ports stay listed as disconnected and were counted. Only ports still
+   there count now.
+3. A write cut by an unplug labelled the failed patch "9-A" (the GP-200's
+   label for 32, the GP-200 being worked on by then), and Home didn't say
+   what was written. Labels in a write are now the written pedal's; the
+   result goes to Home.
+Also: the progress line kept the other pedal's last result after a
+switch; now "Ready.".
+
+**Not checked:** real hardware and Chrome's real port events (step 6's
+gate: a full round trip on each pedal and one run in Edge); the manual
+picker with real odd port names; narrow windows beyond the CSS rules.
+
+Tests: suite 342, all pass (341 + the dialog test). `screens.test.js`: the
+GP-50's boxes, names, restore and template texts, the home view, the
+question, the report rows and files; three rules broken by hand, two
+caught (the third, a range guard, is redundant: each pedal's label parser
+already refuses a patch out of range). `site.test.js`: both drawings as
+buttons with captions, 260 and 150 px; the fake GP-50 listed as
+localhost-only.
+
+## 2026-12-07: Status (start here next session)
+
+Supersedes the status entries above. Topic: **stage 4 build, step 4 done**
+(the screens, on the fake pedals).
+
+**Why this work:** stage 4 puts the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line,
+above all when the GP-200 has failed and only a GP-200 backup file and the
+GP-50 are at hand. The screens follow the agreed draft
+(https://claude.ai/artifact/6GEYLAMrdzN5VasBWucMR9), built in the order of
+"Stage 4 build: the pieces and their order".
+
+**Done:** steps 1-4 (entry above for 4). Suite 342 pass. Branch
+`gp50-experiments`, pushed.
+
+**For the developer (from step 4):** three choices of Claude's in the
+entry above ("Claude's choices"): pedal switch clears files and boxes; the
+convert question names what won't fit; wording left for step 5. A look at
+the screens on the fake pedals: `?dev&fake` on localhost.
+
+**Next:** step 5, the text: the home sentence (developer's wording, entry
+"Stage 4 draft, first comments", item 6), Help (the conversion text and "A
+file with more patches than fit", both written with the developer), the
+new name in page text, title, links and stats; "slot" or "patch" in the
+screen texts. Then step 6, the gate: suite; a full round trip on each
+pedal; one run in Edge (developer).
+
+**Still to do (developer, put off):** Q25, review a couple of conversion
+reports with an unknown effect code (Claude makes the examples).
+
+**Open, technical:** the manual port picker with real odd port names
+(built, not tried on hardware). **Still open from before:** whether
+`gp50-experiments` stays in the old repository; the 34 effects that keep
+the effect and lose a setting; Q23; the four held A/B pairs as the end
+check; Q13 (driver note); where the renamed app is served from.
+
+Don't purge `GP-200-testing\2026-11-26_module-tests`,
+`GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`,
+`GP-200-testing\2026-12-06_stage4-mockup` (until stage 4 is built) or the
+folders listed in the 2026-11-24 status entry.
