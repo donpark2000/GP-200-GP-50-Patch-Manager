@@ -7471,3 +7471,21 @@ written. Drafted:
 
 **Queue item 1 closed** (developer, "Yes, looks good"): the connected
 pedals shown as drafted above. Next: item 2, the GP-50 list and file names.
+
+**Queue item 2 closed** (developer): the GP-50 list as drafted (00-99, 10
+columns of 10, same clicks, drags and colours as the GP-200's). File
+names: `gp50_all_patches.zip`, `gp50_10_to_19.zip`, one patch
+`14_70 Britain.prst`; the GP-200's stay as now (`gp200_all_patches.zip`,
+`gp200_12A_to_12C.zip`, `12A_Hard Rock.prst`). Single patches lead with
+the patch number, as Restore reads it; the draft's `14-70 Britain.prst`
+(from `gp50/backup.js`) is dropped for the underscore. Developer on why
+the numbers differ: the GP-200 groups patches in banks of four, one per
+footswitch; the GP-50 has no banks.
+
+**Queue item 3 drafted** from the developer's idea (earlier today): a file
+for the other pedal brings up a question as soon as it's chosen, "These
+are GP-200 patches" / "... Convert them for the GP-50? ...", with Cancel
+(clears the file) and Convert. Only after Convert do the per-patch report
+and the Restore button ("Restore 12 converted patches") appear; the usual
+write confirmation follows. Two questions in all: convert-or-cancel at the
+choice, then the write.
