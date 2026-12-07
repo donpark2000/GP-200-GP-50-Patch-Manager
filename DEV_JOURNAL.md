@@ -7414,3 +7414,28 @@ drawing); 2 the GP-50 list and file names; 3 the conversion panel on
 Restore (and the report wording); 4 choosing patches from a file bigger
 than the pedal; 5 Template on the GP-50 (what counts as empty); 6 Home
 and Help text; then files from both pedals in one choice.
+
+## 2026-12-07: Stage 4 draft, first comments (developer)
+
+On the draft (canvas link in the entry above), the developer's first look:
+
+- **Scale:** the drawings were sized to the same height, so the GP-50
+  looked as big as the GP-200. Measured top to bottom, as the drawings show
+  them: GP-200 about 26 cm, GP-50 about 12 cm. The draft now draws them at
+  260 px and 120 px high. The app will use the same ratio.
+- **Dark theme:** preferred, as in the GP-200 app. The draft now uses
+  `app.css`'s dark colours (the app itself follows the system setting); the
+  mockup-only bar at the top is black with a dashed edge to keep it apart.
+  The header chip gained a grey edge so the GP-50's dark chip shows.
+- **"Same pedal" / "Other pedal":** these were the mockup's stand-ins for
+  choosing a file, not app buttons; explained. The developer's idea for a
+  file from the other pedal: say so in a question, e.g. "This file holds 12
+  GP-200 patches. Convert them for the GP-50 and restore them to patches
+  50-61?", with the per-patch list under it. Held for queue item 3.
+- **Factory patches aren't protected** (developer asked whether it was
+  understood): writes may go to any patch on either pedal; the only
+  difference is what a factory reset puts back. Already the rule
+  (CLAUDE.md, 2026-11-25); the draft follows it (its example overwrites
+  GP-50 50-54).
+
+Queue item 1 (which pedal: header chip, dimmed drawing) still open.
