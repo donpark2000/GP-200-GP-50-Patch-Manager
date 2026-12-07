@@ -7516,3 +7516,14 @@ the range" left off writes only those. A file from the other pedal gets
 the same convert-or-cancel question as on Restore. The draft now dims
 "GP-50" patches in the list and gives the GP-50's firmware as 1.1.0.
 Next: item 6, Home and Help text.
+
+**Item 6, Home** (developer): the first sentence becomes "This is an
+independent open-source tool (not made by Valeton) to back up, restore and
+copy patches for the Valeton GP-200 and GP-50 pedals, in your browser."
+(the old "An independent tool, not made by Valeton." wasn't a sentence).
+The limits of conversion (no one-to-one mapping either way) go in Help:
+drafted as "Why a copy isn't exact": shared effects copied with settings;
+others become the closest, with missing settings dropped and new ones at
+defaults; some settings tuned by ear; what has no place is left out (one
+PRE for PRE and WAH, two CTRLs, no built-in expression pedal); names over
+10 characters shortened; play copies before relying on them.
