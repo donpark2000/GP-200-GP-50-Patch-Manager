@@ -7756,3 +7756,44 @@ and failed only once published.
 Next: step 3, files on Restore and Template (each file's pedal by its
 content, convert-or-cancel, the per-patch report, both pedals' files in
 one choice refused); the converter moves into `src/` with it.
+
+## 2026-12-07: Status (start here next session)
+
+Supersedes the status entries above. Topic: **stage 4 build, steps 1-2
+done**.
+
+**Why this work:** stage 4 puts the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line,
+above all when the GP-200 has failed and only a GP-200 backup file and the
+GP-50 are at hand. The screens were agreed on the draft
+(https://claude.ai/artifact/6GEYLAMrdzN5VasBWucMR9); now they're built, in
+the order of "Stage 4 build: the pieces and their order".
+
+**Done this session** (entries above): step 1, finding both pedals' ports
+(`src/core/pedals.js`); step 2, one pedal interface (`KINDS`,
+`openPedal`; `gp200-pedal.js`, `gp50-pedal.js`), Template for either
+pedal, the app on the GP-200 through it (no visible change), and the GP-50
+app code moved to `src/core/gp50/` because publishing copies only `src/`.
+A site test now follows every import from the published pages. Suite 324
+pass. Branch `gp50-experiments`, pushed.
+
+**Next:** step 3, files on Restore and Template: each file's pedal by its
+content (`pedalOfFile`); a file for the other pedal brings the
+convert-or-cancel question, then the per-patch report; both pedals' files
+in one choice refused (counts, which file is which). Core logic and tests
+first. The converter (`gp50/convert.js`) and the effect map move into
+`src/core/gp50/` with it; the effect map's JSON must then load in the
+browser (`fetch`), which the site test's import check doesn't cover:
+extend it to `fetch` paths. Then step 4 (the screens), 5 (text), 6 (the
+gate).
+
+**Open, technical:** the manual port picker with two pedals (entry "step
+1"). **Still open from before:** whether `gp50-experiments` stays in the
+old repository; the 34 effects that keep the effect and lose a setting;
+Q23; the four held A/B pairs as the end check; Q13 (driver note); where
+the renamed app is served from.
+
+Don't purge `GP-200-testing\2026-11-26_module-tests`,
+`GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`,
+`GP-200-testing\2026-12-06_stage4-mockup` (until stage 4 is built) or the
+folders listed in the 2026-11-24 status entry.
