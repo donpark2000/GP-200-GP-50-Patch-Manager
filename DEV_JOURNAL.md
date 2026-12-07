@@ -7333,3 +7333,9 @@ existing `pedal.svg` keeps its name until the stage 4 renaming.
 file's viewBox, alt label, closing tag, no "Valeton", no outside
 references. Shown to fail on "VALETON" added to the drawing and on a broken
 viewBox, then restored.
+
+**Footswitches redrawn** (developer: "Almost perfect", but the caps, drawn
+off centre as the camera saw them, looked "like little joysticks rather
+than switches to step on"; asked for the GP-200 drawing's look). Now seen
+from above: the cap centred in the chrome nut, with faint rings like the
+GP-200's toppers but dark metal, as the GP-50 has no plastic toppers.

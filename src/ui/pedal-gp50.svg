@@ -19,6 +19,12 @@
       <stop offset="0" stop-color="#2c40d6"/><stop offset="1" stop-color="#2335c2"/>
     </linearGradient>
     <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    <radialGradient id="cap" cx=".5" cy=".45" r=".55">
+      <stop offset="0" stop-color="#5c6066"/><stop offset=".6" stop-color="#2c2e32"/><stop offset="1" stop-color="#141517"/>
+    </radialGradient>
+    <g id="cap-rings" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.2">
+      <circle r="15"/><circle r="9.5"/><circle r="4" fill="#fff" fill-opacity=".1"/>
+    </g>
     <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
   </defs>
 
@@ -112,7 +118,8 @@
   </g>
 
   <!-- Footswitches: the lit ring's glow, housing, ring, chrome nut, then
-       the tall cap, which the camera sees a little off centre -->
+       the round cap seen from above, like the GP-200's (developer: the
+       photo's off-centre caps looked like joysticks) -->
   <g id="sw-a">
     <circle cx="75" cy="404" r="47" fill="none" stroke="#2bff6a" stroke-width="11" opacity=".75" filter="url(#glow)"/>
     <circle cx="75" cy="404" r="51" fill="#1b1d20" stroke="#45484d"/>
@@ -124,9 +131,8 @@
       <path d="M58.5 394.5l-9-5M91.5 394.5l9-5M58.5 413.5l-9 5M91.5 413.5l9 5"/>
     </g>
     <rect x="72.5" y="374" width="5" height="3.5" rx=".8" fill="#5dff8a"/>
-    <circle cx="75" cy="404" r="21" fill="#2d3034" stroke="#8d9197" stroke-width="1.5"/>
-    <path d="M75 404L67 422" stroke="#7a7e84" stroke-width="27" stroke-linecap="round"/>
-    <circle cx="67" cy="422" r="19" fill="url(#knob)" stroke="#060607" stroke-width="1.5"/>
+    <circle cx="75" cy="404" r="24" fill="#2d3034" stroke="#8d9197" stroke-width="1.5"/>
+    <circle cx="76.5" cy="407" r="21" fill="#111214"/><circle cx="75" cy="404" r="20" fill="url(#cap)" stroke="#0a0a0b"/><use href="#cap-rings" x="75" y="404"/>
   </g>
   <g id="sw-b">
     <circle cx="265" cy="404" r="47" fill="none" stroke="#ff2a20" stroke-width="11" opacity=".75" filter="url(#glow)"/>
@@ -139,8 +145,7 @@
       <path d="M248.5 394.5l-9-5M281.5 394.5l9-5M248.5 413.5l-9 5M281.5 413.5l9 5"/>
     </g>
     <rect x="262.5" y="374" width="5" height="3.5" rx=".8" fill="#ff4a40"/>
-    <circle cx="265" cy="404" r="21" fill="#2d3034" stroke="#8d9197" stroke-width="1.5"/>
-    <path d="M265 404L271 422" stroke="#7a7e84" stroke-width="27" stroke-linecap="round"/>
-    <circle cx="271" cy="422" r="19" fill="url(#knob)" stroke="#060607" stroke-width="1.5"/>
+    <circle cx="265" cy="404" r="24" fill="#2d3034" stroke="#8d9197" stroke-width="1.5"/>
+    <circle cx="266.5" cy="407" r="21" fill="#111214"/><circle cx="265" cy="404" r="20" fill="url(#cap)" stroke="#0a0a0b"/><use href="#cap-rings" x="265" y="404"/>
   </g>
 </svg>
