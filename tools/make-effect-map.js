@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Make the GP-200 <-> GP-50 effect map from Valeton's own installed files
-// (gp50/effect-map.js says which), plus gp50/effect-map-choices.json.
+// (src/core/gp50/effect-map.js says which), plus gp50/effect-map-choices.json.
 //
-//   node tools/make-effect-map.js                 write gp50/effect-map.json and gp50/EFFECT_MAP.md
+//   node tools/make-effect-map.js                 write src/core/gp50/effect-map.json and gp50/EFFECT_MAP.md
 //   node tools/make-effect-map.js --check         exit 1 if those two files are stale
 //   node tools/make-effect-map.js --patches <.prst, folder or .zip>...
 //                                                 also check the map against real patches of either pedal
@@ -10,13 +10,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildMap, checkMap, parseGp200Descriptions, parseGp200Xml, parseGp50Json, patchEffects, renderReview } from "../gp50/effect-map.js";
+import { buildMap, checkMap, parseGp200Descriptions, parseGp200Xml, parseGp50Json, patchEffects, renderReview } from "../src/core/gp50/effect-map.js";
 import { readZip } from "../src/core/unzip.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const DEFAULT_GP200 = "C:/Program Files/Valeton/GP-200/Resource/GP-200/File";
 export const DEFAULT_GP50 = "C:/Program Files/Valeton Suite/Valeton Suite/data/flutter_assets/assets/data/module50_data.json";
-export const OUT_JSON = path.join(ROOT, "gp50", "effect-map.json");
+export const OUT_JSON = path.join(ROOT, "src", "core", "gp50", "effect-map.json");
 export const OUT_MD = path.join(ROOT, "gp50", "EFFECT_MAP.md");
 export const CHOICES = path.join(ROOT, "gp50", "effect-map-choices.json");
 

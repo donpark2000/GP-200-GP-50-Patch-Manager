@@ -21,8 +21,8 @@
 
 import { CHECKSUM_OFF, prstChecksum } from "../src/core/prst.js";
 import { slotToLabel } from "../src/core/slots.js";
-import { readGp200 } from "./convert.js";
-import { hex } from "./effect-map.js";
+import { readGp200 } from "../src/core/gp50/convert.js";
+import { hex } from "../src/core/gp50/effect-map.js";
 import { roundTrip } from "./roundtrip.js";
 
 /** Kinds of change a note names; a note can name several. */

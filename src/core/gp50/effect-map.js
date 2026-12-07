@@ -23,7 +23,7 @@ export const GP200_VALUES = 15;
 export const GP50_VALUES = 8;
 export const MATCHES = ["same", "rename", "close", "stand-in", "conflict", "none", "out of scope"];
 // Effects whose settings don't carry by name but by a rule of the developer's
-// (gp50/convert.js, EFFECT_RULES, has one function for each). GP-200 to GP-50.
+// (convert.js, EFFECT_RULES, has one function for each). GP-200 to GP-50.
 export const RULE_NAMES = ["always off", "hammy", "harmonizer", "p-bend"];
 
 export const hex = (code) => "0x" + (code >>> 0).toString(16).toUpperCase().padStart(8, "0");
@@ -166,7 +166,7 @@ function entry(from, to, choice, dst) {
   if (dropped.length) e.dropped = dropped;
   if (filled.length) e.filled = filled;
   // Tweaks heard in the sound tests, as offsets (developer, 2026-11-27): added
-  // to whatever value the conversion gives that control, by gp50/convert.js.
+  // to whatever value the conversion gives that control, by convert.js.
   if (choice?.offsets) e.offsets = Object.entries(choice.offsets).map(([name, by]) => ({ pos: to.controls.find((c) => c.name === name).pos, name, by }));
   // A switch or menu the source effect lacks: the setting chosen by ear in
   // the sound tests instead of the target's default (developer, 2026-12-06).

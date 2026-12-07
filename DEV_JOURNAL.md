@@ -7797,3 +7797,132 @@ Don't purge `GP-200-testing\2026-11-26_module-tests`,
 `GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`,
 `GP-200-testing\2026-12-06_stage4-mockup` (until stage 4 is built) or the
 folders listed in the 2026-11-24 status entry.
+
+## 2026-12-07: Stage 4 build, step 3: files for either pedal (core and tests)
+
+The developer's go-ahead ("Yes, start step 3"). Core logic and tests only;
+the screens are step 4. Session: Opus 5.5.
+
+**The converter and the effect map moved into `src/`** (`git mv`, history
+kept): `gp50/convert.js`, `gp50/effect-map.js` and `gp50/effect-map.json`
+are now in `src/core/gp50/`, since publishing copies only `src/` (entry
+"step 2"). 29 import paths in 15 files rewritten by the same kind of
+script as step 2 (each path resolved, not searched as text). One slip,
+caught in its output and undone before anything ran: the script also
+"tidied" `tests/helpers/fixtures.js`'s `"../fixtures/"` to drop the
+trailing slash. `tools/make-effect-map.js` writes the JSON to its new
+place; `gp50/EFFECT_MAP.md`, `effect-map-choices.json` and
+`CONVERSION_RULES.md` stay in `gp50/`. Checked after the move: suite 324
+pass, `make-effect-map.js --check` "up to date", the runner and the
+round-trip and sound-test tools start.
+
+**Change of approach: the effect map loads as a JSON module, not with
+`fetch`.** The last status entry planned `fetch` and a site test extended
+to `fetch` paths. Now `loadEffectMap()` (`src/core/pedal-files.js`) does
+`import("./gp50/effect-map.json", { with: { type: "json" } })` the first
+time a conversion needs it, then keeps it. Why: Node's `fetch` can't read
+`file:` paths, so `fetch` would have needed a second loader for the tests;
+the JSON import is the same code in Node and the browser, still loaded only
+when a file is converted, and the site test's import follower already sees
+`import(...)`. Supported by Chrome and Edge since version 123 (2024) and by
+Node 22 (CI) and 24 (here). **Checked in a browser:** in the built-in
+browser (Chrome 156, `localhost:8001`) the map loaded and the empty GP-200
+patch converted to a GP-50 file with 6 report lines, in 60 ms; the app page
+(`?dev&fake`) loaded with no console errors.
+
+**`src/core/pedal-files.js`:**
+- `sortFiles(entries, target)`: each file's pedal by its content
+  (`pedalOfFile`). One log line counts each pedal's files and the ones of
+  neither. Files for the pedal worked on: `convert: false`, nothing
+  changes. Files for the other pedal: `convert: true` and the count, for the
+  convert-or-cancel question (logged). Files for both pedals: throws
+  `MixedPedalsError`, "These files hold patches for both pedals: 2 for the
+  GP-200 (33A_Rock.prst, 33B_Clean.prst); 1 for the GP-50
+  (14_Britain.prst). Choose each pedal's files separately; nothing was
+  converted or written." Files of neither pedal keep their place, as now.
+- `convertFiles(entries, {from, to, map, log})`: orders by the **source**
+  pedal's rule (GP-200 labels "9D" before "10A"; GP-50 numbers), so a
+  range keeps its order, then converts each. A converted entry carries
+  the new .prst and a report `{source, name, notes}`; two names that come
+  out the same are both kept and each report says so (as the runner's
+  `convertFiles`). A patch the converter refuses keeps its data and gets
+  `problem` ("can't be converted for the GP-50: ..."), logged as a warning;
+  both pedals' restore plans now treat an entry with `problem` like an
+  invalid file: its place kept, that patch left unchanged, the reason in
+  the plan (`upload.js`, `gp50-pedal.js`; the only changes to existing
+  code). Planned items carry the report through.
+- `reportLine(note)`: the line as the app shows it, less the
+  "(Developer's rule, ...)" and "(Developer's listening, ...)" notes,
+  nested brackets included (the draft, item 3); other brackets stay
+  ("(Marshall JCM900 / JCM800)", "(tuned by ear, -10)").
+- Template needs nothing new: a converted file goes to `planTemplate` as
+  any file (tested on the GP-50: "GP-50" patches written, "Song" kept).
+
+**Tests** (suite 333, all pass):
+- `tests/pedal-files.test.js`, 8: the map loads once; the files' pedal and
+  the convert flag, both ways, neither; both pedals refused for either
+  target, with the exact message; GP-200 -> GP-50 in label order, a long
+  name shortened in the report, a patch with a broken chain order refused
+  and kept in place, a file of neither, the GP-50's plan from 97 (one
+  written, two left unchanged with their reasons, one past 99); GP-50 ->
+  GP-200 in number order, the GP-200's plan from 64-C with the reports,
+  and a refused patch kept in place on the GP-200; duplicate names; a
+  converted Template file; `reportLine` on six real report lines.
+- Shown to fail: with the mixed check loosened, the ordering taken from
+  the target pedal, `reportLine` blind to nested brackets and the GP-50
+  planner ignoring `problem`, 4 of 8 failed; with the GP-200 planner
+  ignoring `problem`, 1 failed.
+- `tests/site.test.js`, 1 new: follows the imports of **every** module in
+  the published `src/` (33), not only those the pages load, since the app
+  doesn't import `pedal-files.js` until step 4; it checks the effect map
+  is found where `pedal-files.js` imports it. Shown to fail with the map's
+  path wrong, and with a planted import of `gp50/effect-map.json`.
+
+**Not in this step, a question for the developer:** an effect code the map
+doesn't know (newer firmware) still makes the converter refuse the patch;
+in the app that patch would now keep its place, left unchanged, and say
+why. Q24's decision (a best guess, switched off, reported) isn't built: how
+to make the guess is to ask.
+
+**Also changed:** `.claude/launch.json` gained a second server,
+`site-8001`, because another session's server held port 8000 and this
+session's preview couldn't start on it.
+
+Next: step 4, the screens.
+
+## 2026-12-07: Status (start here next session)
+
+Supersedes the status entries above. Topic: **stage 4 build, step 3
+done** (core and tests).
+
+**Why this work:** stage 4 puts the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line,
+above all when the GP-200 has failed and only a GP-200 backup file and the
+GP-50 are at hand. The screens were agreed on the draft
+(https://claude.ai/artifact/6GEYLAMrdzN5VasBWucMR9); they're built in the
+order of "Stage 4 build: the pieces and their order".
+
+**Done:** steps 1-3. Step 3 (entry above): the converter and effect map
+in `src/core/gp50/`; `src/core/pedal-files.js` sorts chosen files by
+pedal, refuses both pedals' files in one choice, converts the other
+pedal's in their own order with a report each, and keeps a refused
+patch's place; the effect map loads as a JSON module on first use (checked
+in Chrome). Suite 333 pass. Branch `gp50-experiments`, pushed.
+
+**Next:** Q24's best guess (asked at the end of the session, see the
+journal's answer), then step 4, the screens: both pedals connected, home
+drawings and header chips, picking a pedal, plug and unplug, the GP-50
+list, the convert-or-cancel question and per-patch report on Restore and
+Template, the write confirmation naming the pedal. Then 5 (text) and 6
+(the gate).
+
+**Open, technical:** the manual port picker with two pedals (entry "step
+1"). **Still open from before:** whether `gp50-experiments` stays in the
+old repository; the 34 effects that keep the effect and lose a setting;
+Q23; the four held A/B pairs as the end check; Q13 (driver note); where
+the renamed app is served from.
+
+Don't purge `GP-200-testing\2026-11-26_module-tests`,
+`GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`,
+`GP-200-testing\2026-12-06_stage4-mockup` (until stage 4 is built) or the
+folders listed in the 2026-11-24 status entry.

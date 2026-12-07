@@ -9,7 +9,7 @@ import path from "node:path";
 import test from "node:test";
 import { patchWriteGate } from "../gp50/cli/gp200.js";
 import { main } from "../gp50/cli/run.js";
-import { readGp200, writeGp200 } from "../gp50/convert.js";
+import { readGp200, writeGp200 } from "../src/core/gp50/convert.js";
 import { skeletonBytes } from "../src/core/skeleton.js";
 import { labelToSlot } from "../src/core/slots.js";
 import { buildEnterEditorMode, buildIdentityQuery, buildPresetChange, buildReadRequest, buildUploadChunks, buildUploadImage } from "../src/core/sysex.js";

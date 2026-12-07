@@ -86,15 +86,18 @@ Two layers, kept strictly apart:
 
 **Both pedals in the core** (stage 4, Claude, 2026-12-07; journal "Stage 4
 build, step 2"). Publishing copies only the pages and `src/`, so the GP-50
-code the app uses lives in `src/core/gp50/` (moved from `gp50/`); the GP-50
-test pages, the command-line runner and the converter stay in `gp50/` and
-import it from there. The app reaches either pedal through one interface
+code the app uses lives in `src/core/gp50/` (moved from `gp50/`), the
+converter and the effect map included (step 3); the GP-50 test pages and
+the command-line runner stay in `gp50/` and import it from there. The
+effect map (about 300 KB) loads as a JSON module the first time a file is
+converted, so a restore on the same pedal never fetches it. The app reaches either pedal through one interface
 (`src/core/pedals.js`): a *kind* (count, labels, file names, file checks,
 restore plan; no pedal needed) and a *connection* (connect, read names,
 read patches, write with read-back; a write refused unless the user
 confirmed), one module per pedal (`gp200-pedal.js`, `gp50-pedal.js`) over
 the code each pedal already had. A test follows every import from the
-published pages and fails on one the site wouldn't have.
+published pages, and from every module in `src/`, and fails on one the
+site wouldn't have.
 
 A **debug log** is built in from the start (standards §1): an on-screen log
 panel plus "save log to file", including browser, OS, and MIDI port
@@ -388,6 +391,22 @@ decided"):
   simpler. This replaces the design note of 2026-11-25 (show the rules and
   let users change them, kept in the browser).
 
+**Files on Restore and Template** (stage 4; journal 2026-12-07, "Stage 4
+draft, first comments" and "Stage 4 build, step 3"; `src/core/pedal-files.js`):
+- Each file's pedal by its content. Files for the pedal worked on go
+  through as before, unchanged.
+- Files for the other pedal: the convert-or-cancel question as soon as they
+  are chosen (as drafted; developer moved on without comment, 2026-12-07).
+  On Convert, each patch is converted, in the order of the source pedal's
+  own patch labels, and gets a report; a patch the converter can't read
+  keeps its place and that patch on the pedal is left unchanged, said in
+  the plan, as an invalid file already is.
+- The report as the app shows it leaves out the converter's notes on where
+  a choice came from ("(Developer's rule, ...)", "(Developer's
+  listening, ...)"); they say why, not what changed (the draft).
+- Files for both pedals in one choice are refused (developer, 2026-12-07),
+  with each pedal's count and files; nothing converted or written.
+
 Two more for the same time (developer, 2026-12-06; not for now):
 - **Audit on connect.** After the read on connect, check every patch's
   effect codes against the effect map. Codes it doesn't know (newer
@@ -435,7 +454,7 @@ unmappables still open: `gp50/CONVERSION_RULES.md`.
 **Effect map** (stage 2; journal 2026-11-23, "GP-50 stage 2"):
 - **From Valeton's own files**, read where the GP-200 editor and Valeton
   Suite install them, by `tools/make-effect-map.js`, into
-  `gp50/effect-map.json` and the review page `gp50/EFFECT_MAP.md`. Never
+  `src/core/gp50/effect-map.json` and the review page `gp50/EFFECT_MAP.md`. Never
   edited by hand; a test fails when they're stale (skipped where Valeton's
   programs aren't installed). Only facts are kept, not Valeton's text.
 - **Judgments are apart**, in `gp50/effect-map-choices.json`: near matches
@@ -528,7 +547,7 @@ unmappables still open: `gp50/CONVERSION_RULES.md`.
   when the target is synced too, otherwise set to the target's default.
 - All of these are in the patch's report, in playing order. A same or
   renamed effect isn't (nothing was substituted). Layouts and what isn't
-  confirmed: `gp50/convert.js`, journal 2026-11-23 "Stage 3: patch layouts".
+  confirmed: `src/core/gp50/convert.js`, journal 2026-11-23 "Stage 3: patch layouts".
 - **Round trips with no pedal** (`tools/round-trip.js`, `gp50/roundtrip.js`;
   journal 2026-11-25): a backup sent to the other pedal's format and back,
   every difference explained by a report line, by a written rule, or

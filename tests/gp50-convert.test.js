@@ -4,13 +4,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { CTRL_RANK, GP200_CTRLS, GP50_CTRL_MAX, gp200ToGp50, gp50EmptyPrst, gp50ToGp200, readGp200, readGp50, shortenName, writeGp200, writeGp50 } from "../gp50/convert.js";
-import { GP200_MODULES, GP50_MODULES } from "../gp50/effect-map.js";
+import { CTRL_RANK, GP200_CTRLS, GP50_CTRL_MAX, gp200ToGp50, gp50EmptyPrst, gp50ToGp200, readGp200, readGp50, shortenName, writeGp200, writeGp50 } from "../src/core/gp50/convert.js";
+import { GP200_MODULES, GP50_MODULES } from "../src/core/gp50/effect-map.js";
 import { fileProblem } from "../src/core/gp50/restore.js";
 import { CHECKSUM_OFF, prstChecksum, prstFileName } from "../src/core/prst.js";
 import { skeletonBytes } from "../src/core/skeleton.js";
 
-const map = JSON.parse(readFileSync(new URL("../gp50/effect-map.json", import.meta.url), "utf8"));
+const map = JSON.parse(readFileSync(new URL("../src/core/gp50/effect-map.json", import.meta.url), "utf8"));
 const f32 = (v) => Math.fround(v);
 
 /** A GP-200 patch from the skeleton, changed by `edit(parts)`. */
@@ -387,8 +387,8 @@ test("P-Bend -> Pitch: Range scales each voice's pitch ratio (developer, option 
 });
 
 test("rules: an unknown rule or a rule on a stand-in is refused by the map; every rule name has code", async () => {
-  const { buildMap, RULE_NAMES } = await import("../gp50/effect-map.js");
-  const { EFFECT_RULES } = await import("../gp50/convert.js");
+  const { buildMap, RULE_NAMES } = await import("../src/core/gp50/effect-map.js");
+  const { EFFECT_RULES } = await import("../src/core/gp50/convert.js");
   assert.deepEqual(Object.keys(EFFECT_RULES).sort(), [...RULE_NAMES].sort());
   const fx = (code, name, module) => ({ code, name, modules: [module], module, controls: [{ pos: 0, name: "Rate", def: 1, min: 0, max: 10, step: 1 }] });
   const gp200m = new Map([[0x04000001, fx(0x04000001, "A", "MOD")]]), gp50m = new Map([[0x04000002, fx(0x04000002, "B", "MOD")]]);

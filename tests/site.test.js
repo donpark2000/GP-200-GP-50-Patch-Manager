@@ -2,7 +2,7 @@
 // and the page's own links. Each test works in its own temp folder.
 
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -211,7 +211,7 @@ function importsFrom(site, file, seen = new Map()) {
   if (seen.has(file)) return seen;
   const path = join(site, file);
   seen.set(file, existsSync(path));
-  if (!seen.get(file)) return seen;
+  if (!seen.get(file) || !file.endsWith(".js")) return seen; // a JSON module imports nothing
   for (const [, spec] of readFileSync(path, "utf8").matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)"(\.{1,2}\/[^"]+)"/g)) {
     if (LOCALHOST_ONLY.has(spec)) continue;
     importsFrom(site, join(dirname(file), spec).split("\\").join("/"), seen);
@@ -236,4 +236,25 @@ test("published site: every module the pages load is in it (no import from gp50/
   writeFiles(site, { "v/abc1234/src/core/bad.js": 'import "../../../../gp50/device.js";\n' });
   const bad = importsFrom(site, "v/abc1234/src/core/bad.js");
   assert.deepEqual([...bad].filter(([, ok]) => !ok).map(([f]) => f), ["gp50/device.js"]);
+});
+
+// Modules the pages don't load yet (stage 4 builds the screens last), and the
+// effect map, loaded as a JSON module only when a file is converted
+// (src/core/pedal-files.js): every module in the published src/ finds what
+// it imports there too.
+test("published site: every module in src/ finds what it imports, the effect map included", (t) => {
+  const site = realSite(t);
+  assert.deepEqual(stampSite(site, "abc1234").problems, []);
+  const root = "v/abc1234/src";
+  const modules = readdirSync(join(site, root), { recursive: true })
+    .map((f) => `${root}/${String(f).split("\\").join("/")}`).filter((f) => f.endsWith(".js"));
+  const seen = new Map();
+  for (const m of modules) importsFrom(site, m, seen);
+  assert.deepEqual([...seen].filter(([, ok]) => !ok).map(([f]) => f), [], "imports the published site doesn't have");
+  assert.equal(seen.get(`${root}/core/gp50/effect-map.json`), true, "the effect map, as pedal-files.js imports it");
+  assert.equal(seen.get(`${root}/core/pedal-files.js`), true);
+  assert.ok(modules.length > 25 && seen.size > modules.length, `followed ${seen.size} file(s) from ${modules.length} module(s)`);
+  // And it can fail: the map imported from where it was before (gp50/).
+  writeFiles(site, { [`${root}/core/old-map.js`]: 'const m = import("../../../../gp50/effect-map.json", { with: { type: "json" } });\n' });
+  assert.deepEqual([...importsFrom(site, `${root}/core/old-map.js`)].filter(([, ok]) => !ok).map(([f]) => f), ["gp50/effect-map.json"]);
 });

@@ -10,7 +10,7 @@ import test from "node:test";
 import { slotFileName } from "../src/core/gp50/backup.js";
 import { isGp200Read, readOnly } from "../gp50/cli/copy.js";
 import { freeTag, main } from "../gp50/cli/run.js";
-import { gp200ToGp50, gp50EmptyPrst, readGp200, readGp50, writeGp50 } from "../gp50/convert.js";
+import { gp200ToGp50, gp50EmptyPrst, readGp200, readGp50, writeGp50 } from "../src/core/gp50/convert.js";
 import { FakeGp50 } from "../gp50/fake-gp50.js";
 import { buildPrst, toHex } from "../src/core/gp50/protocol.js";
 import { buildEnterEditorMode, buildIdentityQuery, buildPresetChange, buildReadRequest, buildUploadChunks, buildUploadImage } from "../src/core/sysex.js";
@@ -20,7 +20,7 @@ import { baseDump, dumpWithName, fixtureBytes } from "./helpers/fixtures.js";
 import { FakePedal } from "./helpers/fake-pedal.js";
 
 const FAST = { gp200TimeoutMs: 100, timeoutMs: 100, settleMs: 0, quietMs: 20, ackTimeoutMs: 100, frameGapMs: 0, writeSettleMs: 0 };
-const map = JSON.parse(readFileSync(new URL("../gp50/effect-map.json", import.meta.url), "utf8"));
+const map = JSON.parse(readFileSync(new URL("../src/core/gp50/effect-map.json", import.meta.url), "utf8"));
 const gp50Contents = (pedal) => pedal.names.map((n, i) => buildPrst(n, pedal.bodies[i]));
 
 function setup(t, gp200Opts = {}) {
@@ -152,7 +152,7 @@ test("convert: two runs in the same second keep both sheets and zips (a suffix, 
 test("convert: two different names that come out the same are both kept, and the sheet says so", async (t) => {
   const s = setup(t);
   const { skeletonBytes } = await import("../src/core/skeleton.js");
-  const { writeGp200 } = await import("../gp50/convert.js");
+  const { writeGp200 } = await import("../src/core/gp50/convert.js");
   const patch = (name) => { const p = readGp200(skeletonBytes()); p.name = name; return writeGp200(p); };
   const a = path.join(s.dir, "1A_one.prst"), b = path.join(s.dir, "1B_two.prst"), c = path.join(s.dir, "1C_three.prst");
   writeFileSync(a, patch("Forget the Cloud"));

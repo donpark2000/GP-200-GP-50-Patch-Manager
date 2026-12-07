@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { audibleChanges, B_MARK, pairFiles, pickPairs, renamed } from "../gp50/ab-pairs.js";
-import { gp50EmptyPrst, readGp200, readGp50, writeGp200, writeGp50 } from "../gp50/convert.js";
+import { gp50EmptyPrst, readGp200, readGp50, writeGp200, writeGp50 } from "../src/core/gp50/convert.js";
 import { compare, explain, mapAsymmetries, roundTrip } from "../gp50/roundtrip.js";
 import { isPrst, prstChecksum, CHECKSUM_OFF } from "../src/core/prst.js";
 import { skeletonBytes } from "../src/core/skeleton.js";
@@ -18,7 +18,7 @@ import { orderEntries, planUpload } from "../src/core/upload.js";
 import { createZip } from "../src/core/zip.js";
 import { main } from "../tools/round-trip.js";
 
-const map = JSON.parse(readFileSync(new URL("../gp50/effect-map.json", import.meta.url), "utf8"));
+const map = JSON.parse(readFileSync(new URL("../src/core/gp50/effect-map.json", import.meta.url), "utf8"));
 const code = (side, name) => Number(Object.entries(map[side]).find(([, e]) => e.name === name)[0]) >>> 0;
 const setFx = (m, side, name) => {
   m.code = code(side, name);

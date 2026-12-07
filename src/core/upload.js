@@ -66,7 +66,9 @@ export function orderEntries(entries) {
 /**
  * Assign ordered entries to consecutive slots from `startSlot`. As in the
  * CLI, an invalid file still takes its slot position (that slot is left
- * unchanged), and files past 64D are not written.
+ * unchanged), and files past 64D are not written. An entry may say why it
+ * can't be written (`problem`: a patch the converter refused); it is
+ * treated as an invalid file.
  */
 export function planUpload(orderedEntries, startSlot) {
   const items = [];
@@ -78,8 +80,8 @@ export function planUpload(orderedEntries, startSlot) {
       overflow.push(e.name);
       return;
     }
-    if (!isPrst(e.data)) {
-      skipped.push({ fileName: e.name, label: slotToLabel(slot), reason: "not a valid .prst file; this slot is left unchanged" });
+    if (e.problem || !isPrst(e.data)) {
+      skipped.push({ fileName: e.name, label: slotToLabel(slot), reason: `${e.problem ?? "not a valid .prst file"}; this slot is left unchanged` });
       return;
     }
     items.push({
@@ -89,6 +91,7 @@ export function planUpload(orderedEntries, startSlot) {
       label: slotToLabel(slot),
       patchName: prstFileName(e.data),
       irNam: findIrNamDependencies(e.data.subarray(CONTENT_FILE_START)),
+      ...(e.report ? { report: e.report } : {}), // a converted patch's report (pedal-files.js)
     });
   });
   return { items, skipped, overflow };

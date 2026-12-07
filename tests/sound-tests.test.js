@@ -7,13 +7,13 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "n
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { readGp200, writeGp200 } from "../gp50/convert.js";
+import { readGp200, writeGp200 } from "../src/core/gp50/convert.js";
 import { buildBank, candidates, carried, checkPick, EMPTY_NAME, planZips, resolveChoices, sheet, splitSizes, verifyZip } from "../gp50/sound-tests.js";
 import { labelToSlot } from "../src/core/slots.js";
 import { createZip } from "../src/core/zip.js";
 import { main } from "../tools/sound-tests.js";
 
-const map = JSON.parse(readFileSync(new URL("../gp50/effect-map.json", import.meta.url), "utf8"));
+const map = JSON.parse(readFileSync(new URL("../src/core/gp50/effect-map.json", import.meta.url), "utf8"));
 const choices = JSON.parse(readFileSync(new URL("../gp50/sound-test-choices.json", import.meta.url), "utf8"));
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const code = (side, name) => Object.entries(map[side]).find(([, e]) => e.name === name)[0];

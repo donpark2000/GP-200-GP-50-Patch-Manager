@@ -7,7 +7,7 @@
 //     check     --reference <zip> [--shift n]    read all 100 and compare (read only)
 //     restore   <files> --start n (--reference <zip> | --skip-reference-check) --write
 //     roundtrip --reference <zip> [--shift 1] [--times 1] --write
-//   Stage 3, copying between the pedals (gp50/convert.js):
+//   Stage 3, copying between the pedals (src/core/gp50/convert.js):
 //     copy      --from 1-B --to 12-B --start n (--reference <zip> | --skip-reference-check) --write
 //               reads those GP-200 patches (reads only), converts them, and
 //               writes them to the GP-50 from patch n
@@ -52,7 +52,7 @@ const WRITES = ["restore", "roundtrip", "copy"];
 const SKIPPABLE = ["restore", "copy", "gp200-restore"]; // the reference check can be skipped
 const GP200_COMMANDS = ["gp200-backup", "gp200-restore"];
 const COMMANDS = ["info", "backup", "check", "convert", ...WRITES, ...GP200_COMMANDS];
-export const MAP_FILE = new URL("../effect-map.json", import.meta.url);
+export const MAP_FILE = new URL("../../src/core/gp50/effect-map.json", import.meta.url);
 const loadMap = () => JSON.parse(readFileSync(MAP_FILE, "utf8"));
 
 function number(text, name, fallback) {

@@ -14,8 +14,8 @@
 // GP-200 by the map's GP-50 -> GP-200 entry. It assumes an effect sounds the
 // same on both pedals at the same settings (not proven, as for the A/B pairs).
 
-import { applyChosen, applyOffsets, applyRule, gp200ToGp50, gp50ToGp200, readGp200, writeGp200 } from "./convert.js";
-import { GP200_MODULES, GP200_VALUES, GP50_VALUES, hex, mapControls, outOfScope } from "./effect-map.js";
+import { applyChosen, applyOffsets, applyRule, gp200ToGp50, gp50ToGp200, readGp200, writeGp200 } from "../src/core/gp50/convert.js";
+import { GP200_MODULES, GP200_VALUES, GP50_VALUES, hex, mapControls, outOfScope } from "../src/core/gp50/effect-map.js";
 import { skeletonBytes } from "../src/core/skeleton.js";
 import { isPrst } from "../src/core/prst.js";
 import { slotToLabel, TOTAL_SLOTS } from "../src/core/slots.js";

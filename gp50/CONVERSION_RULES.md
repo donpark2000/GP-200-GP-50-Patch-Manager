@@ -3,7 +3,7 @@
 Every rule the converter uses when a patch can't be copied one to one, in one
 place. Written by hand (2026-11-25) from the decisions in `DESIGN.md` ("Both
 pedals": "Effect map" and "Converter rules"), the effect map, the converter
-(`gp50/convert.js`) and the journal. When a rule changes, change it here and in
+(`src/core/gp50/convert.js`) and the journal. When a rule changes, change it here and in
 `DESIGN.md`.
 
 - **Per-effect decisions** (which effect goes to which, with each reason):
@@ -164,7 +164,7 @@ it is.
 
 **3.9 Effects carried by a rule** (developer; built 2026-12-06), where
 settings can't pair by name (`rule` in `effect-map-choices.json`; the code
-is `EFFECT_RULES` in `gp50/convert.js`). GP-200 to GP-50 only. Each rule's
+is `EFFECT_RULES` in `src/core/gp50/convert.js`). GP-200 to GP-50 only. Each rule's
 result is reported, naming the GP-200 settings it used.
 - **G-Phase -> O-Phase, always switched off** (developer, 2026-11-28, MOD
   bank 39: very subtle, hard to hear unless Depth is 100). Rate and Sync

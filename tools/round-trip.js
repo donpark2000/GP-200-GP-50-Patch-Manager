@@ -27,7 +27,7 @@ import { pairFiles, pairSheet, pickPairs } from "../gp50/ab-pairs.js";
 import { fileKind } from "../src/core/gp50/restore.js";
 import { mapAsymmetries, roundTripAll, SIDES, tally } from "../gp50/roundtrip.js";
 
-export const MAP_FILE = new URL("../gp50/effect-map.json", import.meta.url);
+export const MAP_FILE = new URL("../src/core/gp50/effect-map.json", import.meta.url);
 const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
 const csv = (rows) => rows.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
 const stamp = () => new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);

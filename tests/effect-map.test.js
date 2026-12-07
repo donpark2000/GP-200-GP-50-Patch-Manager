@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { buildMap, checkMap, hex, mapControls, outOfScope, parseGp200Descriptions, parseGp200Xml, parseGp50Json, patchEffects, renderReview } from "../gp50/effect-map.js";
+import { buildMap, checkMap, hex, mapControls, outOfScope, parseGp200Descriptions, parseGp200Xml, parseGp50Json, patchEffects, renderReview } from "../src/core/gp50/effect-map.js";
 import { buildPrst } from "../src/core/gp50/protocol.js";
 import { checkPatches, DEFAULT_GP200, DEFAULT_GP50, makeFiles, OUT_JSON, OUT_MD, stringify } from "../tools/make-effect-map.js";
 
@@ -261,5 +261,5 @@ test("effect map: the committed files match what the tool makes from Valeton's f
   if (!existsSync(DEFAULT_GP200) || !existsSync(DEFAULT_GP50)) { t.skip("Valeton's GP-200 editor or Suite isn't installed here"); return; }
   const { json, md, problems } = makeFiles();
   assert.deepEqual(problems, []);
-  assert.ok(json === readFileSync(OUT_JSON, "utf8") && md === readFileSync(OUT_MD, "utf8"), "gp50/effect-map.json or EFFECT_MAP.md is stale. Run: node tools/make-effect-map.js");
+  assert.ok(json === readFileSync(OUT_JSON, "utf8") && md === readFileSync(OUT_MD, "utf8"), "src/core/gp50/effect-map.json or gp50/EFFECT_MAP.md is stale. Run: node tools/make-effect-map.js");
 });

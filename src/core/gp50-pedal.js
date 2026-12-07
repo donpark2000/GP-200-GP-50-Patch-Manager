@@ -48,12 +48,12 @@ function planRestore(ordered, startSlot) {
       overflow.push(e.name);
       return;
     }
-    const problem = fileProblem(e.data);
+    const problem = e.problem ?? fileProblem(e.data); // e.problem: a patch the converter refused
     if (problem) {
       skipped.push({ fileName: e.name, label: label(slot), reason: `${problem}; this patch is left unchanged` });
       return;
     }
-    items.push({ fileName: e.name, data: e.data, slot, label: label(slot), patchName: gp50PrstName(e.data), irNam: [] });
+    items.push({ fileName: e.name, data: e.data, slot, label: label(slot), patchName: gp50PrstName(e.data), irNam: [], ...(e.report ? { report: e.report } : {}) });
   });
   return { items, skipped, overflow };
 }

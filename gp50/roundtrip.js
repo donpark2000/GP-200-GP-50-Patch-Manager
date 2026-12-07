@@ -14,8 +14,8 @@
 // setting moved to the wrong place both ways comes back right), nor the GP-50
 // fields taken but not confirmed (Q20). It checks consistency, not sound.
 
-import { gp200ToGp50, gp50ToGp200, readGp200, readGp50 } from "./convert.js";
-import { GP200_MODULES, GP50_MODULES, hex } from "./effect-map.js";
+import { gp200ToGp50, gp50ToGp200, readGp200, readGp50 } from "../src/core/gp50/convert.js";
+import { GP200_MODULES, GP50_MODULES, hex } from "../src/core/gp50/effect-map.js";
 
 export const SIDES = {
   "GP-50": { read: readGp50, there: gp50ToGp200, back: gp200ToGp50, fx: "gp50", toOther: "toGp200", modules: GP50_MODULES, other: "GP-200" },

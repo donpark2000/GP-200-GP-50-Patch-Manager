@@ -21,7 +21,7 @@ import { checkPick, planZips, readme, resolveChoices, sheet, verifyZip } from ".
 import { labelToSlot, slotToLabel } from "../src/core/slots.js";
 import { createZip } from "../src/core/zip.js";
 
-export const MAP_FILE = new URL("../gp50/effect-map.json", import.meta.url);
+export const MAP_FILE = new URL("../src/core/gp50/effect-map.json", import.meta.url);
 export const CHOICES_FILE = new URL("../gp50/sound-test-choices.json", import.meta.url);
 const USAGE = "usage: node tools/sound-tests.js --out <existing folder> [--start 32-A]";
 const stamp = () => new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
