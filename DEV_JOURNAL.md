@@ -7628,3 +7628,34 @@ picker (shown when auto-detect can't pick) chooses GP-200 ports only. With
 two pedals, a manual pick has to say which pedal the ports are; planned:
 the picker shows only when neither pedal is found or one is unclear, and
 asks for that pedal's ports.
+
+## 2026-12-07: Stage 4 build: the pieces and their order (Claude)
+
+What the app's pipeline needs from a pedal, from reading the code:
+the GP-200 side is `GP200` (`src/core/device.js`) driven by
+`readPatchList`/`readSlots` (`export.js`), `planUpload`/`writeSlots`
+(`upload.js`) and `planTemplate`/`recheckTemplate` (`template.js`), with
+GP-200 labels (`slots.js`, 256 patches). The GP-50 side already has its
+own: `Gp50Reader` (reads; all 100 names in one read), `readAllSlots`
+(`gp50/backup.js`), `planRestore`/`writePatches` (`gp50/restore.js`, same
+ordering rules as `upload.js`), `Gp50Writer`, and both converters
+(`gp200ToGp50`, `gp50ToGp200` in `gp50/convert.js`). `src/ui/app.js`
+calls the GP-200 functions directly throughout.
+
+Order (each with tests and debug-log lines, committed and pushed):
+1. Finding both pedals' ports. **Done** (entry above).
+2. One pedal interface for the app, a module per pedal over the code
+   above: count, labels, empty-patch name, connect, read names, read
+   patches (with the agreed file names), plan a restore, write with
+   read-back, close. Tests against both fake pedals. No screen changes.
+3. Files on Restore and Template: each file's pedal by its content; a file
+   for the other pedal brings the convert-or-cancel question, then the
+   per-patch report; files from both pedals in one choice refused (with
+   the counts and which file is which). Core logic and tests first.
+4. The app: both pedals connected, home drawings and header chips, picking
+   a pedal, plug and unplug after Connect, the GP-50 list (10 x 10), the
+   write confirmation naming the pedal.
+5. Text: the home sentence, Help, the new name in page text, links and
+   stats.
+6. The stage's gate: suite passes; a full round trip on each pedal; one run
+   in Edge (developer).
