@@ -7527,3 +7527,15 @@ others become the closest, with missing settings dropped and new ones at
 defaults; some settings tuned by ear; what has no place is left out (one
 PRE for PRE and WAH, two CTRLs, no built-in expression pedal); names over
 10 characters shortened; play copies before relying on them.
+
+**Item 6, Help's conversion text** (developer's own wording, edited
+together; replaces Claude's draft above): no exact copy, as the pedals'
+effects differ; shared effects copied with all settings; others replaced
+by the closest effect, settings as close as it can; "Some things have no
+straightforward match. For example:" as a list (one PRE for PRE and WAH;
+fewer CTRL assignments; no built-in expression pedal); names over 10
+characters shortened; a copy is always made, so a set keeps its order;
+each patch's report lists what changed; go through and listen, a better
+starting point than recreating from scratch. Claude's edits: "pedal"
+throughout, "as close as it can" (rules are "good enough", not best
+possible), the report pointer, the PRE/WAH and name points.
