@@ -7594,3 +7594,37 @@ Don't purge `GP-200-testing\2026-11-26_module-tests`,
 or the folders listed in the 2026-11-24 status entry.
 `GP-200-testing\2026-12-06_stage4-mockup` holds the converter reports the
 draft uses; keep it until stage 4 is built.
+
+## 2026-12-07: Stage 4 build, step 1: finding both pedals
+
+The developer's go-ahead ("Yes, start") on building stage 4 from the
+agreed draft. First piece: telling the pedals' ports apart, so two pedals
+connected at once give two device objects (the "to confirm when the app is
+built" point in "Stage 4 draft, first comments").
+
+- `src/core/pedals.js` (no DOM): `pedalOfPortName` uses each pedal's
+  existing rule, nothing new: the GP-200's is the CLI's auto-detect
+  (`findGp200Ports`: "gp" and "200"), the GP-50's is `isGp50Name`
+  ("GP-50" not followed by a digit). A name that fits both is neither.
+  `findPedals` sorts every input and output port: a pedal with exactly one
+  input and one output of its own is found; one with ports but not one of
+  each is "unclear", with why, and never guessed. One debug line per port
+  says what it was taken for. `pedalOfPort` says which connected pedal a
+  port that changed state belongs to; `pickPedal` keeps the pedal worked
+  on, else the first connected (GP-200, then GP-50), else none.
+- `tests/pedals.test.js`, 6 tests: the real port names seen 2026-11-23
+  (in "GP-50", "Valeton GP-200 Subdevice"; out "", "GP-50", "Valeton
+  GP-200 Subdevice") give two pairs; one pedal; none; two GP-50 inputs and
+  an output with no input are unclear; the unplug cases. Shown to fail:
+  with the "fits both" guard and the one-of-each rule loosened, 2 of 6
+  failed, naming those rules.
+- Suite: 311 pass (the last status said 304; it was written before this
+  session's count, and 311 - 6 new = 305, so one more test than recorded
+  was already there).
+- Not yet in the app: `src/ui/app.js` still connects one GP-200.
+
+**Technical question, for when the app is wired:** the app's manual port
+picker (shown when auto-detect can't pick) chooses GP-200 ports only. With
+two pedals, a manual pick has to say which pedal the ports are; planned:
+the picker shows only when neither pedal is found or one is unclear, and
+asks for that pedal's ports.
