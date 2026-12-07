@@ -7575,8 +7575,14 @@ session). Branch `gp50-experiments`, pushed.
 1. Help confirmed as last changed (developer, "Help is good").
 2. Item 3 (convert-or-cancel question on Restore) is drafted; the developer
    moved on without comment: stands as drafted, not confirmed.
-3. Last queue item: files from both pedals in one choice (draft's
-   proposal: refused, with the reason).
+3. Files from both pedals in one choice: **refused** (developer,
+   2026-12-07). Each .prst shows its pedal in its content, so the app
+   can tell; the message counts each pedal's patches, lists which file is
+   which, and says to choose each pedal's files separately. Nothing is
+   converted or written. Why not accept: the pedals number patches
+   differently (12A vs 14), so the order of a mix would be hard to
+   predict, and keeping a set's order is why every patch gets a copy.
+   The draft's queue is now done.
 4. Then build stage 4 from the agreed draft, and the renaming of page
    text, links and stats.
 5. Still open from before: whether `gp50-experiments` stays in the old
