@@ -2,71 +2,76 @@
 // tested in Node: range parsing in the "12-A" style, the summaries next to
 // each button, and the restore/template "After" view of the patch list.
 // The UI (src/ui/app.js) only renders what these return.
+//
+// Stage 4: for either pedal. `kind` is the pedal worked on (pedals.js
+// KINDS; the GP-200's by default, so the GP-200's texts are as before);
+// a Template plan carries its own (plan.kind).
 
+import { GP200_KIND } from "./gp200-pedal.js";
+import { reportLine } from "./pedal-files.js";
 import { safeFilename } from "./prst.js";
-import { labelToSlot, slotToDisplayLabel, slotToLabel, TOTAL_SLOTS } from "./slots.js";
-import { isEmptyPatchName } from "./template.js";
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** One slot box: blank allowed (gives `blank`), else a slot or an error. */
-function parseBox(text, what, blank) {
+function parseBox(text, what, blank, kind, example = kind.example) {
   const t = String(text ?? "").trim();
   if (!t) return { slot: blank };
   try {
-    return { slot: labelToSlot(t) };
-  } catch {
-    return { error: `${what} isn't a slot (e.g. 12-A)` };
-  }
+    const slot = kind.parseLabel(t);
+    if (slot >= 0 && slot < kind.count) return { slot };
+  } catch { /* the error below */ }
+  return { error: `${what} isn't a slot (e.g. ${example})` };
 }
 
 /**
- * From/To boxes -> the slots between them. A blank From means 1-A, a blank
- * To 64-D (as the test page and slotsBetween do), so both blank is all 256.
+ * From/To boxes -> the slots between them. A blank From means the first
+ * patch (1-A), a blank To the last (64-D), as the test page and
+ * slotsBetween do, so both blank is all of them.
  * @returns {{slots: number[]} | {error: string}}
  */
-export function parseRange(fromText, toText) {
-  const a = parseBox(fromText, "From", 0);
+export function parseRange(fromText, toText, kind = GP200_KIND) {
+  const a = parseBox(fromText, "From", 0, kind);
   if (a.error) return a;
-  const b = parseBox(toText, "To", TOTAL_SLOTS - 1);
+  const b = parseBox(toText, "To", kind.count - 1, kind);
   if (b.error) return b;
-  if (a.slot > b.slot) return { error: `${slotToDisplayLabel(a.slot)} comes after ${slotToDisplayLabel(b.slot)}` };
+  if (a.slot > b.slot) return { error: `${kind.displayLabel(a.slot)} comes after ${kind.displayLabel(b.slot)}` };
   return { slots: Array.from({ length: b.slot - a.slot + 1 }, (_, i) => a.slot + i) };
 }
 
 /** The Restore screen's start box; blank is an error here (no sensible default). */
-export function parseStart(text) {
-  if (!String(text ?? "").trim()) return { error: "Enter a start slot (e.g. 34-A)" };
-  const r = parseBox(text, "Start", null);
-  return r.error ? { error: "Start isn't a slot (e.g. 34-A)" } : r;
+export function parseStart(text, kind = GP200_KIND) {
+  if (!String(text ?? "").trim()) return { error: `Enter a start slot (e.g. ${kind.startExample})` };
+  const r = parseBox(text, "Start", null, kind, kind.startExample);
+  return r.error ? { error: `Start isn't a slot (e.g. ${kind.startExample})` } : r;
 }
 
-const rangeText = (slots) => `${slotToDisplayLabel(slots[0])} to ${slotToDisplayLabel(slots[slots.length - 1])}`;
+const rangeText = (slots, kind) => `${kind.displayLabel(slots[0])} to ${kind.displayLabel(slots[slots.length - 1])}`;
 
-/** File the backup will save, as export.js will name it. One slot's name
- *  comes from the read, so the list's name is the best guess beforehand. */
-export function backupFileName(slots, nameOf) {
-  if (slots.length === TOTAL_SLOTS) return "gp200_all_patches.zip";
-  if (slots.length > 1) return `gp200_${slotToLabel(slots[0])}_to_${slotToLabel(slots[slots.length - 1])}.zip`;
+/** File the backup will save, as the pedal's backup will name it. One
+ *  patch's name comes from the read, so the list's name is the best guess
+ *  beforehand. */
+export function backupFileName(slots, nameOf, kind = GP200_KIND) {
+  if (slots.length > 1) return kind.zipName(slots);
   const name = nameOf(slots[0]);
-  return name == null ? `${slotToLabel(slots[0])}_<name>.prst` : `${slotToLabel(slots[0])}_${safeFilename(name || slotToLabel(slots[0]))}.prst`;
+  return name == null ? `${kind.label(slots[0])}_<name>.prst` : kind.patchFileName(slots[0], name);
 }
 
 /** "3 slots: 12-A to 12-C, saved as gp200_12A_to_12C.zip" */
-export function backupSummary(slots, nameOf) {
-  const what = slots.length === TOTAL_SLOTS ? "All 256 slots" : plural(slots.length, "slot");
-  return `${what}: ${rangeText(slots)}, saved as ${backupFileName(slots, nameOf)}`;
+export function backupSummary(slots, nameOf, kind = GP200_KIND) {
+  const what = slots.length === kind.count ? `All ${kind.count} slots` : plural(slots.length, "slot");
+  return `${what}: ${rangeText(slots, kind)}, saved as ${backupFileName(slots, nameOf, kind)}`;
 }
 
 /** Counts of what a restore or template write replaces, from the list's names. */
-export function replaceCounts(slots, nameOf) {
+export function replaceCounts(slots, nameOf, kind = GP200_KIND) {
   let yours = 0;
   let empty = 0;
   let unknown = 0;
   for (const s of slots) {
     const n = nameOf(s);
     if (n == null) unknown++;
-    else if (isEmptyPatchName(n)) empty++;
+    else if (kind.isEmpty(n)) empty++;
     else yours++;
   }
   return { yours, empty, unknown };
@@ -84,20 +89,20 @@ function replacingText({ yours, empty, unknown }) {
  * The Restore screen's summary line for an upload.js plan.
  * @returns {{text: string, overflowText: string|null}}
  */
-export function restoreSummary(plan, nameOf) {
+export function restoreSummary(plan, nameOf, kind = GP200_KIND) {
   const slots = plan.items.map((it) => it.slot);
-  if (!slots.length) return { text: "Nothing to write.", overflowText: overflowText(plan) };
-  const counts = replaceCounts(slots, nameOf);
+  if (!slots.length) return { text: "Nothing to write.", overflowText: overflowText(plan, kind) };
+  const counts = replaceCounts(slots, nameOf, kind);
   return {
-    text: `${plural(slots.length, "file")} go to ${rangeText(slots)}, replacing ${replacingText(counts)}. ` +
+    text: `${plural(slots.length, "file")} go to ${rangeText(slots, kind)}, replacing ${replacingText(counts)}. ` +
       "Hover a slot to see which file goes there.",
-    overflowText: overflowText(plan),
+    overflowText: overflowText(plan, kind),
   };
 }
 
-function overflowText(plan) {
+function overflowText(plan, kind) {
   const n = plan.overflow.length;
-  return n ? `${plural(n, "file")} ${n === 1 ? "doesn't" : "don't"} fit after 64-D and won't be written.` : null;
+  return n ? `${plural(n, "file")} ${n === 1 ? "doesn't" : "don't"} fit after ${kind.displayLabel(kind.count - 1)} and won't be written.` : null;
 }
 
 /** Confirmation text for a restore. */
@@ -105,27 +110,47 @@ function overflowText(plan) {
  *  backup reminder matters). */
 export const BACKUP_FIRST = "If you haven't already, back up these slots first (Back up screen).";
 
-export function restoreConfirmText(plan, nameOf) {
+export function restoreConfirmText(plan, nameOf, kind = GP200_KIND) {
   const slots = plan.items.map((it) => it.slot);
-  const counts = replaceCounts(slots, nameOf);
-  return `Write ${plural(slots.length, "patch", "patches")} to ${rangeText(slots)}? ` +
-    `This replaces ${replacingText(counts)}. ${BACKUP_FIRST}`;
+  const counts = replaceCounts(slots, nameOf, kind);
+  const converted = plan.items.some((it) => it.report);
+  return `Write ${plural(slots.length, "patch", "patches")} to ${rangeText(slots, kind)}? ` +
+    `This replaces ${replacingText(counts)}.` + (converted ? " The copies are close, not exact: see the report." : "") +
+    ` ${BACKUP_FIRST}`;
+}
+
+/**
+ * The write confirmation's title names the pedal (journal 2026-12-07,
+ * "Stage 4 draft, first comments"): "Restore 10 patches to the GP-200?",
+ * "Restore 12 converted patches to the GP-50?".
+ */
+export function restoreConfirmTitle(plan, kind = GP200_KIND) {
+  const n = plan.items.length;
+  const converted = plan.items.some((it) => it.report) ? " converted" : "";
+  return `Restore ${n}${converted} patch${n === 1 ? "" : "es"} to the ${kind.kind}?`;
+}
+
+/** "Write Clean.prst to 4 patches on the GP-50?" */
+export function templateConfirmTitle(plan) {
+  const n = plan.items.length;
+  return `Write ${plan.fileName} to ${n} patch${n === 1 ? "" : "es"} on the ${plan.kind.kind}?`;
 }
 
 /** Template summary for the screen (display labels; templateSummary in
  *  template.js is the log's version). */
 export function templateScreenSummary(plan) {
   const c = plan.counts;
+  const kind = plan.kind;
   const parts = [];
   if (c.empty) parts.push(`${c.empty} empty`);
   if (c.users) parts.push(`${c.users} of your patches`);
   if (plan.unread.length) parts.push(`${plan.unread.length} not read`);
-  let text = `${plural(c.slots, "slot")}, ${rangeText(plan.slots)} (${parts.join(", ")}). `;
+  let text = `${plural(c.slots, "slot")}, ${rangeText(plan.slots, kind)} (${parts.join(", ")}). `;
   if (!c.write) return { text: text + "Nothing to write.", yoursWritten: 0 };
-  const yoursWritten = plan.items.filter((it) => it.replaces !== null && !isEmptyPatchName(it.replaces)).length;
+  const yoursWritten = plan.items.filter((it) => it.replaces !== null && !kind.isEmpty(it.replaces)).length;
   text += `Writes ${c.write}` + (yoursWritten ? `, ${yoursWritten} of them your own patches` : "") + ".";
   if (c.keep) {
-    const shown = plan.kept.slice(0, 6).map((k) => `${slotToDisplayLabel(k.slot)} ${k.name ?? "(not read)"}`);
+    const shown = plan.kept.slice(0, 6).map((k) => `${kind.displayLabel(k.slot)} ${k.name ?? "(not read)"}`);
     text += ` Keeps ${c.keep}: ${shown.join(", ")}${c.keep > 6 ? `, and ${c.keep - 6} more` : ""}.`;
   }
   return { text, yoursWritten };
@@ -134,8 +159,9 @@ export function templateScreenSummary(plan) {
 /** Confirmation text for a template write. */
 export function templateConfirmText(plan) {
   const { yoursWritten } = templateScreenSummary(plan);
+  const kind = plan.kind;
   return `Write ${plan.fileName} to ${plural(plan.items.length, "slot")} between ` +
-    `${slotToDisplayLabel(plan.slots[0])} and ${slotToDisplayLabel(plan.slots[plan.slots.length - 1])}?` +
+    `${kind.displayLabel(plan.slots[0])} and ${kind.displayLabel(plan.slots[plan.slots.length - 1])}?` +
     (yoursWritten ? ` ${yoursWritten} of them ${yoursWritten === 1 ? "holds" : "hold"} your own patches.` : "") +
     (plan.counts.keep ? ` ${plan.counts.keep} kept.` : "") + ` ${BACKUP_FIRST}`;
 }
@@ -147,17 +173,169 @@ export function afterNames(items) {
 
 /** The designed UI's screens, by their #address; home is the welcome panel. */
 export const SCREENS = ["home", "backup", "restore", "template", "help"];
-const PEDAL_SCREENS = ["backup", "restore", "template"];
 
 /**
- * The screen to show once the pedal is connected (developer, 2026-10-02):
- * Back up, except after a lost connection, when the user returns to the
- * pedal screen they were on (so a reconnect mid-restore doesn't move them).
+ * The screen to show once a pedal is connected: the one showing (stage 4,
+ * developer 2026-12-07: Home stays on the landing page after Connect, which
+ * then shows the pedals; a pedal screen that showed the welcome panel
+ * until connected shows itself). Replaces the jump to Back up of 2026-10-02.
  * @param {string} current the screen showing now ("home", "backup", ...)
- * @param {boolean} wasConnected the pedal was connected earlier this visit
  */
-export function screenAfterConnect(current, wasConnected) {
-  return wasConnected && PEDAL_SCREENS.includes(current) ? current : "backup";
+export function screenAfterConnect(current) {
+  return SCREENS.includes(current) ? current : "home";
+}
+
+/**
+ * The home page once connected (journal 2026-12-07, "Stage 4 draft, first
+ * comments", queue item 1): a line on which pedal is worked on, and each
+ * pedal's drawing as worked on, connected (click to work on it), or not
+ * connected (dimmed).
+ * @param {string[]} connected the connected pedals' kinds ("GP-200", "GP-50")
+ * @param {string|null} working the pedal worked on
+ * @param {string[]} all every pedal the app knows, in the order shown
+ */
+export function homeView(connected, working, all) {
+  const have = new Set(connected);
+  const pedals = Object.fromEntries(all.map((k) => {
+    const state = k === working ? "working" : have.has(k) ? "connected" : "absent";
+    const caption = `${k}: ${{ working: "working on it", connected: "connected, click to work on it", absent: "not connected" }[state]}`;
+    return [k, { state, caption }];
+  }));
+  if (!working) return { head: null, line: null, pedals };
+  const other = all.find((k) => k !== working);
+  const both = other !== undefined && have.has(other);
+  return {
+    head: both ? `Working on the ${working}.` : `Connected to the ${working}.`,
+    line: both
+      ? `Both pedals are connected. To work on the ${other}, click its drawing or its name at the top.`
+      : `Plug in the ${other} too, to work on both without swapping cables.`,
+    pedals,
+  };
+}
+
+// ---- Files for the other pedal: the question, the report --------------------
+// (journal 2026-12-07, queue item 3, as drafted; DESIGN.md "Files on Restore
+// and Template")
+
+const NO_CHANGES = "No changes: every effect and setting carried over.";
+
+/**
+ * The convert-or-cancel question, asked as soon as files for the other
+ * pedal are chosen.
+ * @param {object} q
+ * @param {string} q.source what was chosen ("gp200_33A_to_35D.zip", "3 files")
+ * @param {number} q.count the patches for the other pedal
+ * @param {object} q.from the files' pedal (a kind)
+ * @param {object} q.to the pedal worked on (a kind)
+ * @param {"restore"|"template"} q.screen
+ * @param {number} [q.start] Restore's start patch, if one is entered
+ * @param {number} [q.places] Restore: the places the files take (every file
+ *   keeps its place, as on a restore); `count` if not given
+ * @returns {{title: string, text: string, note: string}}
+ */
+export function convertQuestion({ source, count, from, to, screen, start, places = count }) {
+  const one = count === 1;
+  const title = one ? `This is a ${from.kind} patch` : `These are ${from.kind} patches`;
+  const holds = `${source} holds ${one ? "a" : count} ${from.kind} patch${one ? "" : "es"}.`;
+  const them = one ? "it" : "them";
+  if (screen === "template") {
+    return {
+      title,
+      text: `${holds} Convert ${them} for the ${to.kind} and use ${them} as the template?`,
+      note: "A copy is close, not exact. Before anything is written, you see what changed and confirm the write.",
+    };
+  }
+  let text = `${holds} Convert ${them} for the ${to.kind}`;
+  if (Number.isInteger(start)) {
+    const last = Math.min(start + places, to.count) - 1;
+    text += last === start ? ` and restore ${them} to patch ${to.displayLabel(start)}?` : ` and restore ${them} to patches ${to.displayLabel(start)} to ${to.displayLabel(last)}?`;
+    const left = start + places - to.count;
+    if (left > 0) text += ` ${plural(left, "file")} ${left === 1 ? "doesn't" : "don't"} fit after ${to.displayLabel(to.count - 1)} and won't be written.`;
+  } else {
+    text += "?";
+  }
+  return { title, text, note: "A copy is close, not exact. Before anything is written, you see what changed in each patch and confirm the restore." };
+}
+
+/**
+ * One row per converted patch for the report panel: where it came from,
+ * what it becomes and where it goes, and the lines as reportLine gives them.
+ * @param {{name: string, report?: object, problem?: string}[]} ordered
+ *   convertFiles' result, in order (each takes the next place from `start`)
+ * @param {{from: object, to: object, start?: number}} opts
+ * @returns {{src: string, dst: string, lines: string[], count: string, changed: boolean}[]}
+ */
+export function reportRows(ordered, { from, to, start }) {
+  const rows = [];
+  ordered.forEach((e, i) => {
+    if (!e.report && !e.problem) return; // neither pedal's file: listed with the warnings
+    const n = from.fileSlot(e.name);
+    // A patch not converted is named by its file: the converter never read its name.
+    const src = e.problem ? e.name : n === null || n === undefined ? e.report.source : `${from.displayLabel(n)} ${e.report.source}`;
+    const slot = Number.isInteger(start) ? start + i : null;
+    const where = slot === null ? "" : slot < to.count ? `${to.displayLabel(slot)} ` : "";
+    if (e.problem) {
+      rows.push({ src, dst: "not converted", lines: [e.problem], count: "not converted", changed: true });
+      return;
+    }
+    const lines = e.report.notes.map(reportLine);
+    const dst = `${where}${e.report.name}` + (slot !== null && slot >= to.count ? " (doesn't fit)" : "");
+    rows.push({
+      src, dst,
+      lines: lines.length ? lines : [NO_CHANGES],
+      count: lines.length ? plural(lines.length, "change") : "no changes",
+      changed: lines.length > 0,
+    });
+  });
+  return rows;
+}
+
+/** The report panel's heading and line under it. */
+export function reportHeading(rows, from, to) {
+  const changed = rows.filter((r) => r.changed).length;
+  const one = rows.length === 1;
+  return {
+    title: `Converted: ${one ? `a ${from.kind} patch` : `${from.kind} patches`} for the ${to.kind}`,
+    sub: one
+      ? `A copy is close, not exact. ${changed ? "Click it to see what changed." : "Nothing changed."}`
+      : `A copy is close, not exact. ${changed} of ${rows.length} patches have changes; click one to see them.`,
+  };
+}
+
+const stem = (name) => name.replace(/\.(zip|prst)$/i, "");
+
+/** "gp50_converted_from_gp200_33A_to_35D.zip": the converted patches, to restore later or keep. */
+export function convertedZipName(source, from, to) {
+  return `${to.filePrefix}_converted_from_${sourceStem(source, from)}.zip`;
+}
+
+/** "gp50_conversion_report_from_gp200_33A_to_35D.txt" */
+export function reportFileName(source, from, to) {
+  return `${to.filePrefix}_conversion_report_from_${sourceStem(source, from)}.txt`;
+}
+
+/** One chosen file: its name less .zip/.prst, made safe; several: "gp200_12_files". */
+function sourceStem(source, from) {
+  const m = /^(\d+) files$/.exec(source);
+  return m ? `${from.filePrefix}_${m[1]}_files` : safeFilename(stem(source));
+}
+
+/** The report as a text file (Save report): every patch, every line. */
+export function reportText(rows, { source, from, to, version }) {
+  const out = [
+    "GP-200 & GP-50 Patch Manager: conversion report",
+    `From: ${source} (${from.kind} patches)`,
+    `For: the ${to.kind}`,
+    ...(version ? [`App version: ${version}`] : []),
+    "A copy is close, not exact. Go through the converted patches and listen to them.",
+    "",
+  ];
+  for (const r of rows) {
+    out.push(`${r.src} -> ${r.dst} (${r.count})`);
+    for (const l of r.lines) out.push(`  - ${l}`);
+    out.push("");
+  }
+  return out.join("\n");
 }
 
 /**

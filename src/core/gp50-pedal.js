@@ -9,7 +9,7 @@
 
 import { readAllSlots } from "./gp50/backup.js";
 import { NAME_COUNT } from "./gp50/protocol.js";
-import { fileKind, fileProblem, orderPatches, writePatches } from "./gp50/restore.js";
+import { fileKind, fileProblem, leadingNumber, orderPatches, writePatches } from "./gp50/restore.js";
 import { Gp50Writer } from "./gp50/writer.js";
 import { safeFilename } from "./prst.js";
 import { createZip } from "./zip.js";
@@ -87,6 +87,13 @@ export const GP50_KIND = Object.freeze({
     if (!/^\d{1,2}$/.test(s)) throw new RangeError(`invalid patch "${text}"; expected a number from 00 to ${NAME_COUNT - 1}`);
     return Number(s);
   },
+  example: "14",
+  startExample: "50",
+  filePrefix: "gp50",
+  zipName: gp50ZipName,
+  patchFileName: gp50FileName,
+  /** The patch a file name starts with ("14_70 Britain.prst" or "14-70 Britain.prst" -> 14), or null. */
+  fileSlot: leadingNumber,
   /** Starts "GP-50", 552 bytes (DESIGN.md, "Which pedal a file is for"). */
   isPatchFile: (data) => fileKind(data) === "GP-50" && fileProblem(data) === null,
   checkFile(file) {

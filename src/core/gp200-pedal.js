@@ -4,11 +4,11 @@
 // No DOM code.
 
 import { GP200, WRITE_TIMING } from "./device.js";
-import { packageExport, readPatchList, readSlots, exportWarnings } from "./export.js";
-import { CONTENT_FILE_START, findIrNamDependencies, isPrst, prstFileName } from "./prst.js";
+import { packageExport, readPatchList, readSlots, exportWarnings, zipFileName } from "./export.js";
+import { CONTENT_FILE_START, findIrNamDependencies, isPrst, prstFileName, safeFilename } from "./prst.js";
 import { skeletonBytes } from "./skeleton.js";
 import { labelToSlot, slotToDisplayLabel, slotToLabel, TOTAL_SLOTS } from "./slots.js";
-import { orderEntries, planUpload, planWarnings, writeSlots } from "./upload.js";
+import { orderEntries, parseLeadingSlotLabel, planUpload, planWarnings, writeSlots } from "./upload.js";
 
 /** What the app needs to know about the GP-200 without talking to it. */
 export const GP200_KIND = Object.freeze({
@@ -23,6 +23,16 @@ export const GP200_KIND = Object.freeze({
   displayLabel: slotToDisplayLabel,
   /** "12A", "12-A", " 12a " -> slot; RangeError if it isn't one. */
   parseLabel: labelToSlot,
+  /** Examples for the boxes and their errors: a range end, a restore's start. */
+  example: "12-A",
+  startExample: "34-A",
+  /** File names lead with it: "gp200_all_patches.zip". */
+  filePrefix: "gp200",
+  /** What Back up saves: several patches in a zip, one as a .prst (the CLI's names). */
+  zipName: zipFileName,
+  patchFileName: (slot, name) => `${slotToLabel(slot)}_${safeFilename(name || slotToLabel(slot))}.prst`,
+  /** The patch a file name starts with ("33A_Hard Rock.prst" -> 132), or null. */
+  fileSlot: parseLeadingSlotLabel,
   /** Starts "TSRP", 1224 bytes (DESIGN.md, "Which pedal a file is for"). */
   isPatchFile: isPrst,
   /** The patch in a file the app will write, or why not (throws). */

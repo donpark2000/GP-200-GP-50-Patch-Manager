@@ -11,7 +11,9 @@
 // gp50-pedal.js), in two parts:
 // - a kind (KINDS[kind]), what is known without the pedal: count,
 //   emptyName / isEmpty(name), label(slot) for files and the log,
-//   displayLabel(slot), parseLabel(text), isPatchFile(data),
+//   displayLabel(slot), parseLabel(text), example / startExample (for the
+//   boxes), filePrefix, zipName(slots), patchFileName(slot, name),
+//   fileSlot(fileName) (the patch a file name starts with), isPatchFile(data),
 //   checkFile({name, data}) -> {patchName, irNam} or throws,
 //   orderFiles(entries) -> {ordered, orderedBy},
 //   planRestore(ordered, start) -> {items, skipped, overflow},

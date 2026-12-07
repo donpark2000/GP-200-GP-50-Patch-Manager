@@ -29,7 +29,8 @@ export function fileProblem(data) {
   }
 }
 
-const leadingNumber = (fileName) => {
+/** The patch number a file name starts with ("14_..." or "14-..."), or null. */
+export const leadingNumber = (fileName) => {
   const m = /^(\d\d)(?=[-_ ])/.exec(fileName.split(/[\/]/).pop());
   return m ? Number(m[1]) : null;
 };

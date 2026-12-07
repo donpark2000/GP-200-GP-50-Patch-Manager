@@ -3,10 +3,21 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { gp50EmptyPrst, readGp50, writeGp50 } from "../src/core/gp50/convert.js";
+import { KINDS, PEDAL_KINDS } from "../src/core/pedals.js";
 import { exportPrst } from "../src/core/prst.js";
 import {
   afterNames,
   backupFileName,
+  convertedZipName,
+  convertQuestion,
+  homeView,
+  reportFileName,
+  reportHeading,
+  reportRows,
+  reportText,
+  restoreConfirmTitle,
+  templateConfirmTitle,
   backupSummary,
   clickRange,
   dragRange,
@@ -103,16 +114,9 @@ test("template screen summary and confirmation, both modes", () => {
   assert.match(templateScreenSummary(many).text, /Writes 1\. Keeps 7: 1-B Mine, .*, 2-C Mine, and 1 more\.$/);
 });
 
-test("after connecting: Back up first; after a lost connection, back where the user was", () => {
-  for (const s of ["home", "backup", "restore", "template", "help", "nonsense"]) {
-    assert.equal(screenAfterConnect(s, false), "backup", `first connection from ${s}`);
-  }
-  assert.equal(screenAfterConnect("restore", true), "restore");
-  assert.equal(screenAfterConnect("template", true), "template");
-  assert.equal(screenAfterConnect("backup", true), "backup");
-  // The home page and Help aren't pedal screens: go to Back up.
-  assert.equal(screenAfterConnect("home", true), "backup");
-  assert.equal(screenAfterConnect("help", true), "backup");
+test("after connecting: the screen showing stays (Home included)", () => {
+  for (const s of ["home", "backup", "restore", "template", "help"]) assert.equal(screenAfterConnect(s), s);
+  assert.equal(screenAfterConnect("nonsense"), "home");
 });
 
 // ---- Picking a range on the list (developer, 2026-10-05) --------------------
@@ -140,4 +144,122 @@ test("templateMarks: the range as on Back up; with a plan, written slots orange,
   const plan = { items: [{ slot: 252 }, { slot: 255 }] }; // 253 and 254 kept
   assert.deepEqual([...templateMarks(range, plan)], [[252, "over"], [253, "sel"], [254, "sel"], [255, "over"]]);
   assert.equal(templateMarks(undefined, undefined).size, 0, "no valid range: nothing marked");
+});
+
+// ---- Stage 4: the same screens for the GP-50 --------------------------------
+
+const GP50 = KINDS["GP-50"];
+const GP200 = KINDS["GP-200"];
+const gp50Named = (name) => writeGp50({ ...readGp50(gp50EmptyPrst()), name });
+// GP-50: 10 "Mine", 11 empty ("GP-50"), 12 not read; the rest empty.
+const names50 = new Map([[10, "Mine"], [11, "GP-50"], [12, null]]);
+const nameOf50 = (s) => (names50.has(s) ? names50.get(s) : "GP-50");
+
+test("GP-50 boxes: 00-99, blanks mean 00 and 99, examples in its own labels", () => {
+  assert.deepEqual(parseRange("10", "13", GP50).slots, [10, 11, 12, 13]);
+  assert.deepEqual(parseRange(" 7", "07", GP50).slots, [7]);
+  assert.equal(parseRange("", "", GP50).slots.length, 100);
+  assert.deepEqual(parseRange("12-A", "13", GP50), { error: "From isn't a slot (e.g. 14)" });
+  assert.deepEqual(parseRange("1", "100", GP50), { error: "To isn't a slot (e.g. 14)" });
+  assert.deepEqual(parseRange("20", "19", GP50), { error: "20 comes after 19" });
+  assert.deepEqual(parseStart("50", GP50), { slot: 50 });
+  assert.deepEqual(parseStart("", GP50), { error: "Enter a start slot (e.g. 50)" });
+  assert.deepEqual(parseStart("34-A", GP50), { error: "Start isn't a slot (e.g. 50)" });
+  assert.deepEqual(parseStart("50", GP200), { error: "Start isn't a slot (e.g. 34-A)" }, "a GP-50 label isn't a GP-200 patch");
+});
+
+test("GP-50 backup names, as agreed (journal 2026-12-07, queue item 2)", () => {
+  assert.equal(backupSummary(parseRange("", "", GP50).slots, nameOf50, GP50), "All 100 slots: 00 to 99, saved as gp50_all_patches.zip");
+  assert.equal(backupFileName(parseRange("10", "19", GP50).slots, nameOf50, GP50), "gp50_10_to_19.zip");
+  assert.equal(backupFileName([14], () => "70 Britain", GP50), "14_70 Britain.prst");
+  assert.equal(backupFileName([12], nameOf50, GP50), "12_<name>.prst", "name not read yet");
+});
+
+test("GP-50 restore: counts by its empty name, overflow after 99, the title names the pedal", () => {
+  const files = ["a", "b", "c", "d"].map((n, i) => ({ name: `0${i}_${n}.prst`, data: gp50Named(n.toUpperCase()) }));
+  const plan = GP50.planRestore(files, 10);
+  assert.deepEqual(replaceCounts([10, 11, 12, 13], nameOf50, GP50), { yours: 1, empty: 2, unknown: 1 });
+  assert.equal(restoreSummary(plan, nameOf50, GP50).text,
+    "4 files go to 10 to 13, replacing 1 of your patches, 2 empty slots, 1 slot not read. Hover a slot to see which file goes there.");
+  assert.equal(restoreConfirmTitle(plan, GP50), "Restore 4 patches to the GP-50?");
+  assert.equal(restoreSummary(GP50.planRestore(files, 98), nameOf50, GP50).overflowText, "2 files don't fit after 99 and won't be written.");
+  assert.equal(restoreConfirmTitle(GP200.planRestore([files[0]].map(() => ({ name: "a.prst", data: prstNamed("A") })), 0), GP200),
+    "Restore 1 patch to the GP-200?");
+  // Converted patches carry a report: the title and text say so.
+  const conv = { ...plan, items: plan.items.map((it) => ({ ...it, report: { source: "x", name: it.patchName, notes: [] } })) };
+  assert.equal(restoreConfirmTitle(conv, GP50), "Restore 4 converted patches to the GP-50?");
+  assert.match(restoreConfirmText(conv, nameOf50, GP50), /\? This replaces .*\. The copies are close, not exact: see the report\. If you haven't/);
+  assert.doesNotMatch(restoreConfirmText(plan, nameOf50, GP50), /close, not exact/);
+});
+
+test("GP-50 template: empty means \"GP-50\", its labels, the title names the pedal", () => {
+  const file = { name: "Base.prst", data: gp50Named("Base") };
+  const plan = planTemplate(file, [10, 11, 12, 13], nameOf50, "empty", GP50);
+  assert.equal(templateScreenSummary(plan).text, "4 slots, 10 to 13 (2 empty, 1 of your patches, 1 not read). Writes 2. Keeps 2: 10 Mine, 12 (not read).");
+  assert.match(templateConfirmText(plan), /^Write Base\.prst to 2 slots between 10 and 13\? 2 kept\./);
+  assert.equal(templateConfirmTitle(plan), "Write Base.prst to 2 patches on the GP-50?");
+});
+
+test("home view: which pedal is worked on, the other connected or not", () => {
+  const none = homeView([], null, PEDAL_KINDS);
+  assert.equal(none.head, null);
+  assert.deepEqual(Object.values(none.pedals).map((p) => p.state), ["absent", "absent"]);
+  const one = homeView(["GP-50"], "GP-50", PEDAL_KINDS);
+  assert.equal(one.head, "Connected to the GP-50.");
+  assert.equal(one.line, "Plug in the GP-200 too, to work on both without swapping cables.");
+  assert.equal(one.pedals["GP-200"].caption, "GP-200: not connected");
+  const both = homeView(["GP-200", "GP-50"], "GP-200", PEDAL_KINDS);
+  assert.equal(both.head, "Working on the GP-200.");
+  assert.equal(both.line, "Both pedals are connected. To work on the GP-50, click its drawing or its name at the top.");
+  assert.deepEqual(both.pedals["GP-200"], { state: "working", caption: "GP-200: working on it" });
+  assert.deepEqual(both.pedals["GP-50"], { state: "connected", caption: "GP-50: connected, click to work on it" });
+});
+
+test("convert question: as drafted, with the range, what doesn't fit, and Template's wording", () => {
+  const q = convertQuestion({ source: "gp200_33A_to_35D.zip", count: 12, from: GP200, to: GP50, screen: "restore", start: 50 });
+  assert.equal(q.title, "These are GP-200 patches");
+  assert.equal(q.text, "gp200_33A_to_35D.zip holds 12 GP-200 patches. Convert them for the GP-50 and restore them to patches 50 to 61?");
+  assert.match(q.note, /you see what changed in each patch and confirm the restore\.$/);
+  assert.equal(convertQuestion({ source: "x.zip", count: 12, from: GP200, to: GP50, screen: "restore", start: 95 }).text,
+    "x.zip holds 12 GP-200 patches. Convert them for the GP-50 and restore them to patches 95 to 99? 7 files don't fit after 99 and won't be written.");
+  assert.equal(convertQuestion({ source: "x.zip", count: 2, from: GP50, to: GP200, screen: "restore" }).text,
+    "x.zip holds 2 GP-50 patches. Convert them for the GP-200?", "no start entered yet");
+  assert.equal(convertQuestion({ source: "14_70 Britain.prst", count: 1, from: GP50, to: GP200, screen: "restore", start: 255 }).text,
+    "14_70 Britain.prst holds a GP-50 patch. Convert it for the GP-200 and restore it to patch 64-D?");
+  const t = convertQuestion({ source: "Base.prst", count: 1, from: GP200, to: GP50, screen: "template" });
+  assert.equal(t.title, "This is a GP-200 patch");
+  assert.equal(t.text, "Base.prst holds a GP-200 patch. Convert it for the GP-50 and use it as the template?");
+  assert.match(t.note, /confirm the write\.$/);
+});
+
+test("report rows: source label and name, where each goes, lines without the developer's notes", () => {
+  const ordered = [
+    { name: "33A_Hard Rock.prst", report: { source: "Hard Rock", name: "Hard Rock", notes: ["AMP: UK 900 -> UK 800, a close match (Developer's rule, 2026-11-23: x): Gain 50 -> 40"] } },
+    { name: "33B_Clean.prst", report: { source: "Clean", name: "Clean", notes: [] } },
+    { name: "readme.txt", data: new Uint8Array(3) }, // neither pedal's: not a row
+    { name: "33D_Bad.prst", problem: "can't be converted for the GP-50: broken" },
+    { name: "Forget.prst", report: { source: "Forget the Cloud", name: "ForgetClou", notes: ["Name shortened", "RVB: Hall"] } },
+  ];
+  const rows = reportRows(ordered, { from: GP200, to: GP50, start: 50 });
+  assert.deepEqual(rows.map((r) => [r.src, r.dst, r.count]), [
+    ["33-A Hard Rock", "50 Hard Rock", "1 change"],
+    ["33-B Clean", "51 Clean", "no changes"],
+    ["33D_Bad.prst", "not converted", "not converted"],
+    ["Forget the Cloud", "54 ForgetClou", "2 changes"],
+  ]);
+  assert.deepEqual(rows[0].lines, ["AMP: UK 900 -> UK 800, a close match: Gain 50 -> 40"]);
+  assert.deepEqual(rows[1].lines, ["No changes: every effect and setting carried over."]);
+  assert.equal(reportRows(ordered, { from: GP200, to: GP50 })[0].dst, "Hard Rock", "no start yet: the name only");
+  assert.equal(reportRows(ordered, { from: GP200, to: GP50, start: 99 }).at(-1).dst, "ForgetClou (doesn't fit)");
+  assert.deepEqual(reportHeading(rows, GP200, GP50), {
+    title: "Converted: GP-200 patches for the GP-50",
+    sub: "A copy is close, not exact. 3 of 4 patches have changes; click one to see them.",
+  });
+  assert.equal(reportHeading(rows.slice(1, 2), GP50, GP200).sub, "A copy is close, not exact. Nothing changed.");
+  const text = reportText(rows, { source: "gp200_33A_to_35D.zip", from: GP200, to: GP50, version: "1.2" });
+  assert.match(text, /^GP-200 & GP-50 Patch Manager: conversion report\nFrom: gp200_33A_to_35D\.zip \(GP-200 patches\)\nFor: the GP-50\n/);
+  assert.match(text, /\n33-A Hard Rock -> 50 Hard Rock \(1 change\)\n  - AMP: UK 900 -> UK 800, a close match: Gain 50 -> 40\n/);
+  assert.equal(convertedZipName("gp200_33A_to_35D.zip", GP200, GP50), "gp50_converted_from_gp200_33A_to_35D.zip");
+  assert.equal(convertedZipName("12 files", GP50, GP200), "gp200_converted_from_gp50_12_files.zip");
+  assert.equal(reportFileName("14_70 Britain.prst", GP50, GP200), "gp200_conversion_report_from_14_70 Britain.txt");
 });
