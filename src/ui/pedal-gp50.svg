@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 480" role="img" aria-label="Drawing of a GP-50 pedal" font-family="Arial, Helvetica, sans-serif">
+  <!-- Drawn by hand from a straight-on photo of the developer's own GP-50
+       (2026-12-06), as pedal.svg was for the GP-200: photo positions scaled
+       by 0.4, then adjusted by eye. No maker's name or logo. -->
+  <defs>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#333539"/><stop offset="1" stop-color="#27292c"/>
+    </linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#36383c"/><stop offset="1" stop-color="#2b2d30"/>
+    </linearGradient>
+    <radialGradient id="knob" cx=".4" cy=".35" r=".7">
+      <stop offset="0" stop-color="#4a4d52"/><stop offset=".6" stop-color="#1c1d20"/><stop offset="1" stop-color="#0b0b0c"/>
+    </radialGradient>
+    <radialGradient id="chrome" cx=".42" cy=".38" r=".65">
+      <stop offset="0" stop-color="#f4f5f6"/><stop offset=".55" stop-color="#a3a7ad"/><stop offset="1" stop-color="#5e6268"/>
+    </radialGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2c40d6"/><stop offset="1" stop-color="#2335c2"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+  </defs>
+
+  <!-- Body: the sloped top (controls), a slight step out, then the front (footswitches) -->
+  <path d="M13 266V16q0-11 11-11h290q11 0 11 11v250l12 16v186q0 10-10 10H11q-10 0-10-10V282z" fill="#17181a" transform="translate(0 2)"/>
+  <path d="M13 266V16q0-11 11-11h290q11 0 11 11v250z" fill="url(#top)"/>
+  <path d="M13 262h312l12 18v186q0 10-10 10H11q-10 0-10-10V280z" fill="url(#front)"/>
+  <path d="M13 262h312" stroke="#4a4d52" stroke-width="1"/>
+
+  <!-- Control panel -->
+  <rect x="21" y="24" width="299" height="211" rx="7" fill="#101113"/>
+  <text x="33" y="40" font-size="8.3" fill="#d6d8db" letter-spacing=".3">MULTI-EFFECTS PROCESSOR</text>
+
+  <!-- Screen -->
+  <rect x="43" y="49" width="144" height="112" rx="4" fill="url(#screen)"/>
+  <text x="54" y="78" font-size="30" font-weight="900" fill="#fff" letter-spacing="2">14</text>
+  <!-- icons: expression pedal, drum, wireless, battery -->
+  <g fill="#cfd6ff" stroke="#cfd6ff" stroke-linejoin="round">
+    <path d="M115 72h25v-4h-25z" stroke="none"/>
+    <path d="M117 67l18-8q3-1 4 2l1 4-22 3z" stroke="none"/>
+    <ellipse cx="153" cy="61" rx="9" ry="3.5" fill="none" stroke-width="1.4"/>
+    <path d="M144 61v10q9 5 18 0v-10" fill="none" stroke-width="1.4"/>
+    <path d="M147 63v8M151 64v8M155 64v8M159 63v8" stroke-width=".9"/>
+    <rect x="167" y="52" width="17" height="10" rx="2" fill="none" stroke-width="1.2"/>
+    <path d="M172 54.5q-1.6 2.5 0 5M179 54.5q1.6 2.5 0 5" fill="none" stroke-width=".9"/><circle cx="175.5" cy="57" r="1" stroke="none"/>
+    <rect x="167" y="65" width="16" height="9" rx="1.5" fill="none" stroke-width="1.2"/><rect x="183" y="67.5" width="1.6" height="4" stroke="none"/>
+    <path d="M169.5 67v5M172 67v5M174.5 67v5M177 67v5M179.5 67v5" stroke-width="1.1"/>
+  </g>
+  <rect x="45" y="81" width="140" height="23" fill="#8fd3fb"/>
+  <text x="48" y="99" font-size="17" font-weight="700" fill="#fff" stroke="#5aa8e0" stroke-width=".5">70 Britain</text>
+  <g font-size="7.5" font-weight="700" text-anchor="middle">
+    <rect x="69" y="108" width="22" height="15" rx="1.5" fill="#a9c2f5" stroke="#e3ecff" stroke-width=".8"/><text x="80" y="118.5" fill="#2a3fd0">PRE</text>
+    <rect x="115" y="107.5" width="2.4" height="16" fill="#fff"/>
+    <rect x="141" y="108" width="22" height="15" rx="1.5" fill="#8fd3fb" stroke="#e3f6ff" stroke-width=".8"/><text x="152" y="118.5" fill="#fff">WAH</text>
+  </g>
+  <rect x="45" y="126" width="140" height="33" fill="#1f2fb4"/>
+  <g font-size="8" font-weight="700" fill="#e6ebff" text-anchor="middle">
+    <text x="69" y="138">Master</text><text x="115" y="138">BPM</text><text x="161" y="138">P-VOL</text>
+    <text x="69" y="157">53</text><text x="115" y="157">120</text><text x="161" y="157">69</text>
+  </g>
+  <g>
+    <rect x="47" y="142" width="44" height="4" fill="#3a4fd8"/><rect x="47" y="142" width="23" height="4" fill="#dfe6ff"/>
+    <rect x="93" y="142" width="44" height="4" fill="#3a4fd8"/><rect x="93" y="142" width="11" height="4" fill="#dfe6ff"/>
+    <rect x="139" y="142" width="44" height="4" fill="#3a4fd8"/><rect x="139" y="142" width="30" height="4" fill="#dfe6ff"/>
+  </g>
+
+  <!-- PARA knob -->
+  <ellipse cx="276" cy="68" rx="30" ry="28" fill="#000" opacity=".55" filter="url(#soft)"/>
+  <circle cx="272" cy="63" r="29" fill="#0a0a0b"/>
+  <circle cx="270" cy="58" r="28" fill="url(#knob)"/>
+  <text x="266" y="121" font-size="10" fill="#d6d8db" text-anchor="middle" letter-spacing=".8">PARA</text>
+
+  <!-- Buttons; the bracket and power sign: hold SAVE and GLOBAL -->
+  <g font-size="7.6" fill="#d6d8db" text-anchor="middle">
+    <text x="243" y="172">SAVE</text><text x="291" y="172">EXIT/BT</text>
+    <text x="243" y="207">GLOBAL</text><text x="291" y="207">DRUM</text>
+  </g>
+  <g fill="#050506" stroke="#33363b" stroke-width="1">
+    <circle cx="243" cy="183" r="6.5"/><circle cx="291" cy="183" r="6.5"/>
+    <circle cx="243" cy="218" r="6.5"/><circle cx="291" cy="218" r="6.5"/>
+  </g>
+  <g fill="none" stroke="#d6d8db" stroke-width=".9" stroke-linecap="round">
+    <path d="M222 171h-5v8M217 195v9h5"/>
+    <path d="M214.6 184.4a3.8 3.8 0 1 0 5.2 0M217.2 182v4"/>
+  </g>
+
+  <!-- Knobs under the screen -->
+  <g>
+    <circle cx="52" cy="208" r="24" fill="#000" opacity=".5" filter="url(#soft)"/>
+    <circle cx="50" cy="206" r="23" fill="#0a0a0b"/><circle cx="48" cy="202" r="22" fill="url(#knob)"/>
+    <circle cx="119" cy="208" r="24" fill="#000" opacity=".5" filter="url(#soft)"/>
+    <circle cx="117" cy="206" r="23" fill="#0a0a0b"/><circle cx="115" cy="202" r="22" fill="url(#knob)"/>
+    <circle cx="186" cy="208" r="24" fill="#000" opacity=".5" filter="url(#soft)"/>
+    <circle cx="184" cy="206" r="23" fill="#0a0a0b"/><circle cx="182" cy="202" r="22" fill="url(#knob)"/>
+  </g>
+
+  <!-- A, GP-50, B, with the patch arrows -->
+  <g fill="#c4c7cb" stroke="#c4c7cb">
+    <path d="M27 320l18-10v20z" fill="none" stroke-width="1.3" stroke-linejoin="round"/><path d="M35 320h6" stroke-width="1.3"/>
+    <path d="M314 320l-18-10v20z" fill="none" stroke-width="1.3" stroke-linejoin="round"/><path d="M299 320h6M302 317v6" stroke-width="1.3"/>
+    <text x="66" y="333" font-size="34" font-weight="300" text-anchor="middle" stroke="none">A</text>
+    <text x="275" y="333" font-size="34" font-weight="300" text-anchor="middle" stroke="none">B</text>
+    <text x="101" y="333" font-size="36" font-weight="700" textLength="140" lengthAdjust="spacingAndGlyphs" fill="none" stroke-width="1.3">GP-50</text>
+  </g>
+
+  <!-- TUNER / HOLD FOR LOOPER -->
+  <g fill="#c4c7cb" text-anchor="middle">
+    <text x="172" y="397" font-size="10.5" letter-spacing="1">TUNER</text>
+    <rect x="131" y="401" width="82" height=".9"/>
+    <text x="172" y="414" font-size="7.6">HOLD FOR LOOPER</text>
+  </g>
+
+  <!-- Footswitches: the lit ring's glow, housing, ring, chrome nut, then
+       the tall cap, which the camera sees a little off centre -->
+  <g id="sw-a">
+    <circle cx="75" cy="404" r="47" fill="none" stroke="#2bff6a" stroke-width="11" opacity=".75" filter="url(#glow)"/>
+    <circle cx="75" cy="404" r="51" fill="#1b1d20" stroke="#45484d"/>
+    <circle cx="75" cy="404" r="46" fill="none" stroke="#3df57a" stroke-width="5"/>
+    <circle cx="75" cy="404" r="46" fill="none" stroke="#dcffe7" stroke-width="1.2"/>
+    <circle cx="75" cy="404" r="41" fill="#222427"/>
+    <circle cx="75" cy="404" r="33" fill="url(#chrome)" stroke="#3c3f44"/>
+    <g stroke="#3c3f44" stroke-width="3" stroke-linecap="round">
+      <path d="M58.5 394.5l-9-5M91.5 394.5l9-5M58.5 413.5l-9 5M91.5 413.5l9 5"/>
+    </g>
+    <rect x="72.5" y="374" width="5" height="3.5" rx=".8" fill="#5dff8a"/>
+    <circle cx="75" cy="404" r="21" fill="#2d3034" stroke="#8d9197" stroke-width="1.5"/>
+    <path d="M75 404L67 422" stroke="#7a7e84" stroke-width="27" stroke-linecap="round"/>
+    <circle cx="67" cy="422" r="19" fill="url(#knob)" stroke="#060607" stroke-width="1.5"/>
+  </g>
+  <g id="sw-b">
+    <circle cx="265" cy="404" r="47" fill="none" stroke="#ff2a20" stroke-width="11" opacity=".75" filter="url(#glow)"/>
+    <circle cx="265" cy="404" r="51" fill="#1b1d20" stroke="#45484d"/>
+    <circle cx="265" cy="404" r="46" fill="none" stroke="#ff3b30" stroke-width="5"/>
+    <circle cx="265" cy="404" r="46" fill="none" stroke="#ffd6d2" stroke-width="1.2"/>
+    <circle cx="265" cy="404" r="41" fill="#222427"/>
+    <circle cx="265" cy="404" r="33" fill="url(#chrome)" stroke="#3c3f44"/>
+    <g stroke="#3c3f44" stroke-width="3" stroke-linecap="round">
+      <path d="M248.5 394.5l-9-5M281.5 394.5l9-5M248.5 413.5l-9 5M281.5 413.5l9 5"/>
+    </g>
+    <rect x="262.5" y="374" width="5" height="3.5" rx=".8" fill="#ff4a40"/>
+    <circle cx="265" cy="404" r="21" fill="#2d3034" stroke="#8d9197" stroke-width="1.5"/>
+    <path d="M265 404L271 422" stroke="#7a7e84" stroke-width="27" stroke-linecap="round"/>
+    <circle cx="271" cy="422" r="19" fill="url(#knob)" stroke="#060607" stroke-width="1.5"/>
+  </g>
+</svg>

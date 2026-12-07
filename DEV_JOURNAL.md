@@ -7301,8 +7301,8 @@ app, unpublished (Pages off). No pedal writes this session.
    names); backup and restore for both; a file for the other pedal
    converted in plain view (notice, report, starting patch, optional save
    of the converted file); a GP-50 Template screen (probably); both pedals
-   drawn on the landing page (a GP-50 drawing needs a photo from the
-   developer); file names starting with the pedal. Then the renaming of
+   drawn on the landing page (GP-50 drawing done, entry "GP-50
+   drawing" below); file names starting with the pedal. Then the renaming of
    page text, links and stats.
 2. Still open: whether `gp50-experiments` stays in the old repository; the
    34 effects that keep the effect and lose a setting; Q23; the four held
@@ -7312,3 +7312,24 @@ app, unpublished (Pages off). No pedal writes this session.
 Don't purge `GP-200-testing\2026-11-26_module-tests`,
 `GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`
 or the folders listed in the 2026-11-24 status entry.
+
+## 2026-12-06: GP-50 drawing
+
+The developer sent a straight-on photo of their GP-50 and asked for the
+same treatment as the GP-200 ("a drawing rather than a photo"). Drawn by
+hand as SVG, `src/ui/pedal-gp50.svg` (viewBox 340 x 480, portrait): photo
+positions scaled by 0.4, then adjusted by eye against a side-by-side render
+(photo, drawing, GP-200 drawing) made with headless Edge, as the built-in
+browser shows local files only as snapshots. As for the GP-200: the pedal
+only, the screen as in the photo (patch 14, "70 Britain"), no Valeton name
+or logo, the model name "GP-50" kept (outlined, like the pedal's lettering).
+One guess: the screen's right module tag is unreadable in the photo; drawn
+as "WAH" (next after PRE in the chain).
+
+Not on a page yet: where it goes is part of the stage 4 screens. The
+existing `pedal.svg` keeps its name until the stage 4 renaming.
+
+**Evidence:** suite 305 pass (304 + 1). New test in `site.test.js`: the
+file's viewBox, alt label, closing tag, no "Valeton", no outside
+references. Shown to fail on "VALETON" added to the drawing and on a broken
+viewBox, then restored.

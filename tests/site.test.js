@@ -135,6 +135,17 @@ test("index.html: the welcome page's pedal drawing exists, loads nothing from ou
   assert.deepEqual(outside, [], "only references inside the file");
 });
 
+test("src/ui/pedal-gp50.svg: the GP-50 drawing is a whole SVG, loads nothing from outside, and has no Valeton name", () => {
+  // Not on a page yet (stage 4 screens); checked like the GP-200's drawing.
+  const svg = readFileSync(join(REPO, "src/ui/pedal-gp50.svg"), "utf8");
+  assert.match(svg, /^<svg [^>]*viewBox="0 0 340 480"/);
+  assert.match(svg, /aria-label="Drawing of a GP-50 pedal"/);
+  assert.match(svg, /<\/svg>\s*$/);
+  assert.doesNotMatch(svg, /valeton/i);
+  const outside = [...svg.matchAll(/(?:href|src)="(?!#)([^"]*)"/g)].map((m) => m[1]);
+  assert.deepEqual(outside, [], "only references inside the file");
+});
+
 test("app.css: the patch list can't be text-selected (a drag picks a range instead)", () => {
   const css = readFileSync(join(REPO, "src/ui/app.css"), "utf8");
   const rules = [...css.matchAll(/^\.list \{([^}]*)\}/gm)].map((m) => m[1]).join(";");
