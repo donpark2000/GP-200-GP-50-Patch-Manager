@@ -7489,3 +7489,23 @@ are GP-200 patches" / "... Convert them for the GP-50? ...", with Cancel
 and the Restore button ("Restore 12 converted patches") appear; the usual
 write confirmation follows. Two questions in all: convert-or-cancel at the
 choice, then the write.
+
+**Queue item 4 closed** (developer): a file with more patches than fit
+from the starting patch restores what fits, in order, and lists what was
+left out; no error, no picker. Someone who wants other patches unzips the
+backup and picks the ones they want. This is what the GP-200 app and the
+CLI already do (`planUpload` in `src/core/upload.js`: files past the last
+patch go to `overflow`, reported as not written). Restore also takes plain
+.prst files, ordered by their leading patch number, so no new zip is
+needed: choosing the unzipped files is enough. The draft's From/To row is
+gone; its GP-200-to-GP-50 example is now `gp200_33A_to_35D.zip` (12
+patches) and Help's "If the GP-200 fails" says how to pick others.
+Proposed: the convert question names what's left out before converting.
+
+Item 3 (convert-or-cancel) was drafted; the developer moved on to item 4
+without comment, so it stands as drafted, not confirmed.
+
+**Item 5 groundwork:** the draft said all 100 GP-50 patches carry factory
+names. Wrong: 55-99 came from the factory as 45 identical empty patches
+named "GP-50" (entries of 2026-11-20/22; `55-GP50.prst`, the converter's
+base). So "GP-50" is the GP-50's counterpart of "It's GP-200".
