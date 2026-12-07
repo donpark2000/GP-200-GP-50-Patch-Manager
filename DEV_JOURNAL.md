@@ -7509,3 +7509,10 @@ without comment, so it stands as drafted, not confirmed.
 names. Wrong: 55-99 came from the factory as 45 identical empty patches
 named "GP-50" (entries of 2026-11-20/22; `55-GP50.prst`, the converter's
 base). So "GP-50" is the GP-50's counterpart of "It's GP-200".
+
+**Queue item 5 closed** (developer): on the GP-50, a patch named "GP-50"
+is empty, as "It's GP-200" is on the GP-200; Template's "every patch in
+the range" left off writes only those. A file from the other pedal gets
+the same convert-or-cancel question as on Restore. The draft now dims
+"GP-50" patches in the list and gives the GP-50's firmware as 1.1.0.
+Next: item 6, Home and Help text.
