@@ -1114,6 +1114,13 @@ entry of that date). The skill's source now lives in the private repo
    place that sets them. Evidence: an app showed one pedal as worked on
    while only the other was connected; the path wasn't found, and the fix
    was to make them one (2026-12-07).
+15. **Write text with backslashes through an editor or a quoted heredoc,
+   never inside a quoted one-line script.** A Windows path like
+   `testing\2026` in a string passed through shell quoting and a script's
+   own string escapes came out as `testing` + an invisible control
+   character + `6`. Check written notes for control characters after any
+   scripted edit. Evidence: three journal folder names garbled this way,
+   found only by reading (2026-12-07).
 
 ## 2026-10-01: Status at end of day (start here next session)
 
