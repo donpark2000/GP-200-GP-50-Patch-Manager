@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GP-200 Patch Manager</title>
-  <meta name="description" content="Back up and restore Valeton GP-200 patches from the browser, over USB.">
+  <title>GP-200 &amp; GP-50 Patch Manager</title>
+  <meta name="description" content="Back up, restore and copy patches for the Valeton GP-200 and GP-50, in your browser, over USB.">
   <link rel="stylesheet" href="src/ui/app.css">
   <script type="module" src="src/ui/app.js"></script>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1><a href="#home" id="home-link">GP-200 Patch Manager</a></h1>
+    <h1><a href="#home" id="home-link">GP-200 &amp; GP-50 Patch Manager</a></h1>
     <nav aria-label="Screens">
       <a href="#backup" id="nav-backup">Back up</a>
       <a href="#restore" id="nav-restore">Restore</a>
@@ -27,17 +27,21 @@
 
   <section id="scr-connect" class="welcome" aria-label="Welcome" hidden>
   <div class="welcome-text">
-    <p class="lead">Back up and restore the patches on your Valeton GP-200 from this browser, over USB.
-      An independent tool, not made by Valeton.</p>
+    <!-- Home text: the stage 4 draft (developer, 2026-12-07; journal "Stage 4
+         draft, first comments", item 6), with the later per-pedal Connect
+         buttons in place of the draft's single Connect. -->
+    <p class="lead">This is an independent open-source tool (not made by Valeton) to back up, restore and copy
+      patches for the Valeton GP-200 and GP-50 pedals, in your browser.</p>
     <ul>
-      <li><b>Back up</b> saves any range of slots, or all 256, to a file on your computer.</li>
-      <li><b>Restore</b> writes saved patches back, to the same slots or to others.</li>
-      <li><b>Template</b> fills a range of slots with one patch.</li>
+      <li>Back up patches from the pedal to your computer.</li>
+      <li>Restore them to the same pedal, exactly as they were.</li>
+      <li>Put them on the other pedal: a GP-200 file is converted for the GP-50, and a GP-50 file for the GP-200,
+        and you see what changed in each patch.</li>
+      <li>Fill a range of empty patches from one patch (Template).</li>
     </ul>
-    <p>Nothing is written to the pedal until you confirm, and every patch written is read back and checked.</p>
     <div id="connect-area">
-    <p><b>First:</b> connect the pedal to this computer with a USB cable, then press its Connect button. Valeton's editor can stay open, but
-      don't use it while this app is reading or writing the pedal.</p>
+    <p>Plug in one pedal or both by USB and turn them on, then press each pedal's Connect button.
+      Valeton's editor can stay open, but don't use it while this app reads or writes.</p>
     </div>
     <div id="connected-note" hidden>
       <p class="home-head" id="home-head"></p>
@@ -53,8 +57,8 @@
     <p class="connect-msg" id="connect-msg" role="status"></p>
     <p class="grp" id="home-notes-row" hidden><button type="button" class="quiet" id="home-notes">Save notes</button>
       what was written and what wasn't</p>
-    <p class="note">Tested with a GP-200 on firmware 1.8.0; other models and firmware at your own risk (see
-      <a href="#help">Help</a>). Works in Chrome and Edge on a computer. The browser will ask to allow MIDI access: choose Allow.
+    <p class="note">Tested with a GP-200 on firmware 1.8.0 and a GP-50 on firmware 1.1.0; other models and firmware
+      at your own risk (see <a href="#help">Help</a>). Works in Chrome and Edge on a computer. The browser will ask to allow MIDI access: choose Allow.
       Questions? See <a href="#help">Help</a>.</p>
   </div>
   <!-- Drawn from photos of the developer's own pedals (GP-200 2026-10-05,
@@ -167,13 +171,16 @@
   <section id="scr-help" class="help" aria-label="Help" hidden>
     <h2>Quick start</h2>
     <ol>
-      <li>Connect the GP-200 to your computer with a USB cable.</li>
-      <li>Valeton's editor or another GP-200 tool can stay open, but don't use it while a backup, restore or
+      <li>Connect the GP-200, the GP-50 or both to your computer with a USB cable, and turn them on.</li>
+      <li>Valeton's editor or another tool for the pedal can stay open, but don't use it while a backup, restore or
         template write is running. After a restore, reload the patches in the other tool before editing there,
         so it doesn't save an old copy over a restored patch.</li>
-      <li>Open this page in Chrome or Edge and press <b>Connect GP-200</b>. Allow MIDI access when the browser asks.</li>
-      <li>The list shows every patch on the pedal. <b>Back up</b> saves a range (or all 256) to a file;
-        <b>Restore</b> writes saved patches back; <b>Template</b> fills a range with one patch.</li>
+      <li>Open this page in Chrome or Edge and press <b>Connect GP-200</b> or <b>Connect GP-50</b>. Allow MIDI
+        access when the browser asks. With both connected, click a pedal's drawing, or its button at the top, to
+        choose the one Back up, Restore and Template work on.</li>
+      <li>The list shows every patch on that pedal. <b>Back up</b> saves a range (or all of them: 256 on the
+        GP-200, 100 on the GP-50) to a file; <b>Restore</b> writes saved patches back, to the same pedal or the
+        other one; <b>Template</b> fills a range with one patch.</li>
     </ol>
 
     <h2>Choosing slots</h2>
@@ -181,7 +188,8 @@
     <ul>
       <li><b>drag</b> across the list from the first patch to the last (up or down);</li>
       <li><b>click</b> the first patch, then the last;</li>
-      <li>or <b>type</b> them in the From and To boxes (12-A, 12A and 12a all work).</li>
+      <li>or <b>type</b> them in the From and To boxes (on the GP-200, 12-A, 12A and 12a all work; on the GP-50,
+        05 or 5).</li>
     </ul>
     <p>The list shows your range in blue before anything happens. Slots that will be overwritten (by a restore, or
       by a template once you've chosen its file) are orange. On <b>Restore</b>, click the patch where the restore should start; the files go into
@@ -196,13 +204,47 @@
     <p>To check, just open the page. If your browser can't reach the pedal, the page says so straight away.</p>
 
     <h2>Which pedals and firmware?</h2>
-    <p>Tested with one pedal: the developer's own GP-200 on firmware 1.8.0. Other firmware versions, and the other
-      pedals in the GP-200 family (such as the GP-200LT and GP-200JR, which are said to use the same patch files),
+    <p>The GP-200 and GP-50, tested with the developer's own: a GP-200 on firmware 1.8.0 and a GP-50 on firmware
+      1.1.0. The app tells them apart when it connects. Other firmware versions, and the other pedals in the
+      GP-200 family (such as the GP-200LT and GP-200JR, which are said to use the same patch files),
       haven't been tested. Use it with them at your own risk, and back up before writing anything.</p>
     <p>If you try it with another model or firmware, please say how it went, whether it worked or not:
       <a href="https://github.com/donpark2000/GP-200-Patch-Manager-Web/issues/new?title=Works%20on%3A%20&amp;body=%23%23%23%20Pedal%20model%20and%20firmware%0Ae.g.%20GP-200LT%2C%20firmware%201.8.0%0A%0A%23%23%23%20What%20I%20tried%0ABack%20up%2C%20Restore%20or%20Template%2C%20and%20which%20slots%0A%0A%23%23%23%20Anything%20that%20looked%20wrong%3F%0A" target="_blank" rel="noopener">tell us it worked</a>
       (a public GitHub issue; free account needed), or use <b>Report a problem</b> below. The app can't read the
       model or firmware from the pedal, so please include them.</p>
+
+    <!-- Copying, why a copy isn't exact, and a file with more patches than
+         fit: the developer's own wording (journal 2026-12-07, "Stage 4 draft,
+         first comments", item 6 and "Help, last changes"). -->
+    <h2>Copying between the pedals</h2>
+    <p>Back up from one pedal, then restore the file to the other. The app asks before converting, then shows what
+      changed in each patch before anything is written.</p>
+
+    <h3>Why a copy isn't exact</h3>
+    <p>Patches can't be copied exactly from one pedal to the other, because the two pedals have different
+      effects.</p>
+    <ul>
+      <li>Where an effect exists on both pedals, it is copied with all its settings.</li>
+      <li>Where an effect has no exact match, the converter replaces it with the closest effect the other pedal
+        has, with settings chosen to come as close as it can to the original sound.</li>
+    </ul>
+    <p>Some things have no straightforward match. For example:</p>
+    <ul>
+      <li>The GP-50 has one PRE module where the GP-200 has PRE and WAH, so one of the two is left out.</li>
+      <li>The GP-200 has more CTRL assignments than the GP-50.</li>
+      <li>The GP-50 has no built-in expression pedal.</li>
+      <li>Names longer than 10 characters are shortened for the GP-50.</li>
+      <li>The GP-200 holds 256 patches, the GP-50 100.</li>
+    </ul>
+    <p>In every case the converter makes a copy rather than skip a patch, so a set keeps its order.</p>
+    <p>Each converted patch has a report listing what changed. Go through the converted patches carefully and
+      listen to them. They may not be perfect, but they should be a better starting point than recreating a
+      patch from scratch.</p>
+
+    <h3>A file with more patches than fit</h3>
+    <p>On either pedal, when a file holds more patches than fit from the starting patch you choose, the app
+      restores those that fit, in order, and lists the ones left out. To restore others, open the zip, copy out
+      the .prst files you want, and choose those files on Restore.</p>
 
     <h2>Before you restore</h2>
     <p>A restore overwrites the slots shown in orange; every other slot is left alone. Back up the pedal first.
@@ -212,6 +254,9 @@
       User-IR or SnapTone (NAM) slot it uses, not the file in it. On another pedal, or after that slot has been
       loaded with something else, the patch will sound different. The app warns about these patches when you
       back up or restore them.</p>
+    <p><b>Notes on a restore:</b> when a restore or template write ends, <b>Save notes</b> (on the line above the
+      list) saves a text file of it: each patch written and what it replaced, what a conversion changed, and
+      anything not written, with the reason.</p>
 
     <h2>Templates</h2>
     <p>A template is your own starting point for new patches. Build one patch with the choices you want in
@@ -238,10 +283,10 @@
         empty banks 50-64 with it.</li>
       <li><b>Setting up a block for a gig or project.</b> Fill banks 40-44 with a basic patch, then adjust each
         slot for a song.</li>
-      <li><b>Clearing old patches.</b> Export an empty slot ("It's GP-200") to get a blank .prst, then write it
+      <li><b>Clearing old patches.</b> Export an empty slot ("It's GP-200", or "GP-50" on the GP-50) to get a blank .prst, then write it
         with "Every slot in the range" chosen. Those slots count as empty again.</li>
     </ul>
-    <p>By default it fills only empty slots ("It's GP-200") and keeps every other patch, because the app can't
+    <p>By default it fills only empty slots ("It's GP-200" on the GP-200, "GP-50" on the GP-50) and keeps every other patch, because the app can't
       tell an earlier template from a patch you made. Choose "Every slot in the range" to overwrite those too.
       Just before writing, the range is read again; if anything on the pedal changed since, nothing is written
       and the plan is shown again.</p>
@@ -253,6 +298,9 @@
       <li><b>Pedal not found:</b> check the USB cable, and close Valeton's editor and other GP-200 tools (on
         some computers only one program can use the pedal's connection at a time). Unplug and reconnect the
         pedal, then press its Connect button.</li>
+      <li><b>The pedal was unplugged during a restore:</b> the write stops. The patches before it were written and
+        checked; the ones after it weren't touched. Plug it back in, press its Connect button, and restore the same
+        file again. <b>Save notes</b> on the home page lists what was written.</li>
       <li><b>A write wasn't verified:</b> the slot may not hold what you meant. Back up that slot to see what it
         holds, and try the restore again.</li>
     </ul>
@@ -275,9 +323,9 @@
     <p>More detail: the project's <a href="https://github.com/donpark2000/GP-200-Patch-Manager-Web#readme" target="_blank" rel="noopener">README</a>.</p>
 
     <h2>About</h2>
-    <p>GP-200 Patch Manager is an independent, free, open-source tool (GPL-3.0) made by a GP-200 owner. It is not
-      made, endorsed or supported by Valeton; "Valeton" and "GP-200" are used only to say which pedal it works
-      with. For problems with this tool, see &ldquo;Report a problem&rdquo; above, not Valeton's support.</p>
+    <p>GP-200 &amp; GP-50 Patch Manager is an independent, free, open-source tool (GPL-3.0) made by a GP-200 and
+      GP-50 owner. It is not made, endorsed or supported by Valeton; "Valeton", "GP-200" and "GP-50" are used only
+      to say which pedals it works with. For problems with this tool, see &ldquo;Report a problem&rdquo; above, not Valeton's support.</p>
     <p>To see which parts of the app are used, it counts each screen opened and each connect, backup, restore
       and template write, anonymously: no cookies, and nothing about you, your pedal or your patches. The counts
       are public: <a href="https://donpark-gp200.goatcounter.com/" target="_blank" rel="noopener">Stats</a>.</p>

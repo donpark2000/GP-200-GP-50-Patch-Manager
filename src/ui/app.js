@@ -88,7 +88,7 @@ const lab = (slot) => kind().displayLabel(slot);
 // ---- Start-up ---------------------------------------------------------------
 
 $("version").textContent = `Version ${VERSION}`;
-log.info(`GP-200 Patch Manager Web (designed UI), version ${VERSION}`);
+log.info(`GP-200 & GP-50 Patch Manager (designed UI), version ${VERSION}`);
 initList();
 
 if (FAKE) {
@@ -1386,7 +1386,7 @@ function download(fileName, bytes, type) {
 /** Header for a saved log: enough to reproduce or support a user's run. */
 function environmentInfo() {
   const lines = [
-    "GP-200 Patch Manager Web -- log",
+    "GP-200 & GP-50 Patch Manager -- log",
     `Version: ${VERSION}`,
     `Saved: ${new Date().toISOString()}`,
     `Page: ${location.href}`,

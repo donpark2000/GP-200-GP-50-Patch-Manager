@@ -97,7 +97,9 @@ test("index.html: every link to another site opens in a new tab", () => {
 
 test("index.html: the title links home, and there is no Reconnect button", () => {
   const html = readFileSync(join(REPO, "index.html"), "utf8");
-  assert.match(html, /<h1><a href="#home"[^>]*>GP-200 Patch Manager<\/a><\/h1>/);
+  // The name (developer, 2026-12-06), in the header and the tab.
+  assert.match(html, /<h1><a href="#home"[^>]*>GP-200 &amp; GP-50 Patch Manager<\/a><\/h1>/);
+  assert.match(html, /<title>GP-200 &amp; GP-50 Patch Manager<\/title>/);
   assert.doesNotMatch(html, /id="reconnect"/);
 });
 
@@ -174,12 +176,12 @@ test("index.html: Help explains choosing slots: drag, click, type, Restore's sta
 test("index.html: tested model and firmware stated on the welcome page and in Help, with a way to report success", () => {
   const html = readFileSync(join(REPO, "index.html"), "utf8");
   const section = (id) => html.slice(html.indexOf(`id="${id}"`), html.indexOf("</section>", html.indexOf(`id="${id}"`)));
-  assert.match(section("scr-connect"), /Tested with a GP-200 on firmware 1\.8\.0; other models and firmware at your own risk/);
+  assert.match(section("scr-connect"), /Tested with a GP-200 on firmware 1\.8\.0 and a GP-50 on firmware 1\.1\.0; other models and firmware\s+at your own risk/);
   const help = section("scr-help");
   const i = help.indexOf("<h2>Which pedals and firmware?</h2>");
   assert.ok(i > 0);
   const t = help.slice(i, help.indexOf("<h2>", i + 1));
-  assert.match(t, /firmware 1\.8\.0/);
+  assert.match(t, /a GP-200 on firmware 1\.8\.0 and a GP-50 on firmware\s+1\.1\.0/);
   assert.match(t, /at your own risk, and back up before writing anything/);
   const link = t.match(/<a href="([^"]+)"[^>]*>tell us it worked<\/a>/);
   assert.ok(link, "a link to report that it worked");
@@ -291,4 +293,21 @@ test("app.js: the connections and the pedal worked on change in one place (journ
   assert.ok(sets.length >= 2, `found ${sets.length} assignments`);
   const outside = sets.filter((m) => m.index < start || m.index > end).map((m) => m[0]);
   assert.deepEqual(outside, [], "state.conns and state.kind are set only in setPedals");
+});
+
+test("index.html: the agreed stage 4 text on Home and in Help (developer, 2026-12-07)", () => {
+  const html = readFileSync(join(REPO, "index.html"), "utf8");
+  const section = (id) => html.slice(html.indexOf(`id="${id}"`), html.indexOf("</section>", html.indexOf(`id="${id}"`)));
+  const flat = (t) => t.replace(/\s+/g, " ");
+  const home = flat(section("scr-connect"));
+  assert.match(home, /This is an independent open-source tool \(not made by Valeton\) to back up, restore and copy patches for the Valeton GP-200 and GP-50 pedals, in your browser\./);
+  assert.doesNotMatch(home, /An independent tool, not made by Valeton\./, "the old line, not a sentence");
+  assert.match(home, /Put them on the other pedal: a GP-200 file is converted for the GP-50, and a GP-50 file for the GP-200/);
+  const help = flat(section("scr-help"));
+  for (const h of ["<h2>Copying between the pedals</h2>", "<h3>Why a copy isn't exact</h3>", "<h3>A file with more patches than fit</h3>"]) {
+    assert.ok(help.includes(h), `Help has ${h}`);
+  }
+  assert.match(help, /The GP-50 has one PRE module where the GP-200 has PRE and WAH, so one of the two is left out\./);
+  assert.match(help, /In every case the converter makes a copy rather than skip a patch, so a set keeps its order\./);
+  assert.match(help, /open the zip, copy out the \.prst files you want, and choose those files on Restore\./);
 });
