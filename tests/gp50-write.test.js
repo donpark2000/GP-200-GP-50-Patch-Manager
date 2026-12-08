@@ -270,6 +270,9 @@ test("gp50 reference: a complete zip is read; a missing, doubled, damaged or mis
   const files = reference.map((data, i) => ({ name: slotFileName(i, `Fake ${i}`), data }));
   const parse = async (list) => parseReference(await readZip(createZip(list)));
   assert.deepEqual(hexAll(await parse(files)), hexAll(reference));
+  const appNamed = files.map((f) => ({ ...f, name: f.name.replace(/^(\d\d)-/, "$1_") }));
+  assert.equal(appNamed[5].name, "05_Fake 5.prst");
+  assert.deepEqual(hexAll(await parse(appNamed)), hexAll(reference), "the app's own backup names (00_Name.prst)");
   await assert.rejects(parse(files.filter((_, i) => i !== 41 && i !== 42)), /no patch for slots 41-42/);
   await assert.rejects(parse([...files, { name: "07-Again.prst", data: files[7].data }]), /Two files for slot 7/);
   await assert.rejects(parse(files.with(3, { ...files[3], data: files[3].data.with(99, 1) })), /03-Fake 3\.prst: Damaged/);

@@ -31,7 +31,7 @@ export const STAGES = Object.freeze({
 export function parseReference(files) {
   const slots = [];
   for (const [name, data] of files) {
-    const m = /^(\d\d)-.*\.prst$/.exec(name);
+    const m = /^(\d\d)[-_].*\.prst$/.exec(name); // "00-Name" (test page) or "00_Name" (the app, stage 4)
     if (!m) throw new Error(`"${name}" isn't named like a slot's patch`);
     const slot = Number(m[1]);
     if (slots[slot]) throw new Error(`Two files for slot ${slot}`);

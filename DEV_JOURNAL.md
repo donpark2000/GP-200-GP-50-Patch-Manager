@@ -9106,3 +9106,35 @@ from the old repository) at
 ci.yml's stamp and folder-per-publish; switched to "GitHub Actions" at
 Claude's request (API: `build_type: workflow`). That raw copy stays at the
 address until the first merge to `main` deploys through ci.yml.
+
+## 2026-12-08: Step 6, the gate: round trip on both pedals, MATCH
+
+**The developer's run** (Edge, `localhost:8000/?dev`, this version): GP-200
+backed up all 256 and restored to 1-A; GP-50 all 100, restored to 00; Save
+notes after each. Files copied from Downloads to
+`GP-200-testing\2026-12-08_round-trip`. Notes: "256 of 256 written, all
+verified" and "100 of 100 written, all verified", every patch replacing
+itself.
+
+**End state, read afterwards by Claude's runner (reads only):**
+- GP-50: `run.js check --reference gp50_all_patches.zip`: "MATCH. 100 of
+  100 compared, 100 identical, 0 retries" (31 ms per read).
+- GP-200: `run.js gp200-backup` (256 in 0.4 s, 0 re-reads), then
+  `compare-zips.js gp200_all_patches.zip after\gp200_all_...zip`: "256
+  slot(s) identical", 313,344 bytes compared, MATCH.
+
+**Runner fix found on the way:** `parseReference` (`gp50/write-steps.js`)
+took only the test page's names (`00-Name.prst`) and refused the app's
+GP-50 backup (`00_Name.prst`, stage 4 naming). Now both; test added (the
+app's names parsed to the same bytes).
+
+**GP-50 restore seemed slower for fewer patches** (developer; not to be
+pursued). Expected from the pacing, not measured (the notes carry no time):
+a GP-50 patch goes in 29 frames, each waiting for the pedal's
+acknowledgement, with 100 ms before and after each patch
+(`WRITE_SETTLE_MS`) and a 29-frame read back (about 30 ms) plus 50 ms
+settle: roughly 0.3-0.4 s a patch, 30-40 s for 100. The GP-200's restore is
+about 0.1 s a patch, about 28 s for 256 (2026-10-02). So the GP-50 taking a
+little longer overall is what the settings predict.
+
+**Stage 4's gate passed.** Suite 355 pass.
