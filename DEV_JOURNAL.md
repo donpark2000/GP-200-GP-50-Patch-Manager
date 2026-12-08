@@ -8466,6 +8466,17 @@ GP-200 faded; a click on the faded GP-200 does nothing; with both
 connected and the GP-50 worked on, unplugging it on Back up: Home, the
 GP-200 worked on. No console errors.
 
+## 2026-12-07: Connect / Disconnect colours swapped (developer)
+
+The developer checked the three changes on the real pedals ("The connect
+changes work on the real pedals now") and asked one more: the button
+colours were backwards (Connect bright orange, "an on vibe"; Disconnect
+dark, "an off vibe"); "things light up when they are on". Now a connected
+pedal's "Disconnect" is lit (the accent orange), a "Connect" dark (the
+quiet style). Checked on the fake pedals: before Connect both buttons dark;
+after Connect GP-50, "Disconnect GP-50" orange, "Connect GP-200" dark.
+Suite unchanged (no test checks button colours).
+
 ## 2026-12-07: Status (start here next session)
 
 Supersedes the status entries above. Topic: **both pedals, each with
@@ -8479,13 +8490,13 @@ worked on, the other connected); now each pedal has its own Connect /
 Disconnect, the pedal worked on is always a connected one and changes only
 by a pick, and the header shows both pedals' states.
 
-**Done:** steps 1-4, and the connect changes (connect / disconnect checked
-by the developer on the real pedals, before the last three suggestions).
+**Done:** steps 1-4, and the connect changes, all checked by the developer
+on the real pedals (connect / disconnect, Home after Connect, the pedal
+worked on kept, header buttons); the button colours swapped after that.
 Suite 345 pass. Branch `gp50-experiments`, pushed.
 
-**Next:** the developer looks at the three changes on the real pedals
-(Edge, `localhost:8000/?dev`, reload first), and tries a backup and a
-restore there. Then step 5, the text (home sentence, Help incl. conversion
+**Next:** a backup and a restore with both pedals connected, on the real
+pedals (not tried yet). Then step 5, the text (home sentence, Help incl. conversion
 and "A file with more patches than fit", the new name, "slot" or "patch"),
 then step 6, the gate.
 

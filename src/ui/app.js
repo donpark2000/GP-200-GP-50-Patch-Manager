@@ -467,7 +467,7 @@ function paintHome() {
     card.querySelector(".cap").textContent = p.caption;
     const b = card.querySelector("button.connect");
     b.textContent = p.button;
-    b.classList.toggle("quiet", p.state !== "absent"); // Disconnect: less prominent than Connect
+    b.classList.toggle("quiet", p.state === "absent"); // lit when connected, dark when not (developer, 2026-12-07)
     b.disabled = Boolean(state.busy) || state.unsupported;
   }
 }
