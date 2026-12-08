@@ -9094,3 +9094,7 @@ status entry; `2026-12-07_q25-reports` waits for the developer's OK.
   updated, DESIGN "Stats").
 - Items 3, 4, 6 needed explaining where to see them (answered in chat):
   the review should say where in the app each item shows.
+
+**Purged** (developer's OK, 2026-12-08): `GP-200-testing\2026-12-07_q25-reports`
+sent to the Recycle Bin; its examples are repeated in
+`2026-12-08_stage4-review`.
