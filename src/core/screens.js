@@ -46,6 +46,8 @@ export function parseStart(text, kind = GP200_KIND) {
   return r.error ? { error: `Start isn't a slot (e.g. ${kind.startExample})` } : r;
 }
 
+/** "slot 75" or "slots 75 to 86": a slot is a numbered place (developer, 2026-12-08). */
+const slotsText = (slots, kind) => (slots.length === 1 ? `slot ${kind.displayLabel(slots[0])}` : `slots ${rangeText(slots, kind)}`);
 const rangeText = (slots, kind) => `${kind.displayLabel(slots[0])} to ${kind.displayLabel(slots[slots.length - 1])}`;
 
 /** File the backup will save, as the pedal's backup will name it. One
@@ -112,8 +114,8 @@ export function restoreConfirmText(plan, nameOf, kind = GP200_KIND) {
   const slots = plan.items.map((it) => it.slot);
   const counts = replaceCounts(slots, nameOf, kind);
   const converted = plan.items.some((it) => it.report);
-  return `Write ${plural(slots.length, "patch", "patches")} to ${rangeText(slots, kind)}? ` +
-    `This replaces ${replacingText(counts)}.` + (converted ? " The copies are close, not exact." : "");
+  return `This replaces ${replacingText(counts)}.` +
+    (converted ? ` ${slots.length === 1 ? "The copy is" : "The copies are"} close, not exact.` : "");
 }
 
 /**
@@ -124,7 +126,7 @@ export function restoreConfirmText(plan, nameOf, kind = GP200_KIND) {
 export function restoreConfirmTitle(plan, kind = GP200_KIND) {
   const n = plan.items.length;
   const converted = plan.items.some((it) => it.report) ? " converted" : "";
-  return `Restore ${n}${converted} patch${n === 1 ? "" : "es"} to the ${kind.kind}?`;
+  return `Restore ${n}${converted} patch${n === 1 ? "" : "es"} to ${slotsText(plan.items.map((it) => it.slot), kind)} on the ${kind.kind}?`;
 }
 
 /** "Write Clean.prst to 4 slots on the GP-50?" (a slot is a place, developer 2026-12-08) */
@@ -157,10 +159,10 @@ export function templateScreenSummary(plan) {
 export function templateConfirmText(plan, converted = false) {
   const { yoursWritten } = templateScreenSummary(plan);
   const kind = plan.kind;
-  return `Write ${plan.fileName} to ${plural(plan.items.length, "slot")} between ` +
-    `${kind.displayLabel(plan.slots[0])} and ${kind.displayLabel(plan.slots[plan.slots.length - 1])}?` +
-    (yoursWritten ? ` ${yoursWritten} of them ${yoursWritten === 1 ? "holds" : "hold"} your own patches.` : "") +
-    (plan.counts.keep ? ` ${plan.counts.keep} kept.` : "") +
+  const text = slotsText(plan.slots, kind);
+  return `${text[0].toUpperCase()}${text.slice(1)}: writes ${plan.items.length}` +
+    (yoursWritten ? `, ${yoursWritten} of them your own patches` : "") +
+    (plan.counts.keep ? `, keeps ${plan.counts.keep}` : "") + "." +
     (converted ? " The copy is close, not exact." : "");
 }
 

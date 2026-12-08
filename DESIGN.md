@@ -173,6 +173,15 @@ to be designed.
   a standing rule): "sometimes throwing a lot more words at someone does
   not help - it just turns people off." Users know the app reads and
   writes patches; screens and Help don't pile on reminders or warnings.
+- **No ambiguous or contradictory state** (developer, 2026-12-08, a standing
+  rule, from the conversion flow): never show a screen whose state information
+  is ambiguous or contradicts itself. A screen focused on one action shows
+  only changes relevant to that action. In practice: nothing is left looking
+  ready to run again after a write (Restore clears its files after a fully
+  verified write; Template greys its button until the range, mode or file
+  changes), a result is shown once (the changes are in the confirmation and in
+  Save notes, not repeated after the write), and a single slot is "slot 75",
+  never "75 to 75".
 - **"Slot" and "patch" both mean something** (developer, 2026-12-08;
   journal "Slot and patch"). Patches load into slots; a slot can hold any
   patch. A **slot** is a numbered place: it has only a number (choosing a
@@ -457,11 +466,18 @@ draft, first comments" and "Stage 4 build, step 3"; `src/core/pedal-files.js`):
   patches to the GP-50?", "The copies are close, not exact.") with a
   **Show changes** fold: one row per patch (where it came from, what it
   becomes and where it goes, its changes, a click opens a row's module table).
-- **After the write, the same report is the result**, under the controls,
-  with Close; it is shown only once something was written, goes when the next
-  write starts or other files are chosen, and the notes (Save notes) carry
-  the same changes. No "Save report" and no "Save converted file" (a backup
-  in the middle of a restore; developer: confusing and unnecessary).
+- **After the write nothing repeats the changes** (developer, 2026-12-08:
+  redundant; replaces "the report is the result"): the result line says
+  "Restored 1 patch, converted, all verified"; Save notes has the changes.
+  No "Save report" and no "Save converted file" (a backup in the middle of a
+  restore; developer: confusing and unnecessary). A fully verified Restore
+  clears its chosen files; a failed or stopped one keeps them, to retry.
+  Template keeps its file (reused on another range) and greys its button
+  until the range, mode or file changes.
+- **The confirmation's wording** (developer, 2026-12-08): the title carries
+  the count, the slots and the pedal ("Restore 1 converted patch to slot 75
+  on the GP-50?", "... to slots 75 to 86 ..."); the text says only what is
+  replaced and that a copy is close, not exact.
 - The report as the app shows it leaves out the converter's notes on where
   a choice came from ("(Developer's rule, ...)", "(Developer's
   listening, ...)"); they say why, not what changed.
