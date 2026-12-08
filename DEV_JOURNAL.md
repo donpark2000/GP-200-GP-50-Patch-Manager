@@ -9003,3 +9003,76 @@ port picker with real odd port names.
 Don't purge `GP-200-testing\2026-12-07_q25-reports` (until the developer
 has read the reports), `GP-200-testing\2026-12-07_port-events`, nor the
 folders listed in the 2026-12-07 step 4 status entry.
+
+## 2026-12-08: Build, then one review (developer); report tables; links
+
+**How we work (developer, "Yes, switch"):** one question at a time across
+sessions took days, and "the data I need to make a decision is no longer
+present". Now: Claude builds a whole version on its own calls, then hands
+over one review file where each item stands alone. RULES.md section 4,
+memory "clear-questions". The developer read the Q25 reports: the effect
+code isn't helpful; what was used and the module's state is; wondered about
+a structured, per-module report, without much effort.
+
+**Built:**
+- Converter returns `table`: one row per source module in playing order
+  (module, effect, on; target module, effect, on, or null when left out);
+  an unknown effect's stand-in shows as "<effect> (default)". Unknown codes
+  no longer appear in any report line ("an effect this app doesn't know
+  (newer firmware?)"; an out-of-scope code with no name: "a user IR or
+  SnapTone").
+- The saved report prints the table (aligned plain text) above each
+  patch's lines (`moduleTableText`, `src/core/screens.js`); the report
+  panel shows it as an HTML table when a patch is opened.
+- Links (GitHub project, LICENSE, README, tell us it worked, Report a
+  problem, test page) point to `GP-200-GP-50-Patch-Manager`; stats keep
+  the GoatCounter site `donpark-gp200`, told apart by path (DESIGN "Stats",
+  Claude's call, in the review).
+- Slot wording: the convert question ("restore them to slots 95 to 99")
+  and the save hint ("Enter a start slot").
+
+**Tests:** suite 354 pass. New checks: the table's rows, playing order and
+unknown/left-out entries (convert test); no `0x........` code in any note;
+the table's text layout; no table when a report has none; the table passed
+through `convertFiles`. Shown to fail: iterating modules in file order
+instead of playing order fails "playing order: AMP first".
+
+**Checked in the built-in browser** (`?dev&fake`, the developer's server on
+8000; the preview's own server couldn't bind 8000): the Q25 GP-200 zip
+chosen on the GP-50's Restore, converted (nothing written), a patch opened:
+the table shows as in the review's example; no console errors.
+
+**Examples and review:** `GP-200-testing\2026-12-08_stage4-review`
+(`review.md`, both example reports, made from the Q25 sources with the
+app's own code; script in Claude's scratchpad).
+
+**Found:** GitHub Pages isn't on for the new repository (API 404); the old
+repository still has `gp50-experiments`. Both in the review.
+
+## 2026-12-08: Status (start here next session)
+
+Supersedes the status entries above. Topic: **stage 4 first version,
+handed over for one review.**
+
+**Why this work:** stage 4 puts the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line. The
+first version is built; the developer reviews it once, then a check on
+real pedals ends the stage.
+
+**Waiting for the developer:** `GP-200-testing\2026-12-08_stage4-review\review.md`
+(changes to look at; turning on GitHub Pages; the real-pedal check, steps
+written there; what's left out of version 1; purge of
+`2026-12-07_q25-reports`).
+
+**Next for Claude:** apply the review's changes; after the developer's
+real-pedal run, compare backups and read the notes; then, with the OK,
+merge to `main` to publish.
+
+**Way of working:** build, then one self-contained review (above). No
+references to earlier steps or sessions in messages to the developer.
+
+Suite 354 pass. Branch `gp50-experiments`, pushed.
+
+Don't purge `GP-200-testing\2026-12-08_stage4-review`,
+`2026-12-07_port-events`, nor the folders listed in the 2026-12-07 step 4
+status entry; `2026-12-07_q25-reports` waits for the developer's OK.
