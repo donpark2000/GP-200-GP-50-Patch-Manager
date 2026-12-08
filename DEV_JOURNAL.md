@@ -9185,3 +9185,30 @@ yet. Its all been disposable test data"): `2026-11-22_gp50-first`,
 `2026-11-24_ctrl-pairs`, to the Recycle Bin. `2026-12-08_stage4-review`
 still held open by another program. Left: `2026-11-25_round-trip`,
 `2026-11-26_module-tests` (open listening items).
+
+## 2026-12-08: Status (start here next session)
+
+Supersedes the status entries above. Topic: **stage 4 finished and
+published.**
+
+**Why this work:** stage 4 put the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line.
+Done: the round trip on both real pedals matched byte for byte, and the app
+is live at `https://donpark2000.github.io/GP-200-GP-50-Patch-Manager/`
+(`main` at `1d481f7`).
+
+**Way of working (developer, 2026-12-08):** Claude builds a whole version on
+its own calls, then hands over one review file; each item stands alone and
+says where to see it. No references to earlier steps or sessions.
+
+**Next:** a milestone passed, so **review the rules** (RULES.md, developer's
+rule "revisit rules when a milestone passes"), as one review file. After
+that, whatever the developer picks next; the items left out of version 1
+are in the "Published; review closed" entry above.
+
+**To watch:** pushes and pull requests here didn't start ci.yml by
+themselves on 2026-12-08; check on the next one.
+
+**Test folders:** `2026-11-25_round-trip` and `2026-11-26_module-tests`
+(open listening items); `2026-12-08_stage4-review` (purge when no longer
+held open).
