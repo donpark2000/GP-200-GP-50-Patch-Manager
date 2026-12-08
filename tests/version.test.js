@@ -11,7 +11,7 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 test("version: a semantic version number, and the build beside it", () => {
   assert.match(RELEASE, /^\d+\.\d+\.\d+$/, "MAJOR.MINOR.PATCH");
   assert.equal(VERSION, `${RELEASE} (${BUILD})`);
-  assert.equal(VERSION, "1.0.0 (dev, local, unstamped)", "unstamped in the repo");
+  assert.equal(VERSION, `${RELEASE} (dev, local, unstamped)`, "unstamped in the repo");
 });
 
 test("version: the deploy step stamps the build, not the number", async () => {
@@ -23,5 +23,5 @@ test("version: the deploy step stamps the build, not the number", async () => {
   const stamped = read("src/version.js").replace(/export const BUILD = ".*";/, 'export const BUILD = "abc1234, 2026-12-08";');
   assert.notEqual(stamped, read("src/version.js"), "the BUILD line was found");
   const mod = await import(`data:text/javascript,${encodeURIComponent(stamped)}`);
-  assert.equal(mod.VERSION, "1.0.0 (abc1234, 2026-12-08)");
+  assert.equal(mod.VERSION, `${RELEASE} (abc1234, 2026-12-08)`);
 });
