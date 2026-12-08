@@ -9178,3 +9178,10 @@ CI by themselves next time.
 app from `v/1d481f7/src` (title "GP-200 & GP-50 Patch Manager"); opened in
 the built-in browser: Home as agreed, no console errors. That visit may
 show as one landing in the stats.
+
+**Purged** (developer, 2026-12-08: "I have no GP-50 patches I care about
+yet. Its all been disposable test data"): `2026-11-22_gp50-first`,
+`-stage1`, `-write`, `2026-11-23_gp50-speed`, `2026-11-23_stage3-listening`,
+`2026-11-24_ctrl-pairs`, to the Recycle Bin. `2026-12-08_stage4-review`
+still held open by another program. Left: `2026-11-25_round-trip`,
+`2026-11-26_module-tests` (open listening items).
