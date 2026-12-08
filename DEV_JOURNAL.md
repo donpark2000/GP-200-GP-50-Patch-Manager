@@ -9219,3 +9219,11 @@ the developer closed the files held open (an editor's `.swp` file).
 **README:** still said "Not published yet" (the developer saw it on
 GitHub); now gives the live address. On the branch; on `main` with the
 developer's OK.
+
+**README on `main`** (developer: "Yes, do both"): pull request #2 merged
+(`40b1cb2`); GitHub shows the live address. The repository's About box
+now links to the site (`homepage`). No site publish needed: the site
+holds only `index.html`, `src` and `LICENSE`. **Again no CI run on the push
+to `main`** (none within 90 s): pushes and pull requests here still don't
+start ci.yml; publishing needs `gh workflow run CI --ref main` until the
+cause is found.
