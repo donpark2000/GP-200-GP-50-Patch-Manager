@@ -226,6 +226,12 @@ button.connect.stop:not(:disabled) { background: var(--bad); border-color: var(-
 .convert .row .dst { flex: 0 0 13em; font-weight: 600; }
 .convert .row .count { color: var(--muted); }
 .convert .row ul { margin: 0 0 8px; padding-left: 62px; font-size: 14px; }
+.convert table.modmap { margin: 2px 0 6px 44px; border-collapse: collapse; font-size: 14px; }
+.convert table.modmap th { text-align: left; font-weight: 600; padding: 0 10px 2px 0; }
+.convert table.modmap td { padding: 0 10px 0 0; }
+.convert table.modmap td.off { color: var(--muted); }
+.convert table.modmap td.to { color: var(--muted); }
+.convert table.modmap td.lost { font-style: italic; }
 .convert p.grp { margin: 4px 0 0; }
 dialog.ask { border: 2px solid var(--conv); }
 dialog.ask h3 { color: var(--conv-fg); font-size: 20px; }

@@ -524,7 +524,7 @@ function paintRestore() {
   $("save-converted").disabled = Boolean(state.busy) || !conv || !n;
   $("save-converted-text").textContent = !conv ? "" : n
     ? `${convertedZipName(state.restore.source, KINDS[conv.from], kind())}, to restore later or keep`
-    : "Enter a start patch to save the converted file";
+    : "Enter a start slot to save the converted file";
   const after = state.restore.showAfter && plan ? afterNames(plan.items) : null;
   paintList((cells) => {
     if (!plan) {
@@ -573,6 +573,7 @@ function paintReport(which, start) {
     b.append(span("arrow", open ? "▾" : "▸"), span("src", r.src), span("to", "→"), span("dst", r.dst), span("count", r.count));
     row.append(b);
     if (open) {
+      if (r.table.length) row.append(moduleTableEl(r.table, from, kind()));
       const ul = document.createElement("ul");
       ul.append(...r.lines.map((l) => Object.assign(document.createElement("li"), { textContent: l })));
       row.append(ul);
@@ -580,6 +581,22 @@ function paintReport(which, start) {
     return row;
   }));
   return rows;
+}
+
+/** A converted patch's modules, source to target, as a table (the saved report's, on screen). */
+function moduleTableEl(table, from, to) {
+  const t = document.createElement("table");
+  t.className = "modmap";
+  const tr = (cells, tag = "td") => {
+    const e = document.createElement("tr");
+    e.append(...cells.map(([text, cls]) => Object.assign(document.createElement(tag), { textContent: text, className: cls ?? "" })));
+    return e;
+  };
+  const onOff = (on) => [on ? "on" : "off", on ? "on" : "off"];
+  t.append(tr([[from.kind], [""], [""], [""], [to.kind], [""], [""]], "th"),
+    ...table.map((r) => tr([[r.module], [r.effect], onOff(r.on), ["→", "to"],
+      ...(r.to ? [[r.to.module], [r.to.effect], onOff(r.to.on)] : [["left out", "lost"], [""], [""]])])));
+  return t;
 }
 
 function templatePlan() {

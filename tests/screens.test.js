@@ -248,14 +248,14 @@ test("home view: which pedal is worked on, each with its own Connect / Disconnec
 test("convert question: as drafted, with the range, what doesn't fit, and Template's wording", () => {
   const q = convertQuestion({ source: "gp200_33A_to_35D.zip", count: 12, from: GP200, to: GP50, screen: "restore", start: 50 });
   assert.equal(q.title, "These are GP-200 patches");
-  assert.equal(q.text, "gp200_33A_to_35D.zip holds 12 GP-200 patches. Convert them for the GP-50 and restore them to patches 50 to 61?");
+  assert.equal(q.text, "gp200_33A_to_35D.zip holds 12 GP-200 patches. Convert them for the GP-50 and restore them to slots 50 to 61?");
   assert.match(q.note, /you see what changed in each patch and confirm the restore\.$/);
   assert.equal(convertQuestion({ source: "x.zip", count: 12, from: GP200, to: GP50, screen: "restore", start: 95 }).text,
-    "x.zip holds 12 GP-200 patches. Convert them for the GP-50 and restore them to patches 95 to 99? 7 files don't fit after 99 and won't be written.");
+    "x.zip holds 12 GP-200 patches. Convert them for the GP-50 and restore them to slots 95 to 99? 7 files don't fit after 99 and won't be written.");
   assert.equal(convertQuestion({ source: "x.zip", count: 2, from: GP50, to: GP200, screen: "restore" }).text,
     "x.zip holds 2 GP-50 patches. Convert them for the GP-200?", "no start entered yet");
   assert.equal(convertQuestion({ source: "14_70 Britain.prst", count: 1, from: GP50, to: GP200, screen: "restore", start: 255 }).text,
-    "14_70 Britain.prst holds a GP-50 patch. Convert it for the GP-200 and restore it to patch 64-D?");
+    "14_70 Britain.prst holds a GP-50 patch. Convert it for the GP-200 and restore it to slot 64-D?");
   const t = convertQuestion({ source: "Base.prst", count: 1, from: GP200, to: GP50, screen: "template" });
   assert.equal(t.title, "This is a GP-200 patch");
   assert.equal(t.text, "Base.prst holds a GP-200 patch. Convert it for the GP-50 and use it as the template?");

@@ -257,7 +257,7 @@ const NO_CHANGES = "No changes: every effect and setting carried over.";
  * @param {object} q.from the files' pedal (a kind)
  * @param {object} q.to the pedal worked on (a kind)
  * @param {"restore"|"template"} q.screen
- * @param {number} [q.start] Restore's start patch, if one is entered
+ * @param {number} [q.start] Restore's start slot, if one is entered
  * @param {number} [q.places] Restore: the places the files take (every file
  *   keeps its place, as on a restore); `count` if not given
  * @returns {{title: string, text: string, note: string}}
@@ -277,7 +277,7 @@ export function convertQuestion({ source, count, from, to, screen, start, places
   let text = `${holds} Convert ${them} for the ${to.kind}`;
   if (Number.isInteger(start)) {
     const last = Math.min(start + places, to.count) - 1;
-    text += last === start ? ` and restore ${them} to patch ${to.displayLabel(start)}?` : ` and restore ${them} to patches ${to.displayLabel(start)} to ${to.displayLabel(last)}?`;
+    text += last === start ? ` and restore ${them} to slot ${to.displayLabel(start)}?` : ` and restore ${them} to slots ${to.displayLabel(start)} to ${to.displayLabel(last)}?`;
     const left = start + places - to.count;
     if (left > 0) text += ` ${plural(left, "file")} ${left === 1 ? "doesn't" : "don't"} fit after ${to.displayLabel(to.count - 1)} and won't be written.`;
   } else {
