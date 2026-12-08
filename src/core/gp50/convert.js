@@ -112,12 +112,19 @@ export function readGp200(prst) {
   for (let n = 0; n < 3; n++) {
     if (!same(prst, GP200_REC448(n), [0x10, 0x00, 0x04, 0x00, n])) throw new Error(`GP-200 record ${n} at 0x448 isn't laid out as expected`);
   }
+  // A CTRL record is known by its first five bytes (tag, size, number). The
+  // three after them were 0 in all 256 patches of the backup, but a patch
+  // made elsewhere (Glasgow_Kiss_JP_ESP_GP200, CTRL 2: 01) has one set;
+  // what it means isn't known, so it isn't carried, and it doesn't make the
+  // patch unconvertible (developer's report, 2026-12-08).
+  const ctrlExtra = [];
   const ctrlMasks = Array.from({ length: GP200_CTRLS }, (_, n) => {
     const o = GP200_CTRL(n);
-    if (!same(prst, o, [0x0f, 0x00, 0x08, 0x00, n, 0, 0, 0])) throw new Error(`GP-200 CTRL ${n + 1}'s record isn't laid out as expected`);
+    if (!same(prst, o, [0x0f, 0x00, 0x08, 0x00, n])) throw new Error(`GP-200 CTRL ${n + 1}'s record isn't laid out as expected`);
+    ctrlExtra.push(prst[o + 5] | (prst[o + 6] << 8) | (prst[o + 7] << 16));
     return u32(prst, o + 8);
   });
-  return { name: text(prst, 0x44, 0x54), tempo: u16(prst, 0x36), volume: u16(prst, 0x38), order, modules, exp, ctrlMasks };
+  return { name: text(prst, 0x44, 0x54), tempo: u16(prst, 0x36), volume: u16(prst, 0x38), order, modules, exp, ctrlMasks, ctrlExtra };
 }
 
 // What every GP-200 patch seen has (250 and 256 of 256): EXP 1 on the volume
@@ -601,6 +608,7 @@ export function gp200ToGp50(prst, map, { log = () => {} } = {}) {
   // each: the carried ones highest in the developer's ranking are kept.
   const ctrlMasks = [0, 0];
   p.ctrlMasks.forEach((raw, n) => {
+    if (p.ctrlExtra?.[n] && n < 2) last(`CTRL ${n + 1}: a setting the app doesn't know (0x${p.ctrlExtra[n].toString(16)}) isn't carried`);
     if (raw >>> 11) log(`GP-200 CTRL ${n + 1}: bits above the modules set (0x${raw.toString(16)}), meaning unknown, not carried`);
     const mods = GP200_MODULES.map((_, i) => i).filter((i) => (raw >>> i) & 1).sort((a, b) => CTRL_RANK.indexOf(GP200_MODULES[a]) - CTRL_RANK.indexOf(GP200_MODULES[b]));
     if (!mods.length) return;

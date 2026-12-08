@@ -593,3 +593,15 @@ test("every GP-200 module index in the converter matches the file's block order"
   assert.equal(p.exp.length, 9);
   assert.equal(p.ctrlMasks.length, GP200_CTRLS);
 });
+
+// Developer's report, 2026-12-08: Glasgow_Kiss_JP_ESP_GP200.prst was refused
+// ("CTRL 2's record isn't laid out as expected") for one set byte after the
+// record's number, which the converter never uses.
+test("a CTRL record with an unknown byte set still converts, and says so; a wrong header still refuses", () => {
+  const r = gp200ToGp50(gp200(() => {}, (out) => { out[GP200_CTRL_AT + 12 + 5] = 1; }), map);
+  assert.ok(r.notes.includes("CTRL 2: a setting the app doesn't know (0x1) isn't carried"), r.notes.join("\n"));
+  assert.equal(r.notes.at(-1).startsWith("CTRL"), true, "pedal notes come last");
+  assert.equal(gp200ToGp50(gp200(() => {}, () => {}), map).notes.some((t) => t.includes("doesn't know")), false, "a normal patch has no such note");
+  assert.throws(() => gp200ToGp50(gp200(() => {}, (out) => { out[GP200_CTRL_AT + 12 + 4] = 5; }), map), /CTRL 2's record isn't laid out as expected/);
+  assert.throws(() => gp200ToGp50(gp200(() => {}, (out) => { out[GP200_CTRL_AT + 12] = 0x0e; }), map), /CTRL 2's record/);
+});
