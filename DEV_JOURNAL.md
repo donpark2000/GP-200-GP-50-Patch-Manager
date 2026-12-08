@@ -8517,6 +8517,38 @@ repository; the 34 effects that keep the effect and lose a setting; Q23;
 the four held A/B pairs as the end check; Q13 (driver note); where the
 renamed app is served from.
 
-Don't purge `GP-200-testing6-12-07_port-events` (Edge's port events
+Don't purge `GP-200-testing\2026-12-07_port-events` (Edge's port events
 and the developer's tries, until the real-pedal check of this version),
 nor the folders listed in the 2026-12-07 step 4 status entry.
+
+## 2026-12-07: Backup and restore with both pedals connected (developer)
+
+**Goal:** each kind of backup and restore works on the real pedals with
+both connected: a restore of the pedal's own patches on each, and a
+converted restore each way. Pass criteria set beforehand: every restore
+"all verified", the list shows the new names, the other pedal stays
+connected, no errors in the log; then Claude compares the files (same-pedal
+copies byte for byte with their source, converted ones with the saved
+converted file).
+
+**What the developer did** (Edge, `localhost:8000/?dev`; own ranges, not
+Claude's listed steps): backed up GP-200 1-A to 3-A
+(`gp200_1A_to_3A.zip`, 9 patches) and GP-50 00 to 09
+(`gp50_00_to_09.zip`, 10), then restored to both pedals, each pedal's own
+patches and converted patches both ways. "No sound test, but it all looks
+good from the user interface."
+
+**What it shows:** the restores, both conversions and both pedals
+connected work on the real pedals as far as the screens show (each write's
+own read-back included). **Not done:** the byte compares (no backup of
+the written patches was saved, nor a log), so the end state wasn't
+checked; step 6's gate (a full round trip on each pedal, compared) covers
+it. The files are in the developer's Downloads; the session folder
+`GP-200-testing\2026-12-07_both-pedals` was made empty and removed.
+
+**The developer's suggestion:** a way to export the notes after a
+restore, both the changes made by conversion and the patches that didn't
+fit (not enough patches after the start). Today Save report is in the
+conversion panel, before the write, and has only the conversion changes;
+what didn't fit is a line on the screen. Being worked out with the
+developer (entry to follow).
