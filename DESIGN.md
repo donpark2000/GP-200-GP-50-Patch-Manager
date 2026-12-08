@@ -420,9 +420,9 @@ short-lived "one pedal at a time" (Claude's proposal, agreed, then dropped
 by the developer: "I don't recall any reason to change that").
 - Under each pedal's drawing on Home, its own button: "Connect GP-200" /
   "Disconnect GP-200", the same for the GP-50. Plugging a pedal in connects
-  nothing; its button does. A connected pedal's button is lit (orange), one
-  not connected dark (developer, 2026-12-07: "things light up when they
-  are on").
+  nothing; its button does. Traffic lights (developer, 2026-12-07):
+  Connect green, Disconnect red (both greyed while a job runs). Replaces
+  "lit when connected, dark when not", the same day.
 - One pedal worked on at a time, picked by its drawing (a connected one)
   or its button in the header. Only a pick changes it (developer,
   2026-12-07): the first pedal connected is worked on, a second one

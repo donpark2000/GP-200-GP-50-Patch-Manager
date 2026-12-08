@@ -467,7 +467,9 @@ function paintHome() {
     card.querySelector(".cap").textContent = p.caption;
     const b = card.querySelector("button.connect");
     b.textContent = p.button;
-    b.classList.toggle("quiet", p.state === "absent"); // lit when connected, dark when not (developer, 2026-12-07)
+    // Traffic lights (developer, 2026-12-07): Connect green, Disconnect red.
+    b.classList.toggle("go", p.state === "absent");
+    b.classList.toggle("stop", p.state !== "absent");
     b.disabled = Boolean(state.busy) || state.unsupported;
   }
 }

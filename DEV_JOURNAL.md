@@ -8477,6 +8477,14 @@ quiet style). Checked on the fake pedals: before Connect both buttons dark;
 after Connect GP-50, "Disconnect GP-50" orange, "Connect GP-200" dark.
 Suite unchanged (no test checks button colours).
 
+**Then traffic lights** (developer: "more like green to turn on and red to
+turn off"): Connect green (`--ok`), Disconnect red (`--bad`), each theme's
+own; greyed like any button while a job runs (`:not(:disabled)`, as the
+colour rules would otherwise win over the grey). Checked on the fake
+pedals, dark theme: before Connect both green; while connecting both grey;
+after Connect GP-50, "Disconnect GP-50" red, "Connect GP-200" green. The
+words still say which is which, for anyone who can't tell red from green.
+
 ## 2026-12-07: Status (start here next session)
 
 Supersedes the status entries above. Topic: **both pedals, each with

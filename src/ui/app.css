@@ -194,6 +194,10 @@ button.big { font-size: 18px; padding: 10px 26px; border-radius: 6px; margin-top
 .pedal-card.connected .pedal-pick:hover img { opacity: .85; }
 .pedal-card.absent img { opacity: .3; }
 .pedal-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Traffic lights (developer, 2026-12-07): Connect green, Disconnect red;
+   greyed like any button while a job runs. */
+button.connect.go:not(:disabled) { background: var(--ok); border-color: var(--ok); }
+button.connect.stop:not(:disabled) { background: var(--bad); border-color: var(--bad); }
 @media (max-width: 560px) { .pedal-pick img[height="260"] { height: 160px; } .pedal-pick img[height="150"] { height: 92px; } }
 
 /* The header: a button per pedal, always (developer, 2026-12-07): worked
