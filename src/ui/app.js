@@ -820,11 +820,11 @@ async function refreshList(k, what, keepMessage = false) {
     log.info(`The ${k}'s list: ${read.length} patch name(s) read` + (skipped.length ? `, ${skipped.length} not` : ""));
     if (!keepMessage) {
       setProgress(skipped.length
-        ? `Read the ${k}: ${skipped.length} slot(s) couldn't be read (${skipped.join(", ")}); they show as "(couldn't read)".`
+        ? `Read the ${k}: ${skipped.length} patch(es) couldn't be read (${skipped.join(", ")}); they show as "(couldn't read)".`
         : "Ready.", skipped.length ? "failed" : "");
     } else {
       $("prog-label").innerHTML = previous[0];
-      if (skipped.length) appendProgress(` The list couldn't re-read ${skipped.length} slot(s): ${skipped.join(", ")}.`);
+      if (skipped.length) appendProgress(` The list couldn't re-read ${skipped.length} patch(es): ${skipped.join(", ")}.`);
     }
   } catch (e) {
     if (keepMessage) throw e;

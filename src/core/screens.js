@@ -57,9 +57,9 @@ export function backupFileName(slots, nameOf, kind = GP200_KIND) {
   return name == null ? `${kind.label(slots[0])}_<name>.prst` : kind.patchFileName(slots[0], name);
 }
 
-/** "3 slots: 12-A to 12-C, saved as gp200_12A_to_12C.zip" */
+/** "3 patches: 12-A to 12-C, saved as gp200_12A_to_12C.zip" */
 export function backupSummary(slots, nameOf, kind = GP200_KIND) {
-  const what = slots.length === kind.count ? `All ${kind.count} slots` : plural(slots.length, "slot");
+  const what = slots.length === kind.count ? `All ${kind.count} patches` : plural(slots.length, "patch", "patches");
   return `${what}: ${rangeText(slots, kind)}, saved as ${backupFileName(slots, nameOf, kind)}`;
 }
 
@@ -108,7 +108,7 @@ function overflowText(plan, kind) {
 /** Confirmation text for a restore. */
 /** Ends both write confirmations (developer, 2026-10-05: the one moment a
  *  backup reminder matters). */
-export const BACKUP_FIRST = "If you haven't already, back up these slots first (Back up screen).";
+export const BACKUP_FIRST = "If you haven't already, back up the patches in these slots first (Back up screen).";
 
 export function restoreConfirmText(plan, nameOf, kind = GP200_KIND) {
   const slots = plan.items.map((it) => it.slot);

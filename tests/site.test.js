@@ -349,3 +349,17 @@ test("README.md and ADDING_A_PEDAL.md: the new name, two pedals only, and every 
   const help = readFileSync(join(REPO, "index.html"), "utf8");
   assert.match(help, /guide to adding a pedal/, "Help points to the guide");
 });
+
+test("index.html: a slot is a numbered place, a patch what's in it (developer, 2026-12-08)", () => {
+  const html = readFileSync(join(REPO, "index.html"), "utf8").replace(/\s+/g, " ");
+  for (const want of [
+    "Fill a range of slots with one patch (Template).",
+    "click the slot where the restore should start",
+    "The GP-200 has 256 patch slots, the GP-50 100.",
+    "more patches than fit from the starting slot you choose",
+    "from the first patch to the last", // picking what to back up by the patches (developer: kept)
+  ]) assert.ok(html.includes(want), want);
+  for (const gone of ["empty patches from one patch", "click the patch where", "holds 256 patches", "starting patch you choose"]) {
+    assert.ok(!html.includes(gone), `"${gone}" is gone`);
+  }
+});

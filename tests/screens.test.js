@@ -63,9 +63,9 @@ test("start box: required, either label style", () => {
 });
 
 test("backup summary and file name match the CLI's naming", () => {
-  assert.equal(backupSummary(parseRange("12A", "12D").slots, nameOf), "4 slots: 12-A to 12-D, saved as gp200_12A_to_12D.zip");
-  assert.equal(backupSummary(parseRange("", "").slots, nameOf), "All 256 slots: 1-A to 64-D, saved as gp200_all_patches.zip");
-  assert.equal(backupSummary([44], nameOf), "1 slot: 12-A to 12-A, saved as 12A_Oldschool Fuzz.prst");
+  assert.equal(backupSummary(parseRange("12A", "12D").slots, nameOf), "4 patches: 12-A to 12-D, saved as gp200_12A_to_12D.zip");
+  assert.equal(backupSummary(parseRange("", "").slots, nameOf), "All 256 patches: 1-A to 64-D, saved as gp200_all_patches.zip");
+  assert.equal(backupSummary([44], nameOf), "1 patch: 12-A to 12-A, saved as 12A_Oldschool Fuzz.prst");
   assert.equal(backupFileName([46], nameOf), "12C_<name>.prst", "name not read yet");
   assert.equal(backupFileName([47], () => "a/b"), "12D_a_b.prst", "unsafe characters as the CLI replaces them");
 });
@@ -83,7 +83,7 @@ test("restore summary, overflow and confirmation", () => {
   assert.equal(s.overflowText, null);
   assert.equal(restoreConfirmText(plan, nameOf),
     "Write 4 patches to 12-A to 12-D? This replaces 2 of your patches, 1 empty slot, 1 slot not read." +
-    " If you haven't already, back up these slots first (Back up screen).", "ends with the backup reminder");
+    " If you haven't already, back up the patches in these slots first (Back up screen).", "ends with the backup reminder");
   assert.deepEqual([...afterNames(plan.items)], [[44, "A"], [45, "B"], [46, "C"], [47, "D"]]);
 
   const over = planUpload(files, 254); // 64-C: two fit, two don't
@@ -103,13 +103,13 @@ test("template screen summary and confirmation, both modes", () => {
     "4 slots, 12-A to 12-D (1 empty, 2 of your patches, 1 not read). Writes 1. " +
     "Keeps 3: 12-A Oldschool Fuzz, 12-C (not read), 12-D Lead.");
   assert.equal(templateConfirmText(safe), "Write Clean Start.prst to 1 slot between 12-A and 12-D? 3 kept." +
-    " If you haven't already, back up these slots first (Back up screen).");
+    " If you haven't already, back up the patches in these slots first (Back up screen).");
 
   const all = planTemplate(file, range, nameOf, "all");
   assert.equal(templateScreenSummary(all).text,
     "4 slots, 12-A to 12-D (1 empty, 2 of your patches, 1 not read). Writes 4, 2 of them your own patches.");
   assert.equal(templateConfirmText(all), "Write Clean Start.prst to 4 slots between 12-A and 12-D? 2 of them hold your own patches." +
-    " If you haven't already, back up these slots first (Back up screen).");
+    " If you haven't already, back up the patches in these slots first (Back up screen).");
 
   const none = planTemplate(file, [44, 47], nameOf, "empty");
   assert.match(templateScreenSummary(none).text, /Nothing to write\.$/);
@@ -183,7 +183,7 @@ test("GP-50 boxes: 00-99, blanks mean 00 and 99, examples in its own labels", ()
 });
 
 test("GP-50 backup names, as agreed (journal 2026-12-07, queue item 2)", () => {
-  assert.equal(backupSummary(parseRange("", "", GP50).slots, nameOf50, GP50), "All 100 slots: 00 to 99, saved as gp50_all_patches.zip");
+  assert.equal(backupSummary(parseRange("", "", GP50).slots, nameOf50, GP50), "All 100 patches: 00 to 99, saved as gp50_all_patches.zip");
   assert.equal(backupFileName(parseRange("10", "19", GP50).slots, nameOf50, GP50), "gp50_10_to_19.zip");
   assert.equal(backupFileName([14], () => "70 Britain", GP50), "14_70 Britain.prst");
   assert.equal(backupFileName([12], nameOf50, GP50), "12_<name>.prst", "name not read yet");

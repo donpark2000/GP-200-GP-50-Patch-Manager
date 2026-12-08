@@ -8881,3 +8881,26 @@ Done: DESIGN.md "Designed UI" (the rule); RULES.md section 4 row updated
 The proposal branch deleted on GitHub and locally (it was 4431e82, if ever
 wanted). Next: Claude's list of on-screen words that don't fit the rule,
 for the developer, before any change.
+
+**The list, the developer's answers** (2026-12-08). Claude listed ten
+places where the on-screen word didn't fit the rule:
+- 1, Home's Template line: not "empty" ("its not really 'fill and empty
+  range' - its 'fill a range'. It can overwrite existing patches"). Now
+  "Fill a range of slots with one patch (Template)."
+- 2, choosing a range ("from the first patch to the last"): **kept**
+  ("the existing wording is more logical - you are picking what to back up
+  based on the patches you are interested in").
+- 4: "Patch slots" (developer). Now "The GP-200 has 256 patch slots, the
+  GP-50 100."
+- 3, 5, 8, 9, 10, no comment, applied as proposed: "click the slot where
+  the restore should start"; "from the starting slot you choose"; the
+  Back up summary "3 patches: 12-A to 12-C" / "All 256 patches"; the
+  confirmation's reminder "back up the patches in these slots first" (item
+  4 of the status list, the draft's other wording, still to come); "2
+  patch(es) couldn't be read".
+- 6, Templates' "Clearing old patches" ("Export an empty slot..."):
+  developer "Not sure we need this at all". Open.
+- 7, troubleshooting "A write wasn't verified": developer wants to see the
+  paragraph in context. Open.
+Suite 354 pass (one new test for the Help and Home wording, shown to fail
+on the old text; screens tests updated to the new strings).
