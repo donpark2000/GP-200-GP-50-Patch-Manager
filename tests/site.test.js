@@ -123,16 +123,19 @@ test("index.html: Valeton's editor may stay open; closing it is only a troublesh
   assert.match(help, /Pedal not found:<\/b>[^<]*close Valeton's editor[\s\S]*?on\s+some computers/);
 });
 
-test("index.html: the welcome page draws both pedals, each with its name and its own Connect button, loading nothing from outside, no Valeton name", () => {
+test("index.html: the welcome page draws both pedals, each a button with its name, and its own Connect button, loading nothing from outside, no Valeton name", () => {
   const html = readFileSync(join(REPO, "index.html"), "utf8");
   const section = html.slice(html.indexOf('id="scr-connect"'), html.indexOf("</section>", html.indexOf('id="scr-connect"')));
-  const picks = [...section.matchAll(/<div class="pedal-card[^"]*" data-kind="([^"]+)">\s*<img src="([^"]+)" alt="" width="\d+" height="(\d+)"><span class="cap">([^<]+)<\/span>\s*<button type="button" class="big connect" id="[^"]+" data-kind="([^"]+)">Connect ([^<]+)<\/button><\/div>/g)];
-  for (const m of picks) assert.deepEqual([m[5], m[6]], [m[1], m[1]], "each drawing's button connects that pedal and says so");
-  assert.deepEqual(picks.map((m) => [m[1], m[2], m[3], m[4]]), [
+  const picks = [...section.matchAll(/<div class="pedal-card[^"]*" data-kind="([^"]+)">\s*<button type="button" class="pedal-pick" data-kind="([^"]+)" disabled>\s*<img src="([^"]+)" alt="" width="\d+" height="(\d+)"><span class="cap">([^<]+)<\/span><\/button>\s*<button type="button" class="big connect" id="[^"]+" data-kind="([^"]+)">Connect ([^<]+)<\/button><\/div>/g)];
+  for (const m of picks) {
+    assert.deepEqual([m[2], m[6], m[7]], [m[1], m[1], m[1]], "each drawing picks that pedal, and its button connects it and says so");
+  }
+  const picksShort = picks.map((m) => [m[1], m[3], m[4], m[5]]);
+  assert.deepEqual(picksShort, [
     ["GP-200", "src/ui/pedal.svg", "260", "GP-200"],
     ["GP-50", "src/ui/pedal-gp50.svg", "150", "GP-50"],
   ], "both drawings, 260 and 150 px high (developer, 2026-12-07), named by the caption");
-  for (const [, , file] of picks) {
+  for (const [, , , file] of picks) {
     const svg = readFileSync(join(REPO, file), "utf8");
     assert.match(svg, /^<svg [^>]*viewBox="0 0 \d+ \d+"/);
     assert.doesNotMatch(svg, /valeton/i);
@@ -279,13 +282,13 @@ test("app.js: a dialog's leftover close event can't cancel the next question; th
   assert.doesNotMatch(write, /\blab\(/, "lab() follows the pedal worked on, which changes if the written one is unplugged");
 });
 
-test("app.js: the connected pedal and its kind are set in one place, together (journal 2026-12-07, \"Two Connect buttons\")", () => {
+test("app.js: the connections and the pedal worked on change in one place (journal 2026-12-07, \"Two Connect buttons\")", () => {
   const app = readFileSync(join(REPO, "src/ui/app.js"), "utf8");
-  const start = app.indexOf("function usePedal(");
+  const start = app.indexOf("function setPedals(");
   const end = app.indexOf("\n}", start);
-  assert.ok(start > 0 && end > start, "usePedal is there");
+  assert.ok(start > 0 && end > start, "setPedals is there");
   const sets = [...app.matchAll(/state\.(conn|kind|conns)\b(\[[^\]]*\])?\s*=(?!=)/g)];
   assert.ok(sets.length >= 2, `found ${sets.length} assignments`);
   const outside = sets.filter((m) => m.index < start || m.index > end).map((m) => m[0]);
-  assert.deepEqual(outside, [], "state.conn and state.kind are set only in usePedal");
+  assert.deepEqual(outside, [], "state.conns and state.kind are set only in setPedals");
 });

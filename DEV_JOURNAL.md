@@ -8226,6 +8226,11 @@ fake should copy Edge.
 
 ## 2026-12-07: Two Connect buttons, one pedal at a time (developer)
 
+*Superseded the same day: one at a time dropped by the developer (entry
+"Both pedals again, each with Connect / Disconnect"). Kept: the GP-200
+connected only once it answers, the port picker per button, the fake
+ports' states.*
+
 **Why:** the developer's first try with both pedals (entry above) showed
 the GP-200 as "working on it" while only the GP-50 was connected, and
 other confusion; the developer leaned towards a Connect button per pedal
@@ -8326,3 +8331,97 @@ renamed app is served from.
 Don't purge `GP-200-testing\2026-12-07_port-events` (the record of Edge's
 port events, until the real-pedal check of the two buttons), nor the
 folders listed in the previous status entry.
+
+## 2026-12-07: Both pedals again, each with Connect / Disconnect (developer)
+
+**Tried on the real pedals** (`GP-200-testing\2026-12-07_port-events\`,
+`gp200_web_2026-12-08T01-13-50.log`): one pedal at a time worked as built
+(Connect GP-50, Connect GP-200 "(was the GP-50)", back), but the developer
+didn't want it: "Connecting both pedals at once seems not to be possible."
+The log looked to the developer as if both were connected: its header
+lists the browser's ports, all four `connected/open` (Edge keeps a
+plugged-in pedal's ports open once used), above the app's own one-pedal
+line. Asked one or both, the developer: "Both at once along with the
+toggles to control which one is being worked on like we had earlier ...
+I don't recall any reason to change that. Was there a reason?" Claude: no
+good one; one at a time was Claude's proposal, prompted by a symptom that
+wasn't reproduced, and two buttons never required it.
+
+**Built:** step 4's both-pedals design back (header chips, drawings to pick
+the pedal worked on, the home lines), with, from the developer: a Connect /
+Disconnect button under each drawing, no single "Connect to pedal" and no
+connecting by itself on a plug-in. Kept from "Two Connect buttons": the
+GP-200 counts as connected only once it answers; the port picker per
+button. New:
+- `setPedals(k, conn, work)` is the one place the connections and the
+  pedal worked on change; the pedal worked on is always a connected one
+  (`k` if asked and connected, else the one before if still connected,
+  else the first connected). Connecting a pedal works on it (Claude's
+  choice: pressing Connect GP-200 means working on it next).
+- `homeView` shows a pedal as worked on only if it's connected; a stale
+  `working` counts as none.
+- Disconnect lets that pedal go; if it was worked on, the other (if
+  connected) is. Its button turns "quiet" (less prominent) while connected.
+- The saved log: "MIDI ports, as the browser sees them (not what the app is
+  connected to):" and "Connected in the app: ...; working on: ...".
+
+**Tests:** suite 343, all pass. `screens.test.js`: the home view for none,
+one, both, and a stale pedal worked on, and over every combination only a
+connected pedal is shown connected (shown to fail with step 4's logic,
+which showed "working on it" for a pedal not connected). `site.test.js`:
+each drawing a button that picks its pedal, with its own Connect button;
+`state.conns`/`state.kind` set nowhere but `setPedals` (shown to fail with a
+stray `state.conns[k] = null`).
+
+**Checked in the built-in browser, `?dev&fake`, 1400 x 900:** Connect
+GP-50 (worked on, 100 patches), Connect GP-200 (both, GP-200 worked on, 256);
+the GP-50's drawing and the GP-200's chip pick each; Disconnect GP-200 (the
+GP-50 worked on), Disconnect GP-50 (none, "Not connected"); unplugging the
+pedal not worked on: its chip and button change, the screen stays; plugging
+it back connects nothing; Connect it again: worked on; unplugging the one
+not worked on leaves the screen; GP-50 10-12 restored converted to the
+GP-200 at 40-A, all verified, 40-A to 40-C "Fake 10" to "Fake 12"; GP-50
+unplugged at "Writing 3 of 10": "Stopped after 2 of 10, all verified ...
+The GP-50 was unplugged during the write ...", Home, the GP-200 worked on.
+The saved log's new lines read as above. No console errors.
+
+**Also seen:** the built-in browser's navigate to the page's own address
+only changed the `#` part and didn't reload, so the first check ran the
+old page; a reload fixed it. Not the developer's first failure (a
+different browser), but a reminder that a page left open keeps its old
+code until reloaded.
+
+**Not checked:** the real pedals with this version (for the developer).
+
+## 2026-12-07: Status (start here next session)
+
+Supersedes the status entries above. Topic: **both pedals, each with
+Connect / Disconnect** (entry above), before step 5.
+
+**Why this work:** stage 4 puts the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line. The
+developer's first try with both pedals showed a contradiction (one pedal
+worked on, the other connected), and wanted a button per pedal; both stay
+connectable at once, and the pedal worked on is now always a connected one.
+
+**Done:** steps 1-4, and the connect change. Suite 343 pass. Branch
+`gp50-experiments`, pushed.
+
+**Next:** the developer tries it on the real pedals (Edge,
+`localhost:8000/?dev`, reload first; Save log if anything looks wrong,
+before any refresh). Then step 5, the text (home sentence, Help incl.
+conversion and "A file with more patches than fit", the new name, "slot"
+or "patch"), then step 6, the gate.
+
+**Still for the developer (from step 4):** the convert question names what
+won't fit (Claude's choice, not answered yet). **Put off:** Q25.
+
+**Open, technical:** the manual port picker with real odd port names.
+**Still open from before:** whether `gp50-experiments` stays in the old
+repository; the 34 effects that keep the effect and lose a setting; Q23;
+the four held A/B pairs as the end check; Q13 (driver note); where the
+renamed app is served from.
+
+Don't purge `GP-200-testing\2026-12-07_port-events` (Edge's port events
+and the developer's tries, until the real-pedal check of this version),
+nor the folders listed in the 2026-12-07 step 4 status entry.

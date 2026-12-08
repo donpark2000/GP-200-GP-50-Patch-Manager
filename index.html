@@ -20,8 +20,8 @@
     </nav>
     <div class="conn">
       <span id="conn-status" class="conn-status">Not connected</span>
-      <span id="conn-label" class="conn-label" hidden>Connected to</span>
-      <span id="chip" class="chip on" hidden></span>
+      <span id="working-label" class="working-label" hidden>Working on</span>
+      <span id="chips" class="chips" role="group" aria-label="Pedal to work on"></span>
     </div>
   </header>
 
@@ -60,14 +60,17 @@
   <!-- Drawn from photos of the developer's own pedals (GP-200 2026-10-05,
        GP-50 2026-12-06); the Valeton name is left off, as the app isn't
        Valeton's. Drawn 260 and 150 px high, the GP-50 a little bigger than
-       true scale (developer, 2026-12-07). Each has its own Connect button;
-       one pedal is connected at a time (developer, 2026-12-07). -->
+       true scale (developer, 2026-12-07). Each has its own Connect /
+       Disconnect button; both may be connected, and a click on a connected
+       pedal's drawing works on it (developer, 2026-12-07). -->
   <div class="pedals" id="pedals">
     <div class="pedal-card absent" data-kind="GP-200">
-      <img src="src/ui/pedal.svg" alt="" width="396" height="260"><span class="cap">GP-200</span>
+      <button type="button" class="pedal-pick" data-kind="GP-200" disabled>
+        <img src="src/ui/pedal.svg" alt="" width="396" height="260"><span class="cap">GP-200</span></button>
       <button type="button" class="big connect" id="connect-gp200" data-kind="GP-200">Connect GP-200</button></div>
     <div class="pedal-card absent" data-kind="GP-50">
-      <img src="src/ui/pedal-gp50.svg" alt="" width="106" height="150"><span class="cap">GP-50</span>
+      <button type="button" class="pedal-pick" data-kind="GP-50" disabled>
+        <img src="src/ui/pedal-gp50.svg" alt="" width="106" height="150"><span class="cap">GP-50</span></button>
       <button type="button" class="big connect" id="connect-gp50" data-kind="GP-50">Connect GP-50</button></div>
   </div>
   </section>

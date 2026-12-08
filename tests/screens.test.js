@@ -201,25 +201,35 @@ test("GP-50 template: empty means \"GP-50\", its labels, the title names the ped
   assert.match(templateConfirmText(plan, true), /2 kept\. The copy is close, not exact: see the report\. If you haven't/);
 });
 
-test("home view: one pedal connected at a time, each drawing with its own Connect button", () => {
-  const none = homeView(null, PEDAL_KINDS);
+test("home view: which pedal is worked on, each with its own Connect / Disconnect", () => {
+  const none = homeView([], null, PEDAL_KINDS);
   assert.equal(none.head, null);
   assert.deepEqual(none.pedals["GP-200"], { state: "absent", caption: "GP-200: not connected", button: "Connect GP-200" });
   assert.deepEqual(none.pedals["GP-50"], { state: "absent", caption: "GP-50: not connected", button: "Connect GP-50" });
-  const one = homeView("GP-50", PEDAL_KINDS);
+  const one = homeView(["GP-50"], "GP-50", PEDAL_KINDS);
   assert.equal(one.head, "Connected to the GP-50.");
-  assert.equal(one.line, "To work on the GP-200 instead, press “Connect GP-200” under its drawing. Both pedals can stay plugged in.");
-  assert.deepEqual(one.pedals["GP-50"], { state: "connected", caption: "GP-50: connected", button: "Connected" });
+  assert.equal(one.line, "To work on the GP-200 too, plug it in and press “Connect GP-200”.");
+  assert.deepEqual(one.pedals["GP-50"], { state: "working", caption: "GP-50: working on it", button: "Disconnect GP-50" });
   assert.deepEqual(one.pedals["GP-200"], { state: "absent", caption: "GP-200: not connected", button: "Connect GP-200" });
-  assert.equal(homeView("GP-200", PEDAL_KINDS).head, "Connected to the GP-200.");
-  // The rule the first draft broke (journal 2026-12-07): only the connected
-  // pedal is shown as connected, every other one as not.
-  for (const k of [null, ...PEDAL_KINDS]) {
-    const v = homeView(k, PEDAL_KINDS);
-    const shownConnected = PEDAL_KINDS.filter((p) => v.pedals[p].state !== "absent" || !v.pedals[p].caption.endsWith("not connected"));
-    assert.deepEqual(shownConnected, k ? [k] : [], `connected: ${k}`);
+  const both = homeView(["GP-200", "GP-50"], "GP-200", PEDAL_KINDS);
+  assert.equal(both.head, "Working on the GP-200.");
+  assert.equal(both.line, "Both pedals are connected. To work on the GP-50, click its drawing or its name at the top.");
+  assert.deepEqual(both.pedals["GP-200"], { state: "working", caption: "GP-200: working on it", button: "Disconnect GP-200" });
+  assert.deepEqual(both.pedals["GP-50"], { state: "connected", caption: "GP-50: connected, click to work on it", button: "Disconnect GP-50" });
+  // What the first draft showed (journal 2026-12-07, "Two Connect buttons"):
+  // a pedal worked on that isn't connected. Shown as not connected, and no head line.
+  const stale = homeView(["GP-50"], "GP-200", PEDAL_KINDS);
+  assert.equal(stale.head, null);
+  assert.equal(stale.pedals["GP-200"].caption, "GP-200: not connected");
+  assert.equal(stale.pedals["GP-50"].state, "connected");
+  for (const connected of [[], ["GP-200"], ["GP-50"], ["GP-200", "GP-50"]]) {
+    for (const working of [null, ...PEDAL_KINDS]) {
+      const v = homeView(connected, working, PEDAL_KINDS);
+      for (const k of PEDAL_KINDS) {
+        assert.equal(v.pedals[k].state !== "absent", connected.includes(k), `${k} shown as connected only if it is (${connected}, ${working})`);
+      }
+    }
   }
-  assert.equal(homeView("GP-100", PEDAL_KINDS).head, null, "a pedal the app doesn't know is no pedal");
 });
 
 test("convert question: as drafted, with the range, what doesn't fit, and Template's wording", () => {

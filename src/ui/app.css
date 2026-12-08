@@ -181,25 +181,33 @@ button.big { font-size: 18px; padding: 10px 26px; border-radius: 6px; margin-top
 .connected-note a { color: var(--fg); }
 .home-head { font-size: 28px; font-weight: 700; margin: 18px 0 4px !important; }
 
-/* The two pedals beside the welcome text, each with its own Connect button
-   (developer, 2026-12-07): connected (outlined, full strength) or not
-   (dimmed). One pedal is connected at a time. */
+/* The two pedals beside the welcome text, each with its own Connect /
+   Disconnect button (developer, 2026-12-07): worked on (outlined, full
+   strength), connected (click the drawing to work on it), or not connected
+   (dimmed). */
 .pedals { display: flex; gap: 24px; align-items: flex-end; margin-top: 18px; }
-.pedal-card { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border-radius: 10px; border: 2px solid transparent; }
-.pedal-card img { display: block; width: auto; }
-.pedal-card .cap { font-size: 14px; color: var(--muted); }
-.pedal-card.connected { border-color: var(--accent); }
-.pedal-card.connected .cap { color: var(--accent); font-weight: 600; }
-.pedal-card.absent img { opacity: .35; }
-.pedal-card button.big { margin-top: 2px; }
-@media (max-width: 560px) { .pedal-card img[height="260"] { height: 160px; } .pedal-card img[height="150"] { height: 92px; } }
+.pedal-card { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.pedal-pick { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border-radius: 10px; border: 2px solid transparent; }
+.pedal-pick img { display: block; width: auto; }
+.pedal-pick .cap { font-size: 14px; color: var(--muted); }
+.pedal-card.working .pedal-pick { border-color: var(--accent); }
+.pedal-card.working .cap { color: var(--accent); font-weight: 600; }
+.pedal-card.connected .pedal-pick { cursor: pointer; }
+.pedal-card.connected img { opacity: .6; }
+.pedal-card.connected .pedal-pick:hover img { opacity: .85; }
+.pedal-card.absent img { opacity: .3; }
+.pedal-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 560px) { .pedal-pick img[height="260"] { height: 160px; } .pedal-pick img[height="150"] { height: 92px; } }
 
-/* The header: the connected pedal's name, filled in its colour (stage 4 draft). */
-.conn-label { color: var(--muted); font-size: 14px; }
-.chip { border-radius: 6px; padding: 2px 14px; font: 600 16px var(--sans); color: var(--muted); border: 1px dashed var(--dim); background: transparent; }
-.chip.on { font-size: 24px; font-weight: 800; letter-spacing: .5px; color: #fff; border: 2px solid var(--fg); }
+/* The header: a chip per connected pedal; the one worked on filled and
+   large, the other dashed (stage 4 draft). */
+.working-label { color: var(--muted); font-size: 14px; }
+.chips { display: flex; gap: 10px; align-items: center; }
+.chip { cursor: pointer; border-radius: 6px; padding: 2px 14px; font: 600 16px var(--sans); color: var(--muted); border: 1px dashed var(--dim); background: transparent; }
+.chip.on { font-size: 24px; font-weight: 800; letter-spacing: .5px; color: #fff; border: 2px solid var(--fg); cursor: default; }
 .chip.on.gp200 { background: var(--chip-gp200); }
 .chip.on.gp50 { background: var(--chip-gp50); }
+.chip:disabled:not(.on) { cursor: default; opacity: .6; }
 
 /* A conversion's report (Restore, Template): one row per patch, a click
    opens its lines. */
