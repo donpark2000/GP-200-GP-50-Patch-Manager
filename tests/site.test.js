@@ -125,6 +125,17 @@ test("index.html: Valeton's editor may stay open; closing it is only a troublesh
   assert.match(help, /Pedal not found:<\/b>[^<]*close Valeton's editor[\s\S]*?on\s+some computers/);
 });
 
+test("index.html: Quick start names Web MIDI, not only two browsers, and quotes the app's own no-Web-MIDI message", () => {
+  const html = readFileSync(join(REPO, "index.html"), "utf8");
+  const help = html.slice(html.indexOf('id="scr-help"'), html.indexOf("</section>", html.indexOf('id="scr-help"')));
+  const quick = help.slice(help.indexOf("Quick start"), help.indexOf("</ol>")).replace(/\s+/g, " ");
+  assert.match(quick, /a browser that supports Web MIDI \(for example, Chrome or Edge/);
+  const app = readFileSync(join(REPO, "src", "ui", "app.js"), "utf8");
+  const shown = app.match(/!navigator\.requestMIDIAccess\) \{\s*showUnsupported\("([^:"]+: it has no Web MIDI\.)/);
+  assert.ok(shown, "the app's no-Web-MIDI message found in app.js");
+  assert.ok(quick.includes(`"${shown[1]}"`), `Quick start quotes "${shown[1]}"`);
+});
+
 test("index.html: the welcome page draws both pedals, each a button with its name, and its own Connect button, loading nothing from outside, no Valeton name", () => {
   const html = readFileSync(join(REPO, "index.html"), "utf8");
   const section = html.slice(html.indexOf('id="scr-connect"'), html.indexOf("</section>", html.indexOf('id="scr-connect"')));
