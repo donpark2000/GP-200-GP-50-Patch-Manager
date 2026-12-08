@@ -27,6 +27,14 @@ not a patch editor.
   publishes to GitHub Pages only on `main`, stamping the commit into the
   page. Work happens on branches; merging to `main` is the deliberate
   publish step, done with the developer's OK.
+- **Version: a number and the build** (developer, 2026-12-08). Semantic
+  versioning from 1.0.0 (`RELEASE` in `src/version.js`): the last number
+  for fixes, the middle for new features, the first for big changes,
+  raised by hand with each publish, with the developer's OK. The deploy
+  step stamps the commit and date beside it (`BUILD`), so the page, saved
+  logs and reports read "1.0.0 (1d481f7, 2026-12-08)". Each publish gets a
+  GitHub Release named after the number (`v1.0.0`) with a few lines on
+  what changed. The old GP-200 site is left as it is.
 - **A folder per publish** (journal, Q7): the published copy keeps the
   code in `v/<commit>/src/` and the pages point there
   (`tools/stamp-site.js`, run by CI). Browsers may reuse a cached file for

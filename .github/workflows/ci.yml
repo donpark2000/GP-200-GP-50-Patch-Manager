@@ -58,8 +58,8 @@ jobs:
             rm _site/src/ui/testpage.*
           fi
           # Stamp the build so a saved log names the exact commit.
-          stamp="${GITHUB_SHA::7} ($(date -u +%Y-%m-%d))"
-          sed -i "s|export const VERSION = \".*\";|export const VERSION = \"${stamp}\";|" _site/src/version.js
+          stamp="${GITHUB_SHA::7}, $(date -u +%Y-%m-%d)"
+          sed -i "s|export const BUILD = \".*\";|export const BUILD = \"${stamp}\";|" _site/src/version.js
           grep -q "${GITHUB_SHA::7}" _site/src/version.js
           # A folder per publish (journal, Q7): browsers may reuse cached files
           # for 10 minutes, so new and old files must never share an address.

@@ -9227,3 +9227,21 @@ holds only `index.html`, `src` and `LICENSE`. **Again no CI run on the push
 to `main`** (none within 90 s): pushes and pull requests here still don't
 start ci.yml; publishing needs `gh workflow run CI --ref main` until the
 cause is found.
+
+## 2026-12-08: Version 1.0.0 (developer)
+
+The developer asked what "1d481f7" on the site meant and why GitHub said
+"no releases published". Explained: the commit ID stamped by the deploy
+step for support; Releases are a separate GitHub feature, never used here.
+Proposed a number for people beside the commit, a GitHub Release per
+publish, starting at 1.0.0 for the new app, old site left as it is.
+Developer: "Yes, start at 1.0.0".
+
+Built: `src/version.js` has `RELEASE` ("1.0.0"), `BUILD` (stamped by
+ci.yml) and `VERSION` = "1.0.0 (<commit>, <date>)"; ci.yml's sed now
+replaces `BUILD`, and its stamp reads "<commit>, <date>" (no nested
+brackets). `tests/version.test.js`: the number's form, and the stamp done
+the way ci.yml's sed does it, read back as "1.0.0 (abc1234, 2026-12-08)";
+shown to fail with ci.yml's old sed (replacing VERSION). Suite 356 pass.
+Seen locally: "Version 1.0.0 (dev, local, unstamped)" (after Ctrl+Shift+R;
+plain reloads kept the old module). DESIGN "Platform".
