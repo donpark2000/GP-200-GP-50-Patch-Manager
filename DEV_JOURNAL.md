@@ -9284,3 +9284,5 @@ shown to fail with a bogus id. Suite 357 pass.
 drift apart silently; a test that every element id the script looks up exists
 in the page catches a whole class of "app dead on load" errors.
 
+
+**Published 1.0.1** (developer: "Go ahead and publish. I'll test from the live site."): pull request #4 merged (`dd294dd`); CI started by hand (pushes still don't start it); test and deploy passed. Live `version.js`: RELEASE "1.0.1", BUILD "dd294dd, 2026-12-08"; the live page has no "save-report". GitHub Release `v1.0.1`. Two slips on the way, no harm: the version tests had "1.0.0" written in (now read from RELEASE; the first pull request had them failing because my command chain didn't stop on the failure), and a CI run started before the merge went through ran the old commit (a second run published the new one). **Next:** the developer tests on the live site; then the rules review.
