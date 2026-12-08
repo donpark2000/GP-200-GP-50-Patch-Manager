@@ -9212,3 +9212,10 @@ themselves on 2026-12-08; check on the next one.
 **Test folders:** `2026-11-25_round-trip` and `2026-11-26_module-tests`
 (open listening items); `2026-12-08_stage4-review` (purge when no longer
 held open).
+
+**Purged** (2026-12-08): `GP-200-testing\2026-12-08_stage4-review`, after
+the developer closed the files held open (an editor's `.swp` file).
+
+**README:** still said "Not published yet" (the developer saw it on
+GitHub); now gives the live address. On the branch; on `main` with the
+developer's OK.

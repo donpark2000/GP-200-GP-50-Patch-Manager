@@ -7,10 +7,9 @@ the other**, converted, with a report of what changed. It grew out of
 and the command-line
 [GP-200 Patch Manager](https://github.com/donpark2000/GP-200-Patch-Manager).
 
-> **Not published yet.** This version is still being finished and checked on
-> real pedals. The GP-200-only app stays where it is, unchanged:
-> <https://donpark2000.github.io/GP-200-Patch-Manager-Web/>. To try this one,
-> run it locally (see "For contributors").
+**Use it here:** <https://donpark2000.github.io/GP-200-GP-50-Patch-Manager/>
+(Chrome or Edge on a computer). The earlier GP-200-only app stays where it
+is: <https://donpark2000.github.io/GP-200-Patch-Manager-Web/>.
 
 **Tested with the developer's own pedals: a GP-200 on firmware 1.8.0 and a
 GP-50 on firmware 1.1.0.** Other firmware versions haven't been tested: use
