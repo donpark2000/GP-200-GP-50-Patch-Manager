@@ -8175,3 +8175,44 @@ or keep the file and bring the convert question for it? Developer: "Yes,
 clear them". So the step 4 behaviour stands: both screens' files and boxes
 start afresh on a switch, as on an unplug. Recorded in DESIGN.md ("Both
 pedals connected").
+
+## 2026-12-07: Two pedals on real hardware: port events in Edge
+
+**What the developer saw first** (localhost, both pedals, before this test;
+not logged): an unplug not noticed until a refresh; after a refresh and
+Connect with the GP-50 plugged in, "GP-50 connected" beside "GP-200:
+working on it" with the GP-200 not connected; Back up then showed a full
+list; after another refresh, Home asked to connect and showed the GP-50
+"not connected" (true: nothing connects before Connect after a reload).
+The developer leans towards a Connect button per pedal.
+
+**Claude's theory before the test:** Edge's port list didn't change on the
+unplug, and the GP-200's connect goes ahead without an identity reply
+(`device.js`, "continuing anyway"), so stale GP-200 ports would make an
+unplugged GP-200 "connected" and worked on. Also: the fake pedals' port
+events were made up, not recorded from a browser.
+
+**Test** (developer's hands; `GP-200-testing\2026-12-07_port-events\`,
+`gp200_web_2026-12-08T00-27-00.log`): Edge 159 on Windows, fresh tab at
+`localhost:8000/?dev` (the server started by Claude for this test; none was
+running on 8000 before), both pedals plugged in. Connect; unplug the GP-50,
+10 s, plug back; the same for the GP-200; Save log.
+
+| Time | Edge reported | The app |
+|---|---|---|
+| 8.0 s | 4 ports, all `connected/open` | both connected (GP-200 answered the identity query), both lists read; GP-200 worked on |
+| 45.7 s | GP-50 in and out `disconnected/pending` | GP-50 dropped at once; GP-200 stays |
+| 62.1 s | GP-50 in and out `connected/open` | GP-50 connected by itself, its list read |
+| 73.5 s | GP-200 in and out `disconnected/pending` | GP-200 dropped; GP-50 worked on |
+| 86.2 s | GP-200 in and out `connected/open` | GP-200 connected by itself, list read; GP-50 still worked on |
+
+Developer: "It seemed to work from what I could see on the screen."
+
+**What it shows:** Edge reports an unplug at once, with the connection
+going to `pending` (not `closed`), and on a replug reopens the same ports
+itself (`connected/open`, no `open()` by the app). The app did what it was
+built to do every time. **The first failure was not reproduced**; what was
+different that time is not known yet (asked: the address used).
+**The fake** keeps `connection: "open"` on an unplug, where Edge says
+`pending`; the app reads only `state`, so it doesn't matter now, but the
+fake should copy Edge.
