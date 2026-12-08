@@ -9138,3 +9138,37 @@ about 0.1 s a patch, about 28 s for 256 (2026-10-02). So the GP-50 taking a
 little longer overall is what the settings predict.
 
 **Stage 4's gate passed.** Suite 354 pass (the runner check is new assertions in an existing test).
+
+## 2026-12-08: Published; review closed; cleanup (developer)
+
+**Review, the rest** (developer): C, the items left out of version 1 (driver
+note in Help, conversion improvements, report viewer or CSV, IR/SnapTone
+backup): "OK to leave out". D: "yes - lets clean up files we no longer
+need".
+
+**Published** (developer: "Yes"): pull request #1 (`gp50-experiments` ->
+`main`), merged 2026-12-08 as `1d481f7`. Neither the pull request nor the
+push to `main` started ci.yml on their own (no run listed; GitHub's status
+page: all operational), so CI was started by hand (`gh workflow run CI`):
+on the branch, tests passed, deploy skipped; on `main`, tests passed but
+deploy failed ("No artifacts named github-pages were found", 0.4 s after
+the upload reported success); its re-run sat queued for over 10 minutes, so
+a fresh run was started. **To watch:** whether pushes to `main` here start
+CI by themselves next time.
+
+**Cleanup:**
+- Old repository: `gp50-experiments` deleted on GitHub. Its one commit not
+  here only added a note to the old CLAUDE.md pointing to this repository;
+  the old local folder (still on that branch) keeps it.
+- Test folders sent to the Recycle Bin, their results recorded:
+  `2026-12-06_stage4-mockup` (kept until stage 4 was built),
+  `2026-12-07_port-events` (until the real-pedal check of the Connect
+  buttons), `2026-12-06_offsets` (result recorded; reproducible from the
+  2026-09-30 backup), `2026-12-08_round-trip` (the developer's originals
+  are still in Downloads). `2026-12-08_stage4-review` couldn't be moved:
+  a file in it is open; to try again later.
+- Kept: `2026-11-25_round-trip` (the four A/B pairs for the end check, still
+  open), `2026-11-26_module-tests` (the sound-test zips), and the
+  2026-11-22 to 11-24 folders (the GP-50's first captures and factory
+  patches; perhaps the only copy of the factory patches: worth moving to
+  `GP-200\Backups`?).
