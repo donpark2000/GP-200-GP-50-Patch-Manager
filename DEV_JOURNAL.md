@@ -9172,3 +9172,9 @@ CI by themselves next time.
   2026-11-22 to 11-24 folders (the GP-50's first captures and factory
   patches; perhaps the only copy of the factory patches: worth moving to
   `GP-200\Backups`?).
+
+**Live** (2026-12-08): the fresh run on `main` passed test and deploy.
+`https://donpark2000.github.io/GP-200-GP-50-Patch-Manager/` serves the new
+app from `v/1d481f7/src` (title "GP-200 & GP-50 Patch Manager"); opened in
+the built-in browser: Home as agreed, no console errors. That visit may
+show as one landing in the stats.
