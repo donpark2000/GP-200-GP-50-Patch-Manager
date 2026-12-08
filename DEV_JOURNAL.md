@@ -8943,3 +8943,8 @@ the GP-200?" now says "3 slots", as its text and button do. Suite 354
 pass; the screens tests now expect no reminder.
 
 Still in item 4: Template's intro (the draft's shorter one). Asked next.
+
+**Standing rule** (developer, 2026-12-08, asked by Claude whether the
+reason above was one): the app's text is no more verbose than Valeton's
+own software. In DESIGN.md "Designed UI", RULES.md section 3 and Claude's
+memory.

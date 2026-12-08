@@ -161,6 +161,10 @@ These are deliberately simpler than the CLI's. See the journal entry of
 Agreed 2026-10-02 (journal, "Designed UI: first decisions"); layout still
 to be designed.
 
+- **No more words than Valeton's own software** (developer, 2026-12-08,
+  a standing rule): "sometimes throwing a lot more words at someone does
+  not help - it just turns people off." Users know the app reads and
+  writes patches; screens and Help don't pile on reminders or warnings.
 - **"Slot" and "patch" both mean something** (developer, 2026-12-08;
   journal "Slot and patch"). Patches load into slots; a slot can hold any
   patch. A **slot** is a numbered place: it has only a number (choosing a
