@@ -413,15 +413,31 @@ draft, first comments" and "Stage 4 build, step 3"; `src/core/pedal-files.js`):
   close, not exact (draft; built 2026-12-07, journal "Stage 4 build,
   step 4").
 
-**Both pedals connected** (developer, 2026-12-07; built in step 4): one
-worked on, picked by its header chip or home drawing; Home stays after
-Connect; after the first Connect, pedals plugged in or unplugged are
-noticed; unplugging the one worked on goes Home, its files cleared, the
-other picked. Picking the other pedal clears both screens' files and boxes
-(Claude's choice, agreed: developer, 2026-12-07, "Yes, clear them"; the
-pedals label patches differently, and a file chosen for one pedal would
-be the other's after the switch). The manual port picker names the pedal and shows
-only when no pedal is found by its ports' names.
+**One pedal connected at a time, by its own Connect button** (developer,
+2026-12-07; journal "Two Connect buttons"). Replaces "both pedals
+connected, one worked on" (built in step 4), after the developer saw the
+app show the GP-200 as worked on while only the GP-50 was connected.
+- Under each pedal's drawing on Home, its own button: "Connect GP-200",
+  "Connect GP-50"; the connected one's reads "Connected", greyed out. Both
+  pedals can stay plugged in; pressing the other's button connects it and
+  lets the first go (only once the new one answers, so a failed Connect
+  leaves things as they were).
+- Connected and worked on are one thing: the app keeps one connection, and
+  the pedal and its connection are set in one place, together (a test
+  checks it). The header says "Connected to" and the pedal's name, in its
+  colour.
+- **A pedal counts as connected only once it answers**: the GP-50 its
+  settings read (as before), the GP-200 its identity reply or, failing
+  that, a read of 1-A (it used to go ahead with neither).
+- Unplugging the connected pedal goes Home with the reason, its files
+  cleared (Edge reports it within a moment: journal "Two pedals on real
+  hardware"). Plugging a pedal in connects nothing; its button does.
+- Switching pedals clears both screens' files and boxes (developer,
+  2026-12-07, "Yes, clear them"; the pedals label patches differently, and
+  a file chosen for one pedal would be the other's after the switch).
+- The manual port picker shows for the pedal whose button was pressed, when
+  its ports aren't clear by name and some port could be it; otherwise "No
+  GP-50 found".
 
 Two more for the same time (developer, 2026-12-06; not for now):
 - **Audit on connect.** After the read on connect, check every patch's

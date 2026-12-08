@@ -187,29 +187,33 @@ export function screenAfterConnect(current) {
 }
 
 /**
- * The home page once connected (journal 2026-12-07, "Stage 4 draft, first
- * comments", queue item 1): a line on which pedal is worked on, and each
- * pedal's drawing as worked on, connected (click to work on it), or not
- * connected (dimmed).
- * @param {string[]} connected the connected pedals' kinds ("GP-200", "GP-50")
- * @param {string|null} working the pedal worked on
+ * The home page: each pedal's drawing, caption and Connect button, and once
+ * one is connected, a line saying so. One pedal is connected at a time
+ * (developer, 2026-12-07, journal "Two Connect buttons"): connected and
+ * worked on are the same thing, so the page can't show a pedal as worked
+ * on that isn't connected. Replaces the draft's "working on" with both
+ * connected (journal 2026-12-07, "Stage 4 draft, first comments").
+ * @param {string|null} connected the connected pedal ("GP-200", "GP-50") or null
  * @param {string[]} all every pedal the app knows, in the order shown
+ * @returns {{head: string|null, line: string|null,
+ *   pedals: Record<string, {state: "connected"|"absent", caption: string, button: string}>}}
  */
-export function homeView(connected, working, all) {
-  const have = new Set(connected);
+export function homeView(connected, all) {
   const pedals = Object.fromEntries(all.map((k) => {
-    const state = k === working ? "working" : have.has(k) ? "connected" : "absent";
-    const caption = `${k}: ${{ working: "working on it", connected: "connected, click to work on it", absent: "not connected" }[state]}`;
-    return [k, { state, caption }];
+    const on = k === connected;
+    return [k, {
+      state: on ? "connected" : "absent",
+      caption: `${k}: ${on ? "connected" : "not connected"}`,
+      button: on ? "Connected" : `Connect ${k}`,
+    }];
   }));
-  if (!working) return { head: null, line: null, pedals };
-  const other = all.find((k) => k !== working);
-  const both = other !== undefined && have.has(other);
+  if (!connected || !all.includes(connected)) return { head: null, line: null, pedals };
+  const other = all.find((k) => k !== connected);
   return {
-    head: both ? `Working on the ${working}.` : `Connected to the ${working}.`,
-    line: both
-      ? `Both pedals are connected. To work on the ${other}, click its drawing or its name at the top.`
-      : `Plug in the ${other} too, to work on both without swapping cables.`,
+    head: `Connected to the ${connected}.`,
+    line: other
+      ? `To work on the ${other} instead, press “Connect ${other}” under its drawing. Both pedals can stay plugged in.`
+      : null,
     pedals,
   };
 }

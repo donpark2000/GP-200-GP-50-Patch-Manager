@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findPedals, pedalOfPort, pedalOfPortName, pickPedal, PEDAL_KINDS } from "../src/core/pedals.js";
+import { findPedals, pedalOfPort, pedalOfPortName, PEDAL_KINDS } from "../src/core/pedals.js";
 
 const port = (id, name) => ({ id, name });
 
@@ -55,13 +55,4 @@ test("pedalOfPort: which connected pedal a port belongs to", () => {
   assert.equal(pedalOfPort(connected, { id: "o2" }), "GP-200");
   assert.equal(pedalOfPort(connected, { id: "i2" }), "GP-200");
   assert.equal(pedalOfPort(connected, { id: "i1" }), null, "a port of a pedal not connected");
-});
-
-test("pickPedal: keeps the pedal worked on, else the first connected, else none", () => {
-  assert.deepEqual(PEDAL_KINDS, ["GP-200", "GP-50"]);
-  assert.equal(pickPedal("GP-50", ["GP-200", "GP-50"]), "GP-50");
-  assert.equal(pickPedal("GP-50", ["GP-200"]), "GP-200", "the pedal worked on was unplugged");
-  assert.equal(pickPedal(null, ["GP-50", "GP-200"]), "GP-200");
-  assert.equal(pickPedal(null, ["GP-50"]), "GP-50");
-  assert.equal(pickPedal("GP-200", []), null);
 });

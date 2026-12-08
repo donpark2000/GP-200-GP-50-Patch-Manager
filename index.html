@@ -20,8 +20,8 @@
     </nav>
     <div class="conn">
       <span id="conn-status" class="conn-status">Not connected</span>
-      <span id="working-label" class="working-label" hidden>Working on</span>
-      <span id="chips" class="chips" role="group" aria-label="Pedal to work on"></span>
+      <span id="conn-label" class="conn-label" hidden>Connected to</span>
+      <span id="chip" class="chip on" hidden></span>
     </div>
   </header>
 
@@ -38,21 +38,19 @@
     </ul>
     <p>Nothing is written to the pedal until you confirm, and every patch written is read back and checked.</p>
     <div id="connect-area">
-    <p><b>First:</b> connect the pedal to this computer with a USB cable. Valeton's editor can stay open, but
+    <p><b>First:</b> connect the pedal to this computer with a USB cable, then press its Connect button. Valeton's editor can stay open, but
       don't use it while this app is reading or writing the pedal.</p>
-    <div id="port-picker" class="strip" hidden>
-      <span id="port-picker-text">Couldn't tell which device is the pedal. Pick it and its ports, then press &ldquo;Connect to pedal&rdquo;:</span>
-      <label>Pedal <select id="port-kind"><option>GP-200</option><option>GP-50</option></select></label>
-      <label>Input <select id="in-port"></select></label>
-      <label>Output <select id="out-port"></select></label>
-    </div>
-    <p><button type="button" class="big" id="connect">Connect to pedal</button></p>
     </div>
     <div id="connected-note" hidden>
       <p class="home-head" id="home-head"></p>
       <p id="home-line"></p>
       <p class="connected-note">Go to <a href="#backup">Back up</a>, <a href="#restore">Restore</a> or
         <a href="#template">Template</a> for the <span id="home-pedal"></span>.</p>
+    </div>
+    <div id="port-picker" class="strip" hidden>
+      <span id="port-picker-text"></span>
+      <label>Input <select id="in-port"></select></label>
+      <label>Output <select id="out-port"></select></label>
     </div>
     <p class="connect-msg" id="connect-msg" role="status"></p>
     <p class="note">Tested with a GP-200 on firmware 1.8.0; other models and firmware at your own risk (see
@@ -62,13 +60,15 @@
   <!-- Drawn from photos of the developer's own pedals (GP-200 2026-10-05,
        GP-50 2026-12-06); the Valeton name is left off, as the app isn't
        Valeton's. Drawn 260 and 150 px high, the GP-50 a little bigger than
-       true scale (developer, 2026-12-07). Once connected, a click picks the
-       pedal to work on. -->
+       true scale (developer, 2026-12-07). Each has its own Connect button;
+       one pedal is connected at a time (developer, 2026-12-07). -->
   <div class="pedals" id="pedals">
-    <button type="button" class="pedal-pick absent" id="pick-gp200" data-kind="GP-200" disabled>
-      <img src="src/ui/pedal.svg" alt="" width="396" height="260"><span class="cap">GP-200</span></button>
-    <button type="button" class="pedal-pick absent" id="pick-gp50" data-kind="GP-50" disabled>
-      <img src="src/ui/pedal-gp50.svg" alt="" width="106" height="150"><span class="cap">GP-50</span></button>
+    <div class="pedal-card absent" data-kind="GP-200">
+      <img src="src/ui/pedal.svg" alt="" width="396" height="260"><span class="cap">GP-200</span>
+      <button type="button" class="big connect" id="connect-gp200" data-kind="GP-200">Connect GP-200</button></div>
+    <div class="pedal-card absent" data-kind="GP-50">
+      <img src="src/ui/pedal-gp50.svg" alt="" width="106" height="150"><span class="cap">GP-50</span>
+      <button type="button" class="big connect" id="connect-gp50" data-kind="GP-50">Connect GP-50</button></div>
   </div>
   </section>
 
@@ -168,7 +168,7 @@
       <li>Valeton's editor or another GP-200 tool can stay open, but don't use it while a backup, restore or
         template write is running. After a restore, reload the patches in the other tool before editing there,
         so it doesn't save an old copy over a restored patch.</li>
-      <li>Open this page in Chrome or Edge and press <b>Connect to pedal</b>. Allow MIDI access when the browser asks.</li>
+      <li>Open this page in Chrome or Edge and press <b>Connect GP-200</b>. Allow MIDI access when the browser asks.</li>
       <li>The list shows every patch on the pedal. <b>Back up</b> saves a range (or all 256) to a file;
         <b>Restore</b> writes saved patches back; <b>Template</b> fills a range with one patch.</li>
     </ol>
@@ -246,10 +246,10 @@
     <h2>Something went wrong?</h2>
     <ul>
       <li><b>No permission prompt, or "MIDI access was blocked":</b> click the icon at the right of the address
-        bar, allow MIDI devices for this site, then press &ldquo;Connect to pedal&rdquo; again.</li>
+        bar, allow MIDI devices for this site, then press the pedal&rsquo;s Connect button again.</li>
       <li><b>Pedal not found:</b> check the USB cable, and close Valeton's editor and other GP-200 tools (on
         some computers only one program can use the pedal's connection at a time). Unplug and reconnect the
-        pedal, then press &ldquo;Connect to pedal&rdquo;.</li>
+        pedal, then press its Connect button.</li>
       <li><b>A write wasn't verified:</b> the slot may not hold what you meant. Back up that slot to see what it
         holds, and try the restore again.</li>
     </ul>

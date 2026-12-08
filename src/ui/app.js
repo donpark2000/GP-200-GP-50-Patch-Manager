@@ -4,16 +4,18 @@
 // file reads the inputs, renders, and logs. The developer test page
 // (test.html, src/ui/testpage.js) runs the same core.
 //
-// Stage 4 (journal 2026-12-07, "Stage 4 draft, first comments"): both
-// pedals may be connected, one worked on at a time. Back up, Restore and
-// Template work on the pedal picked (header chip or home drawing); files
-// for the other pedal bring the convert-or-cancel question, then a report
-// per patch. Pedals plugged in or unplugged after Connect are noticed.
+// Stage 4 (journal 2026-12-07, "Stage 4 draft, first comments" and "Two
+// Connect buttons"): one pedal connected at a time, by its own Connect
+// button under its drawing; connected and worked on are one thing
+// (state.conn and state.kind always change together, in usePedal). Back up,
+// Restore and Template work on it; files for the other pedal bring the
+// convert-or-cancel question, then a report per patch. Unplugging the
+// connected pedal is noticed; plugging one in connects nothing.
 
 import { CLI_WRITE_TIMING, WRITE_TIMING } from "../core/device.js";
 import { GP200_KIND } from "../core/gp200-pedal.js";
 import { convertFiles, loadEffectMap, sortFiles } from "../core/pedal-files.js";
-import { findPedals, KINDS, openPedal, PEDAL_KINDS, pedalOfFile, pedalOfPort, pedalOfPortName, pickPedal } from "../core/pedals.js";
+import { findPedals, KINDS, openPedal, PEDAL_KINDS, pedalOfFile, pedalOfPort, pedalOfPortName } from "../core/pedals.js";
 import { Logger } from "../core/log.js";
 import { browserSummary, issueUrl } from "../core/report.js";
 import {
@@ -35,7 +37,6 @@ const NOT_CONNECTED = "Connect the pedal first"; // rarely seen: these screens s
 const PEDAL_SCREENS = ["backup", "restore", "template"];
 /** Template's From/To hints, per pedal: a typical block of new patches. */
 const TEMPLATE_HINTS = { "GP-200": ["44-A", "51-D"], "GP-50": ["60", "69"] };
-const SYNC_DELAY_MS = 300; // a cable change sends an event per port: wait for them all
 
 const log = new Logger({ onLine: appendLogLine });
 const stats = makeStats(log, { dev: DEV }); // usage counts, live site only (DESIGN.md "Stats")
@@ -47,14 +48,14 @@ const state = {
   screen: "home",
   shown: null, // the screen last shown (a pedal screen shows the welcome panel until connected): its landing is counted
   midi: null,
-  conns: Object.fromEntries(PEDAL_KINDS.map((k) => [k, null])), // each connected pedal (pedals.js openPedal)
-  kind: null, // the pedal worked on: "GP-200", "GP-50" or null
-  // namesBy[kind][slot]: undefined = not read yet, null = couldn't be read, else the patch name
-  namesBy: Object.fromEntries(PEDAL_KINDS.map((k) => [k, []])),
-  connectPressed: false, // after the first Connect, pedals plugged in are connected by themselves
-  syncing: false,
-  syncAgain: false,
-  syncTimer: null,
+  // The connected pedal (pedals.js openPedal) and its kind, "GP-200" or
+  // "GP-50": both null, or both set. Only usePedal changes them.
+  conn: null,
+  kind: null,
+  // names[slot]: undefined = not read yet, null = couldn't be read, else the patch name
+  names: [],
+  pickerKind: null, // the pedal the port picker is showing for, if it shows
+  unsupported: false, // this browser can't reach a pedal
   busy: false, // false | "connect" | "backup" | "restore" | "template"
   cancelRequested: false,
   failedSlots: new Set(), // slots whose last write wasn't verified; marked in the list
@@ -74,10 +75,9 @@ const state = {
 
 /** The pedal worked on, as the app knows it without the pedal (the GP-200's before Connect). */
 const kind = () => KINDS[state.kind] ?? GP200_KIND;
-/** The connection to the pedal worked on, or null. */
-const pedal = () => (state.kind ? state.conns[state.kind] : null);
-const connectedKinds = () => PEDAL_KINDS.filter((k) => state.conns[k]);
-const names = () => state.namesBy[state.kind] ?? [];
+/** The connection to the pedal, or null. */
+const pedal = () => state.conn;
+const names = () => state.names;
 const nameOf = (slot) => names()[slot] ?? null;
 const lab = (slot) => kind().displayLabel(slot);
 
@@ -102,13 +102,7 @@ setPedalInputs();
 
 addEventListener("hashchange", () => show(location.hash.slice(1)));
 document.addEventListener("visibilitychange", onVisibilityChange);
-$("connect").addEventListener("click", onConnect);
-for (const b of document.querySelectorAll(".pedal-pick")) b.addEventListener("click", () => workOn(b.dataset.kind, "drawing"));
-$("chips").addEventListener("click", (e) => {
-  const chip = e.target.closest?.(".chip");
-  if (chip) workOn(chip.dataset.kind, "header");
-});
-$("port-kind").addEventListener("change", () => fillPortPickers($("port-kind").value));
+for (const b of document.querySelectorAll("button.connect")) b.addEventListener("click", () => onConnect(b.dataset.kind));
 
 for (const id of ["from", "to", "start", "tfrom", "tto"]) {
   $(id).addEventListener("input", () => {
@@ -206,27 +200,28 @@ function setShowAfter(which, after) {
   paint();
 }
 
-// ---- Which pedal is worked on -----------------------------------------------
-
-/** Pick a connected pedal to work on (a header chip or a home drawing). */
-function workOn(k, from) {
-  if (state.busy || !state.conns[k] || k === state.kind) return;
-  log.info(`Picked the ${k} (${from})`);
-  $("connect-msg").textContent = "";
-  setWorking(k);
-}
+// ---- The pedal connected ----------------------------------------------------
 
 /**
- * Change the pedal worked on. Its boxes, files and list start afresh: the
- * pedals label patches differently, and a file chosen for one pedal would
- * be the other pedal's for the next (developer, 2026-12-07: nothing
- * carries over from the pedal that went).
+ * Connect to a pedal, or to none: the one place state.conn and state.kind
+ * change, together, so the app can't show one pedal as worked on and
+ * another as connected (the first draft could: journal 2026-12-07, "Two
+ * Connect buttons"). The previous pedal's connection is closed. Boxes,
+ * files and list start afresh: the pedals label patches differently, and a
+ * file chosen for one pedal would be the other's for the next (developer,
+ * 2026-12-07: nothing carries over from the pedal that went).
+ * @param {string|null} k the pedal, or null for none
+ * @param {object|null} conn its connection (pedals.js openPedal), or null
  */
-function setWorking(k) {
+function usePedal(k, conn) {
+  if (Boolean(k) !== Boolean(conn)) throw new Error("usePedal: a pedal and its connection go together");
   const prev = state.kind;
-  if (k === prev) return;
+  if (state.conn && state.conn !== conn) state.conn.close();
+  state.conn = conn;
   state.kind = k;
-  log.info(k ? `Working on the ${k}` + (prev ? ` (was the ${prev})` : "") : "No pedal to work on");
+  state.names = [];
+  state.headerKey = "";
+  log.info(k ? `Connected to the ${k}` + (prev && prev !== k ? ` (was the ${prev})` : "") : `Not connected` + (prev ? ` (was the ${prev})` : ""));
   clearFiles("restore");
   clearFiles("template");
   state.failedSlots.clear();
@@ -391,7 +386,6 @@ function paint() {
   for (const id of ["from", "to", "start", "tfrom", "tto", "pick", "tpick", "tmode-empty", "tmode-all", "pacing", "save-converted", "save-report", "tsave-report"]) {
     $(id).disabled = busy;
   }
-  $("connect").disabled = busy || $("connect").dataset.unsupported === "1";
   $("failed-readbacks").disabled = !state.failedReadbacks.length;
   paintHeader();
   paintHome();
@@ -400,44 +394,41 @@ function paint() {
   else if (state.screen === "template") paintTemplate();
 }
 
-/** A chip per connected pedal; the one worked on filled and large, the other dashed (draft). */
+/** The header: "Connected to" and the pedal's name, filled in its colour; or "Not connected". */
 function paintHeader() {
-  const have = connectedKinds();
-  const key = `${have.join(",")}|${state.kind}|${Boolean(state.busy)}`;
-  $("conn-status").hidden = have.length > 0;
-  $("working-label").hidden = have.length === 0;
+  const k = state.kind;
+  const key = `${k}|${state.busy}|${state.unsupported}`;
   if (key === state.headerKey) return;
   state.headerKey = key;
-  $("chips").replaceChildren(...have.map((k) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = `chip ${KINDS[k].filePrefix}` + (k === state.kind ? " on" : "");
-    b.dataset.kind = k;
-    b.textContent = k;
-    b.setAttribute("aria-pressed", String(k === state.kind));
-    b.title = k === state.kind ? `Working on the ${k}` : `Work on the ${k}`;
-    b.disabled = Boolean(state.busy) && k !== state.kind;
-    return b;
-  }));
+  $("conn-status").hidden = Boolean(k);
+  $("conn-label").hidden = !k;
+  $("chip").hidden = !k;
+  if (k) {
+    $("chip").className = `chip on ${KINDS[k].filePrefix}`;
+    $("chip").textContent = k;
+  } else if (!state.unsupported) {
+    setConn(state.busy === "connect" ? "Connecting..." : "Not connected");
+  }
 }
 
-/** The welcome panel: Connect until a pedal is connected, then which pedal is worked on; the drawings. */
+/** The welcome panel: each pedal's drawing and Connect button; once connected, which pedal. */
 function paintHome() {
-  const view = homeView(connectedKinds(), state.kind, PEDAL_KINDS);
+  const view = homeView(state.kind, PEDAL_KINDS);
   const connected = view.head !== null;
   $("connect-area").hidden = connected;
   $("connected-note").hidden = !connected;
   if (connected) {
     $("home-head").textContent = view.head;
-    $("home-line").textContent = view.line;
+    $("home-line").textContent = view.line ?? "";
     $("home-pedal").textContent = state.kind;
   }
-  for (const b of document.querySelectorAll(".pedal-pick")) {
-    const p = view.pedals[b.dataset.kind];
-    b.className = `pedal-pick ${p.state}`;
-    b.disabled = p.state !== "connected" || Boolean(state.busy);
-    b.querySelector(".cap").textContent = p.caption;
-    b.setAttribute("aria-label", p.caption);
+  for (const card of document.querySelectorAll(".pedal-card")) {
+    const p = view.pedals[card.dataset.kind];
+    card.className = `pedal-card ${p.state}`;
+    card.querySelector(".cap").textContent = p.caption;
+    const b = card.querySelector("button.connect");
+    b.textContent = p.button;
+    b.disabled = p.state === "connected" || Boolean(state.busy) || state.unsupported;
   }
 }
 
@@ -592,11 +583,20 @@ function paintTemplate() {
   });
 }
 
-// ---- Connecting: which pedals are plugged in --------------------------------
+// ---- Connecting: one pedal, by its own button --------------------------------
 
-async function onConnect() {
-  $("connect").disabled = true;
+/**
+ * A Connect button: connect to that pedal and read its list. The pedal
+ * connected before (if any) is let go only once the new one answers, so a
+ * failed Connect leaves things as they were.
+ * @param {string} k "GP-200" or "GP-50"
+ */
+async function onConnect(k) {
+  if (state.busy || state.unsupported || state.kind === k) return;
+  log.info(`Connect ${k} pressed`);
   $("connect-msg").textContent = "";
+  setBusy("connect");
+  let conn = null;
   try {
     if (!state.midi) {
       if (FAKE) {
@@ -608,128 +608,84 @@ async function onConnect() {
       }
       state.midi.addEventListener("statechange", onPortStateChange);
     }
-    state.connectPressed = true;
-    const manual = $("port-picker").hidden ? null : manualPick();
-    const added = await syncPedals(manual);
-    if (added.length) stats.action("connect");
+    const pair = portsFor(k);
+    if (!pair) return; // portsFor said why
+    log.info(`Connecting the ${k}: in="${pair.input.name}" out="${pair.output.name}"`);
+    conn = openPedal(k, { ...pair, log });
+    await conn.connect();
+    hidePicker();
+    usePedal(k, conn);
+    stats.action("connect");
+    await refreshList(`Reading the ${k}'s patches`);
   } catch (e) {
+    if (conn && state.conn !== conn) conn.close();
     const msg = e?.name === "SecurityError" || e?.name === "NotAllowedError"
-      ? "MIDI access was blocked. Allow it from the icon in the address bar, then press “Connect to pedal” again."
-      : `Couldn't connect: ${e?.message ?? e}`;
-    setConn("Not connected");
+      ? `MIDI access was blocked. Allow it from the icon in the address bar, then press “Connect ${k}” again.`
+      : `Couldn't connect to the ${k}: ${e?.message ?? e}. Check that it's plugged in by USB and turned on, then press “Connect ${k}” again.`;
     $("connect-msg").textContent = msg;
-    setProgress(msg, "failed");
     log.error(msg);
-    show(state.screen);
   } finally {
-    paint();
+    setBusy(false);
   }
+}
+
+const live = (port) => port && port.state !== "disconnected";
+
+/**
+ * The ports to connect pedal `k` by: the ones picked by hand, if the picker
+ * is showing for it; else the ports named like it (pedals.js findPedals).
+ * When that isn't clear, the picker shows (or a message says no such pedal
+ * was found) and the result is null.
+ */
+function portsFor(k) {
+  if (!$("port-picker").hidden && state.pickerKind === k) {
+    const manual = manualPick();
+    if (manual) {
+      log.info(`Ports picked by hand for the ${k}: in="${manual.input.name}" out="${manual.output.name}"`);
+      return manual;
+    }
+  }
+  const ins = [...state.midi.inputs.values()].filter(live);
+  const outs = [...state.midi.outputs.values()].filter(live);
+  const { found, unclear, lines } = findPedals(ins, outs);
+  for (const l of lines) log.info(l);
+  if (found[k]) return found[k];
+  // Not clear by name. The picker only helps if there are ports that could be it:
+  // more than one named like it, or some not named like any pedal.
+  const unnamed = (ports) => ports.some((p) => !pedalOfPortName(p.name));
+  if (unclear[k] || (unnamed(ins) && unnamed(outs))) {
+    showPicker(k, unclear[k]);
+  } else {
+    hidePicker();
+    $("connect-msg").textContent = `No ${k} found. Connect it by USB and turn it on, then press “Connect ${k}” again.`;
+    log.warn(`No ${k} among the MIDI ports`);
+  }
+  return null;
 }
 
 /** The ports chosen by hand (the picker), if both are chosen. */
 function manualPick() {
   const input = state.midi.inputs.get($("in-port").value);
   const output = state.midi.outputs.get($("out-port").value);
-  if (!input || !output) return null;
-  return { kind: $("port-kind").value, input, output };
+  return input && output ? { input, output } : null;
 }
 
-const live = (port) => port && port.state !== "disconnected";
-
-/**
- * Bring the connections in line with what's plugged in: pedals whose ports
- * went are dropped, pedals newly found (or picked by hand) are connected and
- * their patch lists read, the one worked on first. Runs on Connect and,
- * after that, whenever a port changes (onPortStateChange). One at a time;
- * while a job runs it waits until the job ends.
- * @returns {Promise<string[]>} the pedals connected by this call
- */
-async function syncPedals(manual = null) {
-  if (state.syncing || (state.busy && state.busy !== "connect")) {
-    state.syncAgain = true;
-    return [];
-  }
-  state.syncing = true;
-  const added = [];
-  try {
-    const midi = state.midi;
-    for (const k of PEDAL_KINDS) {
-      const c = state.conns[k];
-      if (c && !(live(c.input) && live(c.output))) dropPedal(k, `The ${k} was unplugged.`);
-    }
-    const ins = [...midi.inputs.values()].filter(live);
-    const outs = [...midi.outputs.values()].filter(live);
-    const { found, unclear, lines } = findPedals(ins, outs);
-    for (const l of lines) log.info(l);
-    if (manual) {
-      log.info(`Ports picked by hand for the ${manual.kind}: in="${manual.input.name}" out="${manual.output.name}"`);
-      found[manual.kind] = { input: manual.input, output: manual.output };
-    }
-    for (const k of PEDAL_KINDS) {
-      const pair = found[k];
-      if (!pair || state.conns[k]) continue;
-      log.info(`Connecting the ${k}: in="${pair.input.name}" out="${pair.output.name}"`);
-      const conn = openPedal(k, { ...pair, log });
-      try {
-        await conn.connect();
-      } catch (e) {
-        conn.close();
-        log.error(`Couldn't connect the ${k}: ${e?.message ?? e}`);
-        $("connect-msg").textContent = `Couldn't connect the ${k}: ${e?.message ?? e}`;
-        continue;
-      }
-      state.conns[k] = conn;
-      state.namesBy[k] = [];
-      added.push(k);
-    }
-    const before = state.kind;
-    const next = pickPedal(state.kind, connectedKinds());
-    if (next !== before) setWorking(next);
-    showPicker(connectedKinds().length === 0, unclear);
-    if (added.length) {
-      $("connect-msg").textContent = "";
-      log.info(`Connected: ${connectedKinds().join(", ")}; working on the ${state.kind}`);
-      show(screenAfterConnect(state.screen)); // Home stays Home (developer, 2026-12-07)
-      // The pedal worked on is read first, so its list is there soonest.
-      for (const k of [...added].sort((a, b) => (a === state.kind ? -1 : b === state.kind ? 1 : 0))) {
-        await refreshList(k, `Reading the ${k}'s patches`);
-      }
-    }
-  } finally {
-    state.syncing = false;
-    paint();
-  }
-  if (state.syncAgain && !state.busy) {
-    state.syncAgain = false;
-    added.push(...await syncPedals());
-  }
-  return added;
+/** The manual port picker, for pedal `k` whose ports aren't clear by name. */
+function showPicker(k, why) {
+  state.pickerKind = k;
+  if (why) log.warn(`The ${k}'s ports aren't clear: ${why}`);
+  $("port-picker-text").textContent = why
+    ? `More than one device could be the ${k}. Pick its ports, then press “Connect ${k}” again:`
+    : `Couldn't tell which device is the ${k}. Pick its ports, then press “Connect ${k}” again:`;
+  fillPortPickers(k);
+  $("port-picker").hidden = false;
+  $("connect-msg").textContent = `Couldn't tell which device is the ${k}: pick its ports above, then press “Connect ${k}” again.`;
+  log.warn(`Couldn't pick the ${k}'s ports automatically; choose them from the lists`);
 }
 
-/** The manual port picker: only when no pedal could be connected by its ports' names. */
-function showPicker(show, unclear) {
-  // Only ports still there: an unplugged pedal's ports may stay listed, disconnected.
-  const ports = state.midi ? [...state.midi.inputs.values(), ...state.midi.outputs.values()].filter(live).length : 0;
-  const unclearKinds = Object.keys(unclear);
-  $("port-picker").hidden = !show || ports === 0;
-  if (!show) {
-    if (connectedKinds().length) setConn("Connected", true);
-    return;
-  }
-  for (const [k, why] of Object.entries(unclear)) log.warn(`The ${k}'s ports aren't clear: ${why}`);
-  if (unclearKinds.length) $("port-kind").value = unclearKinds[0];
-  $("port-picker-text").textContent = unclearKinds.length
-    ? `More than one device could be the ${unclearKinds[0]}. Pick the pedal and its ports, then press “Connect to pedal”:`
-    : "Couldn't tell which device is the pedal. Pick the pedal and its ports, then press “Connect to pedal”:";
-  fillPortPickers($("port-kind").value);
-  if (ports) {
-    setConn("Pick the pedal's ports");
-    $("connect-msg").textContent = "Couldn't tell which device is the pedal: pick it and its ports above, then press “Connect to pedal” again.";
-  } else if (!$("connect-msg").textContent) { // keep "The GP-50 was disconnected..." from dropPedal
-    setConn("Not connected");
-    $("connect-msg").textContent = "No pedal found. Connect one by USB and turn it on; the app notices it.";
-  }
-  log.warn(ports ? "Couldn't pick a pedal's ports automatically; choose them from the lists." : "No MIDI ports at all");
+function hidePicker() {
+  state.pickerKind = null;
+  $("port-picker").hidden = true;
 }
 
 function fillPortPickers(k) {
@@ -749,55 +705,43 @@ function fillPortPickers(k) {
 }
 
 /**
- * A port changed. A connected pedal's port going away drops that pedal at
- * once; anything else (a pedal plugged in) is looked at once the events
- * have settled, and only after the first Connect.
+ * A port changed. The connected pedal's port going away drops it at once
+ * (Edge reports it within a moment: journal 2026-12-07, "Two pedals on real
+ * hardware"). A pedal plugged in connects nothing: its button does.
  */
 function onPortStateChange(e) {
   const p = e.port;
   log.info(`MIDI port ${p.type} "${p.name}" is now ${p.state}/${p.connection}`);
-  const k = pedalOfPort(state.conns, p);
-  if (p.state === "disconnected" && k) dropPedal(k, `The ${k} was disconnected.`);
-  if (!state.connectPressed) return;
-  clearTimeout(state.syncTimer);
-  state.syncTimer = setTimeout(() => syncPedals().catch((err) => log.error(`Checking the pedals failed: ${err?.stack ?? err}`)), SYNC_DELAY_MS);
+  if (state.conn && p.state === "disconnected" && pedalOfPort({ [state.kind]: state.conn }, p)) {
+    dropPedal(`The ${state.kind} was disconnected.`);
+  }
+  if (!$("port-picker").hidden && state.pickerKind) fillPortPickers(state.pickerKind);
 }
 
 /**
- * Treat a pedal as gone. If it was the one worked on, the home page comes
- * back with the chosen files cleared, and the other pedal (if connected) is
- * picked; nothing carries over to it (developer, 2026-12-07). With no pedal
- * left, the welcome panel shows `msg` under its Connect button.
+ * Treat the connected pedal as gone: no pedal connected, the home page with
+ * `msg` under the drawings, the chosen files cleared (developer, 2026-12-07).
  */
-function dropPedal(k, msg) {
-  const conn = state.conns[k];
-  if (!conn) return;
+function dropPedal(msg) {
+  const k = state.kind;
+  if (!state.conn) return;
   log.warn(`Connection dropped: ${msg}`);
-  conn.close();
-  state.conns[k] = null;
-  state.namesBy[k] = [];
-  state.headerKey = "";
-  if (k === state.kind) {
-    setWorking(pickPedal(null, connectedKinds()));
-    if (location.hash.slice(1) !== "home") location.hash = "home";
-    show("home");
-  }
-  if (!connectedKinds().length) {
-    setConn("Disconnected");
-    $("connect-msg").textContent = `${msg} Plug it back in and turn it on; the app notices it. Or press “Connect to pedal”.`;
-  }
+  usePedal(null, null);
+  if (location.hash.slice(1) !== "home") location.hash = "home";
+  show("home");
+  $("connect-msg").textContent = `${msg} Plug it back in and turn it on, then press “Connect ${k}”.`;
   paint();
 }
 
 /**
- * Re-read every name of a pedal so the list shows what's on it (on connect
- * and after every write, also one that stopped early or failed).
- * @param {string} k the pedal
+ * Re-read every name of the connected pedal so the list shows what's on it
+ * (on connect and after every write, also one that stopped early or failed).
  * @param {string} what progress text while reading
  * @param {boolean} [keepMessage] leave the progress line's result in place
  */
-async function refreshList(k, what, keepMessage = false) {
-  const conn = state.conns[k];
+async function refreshList(what, keepMessage = false) {
+  const conn = state.conn;
+  const k = state.kind;
   if (!conn) return;
   const wasBusy = state.busy;
   if (!wasBusy) setBusy("connect");
@@ -808,8 +752,8 @@ async function refreshList(k, what, keepMessage = false) {
         if (!keepMessage) setProgress(`${what}: ${done} of ${total}`);
       },
     });
-    if (state.conns[k] !== conn) return; // unplugged meanwhile
-    state.namesBy[k] = read;
+    if (state.conn !== conn) return; // unplugged meanwhile
+    state.names = read;
     log.info(`The ${k}'s list: ${read.length} patch name(s) read` + (skipped.length ? `, ${skipped.length} not` : ""));
     if (!keepMessage) {
       setProgress(skipped.length
@@ -823,7 +767,7 @@ async function refreshList(k, what, keepMessage = false) {
     if (keepMessage) throw e;
     log.error(`Couldn't read the ${k}'s patches: ${e?.stack ?? e}`);
     setProgress(`Couldn't read the ${k}'s patches: ${e?.message ?? e}`, "failed");
-    if (state.conns[k] === conn) dropPedal(k, `The ${k} stopped answering while its patches were read. Check the USB cable.`);
+    if (state.conn === conn) dropPedal(`The ${k} stopped answering while its patches were read. Check the USB cable.`);
   } finally {
     if (!wasBusy) setBusy(false);
   }
@@ -844,11 +788,12 @@ async function onBackup() {
     const result = await conn.readPatches(slots, {
       onProgress: ({ done, total, label }) => setProgress(`Reading ${done} of ${total}: ${label}`),
     });
-    const list = state.namesBy[k.kind];
-    for (const e of result.entries) list[e.slot] = e.name; // just read from the pedal
-    for (const l of result.skipped) {
-      const s = parseStart(l, k).slot;
-      if (s !== undefined) list[s] = null;
+    if (state.conn === conn) { // not unplugged meanwhile
+      for (const e of result.entries) state.names[e.slot] = e.name; // just read from the pedal
+      for (const l of result.skipped) {
+        const s = parseStart(l, k).slot;
+        if (s !== undefined) state.names[s] = null;
+      }
     }
     const pkg = k.backupFile(slots, result);
     if (pkg) {
@@ -1055,7 +1000,7 @@ async function onTemplate() {
   try {
     setProgress("Checking the range on the pedal before writing");
     check = await recheckTemplate(conn, plan, { log });
-    for (const [s, name] of check.names) state.namesBy[kind().kind][s] = name; // the list shows what was just read
+    if (state.conn === conn) for (const [s, name] of check.names) state.names[s] = name; // the list shows what was just read
   } catch (e) {
     log.error(`Template stopped: ${e?.stack ?? e}`);
     setProgress(`Template stopped before writing: ${e?.message ?? e}`, "failed");
@@ -1078,7 +1023,7 @@ async function onTemplate() {
 
 async function runWrite(job, items, what, doneText, { confirmed }) {
   const n = items.length;
-  const k = state.kind; // the pedal can't be picked while a job runs, but it can be unplugged
+  const k = state.kind; // no other pedal can be connected while a job runs, but this one can be unplugged
   const conn = pedal();
   const wl = KINDS[k].displayLabel; // labels stay the written pedal's, even if it's unplugged meanwhile
   state.failedSlots.clear();
@@ -1129,7 +1074,7 @@ async function runWrite(job, items, what, doneText, { confirmed }) {
   }
   // The list always shows the pedal: read it again, whatever happened.
   $("stop").disabled = true;
-  if (state.conns[k] !== conn) {
+  if (state.conn !== conn) {
     // Unplugged during the write: the home page is showing; say there what was written.
     $("connect-msg").textContent = `${$("prog-label").textContent} The ${k} was unplugged during the write, so its list couldn't be read again.`;
     log.warn(`The ${k} was unplugged during the ${job}`);
@@ -1137,12 +1082,12 @@ async function runWrite(job, items, what, doneText, { confirmed }) {
     return;
   }
   try {
-    await refreshList(k, "Reading the pedal again", true);
+    await refreshList("Reading the pedal again", true);
   } catch (e) {
     log.error(`Couldn't re-read the patch list: ${e?.stack ?? e}`);
     // The pedal isn't answering: back to the home page, with the write's
     // result there since the progress line is hidden with the list.
-    dropPedal(k, `${$("prog-label").textContent} Then the ${k} stopped answering, so the list ` +
+    dropPedal(`${$("prog-label").textContent} Then the ${k} stopped answering, so the list ` +
       "couldn't be read again. Check the USB cable.");
   }
   setBusy(false);
@@ -1160,11 +1105,6 @@ function setBusy(what) {
   if (!writing) setBar(null);
   holdWakeLock(Boolean(what));
   paint();
-  // A pedal plugged in during a job is connected once the job ends.
-  if (!what && state.syncAgain && !state.syncing && state.midi) {
-    state.syncAgain = false;
-    setTimeout(() => syncPedals().catch((err) => log.error(`Checking the pedals failed: ${err?.stack ?? err}`)), 0);
-  }
 }
 
 function setProgress(text, kindOfText = "") {
@@ -1305,7 +1245,7 @@ function showList(ul, list, kindOfList = "warn") {
 function showUnsupported(text) {
   $("unsupported").textContent = text;
   $("unsupported").hidden = false;
-  $("connect").dataset.unsupported = "1";
+  state.unsupported = true;
   setConn("Can't reach the pedal in this browser");
   log.error(text);
 }
@@ -1392,10 +1332,7 @@ function environmentInfo() {
   }
   lines.push(`Page: ${document.hidden ? "hidden" : "visible"}; screen: ${state.screen}; developer tools: ${DEV ? "shown" : "off"}; ` +
     `screen wake lock: ${navigator.wakeLock ? "available" : "not available"}; window ${innerWidth}x${innerHeight}`);
-  const have = connectedKinds();
-  lines.push(`Connected: ${have.length ? have.map((k) => {
-    const c = state.conns[k];
-    return `${k} in="${c.input.name}" out="${c.output.name}"` + (c.firmware ? ` firmware ${c.firmware}` : "");
-  }).join("; ") : "no"}; working on: ${state.kind ?? "none"}`);
+  const c = state.conn;
+  lines.push(`Connected: ${c ? `${state.kind} in="${c.input.name}" out="${c.output.name}"` + (c.firmware ? ` firmware ${c.firmware}` : "") : "no"}`);
   return lines;
 }

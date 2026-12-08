@@ -1104,6 +1104,13 @@ entry of that date). The skill's source now lives in the private repo
    have. Evidence: the web app began importing GP-50 code from a folder
    the publish step doesn't copy; every test passed on the repo, and it
    would have failed only on the live site (2026-12-07).
+14. **What the screen shows as one fact is kept as one piece of state.**
+   Two variables that must always agree ("connected", "worked on") drift
+   apart on some path no one tested, and the screen shows a contradiction.
+   Keep one, or set both in one function with a test that finds any other
+   place that sets them. Evidence: an app showed one pedal as worked on
+   while only the other was connected; the path wasn't found, and the fix
+   was to make them one (2026-12-07).
 
 ## 2026-10-01: Status at end of day (start here next session)
 
@@ -8216,3 +8223,106 @@ different that time is not known yet (asked: the address used).
 **The fake** keeps `connection: "open"` on an unplug, where Edge says
 `pending`; the app reads only `state`, so it doesn't matter now, but the
 fake should copy Edge.
+
+## 2026-12-07: Two Connect buttons, one pedal at a time (developer)
+
+**Why:** the developer's first try with both pedals (entry above) showed
+the GP-200 as "working on it" while only the GP-50 was connected, and
+other confusion; the developer leaned towards a Connect button per pedal
+and pointed out the cause: two things on screen (connection status and
+"which pedal is worked on") that must change together. The code kept them
+as two pieces of state, and the home page showed "working on it" without
+checking the pedal was connected, so any path that left them out of step
+showed exactly that. That path wasn't found by reading, and the test in
+Edge (entry above) didn't hit it. Claude's proposal: one pedal connected at
+a time, so they're one thing. Developer: "Yes, build it". Replaces "Both
+pedals connected" (DESIGN.md, built in step 4).
+
+**Built:**
+- Home: under each drawing, "Connect GP-200" / "Connect GP-50"; the
+  connected one's caption "GP-50: connected" (outlined), its button
+  "Connected", greyed; the other dimmed, "not connected", with its button.
+  Once connected: "Connected to the GP-50." and "To work on the GP-200
+  instead, press “Connect GP-200” under its drawing. Both pedals can stay
+  plugged in." (`homeView`, now taking the one connected pedal). The old
+  single "Connect to pedal" button is gone; the three Help lines that named
+  it now name the pedal's button (the rest of Help waits for step 5).
+- Header: "Connected to" and the pedal's chip in its colour, or "Not
+  connected" / "Connecting...". No clickable chips.
+- `app.js`: one connection, `state.conn`, and `state.kind`, set only in
+  `usePedal` (it closes the old connection, clears the files, boxes and
+  list). A Connect lets the old pedal go only once the new one answers.
+  Gone: connecting by itself on a plug-in, the 300 ms settle, the sync loop,
+  `pickPedal`. An unplug of the connected pedal goes Home with the reason;
+  other port events only refresh the port picker if it shows.
+- The port picker belongs to the button pressed (its "Pedal" choice is
+  gone): shown when that pedal's ports aren't clear by name and some port
+  could be it (several named like it, or ports named like no pedal);
+  otherwise "No GP-50 found. Connect it by USB and turn it on, then press
+  “Connect GP-50” again."
+- **The GP-200 counts as connected only once it answers:** the identity
+  reply, or failing that a read of 1-A (`Gp200Pedal.connect`;
+  `GP200.connect` now returns whether the identity query was answered).
+  Before, it went ahead with no reply at all, so stale ports of an
+  unplugged GP-200 would have looked connected.
+- The fake pedals' ports now go `disconnected/pending` and back to
+  `connected/open`, as Edge 159 reported them.
+
+**Tests:** suite 343, all pass (341 before less `pickPedal`'s test, plus
+three). `screens.test.js`: the home view for none and each pedal, and that
+only the connected pedal is ever shown as connected (shown to fail with
+the GP-200 always shown connected). `pedal-interface.test.js`: GP-200
+connect with an identity reply, with only a read, with neither (rejects;
+shown to fail with the old connect). `site.test.js`: each drawing has its
+own Connect button naming it; `state.conn`/`state.kind` are set nowhere
+but `usePedal` (shown to fail with a stray `state.kind = null`).
+
+**Checked in the built-in browser, `?dev&fake`, 1400 x 900:** both buttons
+under the drawings before Connect; Connect GP-50: its list (10 x 10, 00 to
+99), header "Connected to GP-50"; Connect GP-200: the GP-50 let go, 256
+patches; unplugging the pedal not connected: nothing changes; unplugging
+the connected one on Back up: Home, "Not connected", "The GP-200 was
+disconnected. Plug it back in and turn it on, then press “Connect
+GP-200”."; plugging it back: nothing connects; Connect GP-200 while it's
+unplugged: "No GP-200 found ..."; GP-50 10-12 backed up, GP-200 connected,
+the zip restored converted at 40-A: question, "Restore 3 converted patches
+to the GP-200?", all verified, 40-A to 40-C "Fake 10" to "Fake 12"; GP-50
+unplugged at "Writing 3 of 10": "Stopped after 2 of 10, all verified ...
+The GP-50 was unplugged during the write ..." on Home. No console errors.
+
+**Not checked:** real pedals (for the developer: the same steps as the
+port-events test, with the two buttons); the port picker with real odd
+port names.
+
+## 2026-12-07: Status (start here next session)
+
+Supersedes the status entries above. Topic: **two Connect buttons, one
+pedal at a time** (entry above), before step 5.
+
+**Why this work:** stage 4 puts the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line. The
+developer's first try with both pedals connected showed a contradiction
+(one pedal worked on, the other connected); one pedal at a time makes them
+one thing.
+
+**Done:** steps 1-4, and the connect change. Suite 343 pass. Branch
+`gp50-experiments`, pushed.
+
+**Next:** the developer tries the two buttons on the real pedals (Edge,
+`localhost:8000/?dev`; Save log if anything looks wrong, before any
+refresh). Then step 5, the text (home sentence, Help incl. conversion and
+"A file with more patches than fit", the new name, "slot" or "patch"),
+then step 6, the gate.
+
+**Still for the developer (from step 4):** the convert question names what
+won't fit (Claude's choice, not answered yet). **Put off:** Q25.
+
+**Open, technical:** the manual port picker with real odd port names.
+**Still open from before:** whether `gp50-experiments` stays in the old
+repository; the 34 effects that keep the effect and lose a setting; Q23;
+the four held A/B pairs as the end check; Q13 (driver note); where the
+renamed app is served from.
+
+Don't purge `GP-200-testing\2026-12-07_port-events` (the record of Edge's
+port events, until the real-pedal check of the two buttons), nor the
+folders listed in the previous status entry.

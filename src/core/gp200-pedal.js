@@ -65,7 +65,21 @@ export class Gp200Pedal {
   get timing() { return this.device.timing; }
   set timing(t) { this.device.timing = t ?? WRITE_TIMING; }
 
-  connect() { return this.device.connect(); }
+  /**
+   * Connected only once the pedal answers (2026-12-07, journal "Two Connect
+   * buttons"): its identity reply, or, failing that, a read of 1-A (reads
+   * don't need the identity query, and another model may not answer it).
+   * Otherwise stale ports of an unplugged pedal would count as connected.
+   */
+  async connect() {
+    if (await this.device.connect()) return;
+    try {
+      await this.device.readDump(0);
+      this.log.info("The GP-200 answered a read of 1-A");
+    } catch (err) {
+      throw new Error(`The GP-200 didn't answer: ${err.message}`);
+    }
+  }
 
   close() { this.device.close(); }
 

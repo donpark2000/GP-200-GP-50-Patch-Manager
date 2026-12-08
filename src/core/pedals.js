@@ -1,6 +1,7 @@
 // Which pedals are plugged in: sorting Web MIDI ports into one input/output
-// pair per pedal (stage 4: both pedals may be connected, one worked on at a
-// time; journal 2026-12-07, "Stage 4 draft, first comments"). No DOM code.
+// pair per pedal (stage 4). Both may be plugged in; the app connects one at
+// a time, the one whose Connect button was pressed (journal 2026-12-07,
+// "Two Connect buttons"). No DOM code.
 //
 // The rules are the ones already in use, each pedal's own: the GP-200's is
 // the CLI's auto-detect ("gp" and "200" in the name, findGp200Ports); the
@@ -102,18 +103,4 @@ export function pedalOfPort(connected, port) {
     if (pair && (pair.input.id === port.id || pair.output.id === port.id)) return kind;
   }
   return null;
-}
-
-/**
- * The pedal to work on after the connected set changed: keep `current` if
- * it's still connected, else the first connected pedal in PEDAL_KINDS
- * order, else null. Nothing carries over from the pedal that went
- * (developer, 2026-12-07).
- * @param {string|null} current
- * @param {Iterable<string>} connectedKinds
- */
-export function pickPedal(current, connectedKinds) {
-  const have = new Set(connectedKinds);
-  if (current && have.has(current)) return current;
-  return PEDAL_KINDS.find((k) => have.has(k)) ?? null;
 }

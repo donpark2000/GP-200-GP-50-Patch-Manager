@@ -185,6 +185,19 @@ test("GP-50 template: only patches named \"GP-50\" are empty; the re-check reads
 
 // ---- A connected GP-200, through the same calls --------------------------------
 
+test("GP-200 connect: connected only once it answers (journal 2026-12-07, \"Two Connect buttons\")", async () => {
+  const answering = gp200();
+  await answering.ped.connect();
+  assert.ok(answering.log.lines.some((l) => l.includes("answered the identity query")));
+  // No identity reply, but reads work (another model may not answer it): connected.
+  const quiet = gp200({ answerIdentity: false });
+  await quiet.ped.connect();
+  assert.ok(quiet.log.lines.some((l) => l.includes("The GP-200 answered a read of 1-A")));
+  // Neither (stale ports of an unplugged pedal): not connected.
+  const gone = gp200({ answerIdentity: false, faults: () => [] });
+  await assert.rejects(gone.ped.connect(), /The GP-200 didn't answer: .*timed out/);
+});
+
 test("GP-200 through the interface: list, backup, confirmed write", async () => {
   const { fake, ped } = gp200({ dumps: new Map([[45, dumpWithName("Hard Rock")]]) });
   await ped.connect();

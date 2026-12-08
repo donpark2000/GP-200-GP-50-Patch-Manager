@@ -77,10 +77,14 @@ export async function fakeAccess(log) {
     inputs.set(p.input.id, p.input);
     outputs.set(p.output.id, p.output);
   }
+  // As Edge 159 reports a cable (journal 2026-12-07, "Two pedals on real
+  // hardware"): unplugged ports go "disconnected/pending", and come back
+  // "connected/open", reopened by the browser itself.
   const setState = (kind, state) => {
     const p = pedals[kind];
     for (const port of [p.input, p.output]) {
       port.state = state;
+      port.connection = state === "connected" ? "open" : "pending";
       for (const fn of listeners) fn({ port });
     }
     log.warn(`FAKE: ${kind} ${state}`);
