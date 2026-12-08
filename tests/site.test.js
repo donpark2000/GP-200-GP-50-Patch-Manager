@@ -324,7 +324,7 @@ test("index.html: the agreed stage 4 text on Home and in Help (developer, 2026-1
     assert.ok(help.includes(h), `Help has ${h}`);
   }
   assert.match(help, /The GP-50 has one PRE module where the GP-200 has PRE and WAH, so one of the two is left out\./);
-  assert.match(help, /In every case the converter makes a copy rather than skip a patch, so a set keeps its order\./);
+  assert.match(help, /In every case the converter makes a "best efforts" copy rather than skip a patch, so a set of patches keeps its order\./);
   assert.match(help, /open the zip, copy out the \.prst files you want, and choose those files on Restore\./);
 });
 

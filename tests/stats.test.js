@@ -41,7 +41,7 @@ test("stats: a landing is the page's path, with the screen after '#' (home: none
 
 test("stats: the four actions, and nothing else, are events", () => {
   assert.deepEqual(ACTIONS, ["connect", "backup", "restore", "template"]);
-  for (const a of ACTIONS) assert.equal(actionEvent(a), a);
+  for (const a of ACTIONS) assert.equal(actionEvent(a), `gp200-gp50/${a}`, "told apart from the old app's plain events");
   assert.throws(() => actionEvent("backup-all"), /no action "backup-all"/);
   assert.throws(() => actionEvent("help"), /no action "help"/);
 });

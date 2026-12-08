@@ -241,13 +241,14 @@
       <li>Names longer than 10 characters are shortened for the GP-50.</li>
       <li>The GP-200 has 256 patch slots, the GP-50 100.</li>
     </ul>
-    <p>In every case the converter makes a copy rather than skip a patch, so a set keeps its order.</p>
+    <p>In every case the converter makes a "best efforts" copy rather than skip a patch, so a set of patches keeps its order.</p>
     <p>Each converted patch has a report listing what changed. Go through the converted patches carefully and
       listen to them. They may not be perfect, but they should be a better starting point than recreating a
       patch from scratch.</p>
 
     <h3>A file with more patches than fit</h3>
-    <p>On either pedal, when a file holds more patches than fit from the starting slot you choose, the app
+    <p>When restoring patches, you can choose a single .prst file or a zip archive of a number of patches. On either
+      pedal, when the selected zip file holds more patches than fit from the starting slot you choose, the app
       restores those that fit, in order, and lists the ones left out. To restore others, open the zip, copy out
       the .prst files you want, and choose those files on Restore.</p>
 

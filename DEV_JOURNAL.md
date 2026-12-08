@@ -9076,3 +9076,21 @@ Suite 354 pass. Branch `gp50-experiments`, pushed.
 Don't purge `GP-200-testing\2026-12-08_stage4-review`,
 `2026-12-07_port-events`, nor the folders listed in the 2026-12-07 step 4
 status entry; `2026-12-07_q25-reports` waits for the developer's OK.
+
+## 2026-12-08: Review, first replies (developer)
+
+- Help, the developer's wording: "In every case the converter makes a
+  "best efforts" copy rather than skip a patch, so a set of patches keeps
+  its order."; "When restoring patches, you can choose a single .prst file
+  or a zip archive of a number of patches. On either pedal, when the
+  selected zip file holds more patches than fit from the starting slot
+  ...". Applied; site test updated; seen in Help (`?dev&fake`).
+- Report table: preferred. Unknown effect wording: fine.
+- Stats on one GoatCounter site: OK "as long as I can see which version of
+  our tool each stat applies to". Landings already differ by path; events
+  (connect, backup, restore, template) were plain names, the same as the
+  old app's, so they'd have been counted together. Now this app's events
+  are `gp200-gp50/<name>` (`EVENT_PREFIX`, `src/core/stats.js`; test
+  updated, DESIGN "Stats").
+- Items 3, 4, 6 needed explaining where to see them (answered in chat):
+  the review should say where in the app each item shows.

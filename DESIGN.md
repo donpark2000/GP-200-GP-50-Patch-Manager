@@ -360,7 +360,9 @@ debug info"). Same approach as the developer's Web-Games site.
     `#template`, `#help`. A pedal screen shows the welcome panel until
     connected, so that counts as home. The first landing also carries
     the screen size and the referrer when another site sent the visitor.
-  - an **action** per screen, as an event: `connect` (connected),
+  - an **action** per screen, as an event named with the prefix
+    `gp200-gp50/`, so it isn't counted with the old app's plain names
+    (developer, 2026-12-08): `connect` (connected),
     `backup` (a file saved), `restore` and `template` (at least one patch
     written; a cancelled confirmation counts nothing).
   - Nothing else: no patch or file names, slots, counts or errors.

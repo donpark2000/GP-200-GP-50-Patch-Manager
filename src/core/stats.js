@@ -19,6 +19,13 @@ export const LIVE_HOST = "donpark2000.github.io";
  * (welcome page), a backup saved, a restore or a Template run that wrote at
  * least one patch.
  */
+/**
+ * Events share the old GP-200 app's GoatCounter site, whose events are
+ * plain "connect" etc.; this app's carry a prefix so the dashboard tells
+ * them apart (developer, 2026-12-08: "as long as I can see which version
+ * of our tool each stat applies to"). Landings differ by their path.
+ */
+export const EVENT_PREFIX = "gp200-gp50/";
 export const ACTIONS = ["connect", "backup", "restore", "template"];
 
 /** The dashboard (the footer's "Stats" link). */
@@ -51,7 +58,7 @@ export function landingPath(pathname, screen) {
 /** An action's event name, refused unless it's one of ACTIONS. */
 export function actionEvent(name) {
   if (!ACTIONS.includes(name)) throw new Error(`actionEvent: no action "${name}"`);
-  return name;
+  return `${EVENT_PREFIX}${name}`;
 }
 
 /**
