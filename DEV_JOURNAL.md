@@ -103,6 +103,9 @@ This journal records only what's new or different for the browser.
   and its CTRL assignment dropped. Claude makes examples from real patches
   with one code changed, converted both ways; see the 2026-12-07 status
   entry.
+  *2026-12-07, overnight:* the examples are made, waiting for the
+  developer: `GP-200-testing6-12-07_q25-reports` (journal entry "Step 5,
+  the agreed text").
 ## Resolved
 
 - **Q11. Copy pedal to pedal, with no files in between? Closed 2026-12-06: not
@@ -7944,7 +7947,7 @@ throws before the round trip starts, out of that test's path).
 
 **Real patches unchanged:** every patch of the 2026-09-30 GP-200 backup,
 the 2026-11-24 GP-200 backup and the 2026-11-24 GP-50 backup
-(`GP-200-testing6-11-24_ctrl-pairs`), 612 in all, converted by the
+(`GP-200-testing\2026-11-24_ctrl-pairs`), 612 in all, converted by the
 committed converter and by the new one: same bytes and same report lines
 for all 612 (none has an unknown code). The comparison shown to fail: with
 the patch volume limit planted at 99, it named the one patch at 100
@@ -8612,3 +8615,137 @@ Valeton." is there). Nothing was dropped: the agreed text (entry "Stage 4
 draft, first comments", item 6, and Help's conversion text) is in the
 draft and this journal, and was planned for step 5 (the text), not yet
 built; the app still has the GP-200 app's text.
+
+## 2026-12-07: Step 5, the agreed text; proposals for what isn't decided (overnight)
+
+The developer, leaving for the night: "take this as far as you can while
+I am gone". Pedals off; no pedal used.
+
+**The developer's question before this:** the agreed Home text seemed to
+have been dropped ("I do not recall approving these changes"). Answered:
+nothing was dropped; it was step 5, not yet built (entry above).
+
+**Applied (agreed):** from the draft (canvas, `project/Main.dc.html`, read
+2026-12-07) and the journal's item 6:
+- The name "GP-200 & GP-50 Patch Manager": tab title, header, page
+  description, Help's About, the log's first line and saved log heading.
+- Home: the first sentence (developer's), the draft's four lines (back
+  up; restore exactly; put them on the other pedal, converted; Template),
+  the draft's "Plug in one pedal or both by USB and turn them on" and
+  Valeton's editor line, the tested line with the GP-50 on 1.1.0.
+- Help: "Copying between the pedals", "Why a copy isn't exact" and "A
+  file with more patches than fit", in the developer's wording; "Which
+  pedals and firmware?" names both pedals and firmware, with the draft's
+  "the app tells them apart when it connects".
+
+**Changed from the draft by later decisions (Claude):** the draft's single
+Connect and "The app finds out which pedal each one is, and notices one
+plugged in or unplugged later" are gone (each pedal has its own Connect;
+plugging in connects nothing), so Home says "then press each pedal's
+Connect button". Kept from the old page, not in the draft: "The browser
+will ask to allow MIDI access: choose Allow. Questions? See Help." Left
+out, as the draft did: the old "Nothing is written to the pedal until you
+confirm, and every patch written is read back and checked." **For the
+developer to check.**
+
+**Claude's own new text (not agreed yet), for review:** Help's Quick start
+for both pedals (Connect GP-200 or GP-50; with both connected, pick by the
+drawing or the header button; all 256 or 100); "on the GP-50, 05 or 5" in
+choosing a range; Template's empty name on the GP-50 ("GP-50"); a "Notes on
+a restore" paragraph (Save notes); a troubleshooting line "The pedal was
+unplugged during a restore" (the answer given earlier today); About for
+both pedals.
+
+**Not applied (needs a decision):**
+- "slot" or "patch" on screen: **proposal branch `proposal-patch-wording`**
+  (pushed, not merged): "patch" in every screen and Help text, User-IR /
+  SnapTone slots kept as "slot" (a different thing), logs and code names
+  unchanged; suite 350 pass there.
+- Links that depend on where the renamed app is served (open): GitHub
+  project, LICENSE, README, "tell us it worked" and Report a problem
+  (`src/core/report.js`) still point to `GP-200-Patch-Manager-Web`; the
+  stats paths (`/GP-200-Patch-Manager-Web/`) and the GoatCounter site
+  (`donpark-gp200`); `README.md`.
+- Two draft wordings that would replace October decisions: the write
+  confirmation's reminder ("Back up the GP-50 first if you may want those
+  patches back." for "If you haven't already, back up these slots first
+  (Back up screen).", developer 2026-10-05) and Template's shorter intro.
+
+**Tests:** suite 350, all pass. `site.test.js`: the name in the header and
+tab; the tested line with both firmware; a new test for the agreed Home
+and Help text (the first sentence, the old line gone, the three Help
+headings, three of the developer's sentences); shown to fail with one
+heading renamed. **Checked in the built-in browser** (`?dev&fake`): Home
+reads as above, tab "GP-200 & GP-50 Patch Manager", no console errors.
+
+**Q25 examples** (put off to "a later session"; made now):
+`GP-200-testing\2026-12-07_q25-reports` (README.txt there). From the
+2026-11-24 full backups, by the app's own `convertFiles` and `reportText`
+(script in Claude's scratchpad): GP-200 2-B Wild Fruit (Wah) (MOD on
+CTRL 2) and GP-50 02 Star Night (MOD on CTRL 1), each as it is and with
+its AMP and MOD codes changed to unknown ones (0x07FFFFF0, 0x04FFFFF0).
+What the reports show:
+- GP-200 -> GP-50: "AMP: effect code 0x07FFFFF0 (not known to this app;
+  newer firmware?) -> Tweedy, the GP-50's default for AMP, switched off at
+  its defaults", the same for MOD (A-Chorus), and "CTRL 2: MOD not
+  carried: its effect isn't known, so the module stays off".
+- GP-50 -> GP-200: the AMP line as above; the unknown MOD is **left out**
+  ("on, but would be off on the GP-200, its effect isn't known: no free MOD
+  module"), because the GP-50's PRE effect (Detune) also wants the
+  GP-200's MOD module, and an effect that will be on wins over one that
+  won't (rule of 2026-11-25). The known Detune now goes over, where the
+  unchanged patch lost it. Consistent with the rules; worth the
+  developer's eye.
+- A copy whose amp code is unknown has its amp switched off: no amp in
+  the copy until the user picks one.
+
+**Step 6, the parts without a pedal:** suite 350 pass; clean room (the
+committed tree copied to an empty folder by `git archive`, the suite run
+twice: 350 of 350 both times, the file listing before and after
+identical, 133 files). Still to do: a full round trip on each pedal, and
+one run in Edge (developer).
+
+Also fixed: a second folder name garbled the same way
+(`GP-200-testing\2026-11-24_ctrl-pairs` in the Q24 entry).
+
+## 2026-12-07: Status (start here next session)
+
+Supersedes the status entries above. Topic: **Save notes; step 5's
+agreed text; proposals and Q25 examples for the developer** (entries
+above).
+
+**Why this work:** stage 4 puts the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line.
+Step 5 makes the app's words match the agreed draft; step 6 is the gate
+that ends stage 4.
+
+**Done:** steps 1-4; the connect changes; both-pedal backup and restore
+checked on the real pedals by the developer (screens only, no byte
+compare); Save notes; "Stop after this patch" dropped; step 5's agreed
+text; step 6's suite and clean room. Suite 350 pass. Branch
+`gp50-experiments`, pushed; proposal branch `proposal-patch-wording`,
+pushed, not merged.
+
+**For the developer to check** (one at a time, in this order):
+1. Home and Help in Edge (`localhost:8000/?dev`, reload): the agreed text
+   as applied, and the three changes from the draft (entry above).
+2. Claude's own new Help lines (entry above): keep, change or drop.
+3. "slot" or "patch": the proposal branch.
+4. The two draft wordings not applied (backup reminder, Template intro).
+5. The Q25 reports (`GP-200-testing\2026-12-07_q25-reports`).
+6. Save notes after a real restore.
+Then **step 6, the gate**: a full round trip on each pedal and one run in
+Edge. Links and stats wait for where the renamed app is served (open).
+
+**Still for the developer (from step 4):** the convert question names what
+won't fit (Claude's choice, not answered yet).
+
+**Open, technical:** the manual port picker with real odd port names.
+**Still open from before:** whether `gp50-experiments` stays in the old
+repository; the 34 effects that keep the effect and lose a setting; Q23;
+the four held A/B pairs as the end check; Q13 (driver note); where the
+renamed app is served from.
+
+Don't purge `GP-200-testing\2026-12-07_q25-reports` (until the developer
+has read the reports), `GP-200-testing\2026-12-07_port-events`, nor the
+folders listed in the 2026-12-07 step 4 status entry.
