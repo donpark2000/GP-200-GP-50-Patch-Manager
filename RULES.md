@@ -87,7 +87,7 @@ are mostly marked "developer" in DESIGN.md itself, and aren't repeated here.
 | Handoff: all published | Commit, push and publish (with OK) before a new session | Developer, 2026-10-04 | Stands |
 | Push after commit | Push after commits; never merge or publish without asking | Developer, 2026-10-02 | Stands |
 | Record open questions | Ask as they arise, not at checkpoints; the list holds what the developer chose to put off, and technical unknowns | Developer, 2026-10-02; 2026-12-06 | **Updated 2026-12-06** (developer: "close questions as they come up") |
-| Say "patch", not "slot" | In messages | Developer, 2026-11-22 | Stands |
+| Slot and patch | A slot is a numbered place, a patch what is in it; each word for its own meaning, in messages, screens and Help | Developer, 2026-11-22; 2026-12-08 | **Updated 2026-12-08** (developer: "patches load into slots"; was "patch" for both, in messages) |
 | Model and effort | Suggest model and effort before new work | Developer, 2026-11-23 | Stands |
 | ai-dev-practices repo | Commit skill changes to that repo; say if the loaded skill differs | Not traced (2026-10-06) | Stands |
 | Web-Games sessions | Move a Web-Games session to its folder | Developer (2026-10-04) | Stands |

@@ -161,6 +161,17 @@ These are deliberately simpler than the CLI's. See the journal entry of
 Agreed 2026-10-02 (journal, "Designed UI: first decisions"); layout still
 to be designed.
 
+- **"Slot" and "patch" both mean something** (developer, 2026-12-08;
+  journal "Slot and patch"). Patches load into slots; a slot can hold any
+  patch. A **slot** is a numbered place: it has only a number (choosing a
+  range, the start of a restore, what gets overwritten, empty slots, more
+  patches than slots left). A **patch** is what's in a slot: it has a name
+  and its settings (backing up patches, patch names, converted patches).
+  A `.prst` file holds the patch, not its slot; the backup's file name
+  (`34A_Clean.prst`) records the slot it came from. On screens, in Help
+  and in Claude's messages. Replaces the "patch" for "slot" proposal
+  (branch `proposal-patch-wording`, dropped).
+
 - **One page, several screens.** Header links switch screens without
   reloading, so the pedal connection, the selection, picked files and a
   running restore survive (a Help screen can be read mid-restore). Each

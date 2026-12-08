@@ -8858,3 +8858,26 @@ Quick start's end of point 3 and point 4, "on the GP-50, 05 or 5", both
 pedals' empty names in Templates, the "Notes on a restore" paragraph, the
 "pedal was unplugged during a restore" troubleshooting line, and About for
 both pedals. Item 2 of the status entry's list is done.
+
+## 2026-12-08: Slot and patch (developer)
+
+Item 3 of the status entry's list. Claude showed the proposal branch
+(`proposal-patch-wording`: "patch" for every on-screen "slot", 71 lines)
+and its catch: "patch" would mean both the numbered place and what's in
+it ("writes one patch into every patch of a range"). The developer: "I
+think both have a meaning... patches load into slots. A slot can hold any
+patch. When picking things to backup, "patches" is logical - it represents
+the function you are preserving. When you restore patches, you restore
+them to a slot... Slots only have a number - patches have a name... the
+data in the prst file does not know what slot it came from. Just the patch
+name." Claude agreed it's coherent and fits the data: a `.prst` holds the
+name and settings, the slot goes in the write message, and Restore orders
+files by the slot in their file names (`fileSlot`); an "empty" slot holds
+the placeholder patch. Developer: "Yes, use that rule", for the screens,
+Help and Claude's messages.
+
+Done: DESIGN.md "Designed UI" (the rule); RULES.md section 4 row updated
+(was "patch" for both, in messages, 2026-11-22); Claude's memory updated.
+The proposal branch deleted on GitHub and locally (it was 4431e82, if ever
+wanted). Next: Claude's list of on-screen words that don't fit the rule,
+for the developer, before any change.
