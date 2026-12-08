@@ -8141,9 +8141,10 @@ GP-50 are at hand. The screens follow the agreed draft
 **Done:** steps 1-4 (entry above for 4). Suite 342 pass. Branch
 `gp50-experiments`, pushed.
 
-**For the developer (from step 4):** three choices of Claude's in the
-entry above ("Claude's choices"): pedal switch clears files and boxes; the
-convert question names what won't fit; wording left for step 5. A look at
+**For the developer (from step 4):** two choices of Claude's in the
+entry above ("Claude's choices"): the convert question names what won't
+fit; wording left for step 5. (The third, pedal switch clears files and
+boxes, agreed: entry below.) A look at
 the screens on the fake pedals: `?dev&fake` on localhost.
 
 **Next:** step 5, the text: the home sentence (developer's wording, entry
@@ -8166,3 +8167,11 @@ Don't purge `GP-200-testing\2026-11-26_module-tests`,
 `GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`,
 `GP-200-testing\2026-12-06_stage4-mockup` (until stage 4 is built) or the
 folders listed in the 2026-11-24 status entry.
+
+## 2026-12-07: Picking the other pedal clears the files (developer)
+
+Asked: should picking the other pedal clear the chosen files (as built),
+or keep the file and bring the convert question for it? Developer: "Yes,
+clear them". So the step 4 behaviour stands: both screens' files and boxes
+start afresh on a switch, as on an unplug. Recorded in DESIGN.md ("Both
+pedals connected").

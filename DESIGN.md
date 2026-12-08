@@ -418,8 +418,9 @@ worked on, picked by its header chip or home drawing; Home stays after
 Connect; after the first Connect, pedals plugged in or unplugged are
 noticed; unplugging the one worked on goes Home, its files cleared, the
 other picked. Picking the other pedal clears both screens' files and boxes
-(Claude, 2026-12-07: the pedals label patches differently; for the
-developer to look at). The manual port picker names the pedal and shows
+(Claude's choice, agreed: developer, 2026-12-07, "Yes, clear them"; the
+pedals label patches differently, and a file chosen for one pedal would
+be the other's after the switch). The manual port picker names the pedal and shows
 only when no pedal is found by its ports' names.
 
 Two more for the same time (developer, 2026-12-06; not for now):
