@@ -14,7 +14,7 @@ import {
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (f) => readFileSync(join(REPO, f), "utf8");
-const SITE = "/GP-200-Patch-Manager-Web/";
+const SITE = "/GP-200-GP-50-Patch-Manager/";
 
 test("stats: only the live site counts; not an automated browser or ?dev", () => {
   assert.equal(LIVE_HOST, "donpark2000.github.io");

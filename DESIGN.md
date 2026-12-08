@@ -350,11 +350,13 @@ debug info"). Same approach as the developer's Web-Games site.
 - **GoatCounter** (goatcounter.com, free, donation-supported): no
   cookies, nothing personal kept; country from the visitor's address,
   which isn't stored. The site `donpark-gp200` (`GOATCOUNTER` in
-  `src/core/stats.js`).
+  `src/core/stats.js`). The GP-200 & GP-50 app uses the same site; its
+  pages are told apart by their path, `/GP-200-GP-50-Patch-Manager/`
+  (Claude, 2026-12-08, for the developer's review).
 - **Our own few lines send the counts** (`src/ui/stats.js`), one small
   request each, no script from another site:
   - a **landing** each time a screen is shown, as a page:
-    `/GP-200-Patch-Manager-Web/` (home), `.../#backup`, `#restore`,
+    `/GP-200-GP-50-Patch-Manager/` (home), `.../#backup`, `#restore`,
     `#template`, `#help`. A pedal screen shows the welcome panel until
     connected, so that counts as home. The first landing also carries
     the screen size and the referrer when another site sent the visitor.

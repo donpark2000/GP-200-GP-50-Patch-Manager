@@ -36,8 +36,8 @@ export function shouldCount({ hostname, webdriver = false, dev = false }) {
 /**
  * A landing on a screen as the dashboard shows it: the page's full path,
  * which GoatCounter links to on the site's domain, with the screen after
- * '#' so the link opens that screen: '/GP-200-Patch-Manager-Web/' (home),
- * '/GP-200-Patch-Manager-Web/#help'.
+ * '#' so the link opens that screen: '/GP-200-GP-50-Patch-Manager/' (home),
+ * '/GP-200-GP-50-Patch-Manager/#help'.
  */
 export function landingPath(pathname, screen) {
   if (!SCREENS.includes(screen)) throw new Error(`landingPath: no screen "${screen}"`);

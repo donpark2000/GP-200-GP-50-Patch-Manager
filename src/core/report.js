@@ -4,7 +4,7 @@
 // A link can't carry a file, and GitHub refuses very long links, so the log
 // itself isn't in it and the last error is shortened to keep under MAX_URL.
 
-export const NEW_ISSUE_URL = "https://github.com/donpark2000/GP-200-Patch-Manager-Web/issues/new";
+export const NEW_ISSUE_URL = "https://github.com/donpark2000/GP-200-GP-50-Patch-Manager/issues/new";
 export const MAX_URL = 6000; // characters; GitHub's own limit is about 8,000
 
 /**

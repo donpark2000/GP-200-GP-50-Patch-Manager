@@ -202,7 +202,7 @@ test("index.html: tested model and firmware stated on the welcome page and in He
   const link = t.match(/<a href="([^"]+)"[^>]*>tell us it worked<\/a>/);
   assert.ok(link, "a link to report that it worked");
   const u = new URL(link[1].replaceAll("&amp;", "&"));
-  assert.equal(`${u.origin}${u.pathname}`, "https://github.com/donpark2000/GP-200-Patch-Manager-Web/issues/new");
+  assert.equal(`${u.origin}${u.pathname}`, "https://github.com/donpark2000/GP-200-GP-50-Patch-Manager/issues/new");
   assert.equal(u.searchParams.get("title"), "Works on: ");
   assert.match(u.searchParams.get("body"), /^### Pedal model and firmware\n/);
 });
