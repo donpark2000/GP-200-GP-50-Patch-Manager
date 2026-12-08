@@ -9137,4 +9137,4 @@ settle: roughly 0.3-0.4 s a patch, 30-40 s for 100. The GP-200's restore is
 about 0.1 s a patch, about 28 s for 256 (2026-10-02). So the GP-50 taking a
 little longer overall is what the settings predict.
 
-**Stage 4's gate passed.** Suite 355 pass.
+**Stage 4's gate passed.** Suite 354 pass (the runner check is new assertions in an existing test).
