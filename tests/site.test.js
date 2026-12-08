@@ -368,18 +368,20 @@ test("index.html: a slot is a numbered place, a patch what's in it (developer, 2
 
 // Developer, 2026-12-08, from using the live app: a converted file is not
 // asked about, saved or reported before the write. The write confirmation
-// names the conversion and offers its changes; the result shows them, with
-// a way to close them.
-test("page: no convert question, no save buttons on the conversion; changes in the confirmation and the result", () => {
+// names the conversion and offers its changes; after the write nothing
+// repeats them (Save notes has them) and nothing looks ready to write again.
+test("page: no convert question, no save buttons, no report panel; changes in the confirmation only", () => {
   const html = readFileSync(join(REPO, "index.html"), "utf8");
   const app = readFileSync(join(REPO, "src/ui/app.js"), "utf8");
-  for (const gone of ['id="ask"', "save-converted", 'id="save-report"', "tsave-report"]) assert.ok(!html.includes(gone), `${gone} is gone`);
+  for (const gone of ['id="ask"', "save-converted", 'id="save-report"', "tsave-report", 'id="conv-restore"', 'id="conv-template"', "close-report"]) {
+    assert.ok(!html.includes(gone), `${gone} is gone`);
+  }
   assert.match(html, /<details id="confirm-changes" hidden>\s*<summary>Show changes<\/summary>/);
-  for (const id of ["close-report-restore", "close-report-template"]) assert.ok(html.includes(`id="${id}"`), `${id} closes a result`);
-  assert.doesNotMatch(app, /askDialog|saveConverted|saveReport/);
-  // The report appears only once a write has put something on the pedal, and clears when the next starts.
-  assert.match(app, /if \(report && out\?\.results\.length\) state\[job\]\.report = report;/);
-  assert.match(app, /state\[job\]\.report = null;/);
+  assert.doesNotMatch(app, /askDialog|saveConverted|saveReport|paintReport|closeReport/);
+  // A finished, fully verified write leaves nothing ready to run again.
+  assert.match(app, /if \(ok && state\.restore\.token === token\) \{\s*clearFiles\("restore"\);/);
+  assert.match(app, /state\.template\.written = templateKey\(\);/);
+  assert.match(app, /const full = Boolean\(out\) && !out\.failed\.length && !out\.stopped && out\.results\.length === n;/);
 });
 
 // Seen in the browser, 2026-12-08: paint() looked up buttons the page no

@@ -71,6 +71,7 @@ of a stage), not only when one gets in the way.
 | Commit and push to the branch; never merge or publish without the OK | Developer (memory "push after commit", 2026-10-02) |
 | A file's pedal is decided by its content, never its name | Claude, agreed (the stage plan, 2026-11-22) |
 | App text: no more verbose than Valeton's own software; no piling on safety warnings | Developer, 2026-12-08 ("standing rule") |
+| UI state: never show a screen with ambiguous or contradictory state information; on a screen focused on one action, every change on it is relevant to that action (nothing left looking ready to run again, no results repeated) | Developer, 2026-12-08 ("standing rule") |
 
 The app's design decisions (screens, wording, CTRL ranking, names and so on)
 are mostly marked "developer" in DESIGN.md itself, and aren't repeated here.

@@ -78,8 +78,9 @@ test("restore summary, overflow and confirmation", () => {
     "Hover a slot to see which file goes there.");
   assert.equal(s.overflowText, null);
   assert.equal(restoreConfirmText(plan, nameOf),
-    "Write 4 patches to 12-A to 12-D? This replaces 2 of your patches, 1 empty slot, 1 slot not read.",
-    "no backup reminder (developer, 2026-12-08)");
+    "This replaces 2 of your patches, 1 empty slot, 1 slot not read.",
+    "no backup reminder (developer, 2026-12-08); the title carries the slots");
+  assert.equal(restoreConfirmTitle(plan), "Restore 4 patches to slots 12-A to 12-D on the GP-200?");
   assert.deepEqual([...afterNames(plan.items)], [[44, "A"], [45, "B"], [46, "C"], [47, "D"]]);
 
   const over = planUpload(files, 254); // 64-C: two fit, two don't
@@ -98,12 +99,12 @@ test("template screen summary and confirmation, both modes", () => {
   assert.equal(templateScreenSummary(safe).text,
     "4 slots, 12-A to 12-D (1 empty, 2 of your patches, 1 not read). Writes 1. " +
     "Keeps 3: 12-A Oldschool Fuzz, 12-C (not read), 12-D Lead.");
-  assert.equal(templateConfirmText(safe), "Write Clean Start.prst to 1 slot between 12-A and 12-D? 3 kept.");
+  assert.equal(templateConfirmText(safe), "Slots 12-A to 12-D: writes 1, keeps 3.");
 
   const all = planTemplate(file, range, nameOf, "all");
   assert.equal(templateScreenSummary(all).text,
     "4 slots, 12-A to 12-D (1 empty, 2 of your patches, 1 not read). Writes 4, 2 of them your own patches.");
-  assert.equal(templateConfirmText(all), "Write Clean Start.prst to 4 slots between 12-A and 12-D? 2 of them hold your own patches.");
+  assert.equal(templateConfirmText(all), "Slots 12-A to 12-D: writes 4, 2 of them your own patches.");
 
   const none = planTemplate(file, [44, 47], nameOf, "empty");
   assert.match(templateScreenSummary(none).text, /Nothing to write\.$/);
@@ -189,14 +190,14 @@ test("GP-50 restore: counts by its empty name, overflow after 99, the title name
   assert.deepEqual(replaceCounts([10, 11, 12, 13], nameOf50, GP50), { yours: 1, empty: 2, unknown: 1 });
   assert.equal(restoreSummary(plan, nameOf50, GP50).text,
     "4 files go to 10 to 13, replacing 1 of your patches, 2 empty slots, 1 slot not read. Hover a slot to see which file goes there.");
-  assert.equal(restoreConfirmTitle(plan, GP50), "Restore 4 patches to the GP-50?");
+  assert.equal(restoreConfirmTitle(plan, GP50), "Restore 4 patches to slots 10 to 13 on the GP-50?");
   assert.equal(restoreSummary(GP50.planRestore(files, 98), nameOf50, GP50).overflowText, "2 files don't fit after 99 and won't be written.");
   assert.equal(restoreConfirmTitle(GP200.planRestore([files[0]].map(() => ({ name: "a.prst", data: prstNamed("A") })), 0), GP200),
-    "Restore 1 patch to the GP-200?");
+    "Restore 1 patch to slot 1-A on the GP-200?", "one slot: not \"1-A to 1-A\"");
   // Converted patches carry a report: the title and text say so.
   const conv = { ...plan, items: plan.items.map((it) => ({ ...it, report: { source: "x", name: it.patchName, notes: [] } })) };
-  assert.equal(restoreConfirmTitle(conv, GP50), "Restore 4 converted patches to the GP-50?");
-  assert.match(restoreConfirmText(conv, nameOf50, GP50), /\? This replaces .*\. The copies are close, not exact.$/);
+  assert.equal(restoreConfirmTitle(conv, GP50), "Restore 4 converted patches to slots 10 to 13 on the GP-50?");
+  assert.match(restoreConfirmText(conv, nameOf50, GP50), /^This replaces .*\. The copies are close, not exact.$/);
   assert.doesNotMatch(restoreConfirmText(plan, nameOf50, GP50), /close, not exact/);
 });
 
@@ -204,9 +205,10 @@ test("GP-50 template: empty means \"GP-50\", its labels, the title names the ped
   const file = { name: "Base.prst", data: gp50Named("Base") };
   const plan = planTemplate(file, [10, 11, 12, 13], nameOf50, "empty", GP50);
   assert.equal(templateScreenSummary(plan).text, "4 slots, 10 to 13 (2 empty, 1 of your patches, 1 not read). Writes 2. Keeps 2: 10 Mine, 12 (not read).");
-  assert.match(templateConfirmText(plan), /^Write Base\.prst to 2 slots between 10 and 13\? 2 kept\./);
+  assert.match(templateConfirmText(plan), /^Slots 10 to 13: writes 2, keeps 2\./);
+  assert.equal(templateConfirmText({ ...plan, slots: [12], items: plan.items.slice(0, 1), counts: { ...plan.counts, keep: 0 } }), "Slot 12: writes 1.", "one slot");
   assert.equal(templateConfirmTitle(plan), "Write Base.prst to 2 slots on the GP-50?");
-  assert.match(templateConfirmText(plan, true), /2 kept\. The copy is close, not exact.$/);
+  assert.match(templateConfirmText(plan, true), /keeps 2\. The copy is close, not exact.$/);
 });
 
 test("home view: which pedal is worked on, each with its own Connect / Disconnect", () => {

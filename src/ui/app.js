@@ -44,8 +44,8 @@ const TEMPLATE_HINTS = { "GP-200": ["44-A", "51-D"], "GP-50": ["60", "69"] };
 const log = new Logger({ onLine: appendLogLine });
 const stats = makeStats(log, { dev: DEV }); // usage counts, live site only (DESIGN.md "Stats")
 
-const freshRestore = () => ({ picked: null, error: null, source: "", converted: null, report: null, token: 0 });
-const freshTemplate = () => ({ file: null, error: null, converted: null, report: null, token: 0 });
+const freshRestore = () => ({ picked: null, error: null, source: "", converted: null, token: 0 });
+const freshTemplate = () => ({ file: null, error: null, converted: null, written: null, token: 0 });
 
 const state = {
   screen: "home",
@@ -130,7 +130,6 @@ $("files").addEventListener("change", onRestoreFiles);
 $("show-now").addEventListener("click", () => setShowAfter("restore", false));
 $("show-after").addEventListener("click", () => setShowAfter("restore", true));
 $("go-restore").addEventListener("click", onRestore);
-$("close-report-restore").addEventListener("click", () => closeReport("restore"));
 
 $("tpick").addEventListener("click", () => $("tfile").click());
 $("tfile").addEventListener("change", onTemplateFile);
@@ -138,13 +137,7 @@ for (const id of ["tmode-empty", "tmode-all"]) $(id).addEventListener("change", 
 $("tshow-now").addEventListener("click", () => setShowAfter("template", false));
 $("tshow-after").addEventListener("click", () => setShowAfter("template", true));
 $("go-template").addEventListener("click", onTemplate);
-$("close-report-template").addEventListener("click", () => closeReport("template"));
-// A report's rows open and close on a click: after a write, on its screen; before one, in the confirmation.
-for (const which of ["restore", "template"]) {
-  $(`conv-${which}`).querySelector(".conv-rows").addEventListener("click", (e) => {
-    if (toggleRow(e, state[which].report?.conv)) paint();
-  });
-}
+// The changes in the write confirmation: a click opens or closes a patch's row.
 $("conv-confirm").querySelector(".conv-rows").addEventListener("click", (e) => {
   if (toggleRow(e, confirmChanges?.conv)) fillReport($("conv-confirm"), confirmChanges.conv, confirmChanges.start);
 });
@@ -519,7 +512,6 @@ function paintRestore() {
   $("sum-restore").textContent = sum?.text ?? "";
   $("over-restore").textContent = sum?.overflowText ?? "";
   showList($("warn-restore"), [...(state.restore.picked?.notes ?? []), ...(plan ? kind().restoreWarnings(plan).filter((w) => !w.includes("don't fit")) : [])]);
-  paintReport("restore");
   const after = state.restore.showAfter && plan ? afterNames(plan.items) : null;
   paintList((cells) => {
     if (!plan) {
@@ -542,18 +534,6 @@ function paintRestore() {
   });
 }
 
-/** What a finished write converted (Restore or Template): shown under the controls until closed or another file is chosen. */
-function paintReport(which) {
-  const report = state[which].report;
-  $(`conv-${which}`).hidden = !report;
-  if (report) fillReport($(`conv-${which}`), report.conv, report.start);
-}
-
-function closeReport(which) {
-  state[which].report = null;
-  paint();
-}
-
 /** Open or close the row a click landed on; true if it was one. */
 function toggleRow(e, conv) {
   const row = e.target.closest?.(".row");
@@ -563,7 +543,7 @@ function toggleRow(e, conv) {
   return true;
 }
 
-/** A conversion's report in a box: heading (if it has one), one row per patch, a click opens a row. */
+/** A conversion's changes in a box: one row per patch, a click opens a row. */
 function fillReport(box, conv, start) {
   const from = KINDS[conv.from];
   const rows = reportRows(conv.ordered, { from, to: kind(), start });
@@ -612,6 +592,9 @@ function moduleTableEl(table, from, to) {
   return t;
 }
 
+/** What the last Template write was for: another range, mode or file is a new write. */
+const templateKey = () => `${$("tfrom").value.trim()}|${$("tto").value.trim()}|${$("tmode-all").checked}`;
+
 function templatePlan() {
   const k = kind();
   const fromText = $("tfrom").value.trim();
@@ -622,6 +605,9 @@ function templatePlan() {
   if (state.template.error) return { slots: r.slots, error: state.template.error };
   if (!state.template.file) return { slots: r.slots, error: "Choose a .prst file" };
   if (!pedal()) return { slots: r.slots, error: NOT_CONNECTED };
+  if (state.template.written !== null && state.template.written === templateKey()) {
+    return { slots: r.slots, error: "Written. Change the range or choose another file to write again" };
+  }
   const mode = $("tmode-all").checked ? "all" : "empty";
   const plan = planTemplate(state.template.file, r.slots, nameOf, mode, k);
   return { slots: r.slots, plan, error: plan.items.length ? null : "Nothing to write" };
@@ -635,7 +621,6 @@ function paintTemplate() {
   $("tshow-after").disabled = !plan?.items.length;
   $("sum-template").textContent = plan ? templateScreenSummary(plan).text : "";
   showList($("warn-template"), plan ? templateWarnings(plan).filter((w) => !w.startsWith("Nothing to write")) : []);
-  paintReport("template");
   paintList((cells) => {
     for (const [s, mark] of templateMarks(slots, plan)) {
       cells[s].classList.add(mark);
@@ -990,6 +975,7 @@ async function onRestore() {
   const { plan } = restorePlan();
   const conn = pedal();
   if (!plan?.items.length || !conn) return;
+  const token = state.restore.token;
   const n = plan.items.length;
   const start = parseStart($("start").value, kind()).slot;
   const changes = state.restore.converted ? { conv: state.restore.converted, start } : null;
@@ -1001,12 +987,16 @@ async function onRestore() {
   if (state.restore.converted) {
     for (const it of plan.items) log.info(`${it.label} "${it.patchName}" converted from the ${state.restore.converted.from}: ${it.report.notes.length} change(s)`);
   }
-  await runWrite("restore", plan.items, `Restoring ${n} patch(es) to the ${kind().kind}, ${lab(plan.items[0].slot)}-${lab(plan.items.at(-1).slot)}`,
-    `Restored ${n} patch${n === 1 ? "" : "es"}`, {
+  const ok = await runWrite("restore", plan.items, `Restoring ${n} patch(es) to the ${kind().kind}, ${lab(plan.items[0].slot)}-${lab(plan.items.at(-1).slot)}`,
+    `Restored ${n} patch${n === 1 ? "" : "es"}${changes ? ", converted" : ""}`, {
       confirmed: true,
-      report: changes,
       notes: { plan, source: state.restore.source, from: state.restore.converted ? KINDS[state.restore.converted.from] : null },
     });
+  // Done: nothing is left looking ready to write again (developer, 2026-12-08). A failed or stopped write keeps the files, to retry.
+  if (ok && state.restore.token === token) {
+    clearFiles("restore");
+    paint();
+  }
 }
 
 /** Save notes: the last restore or Template write, as a text file (developer, 2026-12-07). */
@@ -1091,15 +1081,19 @@ async function onTemplate() {
     paint();
     return;
   }
-  await runWrite("template", plan.items, `Writing ${plan.fileName} to ${n} ${kind().kind} slot(s)`,
-    `Wrote ${plan.fileName} to ${n} slot${n === 1 ? "" : "s"}`, {
+  const ok = await runWrite("template", plan.items, `Writing ${plan.fileName} to ${n} ${kind().kind} slot(s)`,
+    `Wrote ${plan.fileName} to ${n} slot${n === 1 ? "" : "s"}${changes ? ", converted" : ""}`, {
       confirmed: true,
-      report: changes,
       notes: {
         plan, source: state.template.source, from: state.template.converted ? KINDS[state.template.converted.from] : null,
         templateReport: state.template.converted?.ordered[0]?.report,
       },
     });
+  // Done: the button waits for a different range or mode (a template is often reused on another range).
+  if (ok) {
+    state.template.written = templateKey();
+    paint();
+  }
 }
 
 // ---- Writing (restore and template) -----------------------------------------
@@ -1107,7 +1101,8 @@ async function onTemplate() {
 /**
  * @param {object} notes Save notes' input from the screen: {plan, source, from, templateReport}
  */
-async function runWrite(job, items, what, doneText, { confirmed, notes, report = null }) {
+/** @returns {Promise<boolean>} true if every patch was written and verified */
+async function runWrite(job, items, what, doneText, { confirmed, notes }) {
   const n = items.length;
   const before = new Map(items.map((it) => [it.slot, nameOf(it.slot)])); // what each write replaces, for the notes
   const k = state.kind; // the pedal can't be picked while a job runs, but it can be unplugged
@@ -1116,7 +1111,6 @@ async function runWrite(job, items, what, doneText, { confirmed, notes, report =
   state.failedSlots.clear();
   state.failedReadbacks = [];
   state.notes = null; // the last write's notes go once another starts
-  state[job].report = null; // and the last write's changes
   setBusy(job);
   log.info(what);
   const cli = DEV && $("pacing").value === "cli";
@@ -1160,7 +1154,7 @@ async function runWrite(job, items, what, doneText, { confirmed, notes, report =
       setProgress(`${doneText}, all verified, in ${secs} s.`, "done");
     }
   }
-  if (report && out?.results.length) state[job].report = report; // what was converted, shown with the result
+  const full = Boolean(out) && !out.failed.length && !out.stopped && out.results.length === n;
   state.notes = { ...notes, job, to: KINDS[k], replaced: (s) => before.get(s), out, error, version: VERSION,
     when: notesTime(new Date()), cut: state.conns[k] !== conn };
   log.info(`Notes ready to save: ${notesFileName(job, notes.source, KINDS[k], notes.from)}`);
@@ -1170,7 +1164,7 @@ async function runWrite(job, items, what, doneText, { confirmed, notes, report =
     $("connect-msg").textContent = `${$("prog-label").textContent} The ${k} was unplugged during the write, so its list couldn't be read again.`;
     log.warn(`The ${k} was unplugged during the ${job}`);
     setBusy(false);
-    return;
+    return full;
   }
   try {
     await refreshList(k, "Reading the pedal again", true);
@@ -1182,6 +1176,7 @@ async function runWrite(job, items, what, doneText, { confirmed, notes, report =
       "couldn't be read again. Check the USB cable.");
   }
   setBusy(false);
+  return full;
 }
 
 // ---- Busy state, progress, dialogs ------------------------------------------
