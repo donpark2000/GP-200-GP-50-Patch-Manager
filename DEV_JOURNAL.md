@@ -104,7 +104,7 @@ This journal records only what's new or different for the browser.
   with one code changed, converted both ways; see the 2026-12-07 status
   entry.
   *2026-12-07, overnight:* the examples are made, waiting for the
-  developer: `GP-200-testing6-12-07_q25-reports` (journal entry "Step 5,
+  developer: `GP-200-testing\2026-12-07_q25-reports` (journal entry "Step 5,
   the agreed text").
 ## Resolved
 
