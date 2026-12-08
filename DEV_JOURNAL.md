@@ -9312,3 +9312,5 @@ result, button greyed "Choose files to restore", Save notes on) and Template
 when To changed to 82). Suite 357 pass. Not published (1.0.2 needs the
 developer's OK).
 
+
+**Published 1.0.2** (developer: "Yes, publish 1.0.2"): pull request #5 merged (`aa09a08`); CI started by hand after the merge, test and deploy passed. Live `version.js`: RELEASE "1.0.2", BUILD "aa09a08, 2026-12-08"; the live page has the "Show changes" fold. GitHub Release `v1.0.2`. This time the tests were checked before the commit and CI started after the merge. **Next:** the developer keeps testing on the live site; then the rules review.
