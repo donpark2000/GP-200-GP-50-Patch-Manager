@@ -8948,3 +8948,58 @@ Still in item 4: Template's intro (the draft's shorter one). Asked next.
 reason above was one): the app's text is no more verbose than Valeton's
 own software. In DESIGN.md "Designed UI", RULES.md section 3 and Claude's
 memory.
+
+**Template's intro: the draft's** (developer, 2026-12-08), with "slots"
+for the place: "Writes one patch (any .prst file) into a range of slots: a
+starting point for new sounds." (was the longer one with the wah, gate and
+switch example, which Help's Templates section already gives). Item 4 of
+the status list is done. Suite 354 pass.
+
+## 2026-12-08: Status (start here next session)
+
+Supersedes the status entries above. Topic: **reviewing step 5's text
+with the developer** (entries of 2026-12-08 above).
+
+**Why this work:** stage 4 puts the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line.
+Step 5 makes the app's words match what the developer agreed; step 6 (a
+full round trip on each pedal, one run in Edge) is the gate that ends
+stage 4.
+
+**Rules set this session (developer):**
+- **Slot and patch:** a slot is a numbered place (number only), a patch is
+  what's in it (name, settings); each word for its own meaning, on
+  screens, in Help and in Claude's messages (DESIGN.md "Designed UI").
+- **App text no more verbose than Valeton's own software** (standing
+  rule; DESIGN.md "Designed UI", RULES.md section 3).
+- **Only the two pedals:** the app connects to a GP-200 or GP-50 only;
+  other GP pedals are invited as forks (DESIGN.md "Stage 4 scope").
+
+**Done today:** items 1-4 of the 2026-12-07 list: Home agreed; Help's
+browser line; only the two pedals (GP-200 port rule narrowed, picker
+warning, Help and Home); README rewritten and `ADDING_A_PEDAL.md` (both
+agreed); Claude's own Help lines kept; slot/patch wording; red slots
+line; Clearing old patches and the backup reminder dropped; Template's
+intro. Proposal branch `proposal-patch-wording` deleted. Suite 354 pass.
+Branch `gp50-experiments`, pushed.
+
+**Next, for the developer (one at a time):**
+5. The Q25 reports (`GP-200-testing\2026-12-07_q25-reports`, README.txt
+   there; journal 2026-12-07 "Step 5, the agreed text").
+6. Save notes after a real restore.
+Then **step 6, the gate**: a full round trip on each pedal and one run in
+Edge (hard reload, Ctrl+Shift+R: a normal reload kept an old module).
+
+**Still for the developer:** the convert question names what won't fit
+(from step 4, not answered). Where the renamed app is served from: links
+(GitHub project, LICENSE, README, "tell us it worked", Report a problem)
+and stats still point to `GP-200-Patch-Manager-Web`.
+
+**Still open from before:** whether `gp50-experiments` stays in the old
+repository; the 34 effects that keep the effect and lose a setting; Q23;
+the four held A/B pairs as the end check; Q13 (driver note); the manual
+port picker with real odd port names.
+
+Don't purge `GP-200-testing\2026-12-07_q25-reports` (until the developer
+has read the reports), `GP-200-testing\2026-12-07_port-events`, nor the
+folders listed in the 2026-12-07 step 4 status entry.
