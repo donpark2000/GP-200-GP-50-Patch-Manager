@@ -483,6 +483,31 @@ const FIRST = -1, LAST = 100;
 /** How a left-out effect was: off, or on but to be off on the target (and why); nothing when it would have been on. */
 const wasState = (w, pedal) => (!w.on ? " (was off)" : w.onThere ? "" : ` (on, but would be off on the ${pedal}, ${w.entry.match === "stand-in" ? "a stand-in" : w.entry.match === "unknown" ? "its effect isn't known" : w.expWah ? "the expression pedal worked it" : w.offByRule})`);
 
+/** What the report calls an effect code the map doesn't know (newer firmware). */
+const UNKNOWN_FX = "an effect this app doesn't know (newer firmware?)";
+
+/**
+ * The report's table (developer, 2026-12-08: a row per module, source to
+ * target): one row per source module, in playing order: its effect and
+ * whether it was on, and the target module, effect and on/off it became,
+ * or null when left out.
+ */
+function moduleTable(p, won, modules, targetModules, effects, skip = () => false) {
+  const rows = [];
+  for (const index of p.order) {
+    const m = p.modules.find((x) => x.index === index);
+    if (!m || skip(m)) continue;
+    const k = hex(m.code);
+    const name = effects[k]?.name ?? (outOfScope(m.code) ? "NAM/SnapTone/user IR" : "unknown effect");
+    const hit = [...won].find(([, w]) => w.src.index === m.index);
+    rows.push({
+      module: m.module, effect: name, on: m.on,
+      to: hit ? { module: targetModules[hit[0]], effect: hit[1].entry.match === "unknown" ? `${hit[1].target.name} (default)` : hit[1].target.name, on: modules[hit[0]].on } : null,
+    });
+  }
+  return rows;
+}
+
 const placedModules = (won, targetModules) => Object.fromEntries([...won].map(([at, w]) => [w.src.module, targetModules[at]]));
 
 /**
@@ -490,7 +515,8 @@ const placedModules = (won, targetModules) => Object.fromEntries([...won].map(([
  * 2026-12-06 and 2026-12-07, option A): every patch still gets a copy, so
  * the module keeps its place in the chain, holding the target pedal's own
  * default effect for that module (the one in its empty patch), switched off
- * at its defaults; the report names the code. Like a stand-in, no CTRL
+ * at its defaults. The report says "an effect this app doesn't know", not
+ * its code (developer, 2026-12-08: the code doesn't help). Like a stand-in, no CTRL
  * switches it on. Null when the target has no such module (the GP-200's WAH
  * on the GP-50): the caller says it's left out.
  */
@@ -500,7 +526,7 @@ function unknownWant(m, k, { pedal, modules, defaults, effects }) {
   const to = hex(defaults[at].code);
   const target = effects[to];
   if (!target) throw new Error(`${pedal} default effect ${to} for ${m.module} isn't in the effect map`);
-  const fx = { name: `effect code ${k} (not known to this app; newer firmware?)`, modules: [m.module], controls: [] };
+  const fx = { name: UNKNOWN_FX, modules: [m.module], controls: [] };
   const entry = { match: "unknown", off: true, moves: [] };
   return { src: m, entry, to, target, fx, on: m.on, expWah: false, offByRule: undefined, onThere: false, natural: true, places: [at] };
 }
@@ -526,11 +552,11 @@ export function gp200ToGp50(prst, map, { log = () => {} } = {}) {
     const note = notes.at(pos(m));
     const k = hex(m.code);
     const fx = map.gp200[k];
-    if (outOfScope(m.code)) { note(`${m.module}: ${fx?.name ?? `effect code ${k}`} left out (NAM/SnapTone and user IRs aren't copied)${m.on ? "" : " (was off)"}`); continue; }
+    if (outOfScope(m.code)) { note(`${m.module}: ${fx?.name ?? "a user IR or SnapTone"} left out (NAM/SnapTone and user IRs aren't copied)${m.on ? "" : " (was off)"}`); continue; }
     if (!fx) {
       const w = unknownWant(m, k, { pedal: "GP-50", modules: GP50_MODULES, defaults: emptyGp50.modules, effects: map.gp50 });
       if (w) wants.push(w);
-      else note(`${m.module}: effect code ${k} (not known to this app; newer firmware?) left out${m.on ? "" : " (was off)"}: the GP-50 has no ${m.module} module`);
+      else note(`${m.module}: ${UNKNOWN_FX} left out${m.on ? "" : " (was off)"}: the GP-50 has no ${m.module} module`);
       continue;
     }
     const entry = map.toGp50[k];
@@ -602,7 +628,7 @@ export function gp200ToGp50(prst, map, { log = () => {} } = {}) {
   if (volume !== p.volume) last(`Patch volume limited ${p.volume} -> ${volume}`);
   const list = notes.sorted();
   log(`Convert GP-200 "${p.name}" -> GP-50 "${name}": ${list.length} note(s); order ${order.map((i) => GP50_MODULES[i]).join(" ")}; on ${modules.filter((m) => m.on).map((m) => m.module).join(" ") || "none"}`);
-  return { prst: writeGp50({ name, volume, tempo: p.tempo, order, modules, ctrlMasks }), name, source: p.name.trim(), notes: list, placed: placedModules(won, GP50_MODULES) };
+  return { prst: writeGp50({ name, volume, tempo: p.tempo, order, modules, ctrlMasks }), name, source: p.name.trim(), notes: list, placed: placedModules(won, GP50_MODULES), table: moduleTable(p, won, modules, GP50_MODULES, map.gp200) };
 }
 
 // ---------------------------------------------------------------- GP-50 -> GP-200
@@ -618,7 +644,7 @@ export function gp50ToGp200(prst, map, { log = () => {} } = {}) {
     const note = notes.at(pos(m));
     const k = hex(m.code);
     const fx = map.gp50[k];
-    if (outOfScope(m.code) || m.module === "NAM") { if (m.on) note(`${m.module}: ${fx?.name ?? `effect code ${k}`} left out (NAM/SnapTone and user IRs aren't copied)`); continue; }
+    if (outOfScope(m.code) || m.module === "NAM") { if (m.on) note(`${m.module}: ${fx?.name ?? "a user IR or SnapTone"} left out (NAM/SnapTone and user IRs aren't copied)`); continue; }
     if (!fx) {
       wants.push(unknownWant(m, k, { pedal: "GP-200", modules: GP200_MODULES, defaults: base.modules, effects: map.gp200 }));
       continue;
@@ -669,5 +695,5 @@ export function gp50ToGp200(prst, map, { log = () => {} } = {}) {
   const name = p.name.trim();
   const list = notes.sorted();
   log(`Convert GP-50 "${p.name}" -> GP-200 "${name}": ${list.length} note(s); order ${order.map((i) => GP200_MODULES[i]).join(" ")}; on ${modules.filter((m) => m.on).map((m) => m.module).join(" ") || "none"}`);
-  return { prst: writeGp200({ name, tempo: p.tempo, volume: p.volume, order, modules, ctrlMasks }), name, source: p.name.trim(), notes: list, placed: placedModules(won, GP200_MODULES) };
+  return { prst: writeGp200({ name, tempo: p.tempo, volume: p.volume, order, modules, ctrlMasks }), name, source: p.name.trim(), notes: list, placed: placedModules(won, GP200_MODULES), table: moduleTable(p, won, modules, GP200_MODULES, map.gp50) };
 }

@@ -543,7 +543,7 @@ test("refusals say why", () => {
 
 test("an effect code the map doesn't know: the target's default for that module, switched off, in its place, reported (Q24, option A)", () => {
   const empty50 = readGp50(gp50EmptyPrst()), base200 = readGp200(skeletonBytes());
-  const unknown = "(not known to this app; newer firmware?)";
+  const unknown = "an effect this app doesn't know (newer firmware?)";
   // GP-200 -> GP-50: AMP unknown, on, first in the chain, on CTRL 1 with DST; WAH unknown; an unknown user IR code.
   const r = gp200ToGp50(gp200((p) => {
     p.modules[3].code = 0x07fffff0; p.modules[3].on = true; p.modules[3].values = p.modules[3].values.map(() => 77);
@@ -560,10 +560,17 @@ test("an effect code the map doesn't know: the target's default for that module,
   assert.deepEqual(q.modules[3].values.slice(0, amp50.controls.length), amp50.controls.slice().sort((a, b) => a.pos - b.pos).map((c) => Math.fround(c.def)), "at its defaults, nothing carried");
   assert.equal(q.order[0], 3, "AMP keeps its place first in the chain");
   assert.equal(q.ctrlMasks[0], 1 << 2, "CTRL 1 keeps DST, not the unknown AMP");
-  assert.ok(r.notes.includes(`AMP: effect code 0x07FFFFF0 ${unknown} -> ${amp50.name}, the GP-50's default for AMP, switched off at its defaults`), r.notes.join(" | "));
-  assert.ok(r.notes.includes(`WAH: effect code 0x05FFFFF0 ${unknown} left out: the GP-50 has no WAH module`));
-  assert.ok(r.notes.includes("CAB: effect code 0x0A1FFFF0 left out (NAM/SnapTone and user IRs aren't copied) (was off)"));
+  assert.ok(r.notes.includes(`AMP: ${unknown} -> ${amp50.name}, the GP-50's default for AMP, switched off at its defaults`), r.notes.join(" | "));
+  assert.ok(r.notes.includes(`WAH: ${unknown} left out: the GP-50 has no WAH module`));
+  assert.ok(r.notes.includes("CAB: a user IR or SnapTone left out (NAM/SnapTone and user IRs aren't copied) (was off)"));
   assert.ok(r.notes.includes("CTRL 1: AMP not carried: its effect isn't known, so the module stays off"));
+  assert.ok(!r.notes.some((n) => /0x[0-9A-F]{8}/i.test(n)), "no effect code in the report (developer, 2026-12-08)");
+  // The table: a row per source module, in playing order (developer, 2026-12-08).
+  assert.equal(r.table.length, 11, "every GP-200 module");
+  assert.equal(r.table[0].module, "AMP", "playing order: AMP first");
+  assert.deepEqual(r.table[0], { module: "AMP", effect: "unknown effect", on: true, to: { module: "AMP", effect: `${amp50.name} (default)`, on: false } });
+  assert.deepEqual(r.table.find((t) => t.module === "WAH"), { module: "WAH", effect: "unknown effect", on: true, to: null });
+  assert.equal(r.table.find((t) => t.module === "CAB").effect, "NAM/SnapTone/user IR");
   // GP-50 -> GP-200: AMP unknown, on, on CTRL 1; an unknown NAM code, on.
   const b = gp50ToGp200(gp50((p) => {
     p.modules[3].code = 0x07fffff0; p.modules[3].on = true;
@@ -575,8 +582,8 @@ test("an effect code the map doesn't know: the target's default for that module,
   assert.equal(g.modules[3].code, base200.modules[3].code, "the GP-200's own default amp");
   assert.equal(g.modules[3].on, false);
   assert.equal((g.ctrlMasks[0] >>> 3) & 1, 0, "no CTRL switches it on");
-  assert.ok(b.notes.includes(`AMP: effect code 0x07FFFFF0 ${unknown} -> ${amp200.name}, the GP-200's default for AMP, switched off at its defaults`), b.notes.join(" | "));
-  assert.ok(b.notes.includes("NAM: effect code 0x0F0000FF left out (NAM/SnapTone and user IRs aren't copied)"));
+  assert.ok(b.notes.includes(`AMP: ${unknown} -> ${amp200.name}, the GP-200's default for AMP, switched off at its defaults`), b.notes.join(" | "));
+  assert.ok(b.notes.includes("NAM: a user IR or SnapTone left out (NAM/SnapTone and user IRs aren't copied)"));
   assert.ok(b.notes.includes("CTRL 1: AMP not carried: its effect isn't known, so the module stays off"));
 });
 

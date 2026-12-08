@@ -70,7 +70,8 @@ test("convertFiles GP-200 -> GP-50: in GP-200 label order, each with a report; t
   const [clean, bad, notes, lead] = r.ordered;
   assert.equal(pedalOfFile(clean.data), "GP-50");
   assert.equal(readGp50(clean.data).name, "Clean");
-  assert.deepEqual({ ...lead.report, notes: undefined }, { source: "Heavy Lead Tone", name: "HeavyLDTon", notes: undefined });
+  assert.deepEqual({ ...lead.report, notes: undefined, table: undefined }, { source: "Heavy Lead Tone", name: "HeavyLDTon", notes: undefined, table: undefined });
+  assert.equal(lead.report.table.length, 11, "the module table goes with the report: a row per GP-200 module");
   assert.match(lead.report.notes[0], /^Name shortened: "Heavy Lead Tone" -> "HeavyLDTon"/);
   assert.equal(pedalOfFile(bad.data), "GP-200", "a refused patch keeps its own data");
   assert.match(bad.problem, /^can't be converted for the GP-50: GP-200 chain order/);

@@ -83,7 +83,7 @@ are mostly marked "developer" in DESIGN.md itself, and aren't repeated here.
 | Work in stages | Unattended stages; report at stage ends | Developer, 2026-11-22 | **Updated 2026-11-25** (developer: yes): its write limits dropped, pointing to CLAUDE.md and RULES.md instead |
 | Speed goal | Don't offer to drop fast restore; set pass criteria before tests | Developer, 2026-10-01 | Stands |
 | Consistency, explain changes | Reuse the developer's commands and names; say why when changing | Developer, 2026-10-01 | Stands |
-| Clear questions | One question per reply, asked when it comes up, plain and apart; a queue asked one by one | Developer, 2026-10-01; 2026-12-06 | **Updated 2026-12-06** (developer: "one question at a time") |
+| Clear questions | Building work: Claude builds a whole version on its own calls and hands over one review file, each item self-contained (what you'll see, the choice, why, the alternative); no references to earlier steps or sessions; ask mid-build only when blocked | Developer, 2026-10-01; 2026-12-06; 2026-12-08 | **Updated 2026-12-08** (developer: "Yes, switch"; one-at-a-time took days and lost the context across sessions) |
 | Flag long sessions | Say so at a break; status entry and commit first | Developer, 2026-10-01 | Stands |
 | Handoff: all published | Commit, push and publish (with OK) before a new session | Developer, 2026-10-04 | Stands |
 | Push after commit | Push after commits; never merge or publish without asking | Developer, 2026-10-02 | Stands |

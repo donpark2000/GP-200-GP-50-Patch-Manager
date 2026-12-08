@@ -16,6 +16,7 @@ import {
   reportHeading,
   reportRows,
   reportText,
+  moduleTableText,
   notesFileName,
   notesTime,
   writeNotesText,
@@ -263,7 +264,8 @@ test("convert question: as drafted, with the range, what doesn't fit, and Templa
 
 test("report rows: source label and name, where each goes, lines without the developer's notes", () => {
   const ordered = [
-    { name: "33A_Hard Rock.prst", report: { source: "Hard Rock", name: "Hard Rock", notes: ["AMP: UK 900 -> UK 800, a close match (Developer's rule, 2026-11-23: x): Gain 50 -> 40"] } },
+    { name: "33A_Hard Rock.prst", report: { source: "Hard Rock", name: "Hard Rock", notes: ["AMP: UK 900 -> UK 800, a close match (Developer's rule, 2026-11-23: x): Gain 50 -> 40"],
+      table: [{ module: "AMP", effect: "UK 900", on: true, to: { module: "AMP", effect: "UK 800", on: true } }, { module: "WAH", effect: "P-Wah", on: false, to: null }] } },
     { name: "33B_Clean.prst", report: { source: "Clean", name: "Clean", notes: [] } },
     { name: "readme.txt", data: new Uint8Array(3) }, // neither pedal's: not a row
     { name: "33D_Bad.prst", problem: "can't be converted for the GP-50: broken" },
@@ -287,7 +289,13 @@ test("report rows: source label and name, where each goes, lines without the dev
   assert.equal(reportHeading(rows.slice(1, 2), GP50, GP200).sub, "A copy is close, not exact. Nothing changed.");
   const text = reportText(rows, { source: "gp200_33A_to_35D.zip", from: GP200, to: GP50, version: "1.2" });
   assert.match(text, /^GP-200 & GP-50 Patch Manager: conversion report\nFrom: gp200_33A_to_35D\.zip \(GP-200 patches\)\nFor: the GP-50\n/);
-  assert.match(text, /\n33-A Hard Rock -> 50 Hard Rock \(1 change\)\n  - AMP: UK 900 -> UK 800, a close match: Gain 50 -> 40\n/);
+  assert.match(text, /\n33-A Hard Rock -> 50 Hard Rock \(1 change\)\n(  .*\n){3}\n  - AMP: UK 900 -> UK 800, a close match: Gain 50 -> 40\n/);
+  assert.deepEqual(moduleTableText(rows[0].table, GP200, GP50), [
+    "  GP-200               -> GP-50",
+    "  AMP     UK 900  on   -> AMP       UK 800  on",
+    "  WAH     P-Wah   off  -> left out",
+  ], "the table: a row per module, aligned");
+  assert.match(text, /\n33-B Clean -> 51 Clean \(no changes\)\n  - No changes/, "no table when the report has none");
   assert.equal(convertedZipName("gp200_33A_to_35D.zip", GP200, GP50), "gp50_converted_from_gp200_33A_to_35D.zip");
   assert.equal(convertedZipName("12 files", GP50, GP200), "gp200_converted_from_gp50_12_files.zip");
   assert.equal(reportFileName("14_70 Britain.prst", GP50, GP200), "gp200_conversion_report_from_14_70 Britain.txt");

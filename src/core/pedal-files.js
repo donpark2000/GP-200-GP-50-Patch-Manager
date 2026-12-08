@@ -92,7 +92,7 @@ export function convertFiles(entries, { from, to, map, log }) {
     try {
       const r = fn(e.data, map, { log: (s) => log.info(s) });
       converted++;
-      return { name: e.name, data: r.prst, report: { source: r.source, name: r.name, notes: r.notes } };
+      return { name: e.name, data: r.prst, report: { source: r.source, name: r.name, notes: r.notes, table: r.table } };
     } catch (err) {
       failed++;
       log.warn(`${e.name}: can't be converted for the ${to}: ${err.message}`);

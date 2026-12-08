@@ -309,7 +309,7 @@ export function reportRows(ordered, { from, to, start }) {
     const lines = e.report.notes.map(reportLine);
     const dst = `${where}${e.report.name}` + (slot !== null && slot >= to.count ? " (doesn't fit)" : "");
     rows.push({
-      src, dst,
+      src, dst, table: e.report.table ?? [],
       lines: lines.length ? lines : [NO_CHANGES],
       count: lines.length ? plural(lines.length, "change") : "no changes",
       changed: lines.length > 0,
@@ -366,10 +366,25 @@ export function reportText(rows, { source, from, to, version }) {
   ];
   for (const r of rows) {
     out.push(`${r.src} -> ${r.dst} (${r.count})`);
+    if (r.table?.length) out.push(...moduleTableText(r.table, from, to), "");
     for (const l of r.lines) out.push(`  - ${l}`);
     out.push("");
   }
   return out.join("\n");
+}
+
+/**
+ * A converted patch's modules as an aligned table (developer, 2026-12-08:
+ * a row per module, source to target), in the source's playing order.
+ */
+export function moduleTableText(table, from, to) {
+  const onOff = (on) => (on ? "on" : "off");
+  const cells = [[from.kind, "", "", to.kind, "", ""], ...table.map((r) => [
+    r.module, r.effect, onOff(r.on),
+    r.to ? r.to.module : "left out", r.to ? r.to.effect : "", r.to ? onOff(r.to.on) : "",
+  ])];
+  const width = cells[0].map((_, c) => Math.max(...cells.map((row) => row[c].length)));
+  return cells.map((row) => ("  " + row.map((v, c) => (c === 3 ? "-> " : "") + v.padEnd(width[c])).join("  ")).trimEnd());
 }
 
 /**
