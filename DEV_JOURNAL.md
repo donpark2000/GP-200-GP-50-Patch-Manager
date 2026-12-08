@@ -8847,3 +8847,8 @@ import gave GP-200LT -> none, "Valeton GP-200 Subdevice" -> GP-200.
 **Links still to the old repository** (GitHub project, LICENSE, README,
 "tell us it worked", Report a problem): unchanged, waiting for where the
 renamed app is served (open).
+
+**README and guide agreed** (developer, 2026-12-08: "I think it all looks
+good"), after reading both; Claude had pointed out its own additions (the
+GP-50 credits, "Not published yet", the guide's note for AI assistants, and
+"back up with the manufacturer's own editor").
