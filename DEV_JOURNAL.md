@@ -8914,3 +8914,12 @@ on the old text; screens tests updated to the new strings).
   after applying a template to a range of slots, any of them are red,
   simply apply the template again to the red slots." (The restore sentence
   is Claude's, made to match.)
+- 6, "Clearing old patches" in Templates: **dropped** (developer: "The
+  app does not need to do that. A factory reset does it for all 'user
+  slots'"; a slot you don't want can take another patch, your template, or
+  simply go unused; "I'm not feeling we have a compelling use case to
+  discuss making copies of 'Its GP-200' or 'GP-50'"). Claude found no
+  scenario either: "Every slot in the range" overwrites directly, so
+  clearing first gains nothing. Item 3 of the status list is done.
+
+Session browser check of today's Help changes: see the next entry.
