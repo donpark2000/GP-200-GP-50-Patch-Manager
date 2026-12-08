@@ -9098,3 +9098,11 @@ status entry; `2026-12-07_q25-reports` waits for the developer's OK.
 **Purged** (developer's OK, 2026-12-08): `GP-200-testing\2026-12-07_q25-reports`
 sent to the Recycle Bin; its examples are repeated in
 `2026-12-08_stage4-review`.
+
+**GitHub Pages on** (developer, 2026-12-08): first "Deploy from a branch"
+(main), which served `main`'s raw files (still the GP-200-only app copied
+from the old repository) at
+`https://donpark2000.github.io/GP-200-GP-50-Patch-Manager/`, skipping
+ci.yml's stamp and folder-per-publish; switched to "GitHub Actions" at
+Claude's request (API: `build_type: workflow`). That raw copy stays at the
+address until the first merge to `main` deploys through ci.yml.
