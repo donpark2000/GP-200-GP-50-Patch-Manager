@@ -9138,3 +9138,84 @@ about 0.1 s a patch, about 28 s for 256 (2026-10-02). So the GP-50 taking a
 little longer overall is what the settings predict.
 
 **Stage 4's gate passed.** Suite 354 pass (the runner check is new assertions in an existing test).
+
+## 2026-12-08: Published; review closed; cleanup (developer)
+
+**Review, the rest** (developer): C, the items left out of version 1 (driver
+note in Help, conversion improvements, report viewer or CSV, IR/SnapTone
+backup): "OK to leave out". D: "yes - lets clean up files we no longer
+need".
+
+**Published** (developer: "Yes"): pull request #1 (`gp50-experiments` ->
+`main`), merged 2026-12-08 as `1d481f7`. Neither the pull request nor the
+push to `main` started ci.yml on their own (no run listed; GitHub's status
+page: all operational), so CI was started by hand (`gh workflow run CI`):
+on the branch, tests passed, deploy skipped; on `main`, tests passed but
+deploy failed ("No artifacts named github-pages were found", 0.4 s after
+the upload reported success); its re-run sat queued for over 10 minutes, so
+a fresh run was started. **To watch:** whether pushes to `main` here start
+CI by themselves next time.
+
+**Cleanup:**
+- Old repository: `gp50-experiments` deleted on GitHub. Its one commit not
+  here only added a note to the old CLAUDE.md pointing to this repository;
+  the old local folder (still on that branch) keeps it.
+- Test folders sent to the Recycle Bin, their results recorded:
+  `2026-12-06_stage4-mockup` (kept until stage 4 was built),
+  `2026-12-07_port-events` (until the real-pedal check of the Connect
+  buttons), `2026-12-06_offsets` (result recorded; reproducible from the
+  2026-09-30 backup), `2026-12-08_round-trip` (the developer's originals
+  are still in Downloads). `2026-12-08_stage4-review` couldn't be moved:
+  a file in it is open; to try again later.
+- Kept: `2026-11-25_round-trip` (the four A/B pairs for the end check, still
+  open), `2026-11-26_module-tests` (the sound-test zips), and the
+  2026-11-22 to 11-24 folders (the GP-50's first captures and factory
+  patches; perhaps the only copy of the factory patches: worth moving to
+  `GP-200\Backups`?).
+
+**Live** (2026-12-08): the fresh run on `main` passed test and deploy.
+`https://donpark2000.github.io/GP-200-GP-50-Patch-Manager/` serves the new
+app from `v/1d481f7/src` (title "GP-200 & GP-50 Patch Manager"); opened in
+the built-in browser: Home as agreed, no console errors. That visit may
+show as one landing in the stats.
+
+**Purged** (developer, 2026-12-08: "I have no GP-50 patches I care about
+yet. Its all been disposable test data"): `2026-11-22_gp50-first`,
+`-stage1`, `-write`, `2026-11-23_gp50-speed`, `2026-11-23_stage3-listening`,
+`2026-11-24_ctrl-pairs`, to the Recycle Bin. `2026-12-08_stage4-review`
+still held open by another program. Left: `2026-11-25_round-trip`,
+`2026-11-26_module-tests` (open listening items).
+
+## 2026-12-08: Status (start here next session)
+
+Supersedes the status entries above. Topic: **stage 4 finished and
+published.**
+
+**Why this work:** stage 4 put the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line.
+Done: the round trip on both real pedals matched byte for byte, and the app
+is live at `https://donpark2000.github.io/GP-200-GP-50-Patch-Manager/`
+(`main` at `1d481f7`).
+
+**Way of working (developer, 2026-12-08):** Claude builds a whole version on
+its own calls, then hands over one review file; each item stands alone and
+says where to see it. No references to earlier steps or sessions.
+
+**Next:** a milestone passed, so **review the rules** (RULES.md, developer's
+rule "revisit rules when a milestone passes"), as one review file. After
+that, whatever the developer picks next; the items left out of version 1
+are in the "Published; review closed" entry above.
+
+**To watch:** pushes and pull requests here didn't start ci.yml by
+themselves on 2026-12-08; check on the next one.
+
+**Test folders:** `2026-11-25_round-trip` and `2026-11-26_module-tests`
+(open listening items); `2026-12-08_stage4-review` (purge when no longer
+held open).
+
+**Purged** (2026-12-08): `GP-200-testing\2026-12-08_stage4-review`, after
+the developer closed the files held open (an editor's `.swp` file).
+
+**README:** still said "Not published yet" (the developer saw it on
+GitHub); now gives the live address. On the branch; on `main` with the
+developer's OK.
