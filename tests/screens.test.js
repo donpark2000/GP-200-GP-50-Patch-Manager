@@ -82,8 +82,8 @@ test("restore summary, overflow and confirmation", () => {
     "Hover a slot to see which file goes there.");
   assert.equal(s.overflowText, null);
   assert.equal(restoreConfirmText(plan, nameOf),
-    "Write 4 patches to 12-A to 12-D? This replaces 2 of your patches, 1 empty slot, 1 slot not read." +
-    " If you haven't already, back up the patches in these slots first (Back up screen).", "ends with the backup reminder");
+    "Write 4 patches to 12-A to 12-D? This replaces 2 of your patches, 1 empty slot, 1 slot not read.",
+    "no backup reminder (developer, 2026-12-08)");
   assert.deepEqual([...afterNames(plan.items)], [[44, "A"], [45, "B"], [46, "C"], [47, "D"]]);
 
   const over = planUpload(files, 254); // 64-C: two fit, two don't
@@ -102,14 +102,12 @@ test("template screen summary and confirmation, both modes", () => {
   assert.equal(templateScreenSummary(safe).text,
     "4 slots, 12-A to 12-D (1 empty, 2 of your patches, 1 not read). Writes 1. " +
     "Keeps 3: 12-A Oldschool Fuzz, 12-C (not read), 12-D Lead.");
-  assert.equal(templateConfirmText(safe), "Write Clean Start.prst to 1 slot between 12-A and 12-D? 3 kept." +
-    " If you haven't already, back up the patches in these slots first (Back up screen).");
+  assert.equal(templateConfirmText(safe), "Write Clean Start.prst to 1 slot between 12-A and 12-D? 3 kept.");
 
   const all = planTemplate(file, range, nameOf, "all");
   assert.equal(templateScreenSummary(all).text,
     "4 slots, 12-A to 12-D (1 empty, 2 of your patches, 1 not read). Writes 4, 2 of them your own patches.");
-  assert.equal(templateConfirmText(all), "Write Clean Start.prst to 4 slots between 12-A and 12-D? 2 of them hold your own patches." +
-    " If you haven't already, back up the patches in these slots first (Back up screen).");
+  assert.equal(templateConfirmText(all), "Write Clean Start.prst to 4 slots between 12-A and 12-D? 2 of them hold your own patches.");
 
   const none = planTemplate(file, [44, 47], nameOf, "empty");
   assert.match(templateScreenSummary(none).text, /Nothing to write\.$/);
@@ -202,7 +200,7 @@ test("GP-50 restore: counts by its empty name, overflow after 99, the title name
   // Converted patches carry a report: the title and text say so.
   const conv = { ...plan, items: plan.items.map((it) => ({ ...it, report: { source: "x", name: it.patchName, notes: [] } })) };
   assert.equal(restoreConfirmTitle(conv, GP50), "Restore 4 converted patches to the GP-50?");
-  assert.match(restoreConfirmText(conv, nameOf50, GP50), /\? This replaces .*\. The copies are close, not exact: see the report\. If you haven't/);
+  assert.match(restoreConfirmText(conv, nameOf50, GP50), /\? This replaces .*\. The copies are close, not exact: see the report\.$/);
   assert.doesNotMatch(restoreConfirmText(plan, nameOf50, GP50), /close, not exact/);
 });
 
@@ -211,8 +209,8 @@ test("GP-50 template: empty means \"GP-50\", its labels, the title names the ped
   const plan = planTemplate(file, [10, 11, 12, 13], nameOf50, "empty", GP50);
   assert.equal(templateScreenSummary(plan).text, "4 slots, 10 to 13 (2 empty, 1 of your patches, 1 not read). Writes 2. Keeps 2: 10 Mine, 12 (not read).");
   assert.match(templateConfirmText(plan), /^Write Base\.prst to 2 slots between 10 and 13\? 2 kept\./);
-  assert.equal(templateConfirmTitle(plan), "Write Base.prst to 2 patches on the GP-50?");
-  assert.match(templateConfirmText(plan, true), /2 kept\. The copy is close, not exact: see the report\. If you haven't/);
+  assert.equal(templateConfirmTitle(plan), "Write Base.prst to 2 slots on the GP-50?");
+  assert.match(templateConfirmText(plan, true), /2 kept\. The copy is close, not exact: see the report\.$/);
 });
 
 test("home view: which pedal is worked on, each with its own Connect / Disconnect", () => {

@@ -105,18 +105,15 @@ function overflowText(plan, kind) {
   return n ? `${plural(n, "file")} ${n === 1 ? "doesn't" : "don't"} fit after ${kind.displayLabel(kind.count - 1)} and won't be written.` : null;
 }
 
-/** Confirmation text for a restore. */
-/** Ends both write confirmations (developer, 2026-10-05: the one moment a
- *  backup reminder matters). */
-export const BACKUP_FIRST = "If you haven't already, back up the patches in these slots first (Back up screen).";
-
+/** Confirmation text for a restore. No backup reminder (developer,
+ *  2026-12-08: the dialog's "This can't be undone except by restoring a
+ *  backup" says enough; no more words than Valeton's own software). */
 export function restoreConfirmText(plan, nameOf, kind = GP200_KIND) {
   const slots = plan.items.map((it) => it.slot);
   const counts = replaceCounts(slots, nameOf, kind);
   const converted = plan.items.some((it) => it.report);
   return `Write ${plural(slots.length, "patch", "patches")} to ${rangeText(slots, kind)}? ` +
-    `This replaces ${replacingText(counts)}.` + (converted ? " The copies are close, not exact: see the report." : "") +
-    ` ${BACKUP_FIRST}`;
+    `This replaces ${replacingText(counts)}.` + (converted ? " The copies are close, not exact: see the report." : "");
 }
 
 /**
@@ -130,10 +127,10 @@ export function restoreConfirmTitle(plan, kind = GP200_KIND) {
   return `Restore ${n}${converted} patch${n === 1 ? "" : "es"} to the ${kind.kind}?`;
 }
 
-/** "Write Clean.prst to 4 patches on the GP-50?" */
+/** "Write Clean.prst to 4 slots on the GP-50?" (a slot is a place, developer 2026-12-08) */
 export function templateConfirmTitle(plan) {
   const n = plan.items.length;
-  return `Write ${plan.fileName} to ${n} patch${n === 1 ? "" : "es"} on the ${plan.kind.kind}?`;
+  return `Write ${plan.fileName} to ${n} slot${n === 1 ? "" : "s"} on the ${plan.kind.kind}?`;
 }
 
 /** Template summary for the screen (display labels; templateSummary in
@@ -164,7 +161,7 @@ export function templateConfirmText(plan, converted = false) {
     `${kind.displayLabel(plan.slots[0])} and ${kind.displayLabel(plan.slots[plan.slots.length - 1])}?` +
     (yoursWritten ? ` ${yoursWritten} of them ${yoursWritten === 1 ? "holds" : "hold"} your own patches.` : "") +
     (plan.counts.keep ? ` ${plan.counts.keep} kept.` : "") +
-    (converted ? " The copy is close, not exact: see the report." : "") + ` ${BACKUP_FIRST}`;
+    (converted ? " The copy is close, not exact: see the report." : "");
 }
 
 /** slot -> name each written slot will have afterwards ("After" view). */

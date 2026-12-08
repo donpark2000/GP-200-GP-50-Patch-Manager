@@ -241,8 +241,12 @@ to be designed.
   the pedal (journal 2026-10-05), and the developer wants people to try
   it and say whether it worked; Help has a "tell us it worked" link (a
   prefilled GitHub issue) and the problem report asks for the model and
-  firmware. The identity reply is logged whole. Both write confirmations
-  end with a reminder to back up first.
+  firmware. The identity reply is logged whole. The write confirmations'
+  reminder to back up first was dropped (developer, 2026-12-08: "sometimes
+  throwing a lot more words at someone does not help - it just turns
+  people off... We do not need to be more verbose than Valeton's own
+  software"); the dialog's "This can't be undone except by restoring a
+  backup" stays.
 - **Other GP-200 tools may stay open** (developer, 2026-10-03, from
   testing with Valeton's editor open): Help says not to use them while
   this app reads or writes, and to reload their patches after a restore

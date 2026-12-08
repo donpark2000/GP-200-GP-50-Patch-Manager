@@ -8925,3 +8925,21 @@ on the old text; screens tests updated to the new strings).
 Checked in the built-in browser (`?dev&fake`, fresh load): Home's Template
 line, the start slot, "256 patch slots", the red-slots line, Clearing old
 patches gone, the new backup reminder served; no console errors.
+
+**Item 4, the write confirmations' backup reminder: dropped** (developer,
+2026-12-08). The developer couldn't judge it from one sentence; Claude
+showed both dialogs whole (made by the app's own functions; the restore
+one also in the app's dialog in the built-in browser): title, text, the
+reminder, "This can't be undone except by restoring a backup.", buttons.
+Choices were the current reminder, the draft's ("Back up the GP-50 first
+if you may want those patches back."), a mix, or none. Developer: "none. I
+understand the bias towards safety but sometimes throwing a lot more words
+at someone does not help - it just turns people off. They would not be
+using this tool in the first place without an understanding that it is
+about reading and writing patches. We do not need to be more verbose than
+Valeton's own software." Also fixed by the slot rule (Claude had missed it
+in the list): the Template confirmation's title "Write X to 3 patches on
+the GP-200?" now says "3 slots", as its text and button do. Suite 354
+pass; the screens tests now expect no reminder.
+
+Still in item 4: Template's intro (the draft's shorter one). Asked next.
