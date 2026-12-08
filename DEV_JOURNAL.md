@@ -8922,4 +8922,6 @@ on the old text; screens tests updated to the new strings).
   scenario either: "Every slot in the range" overwrites directly, so
   clearing first gains nothing. Item 3 of the status list is done.
 
-Session browser check of today's Help changes: see the next entry.
+Checked in the built-in browser (`?dev&fake`, fresh load): Home's Template
+line, the start slot, "256 patch slots", the red-slots line, Clearing old
+patches gone, the new backup reminder served; no console errors.
