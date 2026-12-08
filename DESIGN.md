@@ -422,9 +422,20 @@ by the developer: "I don't recall any reason to change that").
   "Disconnect GP-200", the same for the GP-50. Plugging a pedal in connects
   nothing; its button does.
 - One pedal worked on at a time, picked by its drawing (a connected one)
-  or its name in the header. Connecting a pedal works on it. Disconnecting
-  or unplugging the one worked on works on the other if connected; an
-  unplug of the one worked on goes Home with the reason.
+  or its button in the header. Only a pick changes it (developer,
+  2026-12-07): the first pedal connected is worked on, a second one
+  connected doesn't change it; disconnecting or unplugging the one worked
+  on works on the other if connected; an unplug of the one worked on goes
+  Home with the reason.
+- After Connect, Home (developer, 2026-12-07: stay on the connect screen).
+  Back up, Restore and Template show the welcome panel until a pedal is
+  connected; a Connect there changes the address to #home, so the screen
+  doesn't seem to jump.
+- **Header: a button per pedal, always** (developer, 2026-12-07), in place
+  of "Not connected" / "Working on": the one worked on filled in its
+  colour, a connected one outlined (click to work on it), one not
+  connected faded and not clickable ("GP-50: not connected. Connect it on
+  Home" on hover).
 - **The pedal worked on is always a connected one:** the connections and
   the pedal worked on change in one function only (a test checks it), and
   the home page never shows a pedal as worked on that isn't connected (the

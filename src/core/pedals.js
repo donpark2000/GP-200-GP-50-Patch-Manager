@@ -104,3 +104,20 @@ export function pedalOfPort(connected, port) {
   }
   return null;
 }
+
+/**
+ * The pedal to work on after a pedal is connected, disconnected or picked
+ * (developer, 2026-12-07): `picked` if it's connected (a click on its
+ * drawing or header button); else `current` if still connected, so
+ * connecting a second pedal doesn't change it; else the first connected
+ * (the only one left, or the first connected); else null.
+ * @param {string|null} current the pedal worked on before
+ * @param {Iterable<string>} connectedKinds the pedals connected now
+ * @param {string|null} [picked] a pedal the user picked
+ */
+export function pickPedal(current, connectedKinds, picked = null) {
+  const have = new Set(connectedKinds);
+  if (picked && have.has(picked)) return picked;
+  if (current && have.has(current)) return current;
+  return PEDAL_KINDS.find((k) => have.has(k)) ?? null;
+}

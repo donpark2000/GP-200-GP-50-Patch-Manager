@@ -176,14 +176,16 @@ export function afterNames(items) {
 export const SCREENS = ["home", "backup", "restore", "template", "help"];
 
 /**
- * The screen to show once a pedal is connected: the one showing (stage 4,
- * developer 2026-12-07: Home stays on the landing page after Connect, which
- * then shows the pedals; a pedal screen that showed the welcome panel
- * until connected shows itself). Replaces the jump to Back up of 2026-10-02.
- * @param {string} current the screen showing now ("home", "backup", ...)
+ * The screen to show once a pedal is connected: Home (developer,
+ * 2026-12-07: stay on the connect screen). The Connect buttons are on the
+ * welcome panel, which Back up, Restore and Template also show until a
+ * pedal is connected; from one of those, the address goes to #home too,
+ * rather than the screen appearing as if by a jump. Help has no Connect
+ * button and stays. Replaces the jump to Back up of 2026-10-02.
+ * @param {string} current the screen the address names ("home", "backup", ...)
  */
 export function screenAfterConnect(current) {
-  return SCREENS.includes(current) ? current : "home";
+  return current === "help" ? "help" : "home";
 }
 
 /**
@@ -218,6 +220,29 @@ export function homeView(connected, working, all) {
       : other ? `To work on the ${other} too, plug it in and press “Connect ${other}”.` : null,
     pedals,
   };
+}
+
+/**
+ * The header's pedal buttons, one per pedal, always there (developer,
+ * 2026-12-07): the one worked on filled in its colour, a connected one
+ * outlined (click to work on it), one not connected faded and not
+ * clickable. Only a connected pedal is shown as worked on.
+ * @param {string[]} connected the connected pedals
+ * @param {string|null} working the pedal worked on
+ * @param {string[]} all every pedal the app knows, in the order shown
+ * @returns {{kind: string, state: "working"|"connected"|"absent", title: string, clickable: boolean}[]}
+ */
+export function headerPedals(connected, working, all) {
+  const have = new Set(connected);
+  return all.map((k) => {
+    const state = !have.has(k) ? "absent" : k === working ? "working" : "connected";
+    const title = {
+      working: `${k}: working on it`,
+      connected: `${k}: connected. Click to work on it`,
+      absent: `${k}: not connected. Connect it on Home`,
+    }[state];
+    return { kind: k, state, title, clickable: state === "connected" };
+  });
 }
 
 // ---- Files for the other pedal: the question, the report --------------------

@@ -8425,3 +8425,79 @@ renamed app is served from.
 Don't purge `GP-200-testing\2026-12-07_port-events` (Edge's port events
 and the developer's tries, until the real-pedal check of this version),
 nor the folders listed in the 2026-12-07 step 4 status entry.
+
+## 2026-12-07: Home after Connect, the pedal worked on kept, header buttons (developer)
+
+**The developer tried connect / disconnect on the real pedals** ("the pedal
+connect/disconnect is working now"; no backups or restores) and made three
+suggestions, agreed after Claude's view ("Yes, all three"):
+1. **Stay on the connect screen after connecting**, not jump to Back up.
+   Claude's guess at the cause: the tab's address ended in `#backup` (a
+   reload keeps it); Back up shows the welcome panel until a pedal is
+   connected, so it looked like Home, and Connect then showed Back up.
+   Now a Connect from the welcome panel goes to `#home`
+   (`screenAfterConnect`: Home from any screen but Help, which has no
+   Connect).
+2. **Connecting a second pedal doesn't change the pedal worked on.** Only a
+   pick does; the first pedal connected is worked on; when the one worked
+   on goes, the one left is. Connecting used to work on the pedal connected
+   (Claude's choice in the previous entry). `pickPedal(current, connected,
+   picked)` in `pedals.js` again, now with the pick.
+3. **Header: two pedal buttons always**, in place of "Not connected" and
+   "Working on" (the developer: "working on" is a different concept from
+   "connected", and "not connected" is plain from the only screen shown).
+   Worked on: filled in its colour; connected: outlined, click to work on
+   it; not connected: faded, dashed, not clickable (`aria-disabled`, so the
+   hover text "GP-50: not connected. Connect it on Home" still shows).
+   `headerPedals` in `screens.js`. The header's status text and its CSS
+   are gone.
+
+**Tests:** suite 345, all pass. `pedals.test.js`: `pickPedal` (a pick wins,
+a second pedal keeps the one worked on, the one left takes over; shown to
+fail with "keep it only while it's the only one"). `screens.test.js`: Home
+after Connect from every screen but Help; the header's two buttons in every
+state, never "worked on" unless connected.
+
+**Checked in the built-in browser, `?dev&fake`, 1400 x 900**, starting at
+`#restore` with nothing connected: header both faded; Connect GP-50: `#home`,
+GP-50 filled; Connect GP-200: GP-50 still worked on, GP-200 outlined;
+the GP-200's header button: worked on; Disconnect GP-200: GP-50 worked on,
+GP-200 faded; a click on the faded GP-200 does nothing; with both
+connected and the GP-50 worked on, unplugging it on Back up: Home, the
+GP-200 worked on. No console errors.
+
+## 2026-12-07: Status (start here next session)
+
+Supersedes the status entries above. Topic: **both pedals, each with
+Connect / Disconnect; Home after Connect; header buttons** (this entry and
+the two above), before step 5.
+
+**Why this work:** stage 4 puts the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line. The
+developer's first try with both pedals showed a contradiction (one pedal
+worked on, the other connected); now each pedal has its own Connect /
+Disconnect, the pedal worked on is always a connected one and changes only
+by a pick, and the header shows both pedals' states.
+
+**Done:** steps 1-4, and the connect changes (connect / disconnect checked
+by the developer on the real pedals, before the last three suggestions).
+Suite 345 pass. Branch `gp50-experiments`, pushed.
+
+**Next:** the developer looks at the three changes on the real pedals
+(Edge, `localhost:8000/?dev`, reload first), and tries a backup and a
+restore there. Then step 5, the text (home sentence, Help incl. conversion
+and "A file with more patches than fit", the new name, "slot" or "patch"),
+then step 6, the gate.
+
+**Still for the developer (from step 4):** the convert question names what
+won't fit (Claude's choice, not answered yet). **Put off:** Q25.
+
+**Open, technical:** the manual port picker with real odd port names.
+**Still open from before:** whether `gp50-experiments` stays in the old
+repository; the 34 effects that keep the effect and lose a setting; Q23;
+the four held A/B pairs as the end check; Q13 (driver note); where the
+renamed app is served from.
+
+Don't purge `GP-200-testing6-12-07_port-events` (Edge's port events
+and the developer's tries, until the real-pedal check of this version),
+nor the folders listed in the 2026-12-07 step 4 status entry.

@@ -68,9 +68,6 @@ nav a { color: var(--muted); text-decoration: none; font-weight: 500; padding: 4
 nav a:hover { color: var(--fg); }
 nav a.on { color: var(--fg); border-bottom-color: var(--accent); }
 .conn { margin-left: auto; display: flex; gap: 10px; align-items: center; padding-bottom: 6px; }
-.conn-status { font-size: var(--ui); color: var(--muted); }
-.conn-status::before { content: "\25CF  "; }
-.conn-status.ok { color: var(--ok); }
 
 .banner { margin: 0; padding: 8px 12px; border-radius: 6px; font-size: var(--text); }
 .banner.error { background: var(--bad-soft); color: var(--fg); border: 1px solid var(--bad); }
@@ -199,11 +196,12 @@ button.big { font-size: 18px; padding: 10px 26px; border-radius: 6px; margin-top
 .pedal-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (max-width: 560px) { .pedal-pick img[height="260"] { height: 160px; } .pedal-pick img[height="150"] { height: 92px; } }
 
-/* The header: a chip per connected pedal; the one worked on filled and
-   large, the other dashed (stage 4 draft). */
-.working-label { color: var(--muted); font-size: 14px; }
+/* The header: a button per pedal, always (developer, 2026-12-07): worked
+   on (filled in its colour, large), connected (outlined, click to work on
+   it), not connected (faded, dashed, not clickable). */
 .chips { display: flex; gap: 10px; align-items: center; }
-.chip { cursor: pointer; border-radius: 6px; padding: 2px 14px; font: 600 16px var(--sans); color: var(--muted); border: 1px dashed var(--dim); background: transparent; }
+.chip { cursor: pointer; border-radius: 6px; padding: 2px 14px; font: 600 16px var(--sans); color: var(--fg); border: 1px solid var(--fg); background: transparent; }
+.chip.absent { cursor: default; color: var(--muted); border: 1px dashed var(--dim); opacity: .45; }
 .chip.on { font-size: 24px; font-weight: 800; letter-spacing: .5px; color: #fff; border: 2px solid var(--fg); cursor: default; }
 .chip.on.gp200 { background: var(--chip-gp200); }
 .chip.on.gp50 { background: var(--chip-gp50); }

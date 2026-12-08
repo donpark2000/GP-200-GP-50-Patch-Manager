@@ -26,6 +26,7 @@ import {
   replaceCounts,
   restoreConfirmText,
   restoreSummary,
+  headerPedals,
   screenAfterConnect,
   templateConfirmText,
   templateMarks,
@@ -114,9 +115,19 @@ test("template screen summary and confirmation, both modes", () => {
   assert.match(templateScreenSummary(many).text, /Writes 1\. Keeps 7: 1-B Mine, .*, 2-C Mine, and 1 more\.$/);
 });
 
-test("after connecting: the screen showing stays (Home included)", () => {
-  for (const s of ["home", "backup", "restore", "template", "help"]) assert.equal(screenAfterConnect(s), s);
-  assert.equal(screenAfterConnect("nonsense"), "home");
+test("after connecting: Home, also from a pedal screen that showed the welcome panel (developer, 2026-12-07)", () => {
+  for (const s of ["home", "backup", "restore", "template", "nonsense"]) assert.equal(screenAfterConnect(s), "home", s);
+  assert.equal(screenAfterConnect("help"), "help");
+});
+
+test("header: both pedal buttons always, worked on / connected / not connected", () => {
+  const show = (connected, working) => headerPedals(connected, working, PEDAL_KINDS).map((p) => `${p.kind} ${p.state}${p.clickable ? " click" : ""}`);
+  assert.deepEqual(show([], null), ["GP-200 absent", "GP-50 absent"]);
+  assert.deepEqual(show(["GP-50"], "GP-50"), ["GP-200 absent", "GP-50 working"]);
+  assert.deepEqual(show(["GP-200", "GP-50"], "GP-50"), ["GP-200 connected click", "GP-50 working"]);
+  assert.deepEqual(show(["GP-50"], "GP-200"), ["GP-200 absent", "GP-50 connected click"], "never worked on unless connected");
+  assert.equal(headerPedals([], null, PEDAL_KINDS)[1].title, "GP-50: not connected. Connect it on Home");
+  assert.equal(headerPedals(["GP-200", "GP-50"], "GP-50", PEDAL_KINDS)[0].title, "GP-200: connected. Click to work on it");
 });
 
 // ---- Picking a range on the list (developer, 2026-10-05) --------------------

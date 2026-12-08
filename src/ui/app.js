@@ -17,11 +17,11 @@
 import { CLI_WRITE_TIMING, WRITE_TIMING } from "../core/device.js";
 import { GP200_KIND } from "../core/gp200-pedal.js";
 import { convertFiles, loadEffectMap, sortFiles } from "../core/pedal-files.js";
-import { findPedals, KINDS, openPedal, PEDAL_KINDS, pedalOfFile, pedalOfPort, pedalOfPortName } from "../core/pedals.js";
+import { findPedals, KINDS, openPedal, PEDAL_KINDS, pedalOfFile, pedalOfPort, pedalOfPortName, pickPedal } from "../core/pedals.js";
 import { Logger } from "../core/log.js";
 import { browserSummary, issueUrl } from "../core/report.js";
 import {
-  afterNames, backupSummary, clickRange, convertedZipName, convertQuestion, dragRange, homeView, parseRange, parseStart,
+  afterNames, backupSummary, clickRange, convertedZipName, convertQuestion, dragRange, headerPedals, homeView, parseRange, parseStart,
   reportFileName, reportHeading, reportRows, reportText, restoreConfirmText, restoreConfirmTitle, restoreSummary,
   screenAfterConnect, SCREENS, templateConfirmText, templateConfirmTitle, templateMarks, templateScreenSummary,
 } from "../core/screens.js";
@@ -217,9 +217,10 @@ function setShowAfter(which, after) {
  * Change a pedal's connection, or the pedal worked on: the one place either
  * changes, so the pedal worked on is always a connected one (the first
  * draft once showed one that wasn't: journal 2026-12-07, "Two Connect
- * buttons"). After the change the pedal worked on is `k` if `work` is set
- * and it's connected, else the one worked on before if still connected,
- * else the first connected, else none. When it changes, boxes, files and
+ * buttons"). After the change the pedal worked on is as pickPedal says:
+ * `k` if `work` is set and it's connected, else the one worked on before if
+ * still connected (connecting a second pedal doesn't change it: developer,
+ * 2026-12-07), else the one left. When it changes, boxes, files and
  * list start afresh: the pedals label patches differently, and a file
  * chosen for one pedal would be the other's for the next (developer,
  * 2026-12-07: nothing carries over).
@@ -237,9 +238,8 @@ function setPedals(k, conn, work = false) {
     state.headerKey = "";
     log.info(conn ? `Connected to the ${k}` : `The ${k} is no longer connected`);
   }
-  const have = connectedKinds();
   const prev = state.kind;
-  state.kind = work && state.conns[k] ? k : have.includes(prev) ? prev : have[0] ?? null;
+  state.kind = pickPedal(prev, connectedKinds(), work ? k : null);
   if (state.kind !== prev) {
     log.info(state.kind ? `Working on the ${state.kind}` + (prev ? ` (was the ${prev})` : "") : "No pedal to work on");
     clearFiles("restore");
@@ -423,24 +423,26 @@ function paint() {
   else if (state.screen === "template") paintTemplate();
 }
 
-/** A chip per connected pedal; the one worked on filled and large, the other dashed (draft). */
+/**
+ * The header: a button per pedal, always (developer, 2026-12-07): the one
+ * worked on filled in its colour, a connected one outlined (click to work
+ * on it), one not connected faded and not clickable (aria-disabled, so its
+ * hover text still shows).
+ */
 function paintHeader() {
-  const have = connectedKinds();
-  const key = `${have.join(",")}|${state.kind}|${state.busy}|${state.unsupported}`;
+  const key = `${connectedKinds().join(",")}|${state.kind}|${state.busy}`;
   if (key === state.headerKey) return;
   state.headerKey = key;
-  $("conn-status").hidden = have.length > 0;
-  $("working-label").hidden = have.length === 0;
-  if (!have.length && !state.unsupported) setConn(state.busy === "connect" ? "Connecting..." : "Not connected");
-  $("chips").replaceChildren(...have.map((k) => {
+  $("chips").replaceChildren(...headerPedals(connectedKinds(), state.kind, PEDAL_KINDS).map((p) => {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = `chip ${KINDS[k].filePrefix}` + (k === state.kind ? " on" : "");
-    b.dataset.kind = k;
-    b.textContent = k;
-    b.setAttribute("aria-pressed", String(k === state.kind));
-    b.title = k === state.kind ? `Working on the ${k}` : `Work on the ${k}`;
-    b.disabled = Boolean(state.busy) && k !== state.kind;
+    b.className = `chip ${KINDS[p.kind].filePrefix} ${p.state}` + (p.state === "working" ? " on" : "");
+    b.dataset.kind = p.kind;
+    b.textContent = p.kind;
+    b.setAttribute("aria-pressed", String(p.state === "working"));
+    b.title = p.title;
+    if (!p.clickable && p.state !== "working") b.setAttribute("aria-disabled", "true");
+    b.disabled = Boolean(state.busy) && p.state !== "working";
     return b;
   }));
 }
@@ -624,14 +626,20 @@ function paintTemplate() {
 // ---- Connecting: one pedal, by its own button --------------------------------
 
 /**
- * A pedal's Connect button: connect to it, work on it, and read its list.
- * The other pedal stays connected. A pedal counts as connected only once
- * it answers (its connect()).
+ * A pedal's Connect button: connect to it and read its list. The other
+ * pedal stays connected, and stays the one worked on if it was (developer,
+ * 2026-12-07). A pedal counts as connected only once it answers (its
+ * connect()).
  * @param {string} k "GP-200" or "GP-50"
  */
 async function onConnect(k) {
   if (state.busy || state.unsupported || state.conns[k]) return;
   log.info(`Connect ${k} pressed`);
+  // Stay on the connect screen (developer, 2026-12-07): a pedal screen
+  // showing the welcome panel becomes #home, so nothing seems to jump.
+  const next = screenAfterConnect(location.hash.slice(1));
+  if (location.hash.slice(1) !== next) location.hash = next;
+  show(next);
   $("connect-msg").textContent = "";
   setBusy("connect");
   let conn = null;
@@ -652,7 +660,7 @@ async function onConnect(k) {
     conn = openPedal(k, { ...pair, log });
     await conn.connect();
     hidePicker();
-    setPedals(k, conn, true);
+    setPedals(k, conn);
     stats.action("connect");
     await refreshList(k, `Reading the ${k}'s patches`);
   } catch (e) {
@@ -1277,11 +1285,6 @@ async function holdWakeLock(hold) {
 
 // ---- Small helpers ----------------------------------------------------------
 
-function setConn(text, ok = false) {
-  $("conn-status").textContent = text;
-  $("conn-status").classList.toggle("ok", ok);
-}
-
 function showList(ul, list, kindOfList = "warn") {
   ul.replaceChildren(...list.map((w) => {
     const li = document.createElement("li");
@@ -1295,7 +1298,6 @@ function showUnsupported(text) {
   $("unsupported").textContent = text;
   $("unsupported").hidden = false;
   state.unsupported = true;
-  setConn("Can't reach the pedal in this browser");
   log.error(text);
 }
 
