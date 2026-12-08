@@ -301,9 +301,8 @@ export function reportRows(ordered, { from, to, start }) {
   const rows = [];
   ordered.forEach((e, i) => {
     if (!e.report && !e.problem) return; // neither pedal's file: listed with the warnings
-    const n = from.fileSlot(e.name);
     // A patch not converted is named by its file: the converter never read its name.
-    const src = e.problem ? e.name : n === null || n === undefined ? e.report.source : `${from.displayLabel(n)} ${e.report.source}`;
+    const src = e.problem ? e.name : convertedSource(e.name, e.report, from);
     const slot = Number.isInteger(start) ? start + i : null;
     const where = slot === null ? "" : slot < to.count ? `${to.displayLabel(slot)} ` : "";
     if (e.problem) {
@@ -320,6 +319,12 @@ export function reportRows(ordered, { from, to, start }) {
     });
   });
   return rows;
+}
+
+/** A converted patch's source: "33-A Hard Rock", or the name alone when the file name has no label. */
+function convertedSource(fileName, report, from) {
+  const n = from.fileSlot(fileName);
+  return n === null || n === undefined ? report.source : `${from.displayLabel(n)} ${report.source}`;
 }
 
 /** The report panel's heading and line under it. */
@@ -368,6 +373,108 @@ export function reportText(rows, { source, from, to, version }) {
     out.push("");
   }
   return out.join("\n");
+}
+
+/**
+ * Notes on a finished restore or Template write (Save notes; developer,
+ * 2026-12-07): the result, every patch written and what it replaced, a
+ * converted patch's changes, and what wasn't written and why.
+ * @param {object} o
+ * @param {"restore"|"template"} o.job
+ * @param {object} o.to the pedal written (a kind)
+ * @param {object|null} [o.from] the source pedal's kind when converted
+ * @param {string} o.source the chosen file(s), as the screen names them
+ * @param {object} o.plan restore plan {items, skipped, overflow} or Template plan {items, kept, unread}
+ * @param {(slot: number) => string|null} o.replaced each patch's name before the write
+ * @param {{results: object[], failed: object[], cancelled?: boolean, stopped?: string}|null} o.out
+ *   the write's result; null when the write threw (`error`)
+ * @param {string} [o.error]
+ * @param {object} [o.templateReport] a converted template's report (the same in every copy)
+ * @param {string} [o.version]
+ * @param {string} o.when the date and time, as `notesTime` gives it
+ */
+export function writeNotesText({ job, to, from = null, source, plan, replaced, out, error, templateReport, version, when }) {
+  const lab = to.displayLabel;
+  const n = plan.items.length;
+  const results = out?.results ?? [];
+  const failed = new Set((out?.failed ?? []).map((r) => r.slot));
+  const done = results.length;
+  let result;
+  if (!out) {
+    result = `Stopped: ${error}. Which patches were written isn't known; back up the range to see what the pedal holds.`;
+  } else if (failed.size) {
+    result = `${done} of ${n} written: ${done - failed.size} verified, ${failed.size} NOT verified ` +
+      `(${results.filter((r) => failed.has(r.slot)).map((r) => lab(r.slot)).join(", ")}).` +
+      (done < n ? " Stopped early; the rest were not written." : "");
+  } else if (done < n) {
+    result = `Stopped after ${done} of ${n}, all verified${out.stopped ? `: ${out.stopped}` : ""}. The rest were not written.`;
+  } else {
+    result = `${n} of ${n} written, all verified.`;
+  }
+  const text = [
+    `GP-200 & GP-50 Patch Manager: ${job} notes`,
+    `Date: ${when}`,
+    `Pedal: the ${to.kind}`,
+    `From: ${source}` + (from ? ` (${from.kind} ${job === "template" ? "patch" : "patches"}, converted for the ${to.kind})` : ""),
+    ...(version ? [`App version: ${version}`] : []),
+    "",
+    `Result: ${result}`,
+  ];
+  if (from) text.push("A converted copy is close, not exact. Go through the converted patches and listen to them.");
+  const lines = (report) => {
+    const ls = report.notes.map(reportLine);
+    return ls.length ? ls : [NO_CHANGES];
+  };
+  if (job === "template" && templateReport) {
+    text.push("", `Converted from the ${from.kind}; the changes, the same in every copy:`);
+    for (const l of lines(templateReport)) text.push(`  - ${l}`);
+  }
+  const was = (slot) => {
+    const name = replaced(slot);
+    return name === null || name === undefined ? "replacing a patch that couldn't be read" : `replacing "${name}"`;
+  };
+  const written = out ? results : [];
+  text.push("", out ? `Written (${written.length}):` : `Planned (${n}); which were written isn't known:`);
+  for (const it of out ? written : plan.items) {
+    const what = job === "template"
+      ? `${lab(it.slot)} ${it.patchName}`
+      : `${it.report ? convertedSource(it.fileName, it.report, from) : it.fileName} -> ${lab(it.slot)} ${it.patchName}`;
+    text.push(`${what}, ${was(it.slot)}` + (failed.has(it.slot) ? " (NOT verified: see the log)" : ""));
+    if (job === "restore" && it.report) for (const l of lines(it.report)) text.push(`  - ${l}`);
+  }
+  if (!written.length && out) text.push("  none");
+  const notWritten = [];
+  for (const s of plan.skipped ?? []) notWritten.push(`${s.fileName} -> ${s.label}: ${s.reason}.`);
+  if (out) {
+    for (const it of plan.items.slice(done)) {
+      notWritten.push(job === "template"
+        ? `${lab(it.slot)}: not reached (the write stopped); still holds "${replaced(it.slot) ?? "unread"}".`
+        : `${it.fileName} -> ${lab(it.slot)}: not reached (the write stopped).`);
+    }
+  }
+  if (plan.overflow?.length) {
+    notWritten.push(`${plural(plan.overflow.length, "file")} didn't fit after ${lab(to.count - 1)}: ${plan.overflow.join(", ")}.`);
+  }
+  if (notWritten.length) {
+    text.push("", "Not written:");
+    for (const l of notWritten) text.push(`- ${l}`);
+  }
+  if (plan.kept?.length) {
+    text.push("", "Kept (not empty, so not written):");
+    for (const k of plan.kept) text.push(`- ${lab(k.slot)} ${k.name ?? "(not read)"}`);
+  }
+  return text.join("\n") + "\n";
+}
+
+/** "gp50_restore_notes_from_gp200_1A_to_3A.txt", "gp50_template_notes_from_Base.txt" */
+export function notesFileName(job, source, to, from = null) {
+  return `${to.filePrefix}_${job}_notes_from_${sourceStem(source, from ?? to)}.txt`;
+}
+
+/** "2026-12-07 19:40", the computer's own time. */
+export function notesTime(date) {
+  const p = (x) => String(x).padStart(2, "0");
+  return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())} ${p(date.getHours())}:${p(date.getMinutes())}`;
 }
 
 /**

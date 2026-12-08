@@ -8552,3 +8552,63 @@ fit (not enough patches after the start). Today Save report is in the
 conversion panel, before the write, and has only the conversion changes;
 what didn't fit is a line on the screen. Being worked out with the
 developer (entry to follow).
+
+## 2026-12-07: Save notes after a write; Stop button dropped (developer)
+
+**The developer's request** (entry above): export the notes after a
+restore, both a conversion's changes and the patches that didn't fit.
+Claude's proposal (a Save notes button when a restore or Template write
+ends; the result, each patch and what it replaced, a converted one's
+changes, what wasn't written and why; Save report kept for before the
+write) agreed: "Yes - build it".
+
+**"Stop after this patch" dropped** (developer: "Yes, drop it"). Asked
+for its use case: a mistake noticed during a long restore; it stops
+between patches, everything before verified. Used once (2026-10-02, a
+run on the slow pacing by mistake). But restores are short (about 8
+patches: about 1 s on the GP-200, 5 s on the GP-50; only full restores
+give time to react: about 30 s and 65 s), and the confirmation names the
+range. It was Claude's choice (October, "Decisions taken while building"),
+not the developer's. The core's `isCancelled` stays (the test page and
+the write-timing test use it).
+
+**Also asked: a pedal disconnected mid-restore** (answered from the
+record): the write stops, earlier patches written and verified, later
+ones untouched, Home with the result, the other pedal worked on if
+connected. The cut patch: the GP-50 keeps its old contents (hardware,
+2026-11-22); the GP-200 untested (developer, 2026-11-25: "a lot of
+overhead"). The app's handling tried on the fake pedals only.
+
+**Built:** `writeNotesText`, `notesFileName`, `notesTime` in
+`src/core/screens.js` (no clock read inside: the app passes the time).
+Save notes takes Stop's place on the progress line, greyed until a write
+ends ("Nothing written yet" on hover), and cleared when the next write
+starts. After a write the pedal was unplugged in, the progress line is
+hidden (Home), so Home shows Save notes under the result (Claude's
+choice). Each patch's name before the write is taken as the write
+starts, so the notes say what was replaced. A write that threw: the plan,
+and that which patches were written isn't known.
+
+**Tests:** suite 349, all pass (345 + 4 in `screens.test.js`: converted
+restore with changes, an invalid file and two that don't fit; cut by an
+unplug; one not verified; the write threw; a GP-200 restore of its own
+patches; Template with its changes once and the kept patches; file names
+and time). Four rules broken by hand (no overflow line, no "not reached",
+no replaced name, no "NOT verified"): each caught.
+
+**Checked in the built-in browser, `?dev&fake`:** GP-50 00-09 and GP-200
+1-A to 3-B backed up; GP-50 zip on the GP-200 at 63-A: convert question
+says 2 don't fit; 8 written, all verified; Save notes enabled:
+`gp200_restore_notes_from_gp50_00_to_09.txt`, 8 patches each "replacing
+"It's GP-200"", "2 files didn't fit after 64-D: 08_Fake 08.prst, 09_Fake
+09.prst". GP-200 zip on the GP-50 at 90, the GP-50 unplugged at "Writing
+3 of 10": Home with the result and Save notes: 2 written with their
+conversion changes, 92-99 "not reached". No console errors. Not on real
+pedals.
+
+**The developer noticed:** the agreed Home text is missing (the name is
+still "GP-200 Patch Manager", the old "An independent tool, not made by
+Valeton." is there). Nothing was dropped: the agreed text (entry "Stage 4
+draft, first comments", item 6, and Help's conversion text) is in the
+draft and this journal, and was planned for step 5 (the text), not yet
+built; the app still has the GP-200 app's text.

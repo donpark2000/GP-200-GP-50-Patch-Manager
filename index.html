@@ -51,6 +51,8 @@
       <label>Output <select id="out-port"></select></label>
     </div>
     <p class="connect-msg" id="connect-msg" role="status"></p>
+    <p class="grp" id="home-notes-row" hidden><button type="button" class="quiet" id="home-notes">Save notes</button>
+      what was written and what wasn't</p>
     <p class="note">Tested with a GP-200 on firmware 1.8.0; other models and firmware at your own risk (see
       <a href="#help">Help</a>). Works in Chrome and Edge on a computer. The browser will ask to allow MIDI access: choose Allow.
       Questions? See <a href="#help">Help</a>.</p>
@@ -155,7 +157,7 @@
     <span id="prog-label">Ready.</span>
     <span class="bar" aria-hidden="true"><i id="prog-bar"></i></span>
     <span id="prog-time"></span>
-    <button type="button" class="quiet" id="stop" disabled>Stop after this patch</button>
+    <button type="button" class="quiet" id="save-notes" disabled>Save notes</button>
   </div>
 
   <div class="listbox" id="listbox">

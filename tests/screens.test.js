@@ -16,6 +16,9 @@ import {
   reportHeading,
   reportRows,
   reportText,
+  notesFileName,
+  notesTime,
+  writeNotesText,
   restoreConfirmTitle,
   templateConfirmTitle,
   backupSummary,
@@ -290,4 +293,73 @@ test("report rows: source label and name, where each goes, lines without the dev
   assert.equal(convertedZipName("gp200_33A_to_35D.zip", GP200, GP50), "gp50_converted_from_gp200_33A_to_35D.zip");
   assert.equal(convertedZipName("12 files", GP50, GP200), "gp200_converted_from_gp50_12_files.zip");
   assert.equal(reportFileName("14_70 Britain.prst", GP50, GP200), "gp200_conversion_report_from_14_70 Britain.txt");
+});
+
+test("restore notes: converted patches with their changes, what was replaced, what wasn't written", () => {
+  const before = new Map([[80, "GP-50"], [81, "Old Lead"]]);
+  const replaced = (s) => (before.has(s) ? before.get(s) : null);
+  const items = [
+    { fileName: "33A_Hard Rock.prst", slot: 80, patchName: "Hard Rock", report: { source: "Hard Rock", name: "Hard Rock",
+      notes: ["AMP: UK 900 -> UK 800, a close match (Developer's rule, 2026-11-23: x): Gain 50 -> 40"] } },
+    { fileName: "33B_Clean.prst", slot: 81, patchName: "Clean", report: { source: "Clean", name: "Clean", notes: [] } },
+    { fileName: "33C_Fuzz.prst", slot: 82, patchName: "Fuzz", report: { source: "Fuzz", name: "Fuzz", notes: [] } },
+  ];
+  const plan = { items, skipped: [{ fileName: "33D_Bad.prst", label: "83", reason: "can't be converted: broken; this patch is left unchanged" }],
+    overflow: ["64C_A.prst", "64D_B.prst"] };
+  const base = { job: "restore", to: GP50, from: GP200, source: "gp200_33A_to_64D.zip", plan, replaced, version: "1.2", when: "2026-12-07 19:40" };
+  const all = writeNotesText({ ...base, out: { results: items.map((it) => ({ ...it, ok: true })), failed: [] } });
+  assert.match(all, /^GP-200 & GP-50 Patch Manager: restore notes\nDate: 2026-12-07 19:40\nPedal: the GP-50\n/);
+  assert.match(all, /\nFrom: gp200_33A_to_64D\.zip \(GP-200 patches, converted for the GP-50\)\nApp version: 1\.2\n/);
+  assert.match(all, /\nResult: 3 of 3 written, all verified\.\n/);
+  assert.match(all, /\nWritten \(3\):\n33-A Hard Rock -> 80 Hard Rock, replacing "GP-50"\n  - AMP: UK 900 -> UK 800, a close match: Gain 50 -> 40\n/);
+  assert.match(all, /\n33-B Clean -> 81 Clean, replacing "Old Lead"\n  - No changes: every effect and setting carried over\.\n/);
+  assert.match(all, /\n33-C Fuzz -> 82 Fuzz, replacing a patch that couldn't be read\n/);
+  assert.match(all, /\nNot written:\n- 33D_Bad\.prst -> 83: can't be converted: broken; this patch is left unchanged\.\n- 2 files didn't fit after 99: 64C_A\.prst, 64D_B\.prst\.\n$/);
+  assert.doesNotMatch(all, /Developer's rule/, "the converter's notes on why are left out, as on screen");
+
+  // Unplugged after the first patch: the rest named as not reached.
+  const cut = writeNotesText({ ...base, out: { results: [{ ...items[0], ok: true }], failed: [], stopped: "no reply from the GP-50" } });
+  assert.match(cut, /\nResult: Stopped after 1 of 3, all verified: no reply from the GP-50\. The rest were not written\.\n/);
+  assert.match(cut, /\nWritten \(1\):\n33-A Hard Rock -> 80/);
+  assert.match(cut, /\n- 33B_Clean\.prst -> 81: not reached \(the write stopped\)\.\n- 33C_Fuzz\.prst -> 82: not reached/);
+
+  // One not verified.
+  const bad = writeNotesText({ ...base, out: { results: items.map((it, i) => ({ ...it, ok: i !== 1 })), failed: [{ ...items[1], ok: false }] } });
+  assert.match(bad, /\nResult: 3 of 3 written: 2 verified, 1 NOT verified \(81\)\.\n/);
+  assert.match(bad, /\n33-B Clean -> 81 Clean, replacing "Old Lead" \(NOT verified: see the log\)\n/);
+
+  // The write threw: what was planned, and that it isn't known.
+  const err = writeNotesText({ ...base, out: null, error: "MIDI port closed" });
+  assert.match(err, /\nResult: Stopped: MIDI port closed\. Which patches were written isn't known; back up the range/);
+  assert.match(err, /\nPlanned \(3\); which were written isn't known:\n33-A Hard Rock -> 80/);
+});
+
+test("restore notes: a GP-200 restore of its own patches, nothing left out", () => {
+  const items = [{ fileName: "1A_Clean.prst", slot: 236, patchName: "Clean" }];
+  const text = writeNotesText({ job: "restore", to: GP200, source: "1A_Clean.prst", plan: { items, skipped: [], overflow: [] },
+    replaced: () => "It's GP-200", out: { results: [{ ...items[0], ok: true }], failed: [] }, when: "2026-12-07 19:40" });
+  assert.match(text, /\nFrom: 1A_Clean\.prst\n\nResult: 1 of 1 written, all verified\.\n\nWritten \(1\):\n1A_Clean\.prst -> 60-A Clean, replacing "It's GP-200"\n$/);
+  assert.doesNotMatch(text, /close, not exact|Not written|App version/);
+});
+
+test("template notes: the copies' changes once, what was kept", () => {
+  const plan = {
+    items: [80, 81].map((slot) => ({ fileName: "Base.prst", slot, patchName: "Base" })),
+    kept: [{ slot: 82, label: "82", name: "Mine" }, { slot: 83, label: "83", name: null }],
+  };
+  const text = writeNotesText({ job: "template", to: GP50, from: GP200, source: "Base.prst", plan, replaced: () => "GP-50",
+    out: { results: plan.items.map((it) => ({ ...it, ok: true })), failed: [] },
+    templateReport: { notes: ["RVB: Hall -> Room, a close match"] }, when: "2026-12-07 19:40" });
+  assert.match(text, /^GP-200 & GP-50 Patch Manager: template notes\n/);
+  assert.match(text, /\nFrom: Base\.prst \(GP-200 patch, converted for the GP-50\)\n/);
+  assert.match(text, /\nConverted from the GP-200; the changes, the same in every copy:\n  - RVB: Hall -> Room, a close match\n/);
+  assert.match(text, /\nWritten \(2\):\n80 Base, replacing "GP-50"\n81 Base, replacing "GP-50"\n/);
+  assert.match(text, /\nKept \(not empty, so not written\):\n- 82 Mine\n- 83 \(not read\)\n$/);
+});
+
+test("notes file name and time", () => {
+  assert.equal(notesFileName("restore", "gp200_1A_to_3A.zip", GP50, GP200), "gp50_restore_notes_from_gp200_1A_to_3A.txt");
+  assert.equal(notesFileName("template", "Base.prst", GP50), "gp50_template_notes_from_Base.txt");
+  assert.equal(notesFileName("restore", "12 files", GP200), "gp200_restore_notes_from_gp200_12_files.txt");
+  assert.equal(notesTime(new Date(2026, 11, 7, 9, 5)), "2026-12-07 09:05");
 });

@@ -22,7 +22,7 @@ import { Logger } from "../core/log.js";
 import { browserSummary, issueUrl } from "../core/report.js";
 import {
   afterNames, backupSummary, clickRange, convertedZipName, convertQuestion, dragRange, headerPedals, homeView, parseRange, parseStart,
-  reportFileName, reportHeading, reportRows, reportText, restoreConfirmText, restoreConfirmTitle, restoreSummary,
+  notesFileName, notesTime, writeNotesText, reportFileName, reportHeading, reportRows, reportText, restoreConfirmText, restoreConfirmTitle, restoreSummary,
   screenAfterConnect, SCREENS, templateConfirmText, templateConfirmTitle, templateMarks, templateScreenSummary,
 } from "../core/screens.js";
 import { planTemplate, recheckTemplate, templateSummary, templateWarnings } from "../core/template.js";
@@ -60,7 +60,7 @@ const state = {
   pickerKind: null, // the pedal the port picker is showing for, if it shows
   unsupported: false, // this browser can't reach a pedal
   busy: false, // false | "connect" | "backup" | "restore" | "template"
-  cancelRequested: false,
+  notes: null, // the last restore or Template write, for Save notes (writeNotesText's input)
   failedSlots: new Set(), // slots whose last write wasn't verified; marked in the list
   failedReadbacks: [],
   clickNext: { backup: "from", template: "from" },
@@ -150,11 +150,8 @@ for (const which of ["restore", "template"]) {
   });
 }
 
-$("stop").addEventListener("click", () => {
-  state.cancelRequested = true;
-  $("stop").disabled = true;
-  log.info("Stop requested: finishing the patch being written");
-});
+$("save-notes").addEventListener("click", saveNotes);
+$("home-notes").addEventListener("click", saveNotes);
 $("save-log").addEventListener("click", saveLog);
 $("report").addEventListener("click", onReport);
 $("dev-save-log").addEventListener("click", saveLog);
@@ -416,6 +413,11 @@ function paint() {
     $(id).disabled = busy;
   }
   $("failed-readbacks").disabled = !state.failedReadbacks.length;
+  // Save notes: greyed until a restore or Template write has ended. On Home
+  // only after a write the pedal was unplugged in (the progress line is hidden there).
+  $("save-notes").disabled = busy || !state.notes;
+  $("save-notes").title = state.notes ? `Save what the last ${state.notes.job} wrote, and what it didn't, as a text file` : "Nothing written yet";
+  $("home-notes-row").hidden = !(state.notes?.cut && $("connect-msg").textContent);
   paintHeader();
   paintHome();
   if (state.screen === "backup") paintBackup();
@@ -974,7 +976,10 @@ async function onRestore() {
     for (const it of plan.items) log.info(`${it.label} "${it.patchName}" converted from the ${state.restore.converted.from}: ${it.report.notes.length} change(s)`);
   }
   await runWrite("restore", plan.items, `Restoring ${n} patch(es) to the ${kind().kind}, ${lab(plan.items[0].slot)}-${lab(plan.items.at(-1).slot)}`,
-    `Restored ${n} patch${n === 1 ? "" : "es"}`, { confirmed: true });
+    `Restored ${n} patch${n === 1 ? "" : "es"}`, {
+      confirmed: true,
+      notes: { plan, source: state.restore.source, from: state.restore.converted ? KINDS[state.restore.converted.from] : null },
+    });
 }
 
 /** Save converted file: the converted patches, named for the slots they'd go to, to restore later or keep. */
@@ -1000,6 +1005,15 @@ function saveReport(which) {
   const fileName = reportFileName(source, from, kind());
   download(fileName, new TextEncoder().encode(reportText(rows, { source, from, to: kind(), version: VERSION })), "text/plain");
   log.info(`Saved ${fileName}: ${rows.length} patch(es)`);
+}
+
+/** Save notes: the last restore or Template write, as a text file (developer, 2026-12-07). */
+function saveNotes() {
+  const nt = state.notes;
+  if (!nt) return;
+  const fileName = notesFileName(nt.job, nt.source, nt.to, nt.from);
+  download(fileName, new TextEncoder().encode(writeNotesText(nt)), "text/plain");
+  log.info(`Saved ${fileName}`);
 }
 
 // ---- Template ---------------------------------------------------------------
@@ -1075,18 +1089,29 @@ async function onTemplate() {
     return;
   }
   await runWrite("template", plan.items, `Writing ${plan.fileName} to ${n} ${kind().kind} slot(s)`,
-    `Wrote ${plan.fileName} to ${n} slot${n === 1 ? "" : "s"}`, { confirmed: true });
+    `Wrote ${plan.fileName} to ${n} slot${n === 1 ? "" : "s"}`, {
+      confirmed: true,
+      notes: {
+        plan, source: state.template.source, from: state.template.converted ? KINDS[state.template.converted.from] : null,
+        templateReport: state.template.converted?.ordered[0]?.report,
+      },
+    });
 }
 
 // ---- Writing (restore and template) -----------------------------------------
 
-async function runWrite(job, items, what, doneText, { confirmed }) {
+/**
+ * @param {object} notes Save notes' input from the screen: {plan, source, from, templateReport}
+ */
+async function runWrite(job, items, what, doneText, { confirmed, notes }) {
   const n = items.length;
+  const before = new Map(items.map((it) => [it.slot, nameOf(it.slot)])); // what each write replaces, for the notes
   const k = state.kind; // the pedal can't be picked while a job runs, but it can be unplugged
   const conn = pedal();
   const wl = KINDS[k].displayLabel; // labels stay the written pedal's, even if it's unplugged meanwhile
   state.failedSlots.clear();
   state.failedReadbacks = [];
+  state.notes = null; // the last write's notes go once another starts
   setBusy(job);
   log.info(what);
   const cli = DEV && $("pacing").value === "cli";
@@ -1095,10 +1120,10 @@ async function runWrite(job, items, what, doneText, { confirmed }) {
   startTimer(started);
   setBar(0);
   let out = null;
+  let error;
   try {
     out = await conn.write(items, {
       confirmed,
-      isCancelled: () => state.cancelRequested,
       wasHidden,
       onProgress: ({ done, total }) => {
         setBar(done / total);
@@ -1107,6 +1132,7 @@ async function runWrite(job, items, what, doneText, { confirmed }) {
       },
     });
   } catch (e) {
+    error = e?.message ?? String(e);
     log.error(`${job === "restore" ? "Restore" : "Template"} stopped: ${e?.stack ?? e}`);
     setProgress(`Stopped: ${e?.message ?? e}. The list below is read again from the pedal.`, "failed");
   }
@@ -1122,17 +1148,17 @@ async function runWrite(job, items, what, doneText, { confirmed }) {
     if (out.failed.length) {
       setProgress(`${noun} ${out.results.length} of ${n}: ${ok} verified, ${out.failed.length} NOT verified ` +
         `(${out.failed.map((r) => wl(r.slot)).join(", ")}; marked in red, see Help).` +
-        (out.cancelled ? " Stopped early; the rest were not written." : ""), "failed");
+        (out.stopped ? ` Stopped early: ${out.stopped}; the rest were not written.` : ""), "failed");
     } else if (out.stopped) {
       setProgress(`Stopped after ${out.results.length} of ${n}, all verified: ${out.stopped}. The rest were not written.`, "failed");
-    } else if (out.cancelled) {
-      setProgress(`Stopped after ${out.results.length} of ${n}, all verified; the rest were not written.`, "failed");
     } else {
       setProgress(`${doneText}, all verified, in ${secs} s.`, "done");
     }
   }
+  state.notes = { ...notes, job, to: KINDS[k], replaced: (s) => before.get(s), out, error, version: VERSION,
+    when: notesTime(new Date()), cut: state.conns[k] !== conn };
+  log.info(`Notes ready to save: ${notesFileName(job, notes.source, KINDS[k], notes.from)}`);
   // The list always shows the pedal: read it again, whatever happened.
-  $("stop").disabled = true;
   if (state.conns[k] !== conn) {
     // Unplugged during the write: the home page is showing; say there what was written.
     $("connect-msg").textContent = `${$("prog-label").textContent} The ${k} was unplugged during the write, so its list couldn't be read again.`;
@@ -1156,11 +1182,7 @@ async function runWrite(job, items, what, doneText, { confirmed }) {
 
 function setBusy(what) {
   state.busy = what;
-  if (what) {
-    state.cancelRequested = false;
-  }
   const writing = what === "restore" || what === "template";
-  $("stop").disabled = !writing;
   if (!writing) setBar(null);
   holdWakeLock(Boolean(what));
   paint();

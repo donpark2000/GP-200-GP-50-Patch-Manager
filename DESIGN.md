@@ -288,10 +288,19 @@ to be designed.
   from Google Fonts was dropped so the app has no outside dependency.
 - **Progress** for anything that takes time: a restore shows a progress
   bar, the slot and patch being written, and the elapsed time; a backup
-  (under a second) gets a short status line. A **"Stop after this
-  patch"** button sits on the progress line, always visible, greyed out
-  unless a restore or Template write is running (the test page had one;
-  a restore takes about 30 s).
+  (under a second) gets a short status line. **No Stop button**
+  (developer, 2026-12-07: dropped; restores take seconds, and the write
+  confirmation is where a wrong start or file is caught; it was Claude's
+  choice, October). In its place on the progress line, **Save notes**
+  (developer, 2026-12-07): greyed until a restore or Template write has
+  ended, then saves a text file of it (`gp50_restore_notes_from_<source>.txt`,
+  `..._template_notes_...`): the date, pedal, source and app version; the
+  result; each patch written, where from and what it replaced, a converted
+  one's changes; and what wasn't written (an invalid file, a file that
+  didn't fit, a patch not reached because the write stopped). Template's
+  notes give a converted template's changes once and list the kept
+  patches. After a write the pedal was unplugged in, Home has the same
+  button under the result. `writeNotesText` in `src/core/screens.js`.
 - **Help screen:** quick start, choosing slots, what a restore overwrites, the
   User-IR/NAM limitation, browser compatibility, troubleshooting
   (permission prompt, pedal not found), Report a problem, About; links
