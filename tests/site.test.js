@@ -358,8 +358,9 @@ test("index.html: a slot is a numbered place, a patch what's in it (developer, 2
     "The GP-200 has 256 patch slots, the GP-50 100.",
     "more patches than fit from the starting slot you choose",
     "from the first patch to the last", // picking what to back up by the patches (developer: kept)
+    "simply apply the template again to the red slots", // developer, 2026-12-08
   ]) assert.ok(html.includes(want), want);
-  for (const gone of ["empty patches from one patch", "click the patch where", "holds 256 patches", "starting patch you choose"]) {
+  for (const gone of ["empty patches from one patch", "click the patch where", "holds 256 patches", "starting patch you choose", "Back up that slot"]) {
     assert.ok(!html.includes(gone), `"${gone}" is gone`);
   }
 });

@@ -8904,3 +8904,13 @@ places where the on-screen word didn't fit the rule:
   paragraph in context. Open.
 Suite 354 pass (one new test for the Help and Home wording, shown to fail
 on the old text; screens tests updated to the new strings).
+- 7, "A write wasn't verified": the developer: it's about restoring, and
+  "back up" reads as "back up the red slot again", which makes no sense;
+  try the restore again. Claude's longer draft (the whole file or just
+  that patch, and templates): "Too complex. If, after applying a template
+  to a range of slots, any of them look red, simply apply the template
+  again to the red slots." Now: "A write wasn't verified (red slots): if,
+  after a restore, any slots are red, restore the same file again. If,
+  after applying a template to a range of slots, any of them are red,
+  simply apply the template again to the red slots." (The restore sentence
+  is Claude's, made to match.)
