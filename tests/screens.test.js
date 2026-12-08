@@ -9,14 +9,9 @@ import { exportPrst } from "../src/core/prst.js";
 import {
   afterNames,
   backupFileName,
-  convertedZipName,
-  convertQuestion,
   homeView,
-  reportFileName,
   reportHeading,
   reportRows,
-  reportText,
-  moduleTableText,
   notesFileName,
   notesTime,
   writeNotesText,
@@ -201,7 +196,7 @@ test("GP-50 restore: counts by its empty name, overflow after 99, the title name
   // Converted patches carry a report: the title and text say so.
   const conv = { ...plan, items: plan.items.map((it) => ({ ...it, report: { source: "x", name: it.patchName, notes: [] } })) };
   assert.equal(restoreConfirmTitle(conv, GP50), "Restore 4 converted patches to the GP-50?");
-  assert.match(restoreConfirmText(conv, nameOf50, GP50), /\? This replaces .*\. The copies are close, not exact: see the report\.$/);
+  assert.match(restoreConfirmText(conv, nameOf50, GP50), /\? This replaces .*\. The copies are close, not exact.$/);
   assert.doesNotMatch(restoreConfirmText(plan, nameOf50, GP50), /close, not exact/);
 });
 
@@ -211,7 +206,7 @@ test("GP-50 template: empty means \"GP-50\", its labels, the title names the ped
   assert.equal(templateScreenSummary(plan).text, "4 slots, 10 to 13 (2 empty, 1 of your patches, 1 not read). Writes 2. Keeps 2: 10 Mine, 12 (not read).");
   assert.match(templateConfirmText(plan), /^Write Base\.prst to 2 slots between 10 and 13\? 2 kept\./);
   assert.equal(templateConfirmTitle(plan), "Write Base.prst to 2 slots on the GP-50?");
-  assert.match(templateConfirmText(plan, true), /2 kept\. The copy is close, not exact: see the report\.$/);
+  assert.match(templateConfirmText(plan, true), /2 kept\. The copy is close, not exact.$/);
 });
 
 test("home view: which pedal is worked on, each with its own Connect / Disconnect", () => {
@@ -245,23 +240,6 @@ test("home view: which pedal is worked on, each with its own Connect / Disconnec
   }
 });
 
-test("convert question: as drafted, with the range, what doesn't fit, and Template's wording", () => {
-  const q = convertQuestion({ source: "gp200_33A_to_35D.zip", count: 12, from: GP200, to: GP50, screen: "restore", start: 50 });
-  assert.equal(q.title, "These are GP-200 patches");
-  assert.equal(q.text, "gp200_33A_to_35D.zip holds 12 GP-200 patches. Convert them for the GP-50 and restore them to slots 50 to 61?");
-  assert.match(q.note, /you see what changed in each patch and confirm the restore\.$/);
-  assert.equal(convertQuestion({ source: "x.zip", count: 12, from: GP200, to: GP50, screen: "restore", start: 95 }).text,
-    "x.zip holds 12 GP-200 patches. Convert them for the GP-50 and restore them to slots 95 to 99? 7 files don't fit after 99 and won't be written.");
-  assert.equal(convertQuestion({ source: "x.zip", count: 2, from: GP50, to: GP200, screen: "restore" }).text,
-    "x.zip holds 2 GP-50 patches. Convert them for the GP-200?", "no start entered yet");
-  assert.equal(convertQuestion({ source: "14_70 Britain.prst", count: 1, from: GP50, to: GP200, screen: "restore", start: 255 }).text,
-    "14_70 Britain.prst holds a GP-50 patch. Convert it for the GP-200 and restore it to slot 64-D?");
-  const t = convertQuestion({ source: "Base.prst", count: 1, from: GP200, to: GP50, screen: "template" });
-  assert.equal(t.title, "This is a GP-200 patch");
-  assert.equal(t.text, "Base.prst holds a GP-200 patch. Convert it for the GP-50 and use it as the template?");
-  assert.match(t.note, /confirm the write\.$/);
-});
-
 test("report rows: source label and name, where each goes, lines without the developer's notes", () => {
   const ordered = [
     { name: "33A_Hard Rock.prst", report: { source: "Hard Rock", name: "Hard Rock", notes: ["AMP: UK 900 -> UK 800, a close match (Developer's rule, 2026-11-23: x): Gain 50 -> 40"],
@@ -287,18 +265,6 @@ test("report rows: source label and name, where each goes, lines without the dev
     sub: "A copy is close, not exact. 3 of 4 patches have changes; click one to see them.",
   });
   assert.equal(reportHeading(rows.slice(1, 2), GP50, GP200).sub, "A copy is close, not exact. Nothing changed.");
-  const text = reportText(rows, { source: "gp200_33A_to_35D.zip", from: GP200, to: GP50, version: "1.2" });
-  assert.match(text, /^GP-200 & GP-50 Patch Manager: conversion report\nFrom: gp200_33A_to_35D\.zip \(GP-200 patches\)\nFor: the GP-50\n/);
-  assert.match(text, /\n33-A Hard Rock -> 50 Hard Rock \(1 change\)\n(  .*\n){3}\n  - AMP: UK 900 -> UK 800, a close match: Gain 50 -> 40\n/);
-  assert.deepEqual(moduleTableText(rows[0].table, GP200, GP50), [
-    "  GP-200               -> GP-50",
-    "  AMP     UK 900  on   -> AMP       UK 800  on",
-    "  WAH     P-Wah   off  -> left out",
-  ], "the table: a row per module, aligned");
-  assert.match(text, /\n33-B Clean -> 51 Clean \(no changes\)\n  - No changes/, "no table when the report has none");
-  assert.equal(convertedZipName("gp200_33A_to_35D.zip", GP200, GP50), "gp50_converted_from_gp200_33A_to_35D.zip");
-  assert.equal(convertedZipName("12 files", GP50, GP200), "gp200_converted_from_gp50_12_files.zip");
-  assert.equal(reportFileName("14_70 Britain.prst", GP50, GP200), "gp200_conversion_report_from_14_70 Britain.txt");
 });
 
 test("restore notes: converted patches with their changes, what was replaced, what wasn't written", () => {

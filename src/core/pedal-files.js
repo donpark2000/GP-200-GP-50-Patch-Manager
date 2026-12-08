@@ -5,7 +5,7 @@
 // - Each file's pedal comes from its content, never its name (DESIGN.md,
 //   "Which pedal a file is for").
 // - Files for the pedal being worked on go through as before, unchanged.
-// - Files for the other pedal: the app asks convert-or-cancel; on Convert
+// - Files for the other pedal: the app converts them when chosen;
 //   each patch is converted (src/core/gp50/convert.js) and gets a report.
 //   Every patch gets a copy (developer, 2026-12-06). A patch the converter
 //   can't read keeps its place and that patch on the pedal is left unchanged,
@@ -47,7 +47,7 @@ export class MixedPedalsError extends Error {
  * @param {"GP-200"|"GP-50"} target the pedal being worked on
  * @returns {{pedal: string|null, convert: boolean, count: number, unknown: string[], lines: string[]}}
  *   pedal: the files' pedal (null when no file is a patch of either);
- *   convert: true when that is the other pedal (the app asks convert-or-cancel);
+ *   convert: true when that is the other pedal (the app converts them when chosen);
  *   count: the patches for that pedal; unknown: files that are neither
  *   (they keep their place and are reported, as before); lines: for the log.
  * @throws {MixedPedalsError} when the files are for both pedals

@@ -446,23 +446,27 @@ decided"):
 draft, first comments" and "Stage 4 build, step 3"; `src/core/pedal-files.js`):
 - Each file's pedal by its content. Files for the pedal worked on go
   through as before, unchanged.
-- Files for the other pedal: the convert-or-cancel question as soon as they
-  are chosen (as drafted; developer moved on without comment, 2026-12-07).
-  On Convert, each patch is converted, in the order of the source pedal's
-  own patch labels, and gets a report; a patch the converter can't read
-  keeps its place and that patch on the pedal is left unchanged, said in
-  the plan, as an invalid file already is.
+- Files for the other pedal (developer, 2026-12-08, from using the live
+  app; replaces the convert-or-cancel question and the report panel before
+  the write): **converted at once, in memory, with no question**, in the
+  order of the source pedal's own patch labels. The file line says "to be
+  converted for the GP-50" and the button "Restore 1 converted patch".
+  A patch the converter can't read keeps its place and that patch on the
+  pedal is left unchanged, said in the plan, as an invalid file already is.
+- **The write confirmation names the conversion** ("Restore 12 converted
+  patches to the GP-50?", "The copies are close, not exact.") with a
+  **Show changes** fold: one row per patch (where it came from, what it
+  becomes and where it goes, its changes, a click opens a row's module table).
+- **After the write, the same report is the result**, under the controls,
+  with Close; it is shown only once something was written, goes when the next
+  write starts or other files are chosen, and the notes (Save notes) carry
+  the same changes. No "Save report" and no "Save converted file" (a backup
+  in the middle of a restore; developer: confusing and unnecessary).
 - The report as the app shows it leaves out the converter's notes on where
   a choice came from ("(Developer's rule, ...)", "(Developer's
-  listening, ...)"); they say why, not what changed (the draft).
+  listening, ...)"); they say why, not what changed.
 - Files for both pedals in one choice are refused (developer, 2026-12-07),
   with each pedal's count and files; nothing converted or written.
-- After Convert, a report panel: one row per patch (where it came from,
-  what it becomes and where it goes, its changes), with Save report, and
-  on Restore Save converted file (the copies named for the patches they'd
-  go to). The write confirmation names the pedal and says the copies are
-  close, not exact (draft; built 2026-12-07, journal "Stage 4 build,
-  step 4").
 
 **Both pedals connected, each by its own Connect / Disconnect button**
 (developer, 2026-12-07; journal "Both pedals again, each with Connect /
