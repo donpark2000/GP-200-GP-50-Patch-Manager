@@ -8852,3 +8852,9 @@ renamed app is served (open).
 good"), after reading both; Claude had pointed out its own additions (the
 GP-50 credits, "Not published yet", the guide's note for AI assistants, and
 "back up with the manufacturer's own editor").
+
+**Claude's own Help lines kept** (developer, 2026-12-08: "Keep them all"):
+Quick start's end of point 3 and point 4, "on the GP-50, 05 or 5", both
+pedals' empty names in Templates, the "Notes on a restore" paragraph, the
+"pedal was unplugged during a restore" troubleshooting line, and About for
+both pedals. Item 2 of the status entry's list is done.
