@@ -10,8 +10,9 @@
 // one worked on at a time, picked by its drawing or its name in the header.
 // The connections and the pedal worked on change only in setPedals, so the
 // one worked on is always connected. Back up, Restore and Template work on
-// it; files for the other pedal bring the convert-or-cancel question, then
-// a report per patch. Unplugging a connected pedal is noticed; plugging one
+// it; files for the other pedal are converted when chosen, the write
+// confirmation names the conversion ("Show changes"), and the result
+// shows a report per patch. Unplugging a connected pedal is noticed; plugging one
 // in connects nothing.
 
 import { CLI_WRITE_TIMING, WRITE_TIMING } from "../core/device.js";
@@ -21,8 +22,8 @@ import { findPedals, KINDS, openPedal, PEDAL_KINDS, pedalOfFile, pedalOfPort, pe
 import { Logger } from "../core/log.js";
 import { browserSummary, issueUrl } from "../core/report.js";
 import {
-  afterNames, backupSummary, clickRange, convertedZipName, convertQuestion, dragRange, headerPedals, homeView, parseRange, parseStart,
-  notesFileName, notesTime, writeNotesText, reportFileName, reportHeading, reportRows, reportText, restoreConfirmText, restoreConfirmTitle, restoreSummary,
+  afterNames, backupSummary, clickRange, dragRange, headerPedals, homeView, parseRange, parseStart,
+  notesFileName, notesTime, writeNotesText, reportHeading, reportRows, restoreConfirmText, restoreConfirmTitle, restoreSummary,
   screenAfterConnect, SCREENS, templateConfirmText, templateConfirmTitle, templateMarks, templateScreenSummary,
 } from "../core/screens.js";
 import { planTemplate, recheckTemplate, templateSummary, templateWarnings } from "../core/template.js";
@@ -43,8 +44,8 @@ const TEMPLATE_HINTS = { "GP-200": ["44-A", "51-D"], "GP-50": ["60", "69"] };
 const log = new Logger({ onLine: appendLogLine });
 const stats = makeStats(log, { dev: DEV }); // usage counts, live site only (DESIGN.md "Stats")
 
-const freshRestore = () => ({ picked: null, error: null, source: "", converted: null, token: 0 });
-const freshTemplate = () => ({ file: null, error: null, converted: null, token: 0 });
+const freshRestore = () => ({ picked: null, error: null, source: "", converted: null, report: null, token: 0 });
+const freshTemplate = () => ({ file: null, error: null, converted: null, report: null, token: 0 });
 
 const state = {
   screen: "home",
@@ -129,8 +130,7 @@ $("files").addEventListener("change", onRestoreFiles);
 $("show-now").addEventListener("click", () => setShowAfter("restore", false));
 $("show-after").addEventListener("click", () => setShowAfter("restore", true));
 $("go-restore").addEventListener("click", onRestore);
-$("save-converted").addEventListener("click", saveConverted);
-$("save-report").addEventListener("click", () => saveReport("restore"));
+$("close-report-restore").addEventListener("click", () => closeReport("restore"));
 
 $("tpick").addEventListener("click", () => $("tfile").click());
 $("tfile").addEventListener("change", onTemplateFile);
@@ -138,17 +138,16 @@ for (const id of ["tmode-empty", "tmode-all"]) $(id).addEventListener("change", 
 $("tshow-now").addEventListener("click", () => setShowAfter("template", false));
 $("tshow-after").addEventListener("click", () => setShowAfter("template", true));
 $("go-template").addEventListener("click", onTemplate);
-$("tsave-report").addEventListener("click", () => saveReport("template"));
+$("close-report-template").addEventListener("click", () => closeReport("template"));
+// A report's rows open and close on a click: after a write, on its screen; before one, in the confirmation.
 for (const which of ["restore", "template"]) {
   $(`conv-${which}`).querySelector(".conv-rows").addEventListener("click", (e) => {
-    const row = e.target.closest?.(".row");
-    if (!row) return;
-    const conv = state[which].converted;
-    const i = Number(row.dataset.i);
-    conv.open = conv.open === i ? -1 : i;
-    paint();
+    if (toggleRow(e, state[which].report?.conv)) paint();
   });
 }
+$("conv-confirm").querySelector(".conv-rows").addEventListener("click", (e) => {
+  if (toggleRow(e, confirmChanges?.conv)) fillReport($("conv-confirm"), confirmChanges.conv, confirmChanges.start);
+});
 
 $("save-notes").addEventListener("click", saveNotes);
 $("home-notes").addEventListener("click", saveNotes);
@@ -409,7 +408,7 @@ function markRange(cells, slots, kindOfMark) {
 
 function paint() {
   const busy = Boolean(state.busy);
-  for (const id of ["from", "to", "start", "tfrom", "tto", "pick", "tpick", "tmode-empty", "tmode-all", "pacing", "save-converted", "save-report", "tsave-report"]) {
+  for (const id of ["from", "to", "start", "tfrom", "tto", "pick", "tpick", "tmode-empty", "tmode-all", "pacing"]) {
     $(id).disabled = busy;
   }
   $("failed-readbacks").disabled = !state.failedReadbacks.length;
@@ -520,11 +519,7 @@ function paintRestore() {
   $("sum-restore").textContent = sum?.text ?? "";
   $("over-restore").textContent = sum?.overflowText ?? "";
   showList($("warn-restore"), [...(state.restore.picked?.notes ?? []), ...(plan ? kind().restoreWarnings(plan).filter((w) => !w.includes("don't fit")) : [])]);
-  paintReport("restore", st.slot);
-  $("save-converted").disabled = Boolean(state.busy) || !conv || !n;
-  $("save-converted-text").textContent = !conv ? "" : n
-    ? `${convertedZipName(state.restore.source, KINDS[conv.from], kind())}, to restore later or keep`
-    : "Enter a start slot to save the converted file";
+  paintReport("restore");
   const after = state.restore.showAfter && plan ? afterNames(plan.items) : null;
   paintList((cells) => {
     if (!plan) {
@@ -547,20 +542,39 @@ function paintRestore() {
   });
 }
 
-/** A conversion's report panel (Restore or Template): heading, one row per patch, a click opens it. */
-function paintReport(which, start) {
-  const box = $(`conv-${which}`);
-  const conv = state[which].converted;
-  box.hidden = !conv;
-  if (!conv) return null;
+/** What a finished write converted (Restore or Template): shown under the controls until closed or another file is chosen. */
+function paintReport(which) {
+  const report = state[which].report;
+  $(`conv-${which}`).hidden = !report;
+  if (report) fillReport($(`conv-${which}`), report.conv, report.start);
+}
+
+function closeReport(which) {
+  state[which].report = null;
+  paint();
+}
+
+/** Open or close the row a click landed on; true if it was one. */
+function toggleRow(e, conv) {
+  const row = e.target.closest?.(".row");
+  if (!row || !conv) return false;
+  const i = Number(row.dataset.i);
+  conv.open = conv.open === i ? -1 : i;
+  return true;
+}
+
+/** A conversion's report in a box: heading (if it has one), one row per patch, a click opens a row. */
+function fillReport(box, conv, start) {
   const from = KINDS[conv.from];
   const rows = reportRows(conv.ordered, { from, to: kind(), start });
   const head = reportHeading(rows, from, kind());
   const key = JSON.stringify([head, rows.map((r) => r.dst), conv.open]);
-  if (box.dataset.key === key) return rows;
+  if (box.dataset.key === key) return;
   box.dataset.key = key;
-  box.querySelector(".conv-title").textContent = head.title;
-  box.querySelector(".conv-sub").textContent = head.sub;
+  const title = box.querySelector(".conv-title");
+  if (title) title.textContent = head.title;
+  const sub = box.querySelector(".conv-sub");
+  if (sub) sub.textContent = head.sub;
   box.querySelector(".conv-rows").replaceChildren(...rows.map((r, i) => {
     const row = document.createElement("div");
     row.className = "row";
@@ -580,7 +594,6 @@ function paintReport(which, start) {
     }
     return row;
   }));
-  return rows;
 }
 
 /** A converted patch's modules, source to target, as a table (the saved report's, on screen). */
@@ -914,23 +927,14 @@ function clearFiles(which) {
 }
 
 /**
- * Files for the other pedal: ask convert-or-cancel at once (queue item 3);
- * on Convert, convert them in the source pedal's order, each with a report.
- * @returns {Promise<object|null>} convertFiles' result plus {from, open}, or null (cancelled or superseded)
+ * Files for the other pedal are converted at once, in memory, in the source
+ * pedal's order, each with a report (developer, 2026-12-08: no question at
+ * the choice; the Restore or Write confirmation names the conversion and
+ * offers the changes, and the result shows them).
+ * @returns {Promise<object|null>} convertFiles' result plus {from, open}, or null (another choice, or the pedal went, meanwhile)
  */
-async function askAndConvert(which, entries, sort, source) {
+async function convertChosen(which, entries, sort) {
   const token = state[which].token;
-  const from = KINDS[sort.pedal];
-  const st = parseStart($("start").value, kind());
-  const q = convertQuestion({ source, count: sort.count, from, to: kind(), screen: which, start: st.slot, places: entries.length });
-  log.info(`Asking: ${q.text}`);
-  const ok = await askDialog(q);
-  if (state[which].token !== token) return null; // another choice, or the pedal went, while asking
-  if (!ok) {
-    log.info(`Cancelled: the ${sort.pedal} file(s) weren't converted; the choice is cleared`);
-    clearFiles(which);
-    return null;
-  }
   const map = await loadEffectMap();
   if (state[which].token !== token) return null;
   const conv = convertFiles(entries, { from: sort.pedal, to: state.kind, map, log });
@@ -961,11 +965,11 @@ async function onRestoreFiles() {
     if (sort.convert) {
       $("files-text").textContent = `${source} (${sort.pedal} patches)`;
       paint();
-      const conv = await askAndConvert("restore", entries, sort, source);
+      const conv = await convertChosen("restore", entries, sort);
       if (!conv) return paint();
       state.restore.converted = conv;
       state.restore.picked = { ordered: conv.ordered, notes };
-      $("files-text").textContent = `${source}: ${conv.converted} ${conv.from} patch(es), converted for the ${k.kind}, in order of ${conv.orderedBy}` +
+      $("files-text").textContent = `${source}: ${conv.converted} ${conv.from} patch(es), to be converted for the ${k.kind}, in order of ${conv.orderedBy}` +
         (conv.failed ? `; ${conv.failed} couldn't be converted` : "");
     } else {
       const { ordered, orderedBy } = k.orderFiles(entries);
@@ -987,7 +991,9 @@ async function onRestore() {
   const conn = pedal();
   if (!plan?.items.length || !conn) return;
   const n = plan.items.length;
-  if (!await confirmDialog(restoreConfirmTitle(plan, kind()), restoreConfirmText(plan, nameOf, kind()), `Restore ${n} patch${n === 1 ? "" : "es"}`)) {
+  const start = parseStart($("start").value, kind()).slot;
+  const changes = state.restore.converted ? { conv: state.restore.converted, start } : null;
+  if (!await confirmDialog(restoreConfirmTitle(plan, kind()), restoreConfirmText(plan, nameOf, kind()), `Restore ${n} patch${n === 1 ? "" : "es"}`, changes)) {
     log.info("Restore cancelled at the confirmation; nothing written");
     return;
   }
@@ -998,33 +1004,9 @@ async function onRestore() {
   await runWrite("restore", plan.items, `Restoring ${n} patch(es) to the ${kind().kind}, ${lab(plan.items[0].slot)}-${lab(plan.items.at(-1).slot)}`,
     `Restored ${n} patch${n === 1 ? "" : "es"}`, {
       confirmed: true,
+      report: changes,
       notes: { plan, source: state.restore.source, from: state.restore.converted ? KINDS[state.restore.converted.from] : null },
     });
-}
-
-/** Save converted file: the converted patches, named for the slots they'd go to, to restore later or keep. */
-function saveConverted() {
-  const { plan } = restorePlan();
-  const conv = state.restore.converted;
-  if (!plan?.items.length || !conv) return;
-  const k = kind();
-  const items = plan.items.filter((it) => it.report);
-  const fileName = convertedZipName(state.restore.source, KINDS[conv.from], k);
-  download(fileName, createZip(items.map((it) => ({ name: k.patchFileName(it.slot, it.patchName), data: it.data }))), "application/zip");
-  log.info(`Saved ${fileName}: ${items.length} converted patch(es)`);
-}
-
-/** Save report: the report as shown, every patch and line, as a text file. */
-function saveReport(which) {
-  const conv = state[which].converted;
-  if (!conv) return;
-  const from = KINDS[conv.from];
-  const start = which === "restore" ? parseStart($("start").value, kind()).slot : undefined;
-  const rows = reportRows(conv.ordered, { from, to: kind(), start });
-  const source = which === "restore" ? state.restore.source : state.template.source;
-  const fileName = reportFileName(source, from, kind());
-  download(fileName, new TextEncoder().encode(reportText(rows, { source, from, to: kind(), version: VERSION })), "text/plain");
-  log.info(`Saved ${fileName}: ${rows.length} patch(es)`);
 }
 
 /** Save notes: the last restore or Template write, as a text file (developer, 2026-12-07). */
@@ -1054,10 +1036,10 @@ async function onTemplateFile() {
   try {
     const from = pedalOfFile(data);
     if (from && from !== k.kind) {
-      log.info(`Template file ${f.name} is a ${from} patch: asking to convert it for the ${k.kind}`);
+      log.info(`Template file ${f.name} is a ${from} patch: converting it for the ${k.kind}`);
       $("tfile-text").textContent = `${f.name} (a ${from} patch)`;
       paint();
-      const conv = await askAndConvert("template", [file], { pedal: from, count: 1 }, f.name);
+      const conv = await convertChosen("template", [file], { pedal: from, count: 1 });
       if (!conv) return paint();
       const e = conv.ordered[0];
       if (e.problem) throw new Error(`${f.name}: ${e.problem}`);
@@ -1082,7 +1064,8 @@ async function onTemplate() {
   const conn = pedal();
   if (!plan?.items.length || !conn) return;
   const n = plan.items.length;
-  if (!await confirmDialog(templateConfirmTitle(plan), templateConfirmText(plan, Boolean(state.template.converted)), `Write to ${n} slot${n === 1 ? "" : "s"}`)) {
+  const changes = state.template.converted ? { conv: state.template.converted, start: undefined } : null;
+  if (!await confirmDialog(templateConfirmTitle(plan), templateConfirmText(plan, Boolean(state.template.converted)), `Write to ${n} slot${n === 1 ? "" : "s"}`, changes)) {
     log.info("Template cancelled at the confirmation; nothing written");
     return;
   }
@@ -1111,6 +1094,7 @@ async function onTemplate() {
   await runWrite("template", plan.items, `Writing ${plan.fileName} to ${n} ${kind().kind} slot(s)`,
     `Wrote ${plan.fileName} to ${n} slot${n === 1 ? "" : "s"}`, {
       confirmed: true,
+      report: changes,
       notes: {
         plan, source: state.template.source, from: state.template.converted ? KINDS[state.template.converted.from] : null,
         templateReport: state.template.converted?.ordered[0]?.report,
@@ -1123,7 +1107,7 @@ async function onTemplate() {
 /**
  * @param {object} notes Save notes' input from the screen: {plan, source, from, templateReport}
  */
-async function runWrite(job, items, what, doneText, { confirmed, notes }) {
+async function runWrite(job, items, what, doneText, { confirmed, notes, report = null }) {
   const n = items.length;
   const before = new Map(items.map((it) => [it.slot, nameOf(it.slot)])); // what each write replaces, for the notes
   const k = state.kind; // the pedal can't be picked while a job runs, but it can be unplugged
@@ -1132,6 +1116,7 @@ async function runWrite(job, items, what, doneText, { confirmed, notes }) {
   state.failedSlots.clear();
   state.failedReadbacks = [];
   state.notes = null; // the last write's notes go once another starts
+  state[job].report = null; // and the last write's changes
   setBusy(job);
   log.info(what);
   const cli = DEV && $("pacing").value === "cli";
@@ -1175,6 +1160,7 @@ async function runWrite(job, items, what, doneText, { confirmed, notes }) {
       setProgress(`${doneText}, all verified, in ${secs} s.`, "done");
     }
   }
+  if (report && out?.results.length) state[job].report = report; // what was converted, shown with the result
   state.notes = { ...notes, job, to: KINDS[k], replaced: (s) => before.get(s), out, error, version: VERSION,
     when: notesTime(new Date()), cut: state.conns[k] !== conn };
   log.info(`Notes ready to save: ${notesFileName(job, notes.source, KINDS[k], notes.from)}`);
@@ -1258,21 +1244,21 @@ function dialog(id, fill) {
   });
 }
 
-/** The write confirmation: its title names the pedal (draft). */
-function confirmDialog(title, text, okLabel) {
+let confirmChanges = null; // the open confirmation's conversion: {conv, start}
+
+/** The write confirmation: its title names the pedal; a conversion adds "Show changes". */
+function confirmDialog(title, text, okLabel, changes = null) {
   return dialog("confirm", () => {
     $("confirm-title").textContent = title;
     $("confirm-text").textContent = text;
     $("confirm-ok").textContent = okLabel;
-  });
-}
-
-/** The convert-or-cancel question. */
-function askDialog(q) {
-  return dialog("ask", () => {
-    $("ask-title").textContent = q.title;
-    $("ask-text").textContent = q.text;
-    $("ask-note").textContent = q.note;
+    confirmChanges = changes;
+    $("confirm-changes").hidden = !changes;
+    $("confirm-changes").open = false;
+    if (changes) {
+      $("conv-confirm").dataset.key = "";
+      fillReport($("conv-confirm"), changes.conv, changes.start);
+    }
   });
 }
 

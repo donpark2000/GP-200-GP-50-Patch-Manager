@@ -118,9 +118,7 @@
     <div class="convert" id="conv-restore" hidden>
       <p class="conv-head"><b class="conv-title"></b> <span class="conv-sub"></span></p>
       <div class="conv-rows"></div>
-      <p class="grp"><button type="button" class="quiet" id="save-converted">Save converted file</button>
-        <span class="note" id="save-converted-text"></span>
-        <button type="button" class="quiet" id="save-report">Save report</button></p>
+      <p class="grp"><button type="button" class="quiet" id="close-report-restore">Close</button></p>
     </div>
   </section>
 
@@ -152,7 +150,7 @@
     <div class="convert" id="conv-template" hidden>
       <p class="conv-head"><b class="conv-title"></b> <span class="conv-sub"></span></p>
       <div class="conv-rows"></div>
-      <p class="grp"><button type="button" class="quiet" id="tsave-report">Save report</button></p>
+      <p class="grp"><button type="button" class="quiet" id="close-report-template">Close</button></p>
     </div>
   </section>
 
@@ -356,21 +354,15 @@
   </footer>
 </div>
 
-<!-- Files for the other pedal: asked as soon as they're chosen (journal
-     2026-12-07, queue item 3). Cancel clears the choice. -->
-<dialog id="ask" class="ask" aria-labelledby="ask-title">
-  <h3 id="ask-title"></h3>
-  <p id="ask-text"></p>
-  <p class="note" id="ask-note"></p>
-  <div class="dlgbtns">
-    <button type="button" class="quiet" id="ask-cancel">Cancel</button>
-    <button type="button" id="ask-ok">Convert</button>
-  </div>
-</dialog>
-
 <dialog id="confirm" aria-labelledby="confirm-title">
   <h3 id="confirm-title">Overwrite patches on the pedal?</h3>
   <p id="confirm-text"></p>
+  <details id="confirm-changes" hidden>
+    <summary>Show changes</summary>
+    <div class="convert" id="conv-confirm">
+      <div class="conv-rows"></div>
+    </div>
+  </details>
   <p>This can't be undone except by restoring a backup.</p>
   <div class="dlgbtns">
     <button type="button" class="quiet" id="confirm-cancel">Cancel</button>

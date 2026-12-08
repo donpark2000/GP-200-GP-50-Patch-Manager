@@ -9245,3 +9245,42 @@ the way ci.yml's sed does it, read back as "1.0.0 (abc1234, 2026-12-08)";
 shown to fail with ci.yml's old sed (replacing VERSION). Suite 356 pass.
 Seen locally: "Version 1.0.0 (dev, local, unstamped)" (after Ctrl+Shift+R;
 plain reloads kept the old module). DESIGN "Platform".
+
+**Published 1.0.0:** pull request #3 merged (`f0c0c16`); CI started by hand
+again (pushes still don't start it); test and deploy passed. Live
+`version.js`: RELEASE "1.0.0", BUILD "f0c0c16, 2026-12-08". GitHub
+Release `v1.0.0` ("1.0.0", Latest) made at `f0c0c16` with a few lines on
+what the app does.
+
+## 2026-12-08: Conversion flow cleaned up (developer, from the live app)
+
+The developer restored one GP-200 file to the GP-50 on the live site and
+found it confusing: the report panel sat in the page (not a popup) with no
+way to close it, said "converted" though nothing was written, the only
+action was "Save report", "Save converted file" mixed a backup into a
+restore, and the Restore controls stayed live under it (another slot could be
+picked). Talked through; the developer agreed to: convert silently on
+choosing the file (no Convert/Cancel question), the Restore/Write
+confirmation names the conversion and has "Show changes", the report appears
+after the write as the result (with Close), and "Save converted file" and
+"Save report" go (Save notes already carries the changes). Same for Template.
+
+Built: `convertChosen` replaces `askAndConvert`/`askDialog` (the `ask` dialog,
+`convertQuestion`, `convertedZipName`, `reportFileName`, `reportText`,
+`moduleTableText` removed with their tests); `state.<screen>.report` is set
+by `runWrite` only when something was written. DESIGN "Files on Restore and
+Template" rewritten.
+
+Seen in the browser (`?dev&fake`, GP-200 file to the fake GP-50, start 10):
+no question; button "Restore 1 converted patch"; confirmation with Show
+changes (1 row, table and 6 changes); after OK "Restored 1 patch, all
+verified"; the report panel shows, Close hides it. **Not seen: Template's
+path** (same code, not driven). A missing id (paint() still listed the removed
+buttons) stopped the whole page in the browser and no test noticed: new test
+in `tests/site.test.js` that every id the code looks up is in `index.html`,
+shown to fail with a bogus id. Suite 357 pass.
+
+**Proposed addition to the standards skill:** a page's script and markup
+drift apart silently; a test that every element id the script looks up exists
+in the page catches a whole class of "app dead on load" errors.
+

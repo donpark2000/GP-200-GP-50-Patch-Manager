@@ -113,7 +113,7 @@ export function restoreConfirmText(plan, nameOf, kind = GP200_KIND) {
   const counts = replaceCounts(slots, nameOf, kind);
   const converted = plan.items.some((it) => it.report);
   return `Write ${plural(slots.length, "patch", "patches")} to ${rangeText(slots, kind)}? ` +
-    `This replaces ${replacingText(counts)}.` + (converted ? " The copies are close, not exact: see the report." : "");
+    `This replaces ${replacingText(counts)}.` + (converted ? " The copies are close, not exact." : "");
 }
 
 /**
@@ -161,7 +161,7 @@ export function templateConfirmText(plan, converted = false) {
     `${kind.displayLabel(plan.slots[0])} and ${kind.displayLabel(plan.slots[plan.slots.length - 1])}?` +
     (yoursWritten ? ` ${yoursWritten} of them ${yoursWritten === 1 ? "holds" : "hold"} your own patches.` : "") +
     (plan.counts.keep ? ` ${plan.counts.keep} kept.` : "") +
-    (converted ? " The copy is close, not exact: see the report." : "");
+    (converted ? " The copy is close, not exact." : "");
 }
 
 /** slot -> name each written slot will have afterwards ("After" view). */
@@ -249,44 +249,6 @@ export function headerPedals(connected, working, all) {
 const NO_CHANGES = "No changes: every effect and setting carried over.";
 
 /**
- * The convert-or-cancel question, asked as soon as files for the other
- * pedal are chosen.
- * @param {object} q
- * @param {string} q.source what was chosen ("gp200_33A_to_35D.zip", "3 files")
- * @param {number} q.count the patches for the other pedal
- * @param {object} q.from the files' pedal (a kind)
- * @param {object} q.to the pedal worked on (a kind)
- * @param {"restore"|"template"} q.screen
- * @param {number} [q.start] Restore's start slot, if one is entered
- * @param {number} [q.places] Restore: the places the files take (every file
- *   keeps its place, as on a restore); `count` if not given
- * @returns {{title: string, text: string, note: string}}
- */
-export function convertQuestion({ source, count, from, to, screen, start, places = count }) {
-  const one = count === 1;
-  const title = one ? `This is a ${from.kind} patch` : `These are ${from.kind} patches`;
-  const holds = `${source} holds ${one ? "a" : count} ${from.kind} patch${one ? "" : "es"}.`;
-  const them = one ? "it" : "them";
-  if (screen === "template") {
-    return {
-      title,
-      text: `${holds} Convert ${them} for the ${to.kind} and use ${them} as the template?`,
-      note: "A copy is close, not exact. Before anything is written, you see what changed and confirm the write.",
-    };
-  }
-  let text = `${holds} Convert ${them} for the ${to.kind}`;
-  if (Number.isInteger(start)) {
-    const last = Math.min(start + places, to.count) - 1;
-    text += last === start ? ` and restore ${them} to slot ${to.displayLabel(start)}?` : ` and restore ${them} to slots ${to.displayLabel(start)} to ${to.displayLabel(last)}?`;
-    const left = start + places - to.count;
-    if (left > 0) text += ` ${plural(left, "file")} ${left === 1 ? "doesn't" : "don't"} fit after ${to.displayLabel(to.count - 1)} and won't be written.`;
-  } else {
-    text += "?";
-  }
-  return { title, text, note: "A copy is close, not exact. Before anything is written, you see what changed in each patch and confirm the restore." };
-}
-
-/**
  * One row per converted patch for the report panel: where it came from,
  * what it becomes and where it goes, and the lines as reportLine gives them.
  * @param {{name: string, report?: object, problem?: string}[]} ordered
@@ -338,53 +300,10 @@ export function reportHeading(rows, from, to) {
 
 const stem = (name) => name.replace(/\.(zip|prst)$/i, "");
 
-/** "gp50_converted_from_gp200_33A_to_35D.zip": the converted patches, to restore later or keep. */
-export function convertedZipName(source, from, to) {
-  return `${to.filePrefix}_converted_from_${sourceStem(source, from)}.zip`;
-}
-
-/** "gp50_conversion_report_from_gp200_33A_to_35D.txt" */
-export function reportFileName(source, from, to) {
-  return `${to.filePrefix}_conversion_report_from_${sourceStem(source, from)}.txt`;
-}
-
 /** One chosen file: its name less .zip/.prst, made safe; several: "gp200_12_files". */
 function sourceStem(source, from) {
   const m = /^(\d+) files$/.exec(source);
   return m ? `${from.filePrefix}_${m[1]}_files` : safeFilename(stem(source));
-}
-
-/** The report as a text file (Save report): every patch, every line. */
-export function reportText(rows, { source, from, to, version }) {
-  const out = [
-    "GP-200 & GP-50 Patch Manager: conversion report",
-    `From: ${source} (${from.kind} patches)`,
-    `For: the ${to.kind}`,
-    ...(version ? [`App version: ${version}`] : []),
-    "A copy is close, not exact. Go through the converted patches and listen to them.",
-    "",
-  ];
-  for (const r of rows) {
-    out.push(`${r.src} -> ${r.dst} (${r.count})`);
-    if (r.table?.length) out.push(...moduleTableText(r.table, from, to), "");
-    for (const l of r.lines) out.push(`  - ${l}`);
-    out.push("");
-  }
-  return out.join("\n");
-}
-
-/**
- * A converted patch's modules as an aligned table (developer, 2026-12-08:
- * a row per module, source to target), in the source's playing order.
- */
-export function moduleTableText(table, from, to) {
-  const onOff = (on) => (on ? "on" : "off");
-  const cells = [[from.kind, "", "", to.kind, "", ""], ...table.map((r) => [
-    r.module, r.effect, onOff(r.on),
-    r.to ? r.to.module : "left out", r.to ? r.to.effect : "", r.to ? onOff(r.to.on) : "",
-  ])];
-  const width = cells[0].map((_, c) => Math.max(...cells.map((row) => row[c].length)));
-  return cells.map((row) => ("  " + row.map((v, c) => (c === 3 ? "-> " : "") + v.padEnd(width[c])).join("  ")).trimEnd());
 }
 
 /**

@@ -365,3 +365,33 @@ test("index.html: a slot is a numbered place, a patch what's in it (developer, 2
     assert.ok(!html.includes(gone), `"${gone}" is gone`);
   }
 });
+
+// Developer, 2026-12-08, from using the live app: a converted file is not
+// asked about, saved or reported before the write. The write confirmation
+// names the conversion and offers its changes; the result shows them, with
+// a way to close them.
+test("page: no convert question, no save buttons on the conversion; changes in the confirmation and the result", () => {
+  const html = readFileSync(join(REPO, "index.html"), "utf8");
+  const app = readFileSync(join(REPO, "src/ui/app.js"), "utf8");
+  for (const gone of ['id="ask"', "save-converted", 'id="save-report"', "tsave-report"]) assert.ok(!html.includes(gone), `${gone} is gone`);
+  assert.match(html, /<details id="confirm-changes" hidden>\s*<summary>Show changes<\/summary>/);
+  for (const id of ["close-report-restore", "close-report-template"]) assert.ok(html.includes(`id="${id}"`), `${id} closes a result`);
+  assert.doesNotMatch(app, /askDialog|saveConverted|saveReport/);
+  // The report appears only once a write has put something on the pedal, and clears when the next starts.
+  assert.match(app, /if \(report && out\?\.results\.length\) state\[job\]\.report = report;/);
+  assert.match(app, /state\[job\]\.report = null;/);
+});
+
+// Seen in the browser, 2026-12-08: paint() looked up buttons the page no
+// longer had and the whole app stopped; no test noticed.
+test("app.js: every element it looks up by a fixed id is in index.html", () => {
+  const html = readFileSync(join(REPO, "index.html"), "utf8");
+  const app = readFileSync(join(REPO, "src/ui/app.js"), "utf8");
+  const have = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+  const wanted = new Set([...app.matchAll(/\$\("([^"$]+)"\)/g)].map((m) => m[1]));
+  // ids in a list, as in paint()'s `for (const id of ["from", ...]) $(id)...`
+  for (const m of app.matchAll(/for \(const id of \[([^\]]+)\]\)/g)) for (const q of m[1].matchAll(/"([^"]+)"/g)) wanted.add(q[1]);
+  assert.ok(wanted.size > 60, `checked ${wanted.size} ids`);
+  const missing = [...wanted].filter((id) => !have.has(id));
+  assert.deepEqual(missing, [], "ids the code uses but the page lacks (some may be built by the code: list them here)");
+});
