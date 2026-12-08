@@ -1,0 +1,1491 @@
+{
+  "about": "Judgments the effect map can't take from Valeton's files: near matches (suggested by Claude by the developer's rules, for the developer to review), each with its reason. Used by tools/make-effect-map.js. Between two different effects, controls pair by name only; \"controls\" pairs a control with a differently named one, and null drops it. \"standIn\": an effect with nothing like it on the other pedal is replaced by this one, switched off, at its defaults (no settings carried); \"inModule\" gives the stand-in for another module the effect can sit in. \"offsets\": tweaks heard in the module sound tests (developer, 2026-11-27): by the target control's name, the amount gp50/convert.js adds to the value the control would get (the patch's own, or the default for one the source lacks), stopped at 5 and 95 and never moved the other way; 0-100 knobs only. \"heard\": the sound test they come from. \"set\": a switch or menu the GP-200 effect lacks, set to the value the developer chose in the sound tests instead of the target's default (developer, 2026-12-06).",
+  "conflicts": {},
+  "toGp200": {
+    "0x03000022": {
+      "name": "Sora Fuzz",
+      "to": "0x03000022",
+      "toName": "Lazaro",
+      "why": "Developer, 2026-11-23: usable and close either way. Valeton describes this code three ways (Suite: Sora Fuzz, a Tone Bender Mk II; GP-50 manual: a Fuzz Face, likely copied from Red Haze; GP-200: Lazaro, a Big Muff); the same code is kept"
+    },
+    "0x0A000020": {
+      "name": "EV 4x12",
+      "to": "0x0A000020",
+      "toName": "UK TD",
+      "why": "Developer, 2026-11-23: usable and similar either way. Valeton's files disagree on what this code is (GP-50: EV 4x12, a Peavey 6505 4x12 per its manual; GP-200: UK TD, a Marshall basketweave 4x12), but Peavey's EV/6505 4x12 is Marshall-style, so the same code is kept"
+    },
+    "0x0B000013": {
+      "name": "Rev Echo",
+      "to": "0x0B000028",
+      "toName": "Rev Echo",
+      "why": "Same name; another code on the GP-200 (reverse delay on both)"
+    },
+    "0x0C00000F": {
+      "name": "Plate",
+      "to": "0x0C000003",
+      "toName": "Plate",
+      "why": "The GP-200 has one plate reverb",
+      "controls": {
+        "Damp": "High Damp"
+      }
+    },
+    "0x0C000010": {
+      "name": "Plate L",
+      "to": "0x0C000003",
+      "toName": "Plate",
+      "why": "The GP-200 has one plate reverb"
+    },
+    "0x0C000015": {
+      "name": "Sweet Space",
+      "to": "0x0C000008",
+      "toName": "Sweet Space",
+      "why": "Same name; another code on the GP-200 (modulated reverb on both)"
+    }
+  },
+  "toGp50": {
+    "0x00000003": {
+      "name": "S-Comp",
+      "to": "0x00000001",
+      "toName": "COMP4",
+      "why": "Developer's rule, 2026-11-23: one compressor is much like another (COMP4: the GP-50's most adjustable)"
+    },
+    "0x0000000A": {
+      "name": "AC Boost",
+      "to": "0x0000000B",
+      "toName": "B-Boost",
+      "why": "Developer's rule, 2026-11-23: same kind: Xotic drive/boost (AC Booster / BB Preamp)"
+    },
+    "0x0000000C": {
+      "name": "P-Boost",
+      "to": "0x00000014",
+      "toName": "Micro Boost",
+      "why": "Developer's listening, 2026-12-05, DST bank 33: closest of the three heard (was Boost)",
+      "offsets": {
+        "Gain": 5
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 33"
+    },
+    "0x0000000E": {
+      "name": "14 Boost",
+      "to": "0x00000014",
+      "toName": "Micro Boost",
+      "why": "Developer's listening, 2026-12-05, DST bank 34: closest of the three heard (was Boost)",
+      "offsets": {
+        "Gain": -4
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 34"
+    },
+    "0x00000019": {
+      "name": "FAT BB",
+      "to": "0x0000001A",
+      "toName": "Boost",
+      "why": "Developer's rule, 2026-11-23: same kind: clean boost",
+      "offsets": {
+        "Gain": -5
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 35"
+    },
+    "0x0000001D": {
+      "name": "Gate 2",
+      "to": "0x0000001B",
+      "toName": "Gate",
+      "why": "The GP-50's only noise gate"
+    },
+    "0x00000021": {
+      "name": "Gate 3",
+      "to": "0x0000001B",
+      "toName": "Gate",
+      "why": "The GP-50's only noise gate (Gate 3 is an expander)"
+    },
+    "0x01000000": {
+      "name": "AC Refiner",
+      "to": "0x01000001",
+      "toName": "AC Sim",
+      "why": "Developer's rule, 2026-11-23: same kind: acoustic guitar sound",
+      "set": {
+        "Mode": 0
+      },
+      "heard": "Developer's listening, 2026-12-05, PRE bank 33"
+    },
+    "0x01000019": {
+      "name": "Step Filter",
+      "to": "0x01000015",
+      "toName": "Crier",
+      "standIn": true,
+      "why": "Developer, 2026-11-23: nothing like it on the GP-50 (a special effect, rarely used); Crier, the GP-50's auto-wah (a filter like it), switched off"
+    },
+    "0x01000024": {
+      "name": "P-Bend",
+      "to": "0x01000023",
+      "toName": "Pitch",
+      "why": "Developer's rule, 2026-11-23: same kind: polyphonic pitch shifter",
+      "rule": "p-bend",
+      "heard": "Developer, 2026-12-05, PRE bank 35 (Hi Pitch 7 at Range 50); rule 2026-12-06"
+    },
+    "0x0100002E": {
+      "name": "Bit Smash",
+      "to": "0x04000000",
+      "toName": "A-Chorus",
+      "standIn": true,
+      "why": "Developer, 2026-11-23: nothing like it on the GP-50 (a special effect, rarely used); a chorus, switched off"
+    },
+    "0x0100002F": {
+      "name": "Ring Mod",
+      "to": "0x00000001",
+      "toName": "COMP4",
+      "standIn": true,
+      "why": "Developer, 2026-11-23: nothing like it on the GP-50 (a special effect, rarely used), so a chorus, switched off; the GP-50's PRE module can't hold a chorus, so COMP4 there"
+    },
+    "0x01000033": {
+      "name": "Saturate",
+      "to": "0x0000001A",
+      "toName": "Boost",
+      "why": "Developer's rule, 2026-11-23: nearest kind: light saturation / boost",
+      "controls": {
+        "Saturation": "Gain"
+      },
+      "offsets": {
+        "Gain": -15
+      },
+      "heard": "Developer's listening, 2026-12-05, PRE bank 34",
+      "set": {
+        "Bright": 0,
+        "+3dB": 0
+      }
+    },
+    "0x01000043": {
+      "name": "Hyper EQ",
+      "to": "0x01000035",
+      "toName": "Guitar EQ 1",
+      "why": "Developer's rule, 2026-11-23: same kind: EQ (the bands differ, so set flat; Volume kept)"
+    },
+    "0x01000049": {
+      "name": "Hammy",
+      "to": "0x01000023",
+      "toName": "Pitch",
+      "why": "Developer's rule, 2026-11-23: same kind: pitch shifter",
+      "rule": "hammy",
+      "heard": "Developer, 2026-12-05, PRE bank 36 (rule; made a rule 2026-12-06)"
+    },
+    "0x0100004D": {
+      "name": "Harmonizer 1",
+      "to": "0x01000023",
+      "toName": "Pitch",
+      "why": "Developer's rule, 2026-11-23: same kind: harmony (fixed intervals on the GP-50)",
+      "rule": "harmonizer",
+      "heard": "Developer, 2026-12-05, PRE bank 37 (rule)"
+    },
+    "0x0100004E": {
+      "name": "Harmonizer 2",
+      "to": "0x01000023",
+      "toName": "Pitch",
+      "why": "Developer's rule, 2026-11-23: same kind: harmony (fixed intervals on the GP-50)",
+      "rule": "harmonizer",
+      "heard": "Developer, 2026-12-05, PRE bank 38 (rule, not heard)"
+    },
+    "0x03000001": {
+      "name": "OD 9",
+      "to": "0x03000000",
+      "toName": "Green OD",
+      "why": "Tube Screamer TS9 / TS808",
+      "offsets": {
+        "Gain": 15
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 36"
+    },
+    "0x03000004": {
+      "name": "Swarm",
+      "to": "0x03000002",
+      "toName": "Yellow OD",
+      "why": "Developer's listening, 2026-12-05, DST bank 43: closest of the three heard (was Super OD)",
+      "offsets": {
+        "Gain": -20
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 43"
+    },
+    "0x03000008": {
+      "name": "Scream OD",
+      "to": "0x03000000",
+      "toName": "Green OD",
+      "why": "Both Tube Screamer style",
+      "offsets": {
+        "Gain": 5
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 37"
+    },
+    "0x03000009": {
+      "name": "Blues OD",
+      "to": "0x03000000",
+      "toName": "Green OD",
+      "why": "Developer's listening, 2026-12-05, DST bank 42: closest of the three heard (was Super OD)"
+    },
+    "0x0300000A": {
+      "name": "Force",
+      "to": "0x03000030",
+      "toName": "La Charger",
+      "why": "Developer's rule, 2026-11-23: same kind: amp-like overdrive/distortion (OCD / Crunch Box)",
+      "offsets": {
+        "Gain": -10,
+        "Tone": 20
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 48"
+    },
+    "0x0300000B": {
+      "name": "Tube",
+      "to": "0x03000006",
+      "toName": "Super OD",
+      "why": "Developer's listening, 2026-12-05, DST bank 39: closest of the three heard (was Green OD)",
+      "offsets": {
+        "Gain": 20,
+        "Tone": -50
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 39"
+    },
+    "0x0300000E": {
+      "name": "Blues Master",
+      "to": "0x03000002",
+      "toName": "Yellow OD",
+      "why": "Developer's rule, 2026-11-23: same kind: low-gain overdrive (Bluesbreaker / OD-1)"
+    },
+    "0x0300000F": {
+      "name": "Master OD",
+      "to": "0x03000000",
+      "toName": "Green OD",
+      "why": "Developer's listening, 2026-12-05, DST bank 44: closest of the three heard (was Super OD)"
+    },
+    "0x03000010": {
+      "name": "TaiChi OD",
+      "to": "0x03000000",
+      "toName": "Green OD",
+      "why": "Developer's rule, 2026-11-23: same kind: smooth overdrive (Zendrive / TS808)",
+      "offsets": {
+        "Gain": 5
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 40"
+    },
+    "0x03000014": {
+      "name": "Penesas",
+      "to": "0x03000000",
+      "toName": "Green OD",
+      "why": "Developer's rule, 2026-11-23: same kind: transparent overdrive (Klon / TS808)",
+      "offsets": {
+        "Gain": -10
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 38"
+    },
+    "0x0300001C": {
+      "name": "Precise OD",
+      "to": "0x03000006",
+      "toName": "Super OD",
+      "why": "Developer's listening, 2026-12-05, DST bank 41: closest of the three heard (was Green OD)",
+      "offsets": {
+        "Gain": -5,
+        "Tone": 20
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 41"
+    },
+    "0x0300001E": {
+      "name": "Timmy OD",
+      "to": "0x0000000B",
+      "toName": "B-Boost",
+      "why": "Developer's listening, 2026-12-05, DST bank 45: closest of the three heard (was Super OD)",
+      "offsets": {
+        "Bass": 15,
+        "Treble": -10
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 45"
+    },
+    "0x03000022": {
+      "name": "Lazaro",
+      "to": "0x03000022",
+      "toName": "Sora Fuzz",
+      "why": "Developer, 2026-11-23: usable and close either way. Valeton describes this code three ways (Suite: Sora Fuzz, a Tone Bender Mk II; GP-50 manual: a Fuzz Face, likely copied from Red Haze; GP-200: Lazaro, a Big Muff); the same code is kept"
+    },
+    "0x03000026": {
+      "name": "Sora Fuzz",
+      "to": "0x03000024",
+      "toName": "Red Haze",
+      "why": "Developer's listening, 2026-12-05, DST bank 54: closest of the three heard (was Sora Fuzz)",
+      "offsets": {
+        "Fuzz": -10,
+        "VOL": 10
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 54"
+    },
+    "0x0300002D": {
+      "name": "Chief",
+      "to": "0x03000030",
+      "toName": "La Charger",
+      "why": "Developer's rule, 2026-11-23: same kind: amp-in-a-box distortion (Guv'nor / Crunch Box)",
+      "offsets": {
+        "Gain": -10,
+        "VOL": -5,
+        "Tone": 15
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 49"
+    },
+    "0x0300002E": {
+      "name": "Master Dist",
+      "to": "0x0300002B",
+      "toName": "Darktale",
+      "why": "Developer's listening, 2026-12-05, DST bank 50: closest of the three heard (was SM Dist)",
+      "offsets": {
+        "Gain": 40,
+        "VOL": 10,
+        "Filter": -30
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 50 (off the map; offsets kept, developer 2026-12-06)"
+    },
+    "0x03000032": {
+      "name": "Revolt",
+      "to": "0x0300002A",
+      "toName": "SM Dist",
+      "why": "Developer's rule, 2026-11-23: same kind: distortion",
+      "offsets": {
+        "Gain": 10,
+        "VOL": -5
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 51"
+    },
+    "0x0300003F": {
+      "name": "Flex OD",
+      "to": "0x03000030",
+      "toName": "La Charger",
+      "why": "Developer's listening, 2026-12-05, DST bank 52: closest of the three heard (was SM Dist)",
+      "offsets": {
+        "VOL": -5,
+        "Tone": 10
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 52"
+    },
+    "0x03000044": {
+      "name": "Black Bass",
+      "to": "0x0300002B",
+      "toName": "Darktale",
+      "why": "Developer's listening, 2026-12-05, DST bank 55: closest of the three heard (was Bass OD)",
+      "offsets": {
+        "Filter": -30
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 55"
+    },
+    "0x03000050": {
+      "name": "Empire OD",
+      "to": "0x03000000",
+      "toName": "Green OD",
+      "why": "Developer's listening, 2026-12-05, DST bank 47: closest of the three heard (was Yellow OD)",
+      "offsets": {
+        "Gain": -5,
+        "Tone": -20
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 47"
+    },
+    "0x03000051": {
+      "name": "Bass Hammer",
+      "to": "0x03000029",
+      "toName": "Plustortion",
+      "why": "Developer's listening, 2026-12-05, DST bank 56: closest of the three heard (was Bass OD)",
+      "offsets": {
+        "VOL": -5
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 56"
+    },
+    "0x03000052": {
+      "name": "Flagman Dist",
+      "to": "0x03000030",
+      "toName": "La Charger",
+      "why": "Developer's listening, 2026-12-05, DST bank 53: closest of the three heard (was SM Dist)",
+      "offsets": {
+        "Gain": 40,
+        "VOL": 10,
+        "Tone": -20
+      },
+      "heard": "Developer's listening, 2026-12-05, DST bank 53 (off the map; offsets kept, developer 2026-12-06)"
+    },
+    "0x04000001": {
+      "name": "G-Chorus",
+      "to": "0x04000000",
+      "toName": "A-Chorus",
+      "why": "Developer's rule, 2026-11-23: one chorus is much like another"
+    },
+    "0x04000002": {
+      "name": "C-Chorus",
+      "to": "0x04000008",
+      "toName": "B-Chorus",
+      "why": "Developer's listening, 2026-11-28, MOD bank 33: closest of the three heard (was A-Chorus)"
+    },
+    "0x0400000F": {
+      "name": "M-Chorus",
+      "to": "0x04000008",
+      "toName": "B-Chorus",
+      "why": "Developer's listening, 2026-11-28, MOD bank 34: closest of the three heard (was A-Chorus)"
+    },
+    "0x04000012": {
+      "name": "B-Jet",
+      "to": "0x04000011",
+      "toName": "Jet",
+      "why": "Flanger (B-Jet is tuned for bass)",
+      "controls": {
+        "Pre Delay": "P.Delay"
+      }
+    },
+    "0x04000014": {
+      "name": "Trem Jet",
+      "to": "0x04000011",
+      "toName": "Jet",
+      "why": "Developer's rule, 2026-11-23: same kind: flanger (its tremolo is lost)",
+      "controls": {
+        "Flg Depth": "Depth",
+        "Flg Rate": "Rate",
+        "Flg Sync": "Sync"
+      }
+    },
+    "0x04000016": {
+      "name": "G-Roto",
+      "to": "0x04000000",
+      "toName": "A-Chorus",
+      "why": "Developer's listening, 2026-11-28, MOD bank 35: closest of the three heard (was V-Roto)"
+    },
+    "0x04000018": {
+      "name": "Vibrato T",
+      "to": "0x04000017",
+      "toName": "Vibrato",
+      "why": "Vibrato. Vibrato T's Sens sets how much playing strength changes the depth (the GP-200 editor's text), not the depth itself: dropped, Depth set to default",
+      "controls": {
+        "Sens": null,
+        "Output": "VOL"
+      }
+    },
+    "0x0400001A": {
+      "name": "G-Phase",
+      "to": "0x04000019",
+      "toName": "O-Phase",
+      "why": "Phaser (a green BBD phaser / MXR Phase 90)",
+      "rule": "always off",
+      "ruleWhy": "developer: G-Phase is too subtle to hear unless its Depth is 100",
+      "heard": "Developer, 2026-11-28, MOD bank 39 (rule)"
+    },
+    "0x0400001B": {
+      "name": "S-Phase",
+      "to": "0x04000011",
+      "toName": "Jet",
+      "why": "Developer's listening, 2026-11-28, MOD bank 40: closest of the three heard (was O-Phase)"
+    },
+    "0x0400001E": {
+      "name": "Pan Phase",
+      "to": "0x04000019",
+      "toName": "O-Phase",
+      "why": "Developer's rule, 2026-11-23: same kind: phaser (its panning is lost)",
+      "controls": {
+        "Phs Rate": "Rate",
+        "Phs Sync": "Sync"
+      }
+    },
+    "0x04000020": {
+      "name": "Vibe",
+      "to": "0x0400001F",
+      "toName": "M-Vibe",
+      "why": "Uni-Vibe / Micro-Vibe"
+    },
+    "0x04000027": {
+      "name": "Triangle Trem",
+      "to": "0x04000028",
+      "toName": "Bias Trem",
+      "why": "Developer's listening, 2026-11-28, MOD bank 43: closest of the three heard (was Sine Trem)",
+      "offsets": {
+        "Depth": -10
+      },
+      "heard": "Developer's listening, 2026-11-28, MOD bank 43"
+    },
+    "0x0400002D": {
+      "name": "Auto Swell",
+      "to": "0x00000001",
+      "toName": "COMP4",
+      "standIn": true,
+      "why": "Developer, 2026-11-23: nothing like it on the GP-50 (a special effect, rarely used), so a chorus, switched off; the GP-50's PRE module can't hold a chorus, so COMP4 there, and the GP-50's only gate in NR",
+      "inModule": {
+        "MOD": {
+          "to": "0x04000000",
+          "toName": "A-Chorus"
+        },
+        "NR": {
+          "to": "0x0000001B",
+          "toName": "Gate"
+        }
+      }
+    },
+    "0x0400002F": {
+      "name": "Hold",
+      "to": "0x00000001",
+      "toName": "COMP4",
+      "standIn": true,
+      "why": "Developer, 2026-11-23: nothing like it on the GP-50 (a special effect, rarely used), so a chorus, switched off; the GP-50's PRE module can't hold a chorus, so COMP4 there",
+      "inModule": {
+        "MOD": {
+          "to": "0x04000000",
+          "toName": "A-Chorus"
+        }
+      }
+    },
+    "0x04000030": {
+      "name": "Freeze",
+      "to": "0x00000001",
+      "toName": "COMP4",
+      "standIn": true,
+      "why": "Developer, 2026-11-23: nothing like it on the GP-50 (a special effect, rarely used), so a chorus, switched off; the GP-50's PRE module can't hold a chorus, so COMP4 there",
+      "inModule": {
+        "MOD": {
+          "to": "0x04000000",
+          "toName": "A-Chorus"
+        }
+      }
+    },
+    "0x05000001": {
+      "name": "V-Wah",
+      "to": "0x05000008",
+      "toName": "C-Wah",
+      "why": "The GP-50's only wah (Vox V846 / Cry Baby)"
+    },
+    "0x05000006": {
+      "name": "S-Wah",
+      "to": "0x05000008",
+      "toName": "C-Wah",
+      "why": "The GP-50's only wah"
+    },
+    "0x05000007": {
+      "name": "B-Wah",
+      "to": "0x05000008",
+      "toName": "C-Wah",
+      "why": "Developer's rule, 2026-11-23: same kind: wah (the GP-50's only one)"
+    },
+    "0x0500000A": {
+      "name": "P-Wah",
+      "to": "0x05000008",
+      "toName": "C-Wah",
+      "why": "The GP-50's only wah (a Cry Baby setting / Cry Baby)"
+    },
+    "0x07000005": {
+      "name": "Dark DLX",
+      "to": "0x07000004",
+      "toName": "Dark Twin",
+      "why": "Developer's rule, 2026-11-23: same family: Fender blackface clean",
+      "offsets": {
+        "Gain": 10,
+        "VOL": 10,
+        "Bass": 10,
+        "Middle": -10,
+        "Treble": 5
+      },
+      "heard": "Developer's listening, 2026-11-27, AMP-1 bank 32"
+    },
+    "0x07000009": {
+      "name": "Dark Vibra",
+      "to": "0x07000004",
+      "toName": "Dark Twin",
+      "why": "Developer's rule, 2026-11-23: same family: Fender blackface clean",
+      "offsets": {
+        "Gain": 10,
+        "VOL": 10,
+        "Middle": 10
+      },
+      "heard": "Developer's listening, 2026-11-27, AMP-1 bank 33"
+    },
+    "0x0700000D": {
+      "name": "Silver Twin",
+      "to": "0x07000004",
+      "toName": "Dark Twin",
+      "why": "Fender Twin Reverb, Silverface / Blackface",
+      "offsets": {
+        "Bass": -20,
+        "Treble": 20
+      },
+      "heard": "Developer's listening, 2026-11-27, AMP-1 bank 34"
+    },
+    "0x0700000F": {
+      "name": "SUPDual CL",
+      "to": "0x07000028",
+      "toName": "SUPDual OD",
+      "why": "Developer's rule, 2026-11-23: same amp, Supro Dual-Tone (CH1 / CH1+2)",
+      "controls": {
+        "Gain": "Gain 1",
+        "Tone": "Tone 1"
+      }
+    },
+    "0x07000010": {
+      "name": "Foxy 15TB",
+      "to": "0x07000011",
+      "toName": "Foxy 30N",
+      "why": "Developer's listening, 2026-11-27, AMP-1 bank 36: closest of the three heard (was Foxy Bass)",
+      "offsets": {
+        "Gain": 5,
+        "Tone Cut": -28
+      },
+      "heard": "Developer's listening, 2026-11-27, AMP-1 bank 36"
+    },
+    "0x0700001A": {
+      "name": "BogSV CL",
+      "to": "0x07000011",
+      "toName": "Foxy 30N",
+      "why": "Developer's listening, 2026-11-27, AMP-1 bank 37: none of the three heard was close; Foxy 30N, closest for Foxy 15TB, which sounds very like it, is closer"
+    },
+    "0x0700001B": {
+      "name": "Z38 CL",
+      "to": "0x07000015",
+      "toName": "Match CL",
+      "why": "Developer's listening, 2026-11-27, AMP-1 bank 38: closest of the three heard (was Foxy 30N)",
+      "offsets": {
+        "PRES": -35,
+        "Bass": 15,
+        "Middle": -10,
+        "Treble": -10
+      },
+      "heard": "Developer's listening, 2026-11-27, AMP-1 bank 38"
+    },
+    "0x0700001F": {
+      "name": "Knights CL",
+      "to": "0x07000015",
+      "toName": "Match CL",
+      "why": "Developer's listening, 2026-11-27, AMP-1 bank 39: closest of the three heard (was Foxy 30N)"
+    },
+    "0x07000022": {
+      "name": "Bad-KT CL",
+      "to": "0x07000015",
+      "toName": "Match CL",
+      "why": "Developer's rule, 2026-11-23: same kind: class A boutique clean",
+      "offsets": {
+        "PRES": 10,
+        "VOL": 10,
+        "Middle": 10
+      },
+      "heard": "Developer's listening, 2026-11-27, AMP-1 bank 41"
+    },
+    "0x07000023": {
+      "name": "Solo100 CL",
+      "to": "0x07000019",
+      "toName": "L-Star CL",
+      "why": "Developer's listening, 2026-11-27, AMP-1 bank 42: closest of the three heard (was Dark Twin)",
+      "offsets": {
+        "Gain": 10,
+        "PRES": 10,
+        "Middle": 10,
+        "Treble": 10,
+        "Bass": -5
+      },
+      "heard": "Developer's listening, 2026-11-27, AMP-1 bank 42"
+    },
+    "0x0700002B": {
+      "name": "UK 45+",
+      "to": "0x07000024",
+      "toName": "Bellman 59B",
+      "why": "Developer's listening, 2026-11-27, AMP-1 bank 43: closest of the three heard (was UK 45)",
+      "offsets": {
+        "Gain": -5,
+        "Middle": -10,
+        "Treble": 15,
+        "PRES": 10
+      },
+      "heard": "Developer's listening, 2026-11-27, AMP-1 bank 43"
+    },
+    "0x0700002C": {
+      "name": "UK 45JP",
+      "to": "0x0700002F",
+      "toName": "UK 50JP",
+      "why": "Developer's listening, 2026-11-27, AMP-1 bank 44: closest of the three heard (was UK 45)",
+      "offsets": {
+        "Gain 1": -10,
+        "Bass": -10,
+        "Treble": 10
+      },
+      "heard": "Developer's listening, 2026-11-27, AMP-1 bank 44"
+    },
+    "0x0700002D": {
+      "name": "UK 50",
+      "to": "0x0700002F",
+      "toName": "UK 50JP",
+      "why": "Marshall JMP50, jumped on both",
+      "controls": {
+        "Gain": "Gain 1"
+      },
+      "offsets": {
+        "Bass": 10,
+        "Treble": -10
+      },
+      "heard": "Developer's listening, 2026-11-27, AMP-1 bank 45"
+    },
+    "0x0700002E": {
+      "name": "UK 50+",
+      "to": "0x07000035",
+      "toName": "UK 800",
+      "why": "Developer's listening, 2026-11-27, AMP-1 bank 46: closest of the three heard (was UK 50JP)",
+      "offsets": {
+        "Gain": -5,
+        "Bass": 10,
+        "Middle": -20,
+        "Treble": -20
+      },
+      "heard": "Developer's listening, 2026-11-27, AMP-1 bank 46"
+    },
+    "0x07000030": {
+      "name": "UK SLP",
+      "to": "0x0700002A",
+      "toName": "UK 45",
+      "why": "Developer's listening, 2026-11-27, AMP-1 bank 47: closest of the three heard (was UK 50JP)",
+      "offsets": {
+        "VOL": -5,
+        "Bass": -20
+      },
+      "heard": "Developer's listening, 2026-11-27, AMP-1 bank 47"
+    },
+    "0x07000039": {
+      "name": "Mess2C+ 1",
+      "to": "0x07000068",
+      "toName": "Mess DualV",
+      "why": "Developer's rule, 2026-11-23: high-gain amps are much alike; same maker (Mesa/Boogie)",
+      "offsets": {
+        "VOL": 10
+      },
+      "heard": "Developer's listening, 2026-11-28, AMP-2 bank 40"
+    },
+    "0x0700003A": {
+      "name": "Mess2C+ 2",
+      "to": "0x07000069",
+      "toName": "Mess DualM",
+      "why": "Developer's listening, 2026-11-28, AMP-2 bank 41: closest of the three heard (was Mess DualV)",
+      "offsets": {
+        "Gain": -10,
+        "PRES": -20,
+        "Bass": 10
+      },
+      "heard": "Developer's listening, 2026-11-28, AMP-2 bank 41"
+    },
+    "0x0700003B": {
+      "name": "Mess2C+ 3",
+      "to": "0x07000068",
+      "toName": "Mess DualV",
+      "why": "Developer's rule, 2026-11-23: high-gain amps are much alike; same maker (Mesa/Boogie)"
+    },
+    "0x0700003D": {
+      "name": "BogSV OD",
+      "to": "0x0700006D",
+      "toName": "Bog RedV",
+      "why": "Developer's rule, 2026-11-23: same maker: Bogner drive",
+      "offsets": {
+        "Gain": -15,
+        "PRES": -50,
+        "VOL": -10
+      },
+      "heard": "Developer's listening, 2026-11-27, AMP-1 bank 51"
+    },
+    "0x0700003E": {
+      "name": "Juice30 OD",
+      "to": "0x07000035",
+      "toName": "UK 800",
+      "why": "Developer's listening, 2026-11-27, AMP-1 bank 50: closest of the three heard (was Juice R100)",
+      "offsets": {
+        "VOL": -20,
+        "Treble": -20
+      },
+      "heard": "Developer's listening, 2026-11-27, AMP-1 bank 50"
+    },
+    "0x07000040": {
+      "name": "Flagman 1",
+      "to": "0x0700005D",
+      "toName": "Flagman+",
+      "why": "Friedman BE100: BE channel / HBE channel (more gain)",
+      "offsets": {
+        "Middle": 10,
+        "Treble": 10
+      },
+      "heard": "Developer's listening, 2026-11-28, AMP-2 bank 34"
+    },
+    "0x07000041": {
+      "name": "Flagman 2",
+      "to": "0x0700005D",
+      "toName": "Flagman+",
+      "why": "Friedman BE100: BE channel / HBE channel (more gain)",
+      "offsets": {
+        "VOL": 10,
+        "Middle": 10,
+        "Treble": 10
+      },
+      "heard": "Developer's listening, 2026-11-28, AMP-2 bank 35"
+    },
+    "0x07000043": {
+      "name": "Bog BlueV",
+      "to": "0x0700006D",
+      "toName": "Bog RedV",
+      "why": "Developer's rule, 2026-11-23: same amp, Bogner XTC (blue / red channel, more gain)",
+      "offsets": {
+        "Gain": -20,
+        "PRES": -30,
+        "Treble": -10
+      },
+      "heard": "Developer's listening, 2026-11-28, AMP-2 bank 37"
+    },
+    "0x07000044": {
+      "name": "Bog BlueM",
+      "to": "0x0700006D",
+      "toName": "Bog RedV",
+      "why": "Developer's rule, 2026-11-23: same amp, Bogner XTC (blue / red channel, more gain)",
+      "offsets": {
+        "Gain": -30,
+        "Bass": 10,
+        "Treble": 10
+      },
+      "heard": "Developer's listening, 2026-11-28, AMP-2 bank 38"
+    },
+    "0x07000048": {
+      "name": "Match OD",
+      "to": "0x07000027",
+      "toName": "Foxy 30TB",
+      "why": "Developer's rule, 2026-11-23: same kind: class A drive (Matchless / AC30)",
+      "offsets": {
+        "Gain": 10,
+        "VOL": 10,
+        "Treble": 10
+      },
+      "heard": "Developer's listening, 2026-11-27, AMP-1 bank 48",
+      "set": {
+        "Char": 1
+      }
+    },
+    "0x0700004A": {
+      "name": "L-Star OD",
+      "to": "0x07000047",
+      "toName": "Solo100 OD",
+      "why": "Developer's listening, 2026-11-28, AMP-2 bank 32: closest of the three heard (was UK 800)",
+      "offsets": {
+        "Gain": 10,
+        "VOL": 10,
+        "Bass": 10
+      },
+      "heard": "Developer's listening, 2026-11-28, AMP-2 bank 32"
+    },
+    "0x0700004E": {
+      "name": "UK 900",
+      "to": "0x07000035",
+      "toName": "UK 800",
+      "why": "Marshall JCM900 / JCM800",
+      "offsets": {
+        "Gain": -10,
+        "Middle": -10,
+        "Treble": -10
+      },
+      "heard": "Developer's listening, 2026-11-28, AMP-2 bank 33"
+    },
+    "0x07000055": {
+      "name": "Mess4 LD",
+      "to": "0x07000069",
+      "toName": "Mess DualM",
+      "why": "Developer's listening, 2026-11-28, AMP-2 bank 43: closest of the three heard (was Mess DualV)",
+      "offsets": {
+        "Gain": 10,
+        "PRES": -30,
+        "Bass": 10,
+        "Middle": -20,
+        "Treble": -10
+      },
+      "heard": "Developer's listening, 2026-11-28, AMP-2 bank 43"
+    },
+    "0x07000056": {
+      "name": "Mess4 LD 2",
+      "to": "0x07000069",
+      "toName": "Mess DualM",
+      "why": "Developer's listening, 2026-11-28, AMP-2 bank 44: closest of the three heard (was Mess DualV)",
+      "offsets": {
+        "PRES": -25,
+        "VOL": 10,
+        "Bass": 10,
+        "Middle": 10,
+        "Treble": -15
+      },
+      "heard": "Developer's listening, 2026-11-28, AMP-2 bank 44"
+    },
+    "0x07000057": {
+      "name": "Mess4 LD 3",
+      "to": "0x07000069",
+      "toName": "Mess DualM",
+      "why": "Developer's listening, 2026-11-28, AMP-2 bank 45: closest of the three heard (was Mess DualV)",
+      "offsets": {
+        "PRES": -25,
+        "VOL": 10,
+        "Bass": 10,
+        "Middle": 10,
+        "Treble": -15
+      },
+      "heard": "Developer's listening, 2026-11-28, AMP-2 bank 45"
+    },
+    "0x0700005E": {
+      "name": "Flagman+ 2",
+      "to": "0x0700005D",
+      "toName": "Flagman+",
+      "why": "Friedman BE100 HBE channel on both",
+      "offsets": {
+        "VOL": 10,
+        "Treble": 10
+      },
+      "heard": "Developer's listening, 2026-11-28, AMP-2 bank 36"
+    },
+    "0x07000060": {
+      "name": "Eagle 120+",
+      "to": "0x0700005F",
+      "toName": "Eagle 120",
+      "why": "ENGL Savage 120, another setting"
+    },
+    "0x07000066": {
+      "name": "Dizz VH S",
+      "to": "0x0700006A",
+      "toName": "Dizz VH+",
+      "why": "Developer's listening, 2026-11-28, AMP-2 bank 47: closest of the three heard (was Dizz VH)",
+      "offsets": {
+        "VOL": 10
+      },
+      "heard": "Developer's listening, 2026-11-28, AMP-2 bank 47"
+    },
+    "0x0700006B": {
+      "name": "Dizz VH+ S",
+      "to": "0x07000065",
+      "toName": "Dizz VH",
+      "why": "Developer's listening, 2026-11-28, AMP-2 bank 48: closest of the three heard (was Dizz VH+)",
+      "offsets": {
+        "VOL": 10
+      },
+      "heard": "Developer's listening, 2026-11-28, AMP-2 bank 48"
+    },
+    "0x0700006E": {
+      "name": "Bog RedM",
+      "to": "0x0700006D",
+      "toName": "Bog RedV",
+      "why": "Bogner XTC red channel, modern / vintage"
+    },
+    "0x0700007B": {
+      "name": "Knights CL+",
+      "to": "0x07000015",
+      "toName": "Match CL",
+      "why": "Developer's listening, 2026-11-27, AMP-1 bank 40: closest of the three heard (was Foxy 30N)"
+    },
+    "0x0700007C": {
+      "name": "Knights OD",
+      "to": "0x07000027",
+      "toName": "Foxy 30TB",
+      "why": "Developer's rule, 2026-11-23: same kind: British class A drive",
+      "offsets": {
+        "Gain": 11,
+        "Tone Cut": 20,
+        "VOL": 10,
+        "Bass": 10
+      },
+      "heard": "Developer's listening, 2026-11-27, AMP-1 bank 49"
+    },
+    "0x08000075": {
+      "name": "Mini Bass",
+      "to": "0x07000073",
+      "toName": "Classic Bass",
+      "why": "Developer's rule, 2026-11-23: same maker: Ampeg bass amp (B-15 / SVT)"
+    },
+    "0x08000076": {
+      "name": "Bass Pre",
+      "to": "0x07000073",
+      "toName": "Classic Bass",
+      "why": "Developer's rule, 2026-11-23: same kind: bass amp"
+    },
+    "0x0A000000": {
+      "name": "SUP ZEP",
+      "to": "0x0A000001",
+      "toName": "TWD CP 1x8",
+      "why": "Developer's rule, 2026-11-23: cab by size: one small speaker"
+    },
+    "0x0A000002": {
+      "name": "TWD PRC",
+      "to": "0x0A000009",
+      "toName": "L-Star 1x12",
+      "why": "Developer's listening, 2026-11-28, CAB-1 bank 33: closest of the three heard (was Dark VIT 1x12)"
+    },
+    "0x0A000003": {
+      "name": "DARK LUX",
+      "to": "0x0A000004",
+      "toName": "Dark VIT 1x12",
+      "why": "Developer's rule, 2026-11-23: cab by maker and layout: Fender 1x12"
+    },
+    "0x0A000005": {
+      "name": "ROUT",
+      "to": "0x0A000004",
+      "toName": "Dark VIT 1x12",
+      "why": "Developer's rule, 2026-11-23: cab by layout: American-style 1x12"
+    },
+    "0x0A000006": {
+      "name": "BogSV",
+      "to": "0x0A000009",
+      "toName": "L-Star 1x12",
+      "why": "Developer's rule, 2026-11-23: cab by layout: boutique 1x12",
+      "offsets": {
+        "VOL": 10
+      },
+      "heard": "Developer's listening, 2026-11-28, CAB-1 bank 40"
+    },
+    "0x0A000007": {
+      "name": "Bad-KT",
+      "to": "0x0A000009",
+      "toName": "L-Star 1x12",
+      "why": "Developer's listening, 2026-11-28, CAB-1 bank 41: closest of the three heard (was Foxy 1x12)"
+    },
+    "0x0A00000A": {
+      "name": "TOM OPEN",
+      "to": "0x0A000009",
+      "toName": "L-Star 1x12",
+      "why": "Developer's listening, 2026-11-28, CAB-1 bank 37: closest of the three heard (was Dark VIT 1x12)"
+    },
+    "0x0A00000B": {
+      "name": "TWD LUX",
+      "to": "0x0A000004",
+      "toName": "Dark VIT 1x12",
+      "why": "Developer's rule, 2026-11-23: cab by maker and layout: Fender 1x12"
+    },
+    "0x0A00000C": {
+      "name": "US STO",
+      "to": "0x0A000009",
+      "toName": "L-Star 1x12",
+      "why": "Mesa/Boogie 1x12"
+    },
+    "0x0A00000D": {
+      "name": "ACE",
+      "to": "0x0A000009",
+      "toName": "L-Star 1x12",
+      "why": "Developer's listening, 2026-11-28, CAB-1 bank 39: closest of the three heard (was Foxy 1x12)"
+    },
+    "0x0A00000E": {
+      "name": "UK G12",
+      "to": "0x0A000013",
+      "toName": "UK GRN 2x12",
+      "why": "Marshall, 1x12 / 2x12"
+    },
+    "0x0A000010": {
+      "name": "Match",
+      "to": "0x0A00000F",
+      "toName": "Foxy 2x12",
+      "why": "Developer's rule, 2026-11-23: cab by layout: class A 2x12",
+      "offsets": {
+        "VOL": 20
+      },
+      "heard": "Developer's listening, 2026-11-28, CAB-1 bank 43"
+    },
+    "0x0A000014": {
+      "name": "TWD SUP",
+      "to": "0x0A000012",
+      "toName": "Dark Twin 2x12",
+      "why": "Developer's listening, 2026-11-28, CAB-1 bank 45: closest of the three heard (was Dark CS 2x12)",
+      "offsets": {
+        "VOL": 15
+      },
+      "heard": "Developer's listening, 2026-11-28, CAB-1 bank 45"
+    },
+    "0x0A000015": {
+      "name": "BOUTI",
+      "to": "0x0A00001B",
+      "toName": "Dark CS 2x12",
+      "why": "Developer's rule, 2026-11-23: cab by layout: custom 2x12",
+      "offsets": {
+        "VOL": 5
+      },
+      "heard": "Developer's listening, 2026-11-28, CAB-1 bank 47"
+    },
+    "0x0A000017": {
+      "name": "SUP",
+      "to": "0x0A000012",
+      "toName": "Dark Twin 2x12",
+      "why": "Developer's listening, 2026-11-28, CAB-1 bank 46: closest of the three heard (was Dark CS 2x12)",
+      "offsets": {
+        "VOL": 20
+      },
+      "heard": "Developer's listening, 2026-11-28, CAB-1 bank 46"
+    },
+    "0x0A000018": {
+      "name": "MATT TWD",
+      "to": "0x0A000019",
+      "toName": "SUP Star 2x12",
+      "why": "Developer's listening, 2026-11-28, CAB-1 bank 44: closest of the three heard (was Foxy 2x12)"
+    },
+    "0x0A00001A": {
+      "name": "Freed",
+      "to": "0x0A000001",
+      "toName": "TWD CP 1x8",
+      "why": "Developer's listening, 2026-11-28, CAB-1 bank 51: none of the 2x12s heard was close (Freed is quiet and small-sounding); TWD CP 1x8, tried by the developer, is closer",
+      "offsets": {
+        "VOL": -10
+      },
+      "heard": "Developer's listening, 2026-11-28, CAB-1 bank 51"
+    },
+    "0x0A00001C": {
+      "name": "DB Rock",
+      "to": "0x0A000019",
+      "toName": "SUP Star 2x12",
+      "why": "Developer's listening, 2026-11-28, CAB-1 bank 52: closest of the three heard (was Dark CS 2x12)",
+      "offsets": {
+        "VOL": 10
+      },
+      "heard": "Developer's listening, 2026-11-28, CAB-1 bank 52"
+    },
+    "0x0A00001D": {
+      "name": "Blue SK",
+      "to": "0x0A00001B",
+      "toName": "Dark CS 2x12",
+      "why": "Developer's listening, 2026-11-28, CAB-1 bank 50: closest of the three heard (was Foxy 2x12)"
+    },
+    "0x0A00001E": {
+      "name": "Bellman 2",
+      "to": "0x0A000016",
+      "toName": "Bellman 2x12",
+      "why": "Fender Bassman, 4x10 / 2x12"
+    },
+    "0x0A00001F": {
+      "name": "UK LD",
+      "to": "0x0A000022",
+      "toName": "UK GRN 4x12",
+      "why": "Marshall 4x12"
+    },
+    "0x0A000020": {
+      "name": "UK TD",
+      "to": "0x0A000020",
+      "toName": "EV 4x12",
+      "why": "Developer, 2026-11-23: usable and similar either way. Valeton's files disagree on what this code is (GP-50: EV 4x12, a Peavey 6505 4x12 per its manual; GP-200: UK TD, a Marshall basketweave 4x12), but Peavey's EV/6505 4x12 is Marshall-style, so the same code is kept"
+    },
+    "0x0A000021": {
+      "name": "UK MD",
+      "to": "0x0A000022",
+      "toName": "UK GRN 4x12",
+      "why": "Marshall 4x12"
+    },
+    "0x0A000023": {
+      "name": "EV",
+      "to": "0x0A000020",
+      "toName": "EV 4x12",
+      "why": "Peavey 6505 4x12 on both (the GP-50 manual's EV 4x12)",
+      "offsets": {
+        "VOL": -5
+      },
+      "heard": "Developer's listening, 2026-11-28, CAB-2 bank 34"
+    },
+    "0x0A000027": {
+      "name": "Uban",
+      "to": "0x0A000025",
+      "toName": "Bog 4x12",
+      "why": "Bogner 4x12"
+    },
+    "0x0A00002A": {
+      "name": "H-WAY",
+      "to": "0x0A000022",
+      "toName": "UK GRN 4x12",
+      "why": "Developer's rule, 2026-11-23: cab by layout: British 4x12"
+    },
+    "0x0A00002B": {
+      "name": "UK Dark",
+      "to": "0x0A000022",
+      "toName": "UK GRN 4x12",
+      "why": "Marshall 4x12 (1968)",
+      "offsets": {
+        "VOL": 5
+      },
+      "heard": "Developer's listening, 2026-11-28, CAB-1 bank 55"
+    },
+    "0x0A00002C": {
+      "name": "Way",
+      "to": "0x0A000022",
+      "toName": "UK GRN 4x12",
+      "why": "Developer's rule, 2026-11-23: cab by layout: British 4x12"
+    },
+    "0x0A00002D": {
+      "name": "Dumb",
+      "to": "0x0A000022",
+      "toName": "UK GRN 4x12",
+      "why": "Developer's rule, 2026-11-23: cab by layout: 4x12",
+      "offsets": {
+        "VOL": 20
+      },
+      "heard": "Developer's listening, 2026-11-28, CAB-1 bank 49"
+    },
+    "0x0A00002F": {
+      "name": "TRP",
+      "to": "0x0A000026",
+      "toName": "Eagle 4x12",
+      "why": "Developer's rule, 2026-11-23: cab by layout: German high-gain 4x12 (H&K / ENGL)"
+    },
+    "0x0A000030": {
+      "name": "UK 75",
+      "to": "0x0A000022",
+      "toName": "UK GRN 4x12",
+      "why": "Marshall 4x12 (G12T-75 / Greenback speakers)"
+    },
+    "0x0A000031": {
+      "name": "King",
+      "to": "0x0A000024",
+      "toName": "Mess 4x12",
+      "why": "Mesa/Boogie 4x12 (Road King / Rectifier)"
+    },
+    "0x0A000032": {
+      "name": "ADM 1",
+      "to": "0x0A000038",
+      "toName": "AMPG 4x10",
+      "why": "Developer's rule, 2026-11-23: bass cab; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab"
+    },
+    "0x0A000033": {
+      "name": "Workman 1",
+      "to": "0x0A000038",
+      "toName": "AMPG 4x10",
+      "why": "Developer's rule, 2026-11-23: bass cab; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab"
+    },
+    "0x0A000034": {
+      "name": "F-TOP",
+      "to": "0x0A000038",
+      "toName": "AMPG 4x10",
+      "why": "Developer's rule, 2026-11-23: bass cab, same maker (Ampeg)"
+    },
+    "0x0A000035": {
+      "name": "US BASS",
+      "to": "0x0A000038",
+      "toName": "AMPG 4x10",
+      "why": "Developer's rule, 2026-11-23: bass cab; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab"
+    },
+    "0x0A000036": {
+      "name": "MATT",
+      "to": "0x0A000038",
+      "toName": "AMPG 4x10",
+      "why": "Developer's rule, 2026-11-23: bass cab; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab"
+    },
+    "0x0A000037": {
+      "name": "ADM 2",
+      "to": "0x0A000038",
+      "toName": "AMPG 4x10",
+      "why": "Bass 4x10; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab"
+    },
+    "0x0A000039": {
+      "name": "Workman 2",
+      "to": "0x0A000038",
+      "toName": "AMPG 4x10",
+      "why": "Bass 4x10; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab"
+    },
+    "0x0A00003A": {
+      "name": "HACK",
+      "to": "0x0A000038",
+      "toName": "AMPG 4x10",
+      "why": "Developer's rule, 2026-11-23: bass cab; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab"
+    },
+    "0x0A00003B": {
+      "name": "AMPG 2",
+      "to": "0x0A000038",
+      "toName": "AMPG 4x10",
+      "why": "Ampeg bass cab, 8x10 / 4x10; kept by the developer, 2026-12-06, though a guitar cab sounded closer with a guitar (CAB-2 listening): a bass patch keeps a bass cab"
+    },
+    "0x0A00003D": {
+      "name": "AC Dream",
+      "to": "0x0A00003C",
+      "toName": "AC",
+      "why": "Acoustic guitar body (dreadnought 2 / 1)"
+    },
+    "0x0A00003E": {
+      "name": "OM",
+      "to": "0x0A00003C",
+      "toName": "AC",
+      "why": "Acoustic guitar body (the GP-50 has one, a dreadnought)"
+    },
+    "0x0A00003F": {
+      "name": "JUMBO",
+      "to": "0x0A00003C",
+      "toName": "AC",
+      "why": "Acoustic guitar body (the GP-50 has one, a dreadnought)"
+    },
+    "0x0A000040": {
+      "name": "Bird",
+      "to": "0x0A00003C",
+      "toName": "AC",
+      "why": "Acoustic guitar body (the GP-50 has one, a dreadnought)"
+    },
+    "0x0A000041": {
+      "name": "GA",
+      "to": "0x0A00003C",
+      "toName": "AC",
+      "why": "Acoustic guitar body (the GP-50 has one, a dreadnought)"
+    },
+    "0x0A000042": {
+      "name": "Classic AC",
+      "to": "0x0A00003C",
+      "toName": "AC",
+      "why": "Developer's rule, 2026-11-23: acoustic body (the GP-50 has one)"
+    },
+    "0x0A000043": {
+      "name": "Mandolin",
+      "to": "0x0A00003C",
+      "toName": "AC",
+      "why": "Developer's rule, 2026-11-23: acoustic body (the GP-50 has one)"
+    },
+    "0x0A000044": {
+      "name": "Fretless Bass",
+      "to": "0x0A00003C",
+      "toName": "AC",
+      "why": "Developer's rule, 2026-11-23: acoustic body (the GP-50 has one)"
+    },
+    "0x0A000045": {
+      "name": "Double Bass",
+      "to": "0x0A00003C",
+      "toName": "AC",
+      "why": "Developer's rule, 2026-11-23: acoustic body (the GP-50 has one)"
+    },
+    "0x0B000003": {
+      "name": "Dual Echo",
+      "to": "0x0B000000",
+      "toName": "Pure",
+      "why": "Developer's listening, 2026-12-06, DLY bank 34: closest of the three heard (was Ping Pong)",
+      "controls": {
+        "Mix A": "Mix",
+        "Time A": "Time",
+        "Feedback A": "F.Back",
+        "Sync A": "Sync"
+      }
+    },
+    "0x0B00000C": {
+      "name": "M-Echo",
+      "to": "0x0B000002",
+      "toName": "Tape",
+      "why": "Developer's rule, 2026-11-23: same kind: tape echo",
+      "offsets": {
+        "Mix": -10,
+        "F.Back": -20
+      },
+      "heard": "Developer's listening, 2026-12-06, DLY bank 38"
+    },
+    "0x0B000012": {
+      "name": "999 Echo",
+      "to": "0x0B000001",
+      "toName": "Analog",
+      "why": "Analog delay (Maxon AD900)"
+    },
+    "0x0B000014": {
+      "name": "Vintage Rack",
+      "to": "0x0B000000",
+      "toName": "Pure",
+      "why": "Developer's rule, 2026-11-23: same kind: digital delay"
+    },
+    "0x0B00001D": {
+      "name": "BBD Delay S",
+      "to": "0x0B000001",
+      "toName": "Analog",
+      "why": "Analog (BBD) delay; stereo on the GP-200"
+    },
+    "0x0B00001F": {
+      "name": "Digital Delay S",
+      "to": "0x0B000000",
+      "toName": "Pure",
+      "why": "Clean digital delay; stereo on the GP-200"
+    },
+    "0x0B000021": {
+      "name": "Tape Delay S",
+      "to": "0x0B00000B",
+      "toName": "Tube",
+      "why": "Developer's listening, 2026-12-06, DLY bank 39: closest of the three heard (was Tape)"
+    },
+    "0x0B000026": {
+      "name": "Lofi Echo",
+      "to": "0x0B000001",
+      "toName": "Analog",
+      "why": "Developer's rule, 2026-11-23: same kind: dark delay"
+    },
+    "0x0B000028": {
+      "name": "Rev Echo",
+      "to": "0x0B000013",
+      "toName": "Rev Echo",
+      "why": "Same name; another code on the GP-50 (reverse delay on both)"
+    },
+    "0x0B00002A": {
+      "name": "Ambience 1",
+      "to": "0x0B000000",
+      "toName": "Pure",
+      "why": "Developer's rule, 2026-11-23: same kind: delay"
+    },
+    "0x0B00002E": {
+      "name": "Ambience 2",
+      "to": "0x0B000000",
+      "toName": "Pure",
+      "why": "Developer's rule, 2026-11-23: same kind: delay"
+    },
+    "0x0B000032": {
+      "name": "Broken Delay",
+      "to": "0x0B000000",
+      "toName": "Pure",
+      "why": "Developer's rule, 2026-11-23: same kind: delay"
+    },
+    "0x0B000033": {
+      "name": "Ice Delay",
+      "to": "0x0B000006",
+      "toName": "Sweep Echo",
+      "why": "Developer's listening, 2026-12-06, DLY bank 44: closest of the three heard (was Pure)"
+    },
+    "0x0C000003": {
+      "name": "Plate",
+      "to": "0x0C00000F",
+      "toName": "Plate",
+      "why": "Plate reverb (the GP-50's small plate)",
+      "controls": {
+        "High Damp": "Damp"
+      }
+    },
+    "0x0C000008": {
+      "name": "Sweet Space",
+      "to": "0x0C000015",
+      "toName": "Sweet Space",
+      "why": "Same name; another code on the GP-50 (modulated reverb on both)"
+    },
+    "0x0C000009": {
+      "name": "Shimmer",
+      "to": "0x0C000006",
+      "toName": "N-Star",
+      "why": "Developer's rule, 2026-11-23: same kind: bright, lush reverb (no octave)"
+    },
+    "0x0C00000C": {
+      "name": "Club",
+      "to": "0x0C00000B",
+      "toName": "Air",
+      "why": "Developer's listening, 2026-12-06, RVB bank 35: closest of the three heard (was Room)"
+    },
+    "0x0C00000D": {
+      "name": "Concert",
+      "to": "0x0C000000",
+      "toName": "Room",
+      "why": "Developer's listening, 2026-12-06, RVB bank 36: closest of the three heard (was Hall)",
+      "offsets": {
+        "Mix": 25,
+        "Decay": 15
+      },
+      "heard": "Developer's listening, 2026-12-06, RVB bank 36"
+    },
+    "0x0C00000E": {
+      "name": "Arena",
+      "to": "0x0C000001",
+      "toName": "Hall",
+      "why": "The GP-50's biggest room reverb",
+      "offsets": {
+        "Mix": 40
+      },
+      "heard": "Developer's listening, 2026-12-06, RVB bank 37"
+    },
+    "0x0C000011": {
+      "name": "Amp Spring",
+      "to": "0x0C000004",
+      "toName": "Spring",
+      "why": "Spring reverb",
+      "offsets": {
+        "Mix": 25,
+        "Decay": 25
+      },
+      "heard": "Developer's listening, 2026-12-06, RVB bank 38"
+    },
+    "0x0C000012": {
+      "name": "Tube Spring",
+      "to": "0x0C000004",
+      "toName": "Spring",
+      "why": "Spring reverb",
+      "offsets": {
+        "Mix": 25,
+        "Decay": 20
+      },
+      "heard": "Developer's listening, 2026-12-06, RVB bank 39"
+    }
+  }
+}

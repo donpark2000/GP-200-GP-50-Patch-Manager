@@ -84,6 +84,21 @@ Two layers, kept strictly apart:
    2026-10-02: keep the proven interface rather than replace it; one
    repo, so the core is never copied).
 
+**Both pedals in the core** (stage 4, Claude, 2026-12-07; journal "Stage 4
+build, step 2"). Publishing copies only the pages and `src/`, so the GP-50
+code the app uses lives in `src/core/gp50/` (moved from `gp50/`), the
+converter and the effect map included (step 3); the GP-50 test pages and
+the command-line runner stay in `gp50/` and import it from there. The
+effect map (about 300 KB) loads as a JSON module the first time a file is
+converted, so a restore on the same pedal never fetches it. The app reaches either pedal through one interface
+(`src/core/pedals.js`): a *kind* (count, labels, file names, file checks,
+restore plan; no pedal needed) and a *connection* (connect, read names,
+read patches, write with read-back; a write refused unless the user
+confirmed), one module per pedal (`gp200-pedal.js`, `gp50-pedal.js`) over
+the code each pedal already had. A test follows every import from the
+published pages, and from every module in `src/`, and fails on one the
+site wouldn't have.
+
 A **debug log** is built in from the start (standards §1): an on-screen log
 panel plus "save log to file", including browser, OS, and MIDI port
 details, so a user can send it back for support.
@@ -145,6 +160,21 @@ These are deliberately simpler than the CLI's. See the journal entry of
 
 Agreed 2026-10-02 (journal, "Designed UI: first decisions"); layout still
 to be designed.
+
+- **No more words than Valeton's own software** (developer, 2026-12-08,
+  a standing rule): "sometimes throwing a lot more words at someone does
+  not help - it just turns people off." Users know the app reads and
+  writes patches; screens and Help don't pile on reminders or warnings.
+- **"Slot" and "patch" both mean something** (developer, 2026-12-08;
+  journal "Slot and patch"). Patches load into slots; a slot can hold any
+  patch. A **slot** is a numbered place: it has only a number (choosing a
+  range, the start of a restore, what gets overwritten, empty slots, more
+  patches than slots left). A **patch** is what's in a slot: it has a name
+  and its settings (backing up patches, patch names, converted patches).
+  A `.prst` file holds the patch, not its slot; the backup's file name
+  (`34A_Clean.prst`) records the slot it came from. On screens, in Help
+  and in Claude's messages. Replaces the "patch" for "slot" proposal
+  (branch `proposal-patch-wording`, dropped).
 
 - **One page, several screens.** Header links switch screens without
   reloading, so the pedal connection, the selection, picked files and a
@@ -215,8 +245,12 @@ to be designed.
   the pedal (journal 2026-10-05), and the developer wants people to try
   it and say whether it worked; Help has a "tell us it worked" link (a
   prefilled GitHub issue) and the problem report asks for the model and
-  firmware. The identity reply is logged whole. Both write confirmations
-  end with a reminder to back up first.
+  firmware. The identity reply is logged whole. The write confirmations'
+  reminder to back up first was dropped (developer, 2026-12-08: "sometimes
+  throwing a lot more words at someone does not help - it just turns
+  people off... We do not need to be more verbose than Valeton's own
+  software"); the dialog's "This can't be undone except by restoring a
+  backup" stays.
 - **Other GP-200 tools may stay open** (developer, 2026-10-03, from
   testing with Valeton's editor open): Help says not to use them while
   this app reads or writes, and to reload their patches after a restore
@@ -242,7 +276,7 @@ to be designed.
     the reason under "Connect to pedal". That is the only way to
     reconnect; the header's "Reconnect" was dropped (developer: never
     needed).
-- **Header:** "GP-200 Patch Manager" (a link to the home page), the screen
+- **Header:** "GP-200 & GP-50 Patch Manager" (a link to the home page; the name since step 5, 2026-12-07), the screen
   links, and whether the pedal is connected.
 - **Text sizes:** page text 16 px, controls 15 px, the list 14 px when 8
   columns of 16-character names fit, shrinking to 12 px; below a
@@ -273,10 +307,19 @@ to be designed.
   from Google Fonts was dropped so the app has no outside dependency.
 - **Progress** for anything that takes time: a restore shows a progress
   bar, the slot and patch being written, and the elapsed time; a backup
-  (under a second) gets a short status line. A **"Stop after this
-  patch"** button sits on the progress line, always visible, greyed out
-  unless a restore or Template write is running (the test page had one;
-  a restore takes about 30 s).
+  (under a second) gets a short status line. **No Stop button**
+  (developer, 2026-12-07: dropped; restores take seconds, and the write
+  confirmation is where a wrong start or file is caught; it was Claude's
+  choice, October). In its place on the progress line, **Save notes**
+  (developer, 2026-12-07): greyed until a restore or Template write has
+  ended, then saves a text file of it (`gp50_restore_notes_from_<source>.txt`,
+  `..._template_notes_...`): the date, pedal, source and app version; the
+  result; each patch written, where from and what it replaced, a converted
+  one's changes; and what wasn't written (an invalid file, a file that
+  didn't fit, a patch not reached because the write stopped). Template's
+  notes give a converted template's changes once and list the kept
+  patches. After a write the pedal was unplugged in, Home has the same
+  button under the result. `writeNotesText` in `src/core/screens.js`.
 - **Help screen:** quick start, choosing slots, what a restore overwrites, the
   User-IR/NAM limitation, browser compatibility, troubleshooting
   (permission prompt, pedal not found), Report a problem, About; links
@@ -307,15 +350,19 @@ debug info"). Same approach as the developer's Web-Games site.
 - **GoatCounter** (goatcounter.com, free, donation-supported): no
   cookies, nothing personal kept; country from the visitor's address,
   which isn't stored. The site `donpark-gp200` (`GOATCOUNTER` in
-  `src/core/stats.js`).
+  `src/core/stats.js`). The GP-200 & GP-50 app uses the same site; its
+  pages are told apart by their path, `/GP-200-GP-50-Patch-Manager/`
+  (Claude, 2026-12-08, for the developer's review).
 - **Our own few lines send the counts** (`src/ui/stats.js`), one small
   request each, no script from another site:
   - a **landing** each time a screen is shown, as a page:
-    `/GP-200-Patch-Manager-Web/` (home), `.../#backup`, `#restore`,
+    `/GP-200-GP-50-Patch-Manager/` (home), `.../#backup`, `#restore`,
     `#template`, `#help`. A pedal screen shows the welcome panel until
     connected, so that counts as home. The first landing also carries
     the screen size and the referrer when another site sent the visitor.
-  - an **action** per screen, as an event: `connect` (connected),
+  - an **action** per screen, as an event named with the prefix
+    `gp200-gp50/`, so it isn't counted with the old app's plain names
+    (developer, 2026-12-08): `connect` (connected),
     `backup` (a file saved), `restore` and `template` (at least one patch
     written; a cancelled confirmation counts nothing).
   - Nothing else: no patch or file names, slots, counts or errors.
@@ -325,6 +372,331 @@ debug info"). Same approach as the developer's Web-Games site.
   the debug log ("Stats: ...").
 - **The dashboard is public**, linked as "Stats" in the footer and from
   Help's "About", which says what is counted (a new tab).
+
+## Both pedals (GP-200 and GP-50)
+
+Agreed with the developer 2026-11-22 (journal, "Big picture for both
+pedals"). The GP-50 is the developer's backup pedal.
+
+**Goals:**
+- Single patches, ranges, full backup and restore on both pedals.
+- Copy patches between the pedals through a mapping of effects: the same, a
+  clean rename, close, or no match. Close and no-match ones are reviewed
+  with the developer; a patch that can't be copied gives an error saying
+  why.
+- The GP-200 app isn't put at risk: it isn't changed before stage 4.
+- **NAM/SnapTone and user IRs are out of scope for copying** (developer:
+  doesn't use them). Backup and restore still carry the patch bytes as they
+  are.
+
+**Which pedal a file is for:** decided by its content, never its name.
+GP-200: starts `TSRP`, 1224 bytes. GP-50: starts `GP-50`, 552 bytes. Every
+file in a zip is checked; a file for the other pedal is refused with an
+explanation.
+
+**Stages:**
+
+| Stage | Work | Done when |
+|---|---|---|
+| 1. GP-50 reliable | The late acknowledgement (Q9); single, range, full backup and restore; interrupted writes | 3 round trips (all 100 moved by one, then put back) match byte for byte; one run by the developer in Edge |
+| 2. Effect map | A table in both directions, each control's order and range included | The developer has reviewed the close and no-match lists |
+| 3. Copying | A converter that refuses with a reason, or lists what it changed | Tests pass; patches read back right on both pedals; the developer has listened |
+| 4. One app | Detects the pedal; GP-50 in the GP-200 screens | Suite passes; a full round trip on each pedal; one run in Edge |
+
+**Stage 4 scope** (developer, 2026-12-06; journal "Stage 4: scope
+decided"):
+- **For the developer's two pedals.** The app serves the developer's use
+  (the GP-50 as a backup for the GP-200) and says it's for the GP-200 and
+  GP-50, tested with those; not a tool for the whole GP family. The code
+  is open for anyone to adapt to another pedal.
+- **Name: "GP-200 & GP-50 Patch Manager"** (developer, 2026-12-06:
+  "the simplest and most accurate"). Where it's served from is still open
+  (journal, "Stage 4: name").
+- **No pedal-to-pedal copy** (closes Q11). Patches are exported from one
+  pedal to a file and imported to the other, converted either way. Copies
+  are rare and small (a gig needs about 8 patches), so the extra step costs
+  little, and it lessens the chance of going "the wrong way".
+- **Conversion in plain view, not transparent.** The user must see that a
+  conversion is happening; how, is for the screen design.
+- **No screen for changing the mapping rules.** Deferred: revisit only if
+  feedback from users asks for it; fixing one patch on the pedal is
+  simpler. This replaces the design note of 2026-11-25 (show the rules and
+  let users change them, kept in the browser).
+- **Only the two pedals** (developer, 2026-12-08; journal "Only the two
+  pedals"). The app connects to a GP-200 or a GP-50 and nothing else; Help,
+  Home and the README no longer offer other models "at your own risk".
+  Help and the README say other GP pedals could very likely be made to
+  work, and invite a fork; `ADDING_A_PEDAL.md` outlines how. A "scan for
+  other pedals" button was considered (developer) and not built.
+- **The GP-200's port-name rule is narrower than the CLI's** (same
+  decision): "GP-200" (or "GP 200", "gp200") not followed by a letter or
+  digit, and without the word LT or JR, so a GP-200LT or GP-200JR isn't
+  taken for a GP-200 (`src/core/pedals.js`). The CLI's rule ("gp" and
+  "200" anywhere) stays in `findGp200Ports`, used by the test page.
+
+**Files on Restore and Template** (stage 4; journal 2026-12-07, "Stage 4
+draft, first comments" and "Stage 4 build, step 3"; `src/core/pedal-files.js`):
+- Each file's pedal by its content. Files for the pedal worked on go
+  through as before, unchanged.
+- Files for the other pedal: the convert-or-cancel question as soon as they
+  are chosen (as drafted; developer moved on without comment, 2026-12-07).
+  On Convert, each patch is converted, in the order of the source pedal's
+  own patch labels, and gets a report; a patch the converter can't read
+  keeps its place and that patch on the pedal is left unchanged, said in
+  the plan, as an invalid file already is.
+- The report as the app shows it leaves out the converter's notes on where
+  a choice came from ("(Developer's rule, ...)", "(Developer's
+  listening, ...)"); they say why, not what changed (the draft).
+- Files for both pedals in one choice are refused (developer, 2026-12-07),
+  with each pedal's count and files; nothing converted or written.
+- After Convert, a report panel: one row per patch (where it came from,
+  what it becomes and where it goes, its changes), with Save report, and
+  on Restore Save converted file (the copies named for the patches they'd
+  go to). The write confirmation names the pedal and says the copies are
+  close, not exact (draft; built 2026-12-07, journal "Stage 4 build,
+  step 4").
+
+**Both pedals connected, each by its own Connect / Disconnect button**
+(developer, 2026-12-07; journal "Both pedals again, each with Connect /
+Disconnect"). Replaces the single "Connect to pedal" (step 4), and the
+short-lived "one pedal at a time" (Claude's proposal, agreed, then dropped
+by the developer: "I don't recall any reason to change that").
+- Under each pedal's drawing on Home, its own button: "Connect GP-200" /
+  "Disconnect GP-200", the same for the GP-50. Plugging a pedal in connects
+  nothing; its button does. Traffic lights (developer, 2026-12-07):
+  Connect green, Disconnect red (both greyed while a job runs). Replaces
+  "lit when connected, dark when not", the same day.
+- One pedal worked on at a time, picked by its drawing (a connected one)
+  or its button in the header. Only a pick changes it (developer,
+  2026-12-07): the first pedal connected is worked on, a second one
+  connected doesn't change it; disconnecting or unplugging the one worked
+  on works on the other if connected; an unplug of the one worked on goes
+  Home with the reason.
+- After Connect, Home (developer, 2026-12-07: stay on the connect screen).
+  Back up, Restore and Template show the welcome panel until a pedal is
+  connected; a Connect there changes the address to #home, so the screen
+  doesn't seem to jump.
+- **Header: a button per pedal, always** (developer, 2026-12-07), in place
+  of "Not connected" / "Working on": the one worked on filled in its
+  colour, a connected one outlined (click to work on it), one not
+  connected faded and not clickable ("GP-50: not connected. Connect it on
+  Home" on hover).
+- **The pedal worked on is always a connected one:** the connections and
+  the pedal worked on change in one function only (a test checks it), and
+  the home page never shows a pedal as worked on that isn't connected (the
+  first try showed the GP-200 as "working on it" with only the GP-50
+  connected: journal "Two pedals on real hardware").
+- **A pedal counts as connected only once it answers**: the GP-50 its
+  settings read (as before), the GP-200 its identity reply or, failing
+  that, a read of 1-A (it used to go ahead with neither).
+- A change of the pedal worked on clears both screens' files and boxes
+  (developer, 2026-12-07, "Yes, clear them"; the pedals label patches
+  differently, and a file chosen for one pedal would be the other's after
+  the switch).
+- The manual port picker shows for the pedal whose button was pressed, when
+  its ports aren't clear by name and some port could be it; otherwise "No
+  GP-50 found". It says to pick only that pedal's own ports: the app works
+  with no other pedal (developer, 2026-12-08).
+- The saved log tells the browser's view of the ports ("as the browser sees
+  them": plugged-in ports stay open) from the pedals connected in the app.
+
+Two more for the same time (developer, 2026-12-06; not for now):
+- **Audit on connect.** After the read on connect, check every patch's
+  effect codes against the effect map. Codes it doesn't know (newer
+  firmware) -> a notice ("N patches use effects this app doesn't know
+  yet"), warn, don't block, and the codes in the debug log. The app can't
+  read the firmware version, so this is how new firmware shows up.
+- **Unknown effect when copying** (Q24, closed 2026-12-06): a best guess,
+  the module switched off, and a line in the patch's report naming the
+  code and the guess; never a refused patch. For the developer's own
+  pedals: review each firmware update and extend the map if needed.
+  **The guess** (developer, 2026-12-07, option A; built): the target
+  pedal's own default effect for that module, switched off at its
+  defaults, in the module's place in the chain; no CTRL switches it on
+  (`gp50/CONVERSION_RULES.md` 2.6).
+
+Stage 1 done 2026-11-23 (journal, "GP-50 Edge run with a power cycle").
+Stage 2 done 2026-11-23: the developer reviewed the map ("as good as it is
+going to get without sound tests").
+
+**GP-50 writes** (Claude, stage 1, from hardware tests; journal 2026-11-22,
+"GP-50 stage 1"). Unlike the GP-200's rule of no automatic rewrites:
+- An acknowledgement not in 1 s, or the pedal's `14 08 01` ("not stored"),
+  starts that patch again, up to 3 attempts. Before starting again, one read
+  (the selected patch number) brings out a held-up acknowledgement, then
+  quiet for 1 s. The pedal drops a half-sent patch, whatever the cut, and
+  takes the next write whole; a read during a write makes it answer the
+  last frame `14 08 01` and store nothing.
+- Every patch is still read back and compared, and any other problem (an
+  unknown answer, one acknowledgement too many, a read-back difference)
+  stops the run.
+- Writing to the selected patch is allowed: the pedal stays on it, and its
+  current patch reads as the new one at once (not yet listened to).
+- Pace (journal 2026-11-23, "GP-50 speed"): each frame as soon as the last is
+  acknowledged, 0.1 s before and after a patch, 50 ms after each read. The
+  runner asks which patch is selected only before the first patch and after
+  the last; the pages before every patch, for their guard. Speed was never
+  bought with a check: every patch is still read back, and a patch is
+  overwritten only if its contents are in the reference.
+- **The runner's reference check asks** (developer, 2026-11-25): before the
+  first write, every patch to be overwritten is read; if any isn't in the
+  reference, or there's no reference, nothing is written and the runner
+  exits with 2, listing them, for Claude to ask the developer.
+  `--skip-reference-check` (the developer's explicit instruction only)
+  writes without it. The same for `gp200-restore`.
+
+All the mapping and conversion rules below, gathered in one place, with the
+unmappables still open: `gp50/CONVERSION_RULES.md`.
+
+**Effect map** (stage 2; journal 2026-11-23, "GP-50 stage 2"):
+- **From Valeton's own files**, read where the GP-200 editor and Valeton
+  Suite install them, by `tools/make-effect-map.js`, into
+  `src/core/gp50/effect-map.json` and the review page `gp50/EFFECT_MAP.md`. Never
+  edited by hand; a test fails when they're stale (skipped where Valeton's
+  programs aren't installed). Only facts are kept, not Valeton's text.
+- **Judgments are apart**, in `gp50/effect-map-choices.json`: near matches
+  for an effect the other pedal lacks (each with its reason, reviewed by the
+  developer) and codes the two files describe differently. The tool refuses
+  a choice whose names no longer match Valeton's files.
+- **Positions:** a setting's place is the GP-200 control's `ID` (not
+  `idx`) and the GP-50's `algId`. The same effect may keep a setting in a
+  different place on each pedal (cab Volume, three delays' Time and
+  Feedback); the map moves it.
+- **Classes,** each direction: *same* / *rename* (every setting carried
+  over), *close* (a setting dropped or limited, or a near match by hand),
+  *stand-in* (below), *conflict* (listen first), *none* (that module is left
+  out, and the user told), *out of scope* (NAM/SnapTone, user IRs). A control
+  the source lacks gets the target's default.
+- **Near matches by kind** (developer, 2026-11-23): an effect the other
+  pedal lacks goes to one of the same kind (a compressor to a compressor, a
+  high-gain amp to a high-gain amp, a cab of the same maker and speaker
+  layout), since changing one module is easier than building a patch. Only
+  effects with nothing like them stay *none*. Between two different effects
+  controls pair by name only, never by position.
+- **Stand-ins** (developer, 2026-11-23): an effect with nothing like it (the
+  GP-200's Step Filter, Ring Mod, Auto Swell, Hold, Freeze, Bit Smash: special
+  effects, rarely used) goes to the GP-50 as a chorus, **switched off**, at its
+  defaults, so the module is there to use. The GP-50's PRE module can't hold
+  a chorus, so there it's COMP4 (Crier for Step Filter, a filter like it), and
+  in NR its only gate: one stand-in per module the effect can sit in. No
+  setting is carried. The GP-200's Volume module has no GP-50 module to go to,
+  so it stays *none*.
+- **The user is told** what was substituted, dropped or limited in each
+  converted patch; how, is for the UI (stage 4).
+- **A copy needn't be perfect** (developer, 2026-11-23): a close conversion,
+  said plainly, is worth having.
+
+**Converter rules** (stage 3; developer, 2026-11-23):
+- **Expression pedal: off on the GP-50.** It has only a jack for an external
+  pedal, no built-in one, so a GP-200 patch's EXP assignments aren't carried;
+  the GP-50's are left at their defaults, off.
+- **A wah driven by the expression pedal is switched off** when that
+  assignment is dropped, so it doesn't sit at one fixed setting.
+- **A stand-in stays off:** a CTRL or footswitch assignment that would switch
+  it on is dropped too.
+- **Patch names, GP-200 to GP-50: Valeton style** (developer, 2026-11-23).
+  The GP-50 takes 10 characters (its display and Valeton Suite allow 10,
+  though the file has room for 16; developer), the GP-200 16. A name that
+  fits is kept as it is; otherwise, stopping once it fits: keep a 1-2 digit
+  number at the end (not one that's part of a word, as in "BE100"),
+  Lead→LD and Clean→CL, drop "of", "the", "a", "and", "in", run the words
+  together (brackets dropped: "Fat Bird (Wah)" → "FatBirdWah"), then cut. As Valeton names its own GP-50 patches ("LuxuryRiff", "Smooth
+  LD"). Two names that still come out the same are kept and the report says
+  so (duplicate names are allowed). GP-50 names fit the GP-200 unchanged.
+- **Where each effect goes** (Claude, stage 3): to the module its target
+  effect belongs in. When two want one module (the GP-200's PRE and WAH both
+  go to the GP-50's PRE), one that will be on, on the target pedal, wins
+  over one that won't, then the module's own effect, then the earlier in the
+  chain; the other is left out and reported. "On, on the target" (developer,
+  2026-11-25, decision 3: keep an effect the pedal can use, in its state):
+  a stand-in, and a wah the expression pedal worked going to the GP-50, are
+  off there whatever they were, so they rank as off; the report says one was
+  on but would be off.
+- **A cab's Low Cut and High Cut** (the GP-50 has neither) at their off ends
+  (19 / 20001 Hz) cut nothing: dropped, or set there, without a note; one
+  that is set is noted with its value (developer, 2026-11-25, decision 4). A
+  cab that is a close match only for those, with no reason given, is then
+  said no more about than a rename.
+- **Chain order follows the source pedal**; a module with no source goes
+  after the one before it in the target's default order. The GP-50 lets the
+  gate (NR) be moved, and its place hardly matters with digital effects,
+  as long as it's before delay and reverb, where it would cut the repeats
+  short (developer, 2026-11-23). Tempo and patch
+  volume are carried. The GP-200's volume module (a volume pedal) has
+  nowhere to go and isn't reported; a GP-50 patch gets the GP-200
+  skeleton's.
+- **CTRL 1 and 2 are carried** (developer, 2026-11-24: both pedals have two
+  CTRL switches by default; the developer's own patches use CTRL 1 for DST,
+  CTRL 2 for MOD). Each module on a CTRL goes to the module its effect went
+  to; it's left out, and reported, when that module's effect didn't go over,
+  is a stand-in, or is a wah switched off for the expression pedal. A CTRL
+  switches several modules on both pedals (developer, 2026-11-24): any of the
+  11 on the GP-200, up to 3 on the GP-50. GP-200 to GP-50: of the modules that
+  can go over, the 3 highest in the developer's ranking are kept and the rest
+  reported: DST, EQ, DLY, MOD, RVB, PRE, CAB, AMP, NR, VOL, WAH (developer,
+  2026-11-24; never needed in the developer's backup: at most 3). A module
+  that can't go over doesn't take a place. The GP-200 has CTRL 1-8 (all 8
+  footswitches can be CTRLs; in patch select mode, the developer's only mode,
+  just CTRL 1 and 2): CTRL 3-8 have nowhere to go on the GP-50 and are
+  reported; from the GP-50 they're none. Layouts confirmed on both pedals
+  (journal 2026-11-24, "CTRL confirmed" and "GP-200 CTRL: eight masks").
+- **A tempo-synced Time or Rate** is carried as the note length it holds
+  when the target is synced too, otherwise set to the target's default.
+- All of these are in the patch's report, in playing order. A same or
+  renamed effect isn't (nothing was substituted). Layouts and what isn't
+  confirmed: `src/core/gp50/convert.js`, journal 2026-11-23 "Stage 3: patch layouts".
+- **Round trips with no pedal** (`tools/round-trip.js`, `gp50/roundtrip.js`;
+  journal 2026-11-25): a backup sent to the other pedal's format and back,
+  every difference explained by a report line, by a written rule, or
+  listed as unexplained; a second trip must change nothing. For a GP-200
+  backup, `--pairs` makes A/B pairs (A unchanged, B through the GP-50
+  format) for listening on the GP-200 alone.
+- **Module sound tests** (`tools/sound-tests.js`, `gp50/sound-tests.js`;
+  journal 2026-11-26): for each GP-200 effect whose GP-50 copy is another
+  effect, a bank on the GP-200 alone: A the effect at its defaults, B the
+  map's pick, C and D other GP-50 effects the GP-200 also has, each at what
+  a copy would carry from A, through one neutral amp and cab, everything
+  else off. The alternatives and chains are judgments, apart in
+  `gp50/sound-test-choices.json`; a test fails when an effect is in neither
+  its tests nor its "not tested" list. A zip per module from a start patch
+  (32-A) to 64-D, split where it doesn't fit, each checked as Restore reads
+  it.
+  **A tweak heard in a test becomes an offset** (developer, 2026-11-27):
+  the difference between the copy and the setting the developer chose at
+  A's defaults is added to the patch's own setting in any conversion, per
+  pair of effects and per setting, kept within 5-95 (developer: settings
+  can misbehave at the ends); the controls are taken as linear. No extra
+  tests to find curves.
+- **Copying from the command line** (`gp50/cli/run.js copy`): GP-200
+  patches are read with reads only (the bridge and `copy.js` refuse anything
+  else), converted, and written to the GP-50; `convert` makes files for the
+  other pedal without one. Both save a listening sheet.
+
+**Working rules:** Claude works through a stage without approval at each
+step and reports at the end of each, or when hands, ears or a decision are
+needed (power cycles and listening are saved up).
+- **From 2026-11-25 (developer: no patch on either pedal is precious):** the
+  runner may write patches anywhere on both pedals without asking first,
+  with no backup before a run (developer: it has costs), after a usage check
+  (no write run when a limit is nearly used up). The rules are in CLAUDE.md. They replace the GP-50's budget of about 2,000 writes and the
+  GP-200's limits (planned patches only, the developer's 1-A to 50-A off
+  limits).
+- **GP-50:** patch writes only, any slot: no firmware, global settings or
+  unknown commands. Writes are still counted in the journal.
+- **GP-200:** patch writes only. From 2026-11-24 (developer) the runner
+  writes GP-200 patches with
+  `gp200-restore` (`gp50/cli/gp200.js`): the web app's own restore code
+  (connect, plan, fast write with verify), behind a gate that lets through
+  only reads, the identity query and editor mode, and whole uploads and
+  preset changes to the planned slots; the bridge sends write messages only
+  when opened for it. A slot is overwritten only if it still holds what the
+  reference backup has (otherwise the runner asks, as above), and every
+  written slot is read again at the end.
+  `gp200-backup` reads only. Rules in CLAUDE.md.
+- Commit and push to the branch; never merge or publish without the
+  developer's OK.
+- **Stop and report** if the pedal stops answering, or if any patch changes
+  that shouldn't.
 
 ## Phases
 

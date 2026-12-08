@@ -11,6 +11,9 @@
   --sel-fill: #a8d5ea; --over-fill: #fbc49f;
   --ok: #2f7d4f; --bad: #b42318; --bad-soft: #fde2df;
   --off: #c9cdca; --off-fg: #6f7773;
+  /* Conversion (a file for the other pedal): its question and report. */
+  --conv: #6d4fc2; --conv-soft: #efe9fb; --conv-fg: #4b3196;
+  --chip-gp200: #2c4472; --chip-gp50: #2b2d30;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --narrow: "Arial Narrow", "Roboto Condensed", "Helvetica Neue", system-ui, sans-serif;
   --mono: ui-monospace, Consolas, "Cascadia Mono", Menlo, monospace;
@@ -34,6 +37,7 @@
     --sel-fill: #1d5a74; --over-fill: #7a3d1c;
     --ok: #6cc08f; --bad: #ff8a80; --bad-soft: #4a1c18;
     --off: #2c3331; --off-fg: #7a8480;
+    --conv: #9b82d8; --conv-soft: #221c33; --conv-fg: #c9b8f2;
     color-scheme: dark;
   }
 }
@@ -44,6 +48,7 @@
   --sel-fill: #1d5a74; --over-fill: #7a3d1c;
   --ok: #6cc08f; --bad: #ff8a80; --bad-soft: #4a1c18;
   --off: #2c3331; --off-fg: #7a8480;
+  --conv: #9b82d8; --conv-soft: #221c33; --conv-fg: #c9b8f2;
   color-scheme: dark;
 }
 
@@ -62,10 +67,7 @@ nav { display: flex; flex-wrap: wrap; gap: 4px; }
 nav a { color: var(--muted); text-decoration: none; font-weight: 500; padding: 4px 10px 7px; border-bottom: 3px solid transparent; }
 nav a:hover { color: var(--fg); }
 nav a.on { color: var(--fg); border-bottom-color: var(--accent); }
-.conn { margin-left: auto; display: flex; gap: 10px; align-items: baseline; padding-bottom: 6px; }
-.conn-status { font-size: var(--ui); color: var(--muted); }
-.conn-status::before { content: "\25CF  "; }
-.conn-status.ok { color: var(--ok); }
+.conn { margin-left: auto; display: flex; gap: 10px; align-items: center; padding-bottom: 6px; }
 
 .banner { margin: 0; padding: 8px 12px; border-radius: 6px; font-size: var(--text); }
 .banner.error { background: var(--bad-soft); color: var(--fg); border: 1px solid var(--bad); }
@@ -113,6 +115,8 @@ button.quiet:disabled { background: transparent; border-color: var(--line); }
    and a stray highlight looked like a range on every screen (developer,
    2026-10-05). */
 .list { -webkit-user-select: none; user-select: none; }
+/* The GP-50's 100 patches: 10 columns of 10 (developer, 2026-12-07, queue item 2). */
+.list.gp50 { grid-template-rows: repeat(10, auto); grid-template-columns: repeat(10, max-content); }
 .cell { display: flex; gap: 6px; padding: 0 4px; white-space: nowrap; border-radius: 2px; cursor: pointer; line-height: 1.45; }
 .cell:hover { outline: 1px solid var(--line); }
 .cell.bankstart { border-top: 1px solid var(--line); }
@@ -137,6 +141,7 @@ button.quiet:disabled { background: transparent; border-color: var(--line); }
   /* 4 columns of 16 banks: 43 x fs + 92px <= window width */
   :root { --fs: clamp(12px, calc((100vw - 92px) / 43), 14px); }
   .list { grid-template-rows: repeat(64, auto); grid-template-columns: repeat(4, max-content); }
+  .list.gp50 { grid-template-rows: repeat(20, auto); grid-template-columns: repeat(5, max-content); }
 }
 
 .help { max-width: 72ch; line-height: 1.55; font-size: var(--text); }
@@ -159,8 +164,8 @@ footer a { color: var(--muted); }
 
 /* The welcome panel: what the app does and one control, Connect, with a
    drawing of the pedal beside it (below it on a narrow window). */
-.welcome { display: grid; grid-template-columns: minmax(0, 66ch) minmax(0, 380px); gap: 8px 40px; align-items: start; font-size: var(--text); line-height: 1.55; }
-@media (max-width: 900px) { .welcome { grid-template-columns: minmax(0, 66ch); } .pedal-art { max-width: 320px; } }
+.welcome { display: grid; grid-template-columns: minmax(0, 66ch) auto; gap: 8px 40px; align-items: start; font-size: var(--text); line-height: 1.55; }
+@media (max-width: 1100px) { .welcome { grid-template-columns: minmax(0, 66ch); } }
 .welcome .lead { font-size: 19px; margin: 14px 0 6px; }
 .welcome ul { margin: 4px 0; padding-left: 22px; }
 .welcome p { margin: 8px 0; }
@@ -169,6 +174,64 @@ button.big { font-size: 18px; padding: 10px 26px; border-radius: 6px; margin-top
 .connect-msg { color: var(--bad); min-height: 1.5em; }
 .report-msg { min-height: 1.5em; }
 .note { color: var(--muted); font-size: var(--ui); }
-.connected-note { color: var(--ok); font-weight: 500; }
+.connected-note { font-weight: 500; }
 .connected-note a { color: var(--fg); }
-.pedal-art { width: 100%; height: auto; margin-top: 18px; }
+.home-head { font-size: 28px; font-weight: 700; margin: 18px 0 4px !important; }
+
+/* The two pedals beside the welcome text, each with its own Connect /
+   Disconnect button (developer, 2026-12-07): worked on (outlined, full
+   strength), connected (click the drawing to work on it), or not connected
+   (dimmed). */
+.pedals { display: flex; gap: 24px; align-items: flex-end; margin-top: 18px; }
+.pedal-card { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.pedal-pick { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border-radius: 10px; border: 2px solid transparent; }
+.pedal-pick img { display: block; width: auto; }
+.pedal-pick .cap { font-size: 14px; color: var(--muted); }
+.pedal-card.working .pedal-pick { border-color: var(--accent); }
+.pedal-card.working .cap { color: var(--accent); font-weight: 600; }
+.pedal-card.connected .pedal-pick { cursor: pointer; }
+.pedal-card.connected img { opacity: .6; }
+.pedal-card.connected .pedal-pick:hover img { opacity: .85; }
+.pedal-card.absent img { opacity: .3; }
+.pedal-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Traffic lights (developer, 2026-12-07): Connect green, Disconnect red;
+   greyed like any button while a job runs. */
+button.connect.go:not(:disabled) { background: var(--ok); border-color: var(--ok); }
+button.connect.stop:not(:disabled) { background: var(--bad); border-color: var(--bad); }
+@media (max-width: 560px) { .pedal-pick img[height="260"] { height: 160px; } .pedal-pick img[height="150"] { height: 92px; } }
+
+/* The header: a button per pedal, always (developer, 2026-12-07): worked
+   on (filled in its colour, large), connected (outlined, click to work on
+   it), not connected (faded, dashed, not clickable). */
+.chips { display: flex; gap: 10px; align-items: center; }
+.chip { cursor: pointer; border-radius: 6px; padding: 2px 14px; font: 600 16px var(--sans); color: var(--fg); border: 1px solid var(--fg); background: transparent; }
+.chip.absent { cursor: default; color: var(--muted); border: 1px dashed var(--dim); opacity: .45; }
+.chip.on { font-size: 24px; font-weight: 800; letter-spacing: .5px; color: #fff; border: 2px solid var(--fg); cursor: default; }
+.chip.on.gp200 { background: var(--chip-gp200); }
+.chip.on.gp50 { background: var(--chip-gp50); }
+.chip:disabled:not(.on) { cursor: default; opacity: .6; }
+
+/* A conversion's report (Restore, Template): one row per patch, a click
+   opens its lines. */
+.convert { border: 2px solid var(--conv); background: var(--conv-soft); border-radius: 8px; padding: 10px 16px; display: flex; flex-direction: column; gap: 6px; }
+.convert .conv-head { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.convert .conv-title { font-size: 20px; color: var(--conv-fg); }
+.convert .conv-sub { font-size: var(--ui); }
+.convert .conv-rows { border-top: 1px solid var(--conv); max-height: 28em; overflow: auto; }
+.convert .row { border-bottom: 1px solid color-mix(in srgb, var(--conv) 40%, transparent); }
+.convert .row > button { all: unset; box-sizing: border-box; width: 100%; display: flex; gap: 12px; padding: 3px 2px; cursor: pointer; font-size: var(--ui); }
+.convert .row > button:focus-visible { outline: 2px solid var(--accent); }
+.convert .row .arrow { width: 14px; }
+.convert .row .src { flex: 0 0 15em; }
+.convert .row .dst { flex: 0 0 13em; font-weight: 600; }
+.convert .row .count { color: var(--muted); }
+.convert .row ul { margin: 0 0 8px; padding-left: 62px; font-size: 14px; }
+.convert table.modmap { margin: 2px 0 6px 44px; border-collapse: collapse; font-size: 14px; }
+.convert table.modmap th { text-align: left; font-weight: 600; padding: 0 10px 2px 0; }
+.convert table.modmap td { padding: 0 10px 0 0; }
+.convert table.modmap td.off { color: var(--muted); }
+.convert table.modmap td.to { color: var(--muted); }
+.convert table.modmap td.lost { font-style: italic; }
+.convert p.grp { margin: 4px 0 0; }
+dialog.ask { border: 2px solid var(--conv); }
+dialog.ask h3 { color: var(--conv-fg); font-size: 20px; }

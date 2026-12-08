@@ -14,7 +14,7 @@ import {
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (f) => readFileSync(join(REPO, f), "utf8");
-const SITE = "/GP-200-Patch-Manager-Web/";
+const SITE = "/GP-200-GP-50-Patch-Manager/";
 
 test("stats: only the live site counts; not an automated browser or ?dev", () => {
   assert.equal(LIVE_HOST, "donpark2000.github.io");
@@ -41,7 +41,7 @@ test("stats: a landing is the page's path, with the screen after '#' (home: none
 
 test("stats: the four actions, and nothing else, are events", () => {
   assert.deepEqual(ACTIONS, ["connect", "backup", "restore", "template"]);
-  for (const a of ACTIONS) assert.equal(actionEvent(a), a);
+  for (const a of ACTIONS) assert.equal(actionEvent(a), `gp200-gp50/${a}`, "told apart from the old app's plain events");
   assert.throws(() => actionEvent("backup-all"), /no action "backup-all"/);
   assert.throws(() => actionEvent("help"), /no action "help"/);
 });
@@ -90,7 +90,7 @@ test("stats: the app counts a landing for every screen shown and each action onc
   for (const a of ["connect", "backup"]) {
     assert.equal(app.split(`stats.action("${a}")`).length - 1, 1, `${a}: counted once`);
   }
-  assert.equal(app.split("stats.action(kind)").length - 1, 1, "restore and template: counted once, in runWrite");
+  assert.equal(app.split("stats.action(job)").length - 1, 1, "restore and template: counted once, in runWrite");
   assert.doesNotMatch(read("src/ui/testpage.js"), /stats/);
   assert.doesNotMatch(read("test.html"), /stats/i);
 });

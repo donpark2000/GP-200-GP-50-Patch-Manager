@@ -2,7 +2,7 @@
 // and the page's own links. Each test works in its own temp folder.
 
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -37,13 +37,14 @@ test("stamp-site: the real pages point into v/<stamp>/ and every file is there",
   const r = stampSite(site, "abc1234");
   assert.deepEqual(r.problems, []);
   assert.equal(r.pages, 2);
-  assert.equal(r.refs, 5, "app.css, app.js, pedal.svg, testpage.css, testpage.js");
+  assert.equal(r.refs, 6, "app.css, app.js, pedal.svg, pedal-gp50.svg, testpage.css, testpage.js");
   assert.equal(existsSync(join(site, "src")), false, "src/ moved, not copied");
   assert.equal(existsSync(join(site, "v/abc1234/src/core/slots.js")), true);
   const index = readFileSync(join(site, "index.html"), "utf8");
   assert.match(index, /<script type="module" src="v\/abc1234\/src\/ui\/app\.js"><\/script>/);
   assert.match(index, /href="v\/abc1234\/src\/ui\/app\.css"/);
-  assert.match(index, /<img class="pedal-art" src="v\/abc1234\/src\/ui\/pedal\.svg"/);
+  assert.match(index, /<img src="v\/abc1234\/src\/ui\/pedal\.svg"/);
+  assert.match(index, /<img src="v\/abc1234\/src\/ui\/pedal-gp50\.svg"/);
   assert.match(index, /href="#home"/, "in-page links unchanged");
   assert.match(index, /href="https:\/\/gp200studio\.com\/"/, "other sites unchanged");
   assert.match(readFileSync(join(site, "test.html"), "utf8"), /href="\.\/"/, "the test page's link home unchanged");
@@ -96,7 +97,9 @@ test("index.html: every link to another site opens in a new tab", () => {
 
 test("index.html: the title links home, and there is no Reconnect button", () => {
   const html = readFileSync(join(REPO, "index.html"), "utf8");
-  assert.match(html, /<h1><a href="#home"[^>]*>GP-200 Patch Manager<\/a><\/h1>/);
+  // The name (developer, 2026-12-06), in the header and the tab.
+  assert.match(html, /<h1><a href="#home"[^>]*>GP-200 &amp; GP-50 Patch Manager<\/a><\/h1>/);
+  assert.match(html, /<title>GP-200 &amp; GP-50 Patch Manager<\/title>/);
   assert.doesNotMatch(html, /id="reconnect"/);
 });
 
@@ -122,14 +125,44 @@ test("index.html: Valeton's editor may stay open; closing it is only a troublesh
   assert.match(help, /Pedal not found:<\/b>[^<]*close Valeton's editor[\s\S]*?on\s+some computers/);
 });
 
-test("index.html: the welcome page's pedal drawing exists, loads nothing from outside, and has no Valeton name", () => {
+test("index.html: Quick start names Web MIDI, not only two browsers, and quotes the app's own no-Web-MIDI message", () => {
+  const html = readFileSync(join(REPO, "index.html"), "utf8");
+  const help = html.slice(html.indexOf('id="scr-help"'), html.indexOf("</section>", html.indexOf('id="scr-help"')));
+  const quick = help.slice(help.indexOf("Quick start"), help.indexOf("</ol>")).replace(/\s+/g, " ");
+  assert.match(quick, /a browser that supports Web MIDI \(for example, Chrome or Edge/);
+  const app = readFileSync(join(REPO, "src", "ui", "app.js"), "utf8");
+  const shown = app.match(/!navigator\.requestMIDIAccess\) \{\s*showUnsupported\("([^:"]+: it has no Web MIDI\.)/);
+  assert.ok(shown, "the app's no-Web-MIDI message found in app.js");
+  assert.ok(quick.includes(`"${shown[1]}"`), `Quick start quotes "${shown[1]}"`);
+});
+
+test("index.html: the welcome page draws both pedals, each a button with its name, and its own Connect button, loading nothing from outside, no Valeton name", () => {
   const html = readFileSync(join(REPO, "index.html"), "utf8");
   const section = html.slice(html.indexOf('id="scr-connect"'), html.indexOf("</section>", html.indexOf('id="scr-connect"')));
-  const img = section.match(/<img class="pedal-art" src="([^"]+)" alt="([^"]+)"/);
-  assert.ok(img, "the drawing is on the welcome page, with alt text");
-  assert.ok(img[1].startsWith("src/"), "under src/, so the publish stamp moves it with the code");
-  const svg = readFileSync(join(REPO, img[1]), "utf8");
-  assert.match(svg, /^<svg [^>]*viewBox="0 0 640 420"/);
+  const picks = [...section.matchAll(/<div class="pedal-card[^"]*" data-kind="([^"]+)">\s*<button type="button" class="pedal-pick" data-kind="([^"]+)" disabled>\s*<img src="([^"]+)" alt="" width="\d+" height="(\d+)"><span class="cap">([^<]+)<\/span><\/button>\s*<button type="button" class="big connect" id="[^"]+" data-kind="([^"]+)">Connect ([^<]+)<\/button><\/div>/g)];
+  for (const m of picks) {
+    assert.deepEqual([m[2], m[6], m[7]], [m[1], m[1], m[1]], "each drawing picks that pedal, and its button connects it and says so");
+  }
+  const picksShort = picks.map((m) => [m[1], m[3], m[4], m[5]]);
+  assert.deepEqual(picksShort, [
+    ["GP-200", "src/ui/pedal.svg", "260", "GP-200"],
+    ["GP-50", "src/ui/pedal-gp50.svg", "150", "GP-50"],
+  ], "both drawings, 260 and 150 px high (developer, 2026-12-07), named by the caption");
+  for (const [, , , file] of picks) {
+    const svg = readFileSync(join(REPO, file), "utf8");
+    assert.match(svg, /^<svg [^>]*viewBox="0 0 \d+ \d+"/);
+    assert.doesNotMatch(svg, /valeton/i);
+    const outside = [...svg.matchAll(/(?:href|src)="(?!#)([^"]*)"/g)].map((m) => m[1]);
+    assert.deepEqual(outside, [], `${file}: only references inside the file`);
+  }
+});
+
+test("src/ui/pedal-gp50.svg: the GP-50 drawing is a whole SVG, loads nothing from outside, and has no Valeton name", () => {
+  // Not on a page yet (stage 4 screens); checked like the GP-200's drawing.
+  const svg = readFileSync(join(REPO, "src/ui/pedal-gp50.svg"), "utf8");
+  assert.match(svg, /^<svg [^>]*viewBox="0 0 340 480"/);
+  assert.match(svg, /aria-label="Drawing of a GP-50 pedal"/);
+  assert.match(svg, /<\/svg>\s*$/);
   assert.doesNotMatch(svg, /valeton/i);
   const outside = [...svg.matchAll(/(?:href|src)="(?!#)([^"]*)"/g)].map((m) => m[1]);
   assert.deepEqual(outside, [], "only references inside the file");
@@ -154,17 +187,22 @@ test("index.html: Help explains choosing slots: drag, click, type, Restore's sta
 test("index.html: tested model and firmware stated on the welcome page and in Help, with a way to report success", () => {
   const html = readFileSync(join(REPO, "index.html"), "utf8");
   const section = (id) => html.slice(html.indexOf(`id="${id}"`), html.indexOf("</section>", html.indexOf(`id="${id}"`)));
-  assert.match(section("scr-connect"), /Tested with a GP-200 on firmware 1\.8\.0; other models and firmware at your own risk/);
+  assert.match(section("scr-connect"), /Tested with a GP-200 on firmware 1\.8\.0 and a GP-50 on firmware 1\.1\.0; other firmware\s+at your own risk/);
+  assert.doesNotMatch(html, /other models|GP-200LT/, "no other pedal offered at the user's own risk (developer, 2026-12-08)");
   const help = section("scr-help");
   const i = help.indexOf("<h2>Which pedals and firmware?</h2>");
   assert.ok(i > 0);
   const t = help.slice(i, help.indexOf("<h2>", i + 1));
-  assert.match(t, /firmware 1\.8\.0/);
+  assert.match(t, /a GP-200 on firmware 1\.8\.0 and a GP-50 on firmware\s+1\.1\.0/);
   assert.match(t, /at your own risk, and back up before writing anything/);
+  assert.match(t, /works with these two pedals only/);
+  assert.match(t, /could very likely be made to work[\s\S]*free to make a fork/);
+  const app = readFileSync(join(REPO, "src", "ui", "app.js"), "utf8");
+  assert.match(app, /Pick only the \$\{k\}'s own ports: this app works with no other pedal\./, "the port picker says so too");
   const link = t.match(/<a href="([^"]+)"[^>]*>tell us it worked<\/a>/);
   assert.ok(link, "a link to report that it worked");
   const u = new URL(link[1].replaceAll("&amp;", "&"));
-  assert.equal(`${u.origin}${u.pathname}`, "https://github.com/donpark2000/GP-200-Patch-Manager-Web/issues/new");
+  assert.equal(`${u.origin}${u.pathname}`, "https://github.com/donpark2000/GP-200-GP-50-Patch-Manager/issues/new");
   assert.equal(u.searchParams.get("title"), "Works on: ");
   assert.match(u.searchParams.get("body"), /^### Pedal model and firmware\n/);
 });
@@ -185,4 +223,145 @@ test("index.html: Help explains why a template is useful, then how", () => {
   for (const want of [/wah/, /noise gate/, /send and return/, /CTRL 1/, /on stage/, /clean template/, /<h3>How it works<\/h3>/])
     assert.match(t, want);
   assert.ok(t.indexOf("on stage") < t.indexOf("How it works"), "why comes before how");
+});
+
+// Stage 4 moved GP-50 code into the app; publishing copies only the pages and
+// src/, so a module the page imports from elsewhere (gp50/, tests/) would
+// fail on the live site only. Follow every import from the published pages.
+const LOCALHOST_ONLY = new Set([
+  // ?dev&fake on localhost only (src/ui/fake-dev.js): the suite's fake pedals.
+  "../../tests/helpers/fake-pedal.js",
+  "../../gp50/fake-gp50.js",
+]);
+
+/** Every relative module a file imports, statically or with import(), followed through. */
+function importsFrom(site, file, seen = new Map()) {
+  if (seen.has(file)) return seen;
+  const path = join(site, file);
+  seen.set(file, existsSync(path));
+  if (!seen.get(file) || !file.endsWith(".js")) return seen; // a JSON module imports nothing
+  for (const [, spec] of readFileSync(path, "utf8").matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)"(\.{1,2}\/[^"]+)"/g)) {
+    if (LOCALHOST_ONLY.has(spec)) continue;
+    importsFrom(site, join(dirname(file), spec).split("\\").join("/"), seen);
+  }
+  return seen;
+}
+
+test("published site: every module the pages load is in it (no import from gp50/ or tests/)", (t) => {
+  const site = realSite(t);
+  assert.deepEqual(stampSite(site, "abc1234").problems, []);
+  let checked = 0;
+  for (const page of ["index.html", "test.html"]) {
+    for (const [, src] of readFileSync(join(site, page), "utf8").matchAll(/<script type="module" src="([^"]+)"/g)) {
+      const seen = importsFrom(site, src);
+      const missing = [...seen].filter(([, ok]) => !ok).map(([f]) => f);
+      assert.deepEqual(missing, [], `${page} loads modules the published site doesn't have`);
+      checked += seen.size;
+    }
+  }
+  assert.ok(checked > 20, `followed ${checked} module(s)`);
+  // And it can fail: a module importing from outside src/.
+  writeFiles(site, { "v/abc1234/src/core/bad.js": 'import "../../../../gp50/device.js";\n' });
+  const bad = importsFrom(site, "v/abc1234/src/core/bad.js");
+  assert.deepEqual([...bad].filter(([, ok]) => !ok).map(([f]) => f), ["gp50/device.js"]);
+});
+
+// Modules the pages don't load yet (stage 4 builds the screens last), and the
+// effect map, loaded as a JSON module only when a file is converted
+// (src/core/pedal-files.js): every module in the published src/ finds what
+// it imports there too.
+test("published site: every module in src/ finds what it imports, the effect map included", (t) => {
+  const site = realSite(t);
+  assert.deepEqual(stampSite(site, "abc1234").problems, []);
+  const root = "v/abc1234/src";
+  const modules = readdirSync(join(site, root), { recursive: true })
+    .map((f) => `${root}/${String(f).split("\\").join("/")}`).filter((f) => f.endsWith(".js"));
+  const seen = new Map();
+  for (const m of modules) importsFrom(site, m, seen);
+  assert.deepEqual([...seen].filter(([, ok]) => !ok).map(([f]) => f), [], "imports the published site doesn't have");
+  assert.equal(seen.get(`${root}/core/gp50/effect-map.json`), true, "the effect map, as pedal-files.js imports it");
+  assert.equal(seen.get(`${root}/core/pedal-files.js`), true);
+  assert.ok(modules.length > 25 && seen.size > modules.length, `followed ${seen.size} file(s) from ${modules.length} module(s)`);
+  // And it can fail: the map imported from where it was before (gp50/).
+  writeFiles(site, { [`${root}/core/old-map.js`]: 'const m = import("../../../../gp50/effect-map.json", { with: { type: "json" } });\n' });
+  assert.deepEqual([...importsFrom(site, `${root}/core/old-map.js`)].filter(([, ok]) => !ok).map(([f]) => f), ["gp50/effect-map.json"]);
+});
+
+// Seen in the browser, stage 4 step 4: the convert question and the write
+// confirmation reuse their dialogs, and a dialog's close event comes a
+// moment after close(); Cancel on one question then cancelled the next.
+test("app.js: a dialog's leftover close event can't cancel the next question; the write's labels stay its pedal's", () => {
+  const app = readFileSync(join(REPO, "src/ui/app.js"), "utf8");
+  const dialog = app.slice(app.indexOf("function dialog("), app.indexOf("function confirmDialog("));
+  assert.match(dialog, /dlg\.onclose = \(\) => \{ if \(!dlg\.open\) done\(false\); \};/, "Esc (closed) cancels; a close event while open is ignored");
+  assert.doesNotMatch(dialog, /dlg\.onclose = \(\) => done\(false\)/);
+  const write = app.slice(app.indexOf("async function runWrite("), app.indexOf("// ---- Busy state"));
+  assert.match(write, /const wl = KINDS\[k\]\.displayLabel;/);
+  assert.doesNotMatch(write, /\blab\(/, "lab() follows the pedal worked on, which changes if the written one is unplugged");
+});
+
+test("app.js: the connections and the pedal worked on change in one place (journal 2026-12-07, \"Two Connect buttons\")", () => {
+  const app = readFileSync(join(REPO, "src/ui/app.js"), "utf8");
+  const start = app.indexOf("function setPedals(");
+  const end = app.indexOf("\n}", start);
+  assert.ok(start > 0 && end > start, "setPedals is there");
+  const sets = [...app.matchAll(/state\.(conn|kind|conns)\b(\[[^\]]*\])?\s*=(?!=)/g)];
+  assert.ok(sets.length >= 2, `found ${sets.length} assignments`);
+  const outside = sets.filter((m) => m.index < start || m.index > end).map((m) => m[0]);
+  assert.deepEqual(outside, [], "state.conns and state.kind are set only in setPedals");
+});
+
+test("index.html: the agreed stage 4 text on Home and in Help (developer, 2026-12-07)", () => {
+  const html = readFileSync(join(REPO, "index.html"), "utf8");
+  const section = (id) => html.slice(html.indexOf(`id="${id}"`), html.indexOf("</section>", html.indexOf(`id="${id}"`)));
+  const flat = (t) => t.replace(/\s+/g, " ");
+  const home = flat(section("scr-connect"));
+  assert.match(home, /This is an independent open-source tool \(not made by Valeton\) to back up, restore and copy patches for the Valeton GP-200 and GP-50 pedals, in your browser\./);
+  assert.doesNotMatch(home, /An independent tool, not made by Valeton\./, "the old line, not a sentence");
+  assert.match(home, /Put them on the other pedal: a GP-200 file is converted for the GP-50, and a GP-50 file for the GP-200/);
+  const help = flat(section("scr-help"));
+  for (const h of ["<h2>Copying between the pedals</h2>", "<h3>Why a copy isn't exact</h3>", "<h3>A file with more patches than fit</h3>"]) {
+    assert.ok(help.includes(h), `Help has ${h}`);
+  }
+  assert.match(help, /The GP-50 has one PRE module where the GP-200 has PRE and WAH, so one of the two is left out\./);
+  assert.match(help, /In every case the converter makes a "best efforts" copy rather than skip a patch, so a set of patches keeps its order\./);
+  assert.match(help, /open the zip, copy out the \.prst files you want, and choose those files on Restore\./);
+});
+
+test("README.md and ADDING_A_PEDAL.md: the new name, two pedals only, and every repo file they name exists", () => {
+  const readme = readFileSync(join(REPO, "README.md"), "utf8");
+  assert.match(readme, /^# GP-200 & GP-50 Patch Manager\n/);
+  assert.doesNotMatch(readme, /^# GP-200 Patch Manager Web/m, "the old title is gone");
+  assert.doesNotMatch(readme, /GP-200LT|other models/, "no other pedal offered at the user's own risk (developer, 2026-12-08)");
+  assert.match(readme, /\[`ADDING_A_PEDAL\.md`\]\(ADDING_A_PEDAL\.md\)/);
+  const guide = readFileSync(join(REPO, "ADDING_A_PEDAL.md"), "utf8");
+  let checked = 0;
+  for (const [name, text] of [["README.md", readme], ["ADDING_A_PEDAL.md", guide]]) {
+    const paths = new Set([...text.matchAll(/`((?:src|tests|tools|gp50)\/[\w./-]+\.\w+|[A-Z_]+\.md)`/g)].map((m) => m[1]));
+    for (const m of text.matchAll(/\]\(((?!https?:)[^)#]+)\)/g)) paths.add(m[1]);
+    for (const p of paths) {
+      if (["PROTOCOL.md", "PROTOCOL_NOTES.md"].includes(p)) continue; // in the CLI repo, and said so
+      assert.ok(existsSync(join(REPO, p)), `${name} names ${p}, which isn't in the repo`);
+      checked++;
+    }
+  }
+  assert.ok(checked >= 20, `${checked} paths checked`);
+  const help = readFileSync(join(REPO, "index.html"), "utf8");
+  assert.match(help, /guide to adding a pedal/, "Help points to the guide");
+});
+
+test("index.html: a slot is a numbered place, a patch what's in it (developer, 2026-12-08)", () => {
+  const html = readFileSync(join(REPO, "index.html"), "utf8").replace(/\s+/g, " ");
+  for (const want of [
+    "Fill a range of slots with one patch (Template).",
+    "click the slot where the restore should start",
+    "The GP-200 has 256 patch slots, the GP-50 100.",
+    "more patches than fit from the starting slot you choose",
+    "from the first patch to the last", // picking what to back up by the patches (developer: kept)
+    "simply apply the template again to the red slots", // developer, 2026-12-08
+    "Writes one patch (any .prst file) into a range of slots: a starting point for new sounds.", // the draft's (developer)
+  ]) assert.ok(html.includes(want), want);
+  for (const gone of ["empty patches from one patch", "click the patch where", "holds 256 patches", "starting patch you choose", "Back up that slot", "Clearing old patches"]) {
+    assert.ok(!html.includes(gone), `"${gone}" is gone`);
+  }
 });

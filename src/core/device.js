@@ -155,7 +155,10 @@ export class GP200 {
     if (this._waiter) this._finish(this._waiter);
   }
 
-  /** Identity query + enter editor mode, as the CLI does on every connect. */
+  /**
+   * Identity query + enter editor mode, as the CLI does on every connect.
+   * @returns {Promise<boolean>} whether the pedal answered the identity query
+   */
   async connect() {
     const reply = await this._request(buildIdentityQuery(), SUB_IDENTITY_REPLY, 1);
     if (reply.length) {
@@ -168,6 +171,7 @@ export class GP200 {
     }
     this._send(buildEnterEditorMode());
     await sleep(100);
+    return reply.length > 0;
   }
 
   /**

@@ -12,9 +12,184 @@ This journal records only what's new or different for the browser.
 
 ## Open questions
 
-(none)
-
+- **Q13. Tell users about the driver?** (2026-11-24.) Windows (an update) can
+  switch the pedals to a driver under which Web MIDI reads slowly and writes
+  aren't stored, in Valeton's editor too; switching it back in Device Manager
+  fixes it. Help's troubleshooting could say so, with the symptoms; for the
+  developer to decide (stage 4, or sooner for the live GP-200 app).
+- **Q14. GP-200 CTRL: two loose ends.** (2026-11-24; the layout itself is
+  settled: entry "GP-200 CTRL: eight masks".) (a) 3-B Vintage OD's CTRL 3
+  mask has DLY's bit, but the developer saw nothing on CTRL 3; (b) bits 11-15
+  of a mask, set in 73 masks (patches 1-4 and 33-35), meaning unknown. Neither
+  matters to copying now (CTRL 3-8 aren't carried; bits 11-15 aren't either).
+  Settle if it ever does: the developer looks at 3-B's CTRL 3 again and at
+  the empty patch's CTRL 3 and 4 (masks DLY and RVB, with high bits).
+- **Q15. Synced Time/Rate the target can't sync.** (2026-11-25.) Now set to
+  the target's default ("was set by tempo"). The note length and the patch's
+  tempo give the time in ms (a quarter note at 120 BPM is 500 ms), so it
+  could be carried as that, then limited. A rule and a test; no pedal needed.
+- **Q16. Tone controls lost in a close match.** (2026-11-25.) Many close amp
+  matches drop Bass/Middle/Treble or Presence; Hyper EQ's bands are set flat.
+  Where the target's EQ module is free (off, or not in the source), the lost
+  tone could be rebuilt there, approximately. Worth it? Needs a rule and
+  listening.
+- **Q17. The loser of a two-for-one module.** (2026-11-25.) GP-200 PRE and WAH
+  both want the GP-50's PRE; the loser is left out (6-D lost its PRE to the
+  wah). A boost or overdrive that loses could go to DST if DST is free. Count
+  how often first.
+- **Q18. GP-200 Volume module at a fixed level.** (2026-11-25.) Left out
+  (a volume pedal, no GP-50 module). Where it isn't worked by EXP and sits
+  below full, its level could be folded into patch volume. Check how the
+  level adds up, then listen.
+- **Q19. EXP both ways.** (2026-11-25.) GP-200 EXP isn't carried (no built-in
+  pedal on the GP-50), GP-50 EXP isn't carried (fields 2003-200A not
+  confirmed). For someone with an external pedal on the GP-50's jack, the
+  wah and volume could be carried. Needs the GP-50's EXP layout (one patch
+  saved with an EXP change, as for CTRL); and the developer's view on
+  whether it's wanted.
+- **Q21. Back up and restore user IRs and SnapTones?** (developer,
+  2026-11-25.) A patch holds only the number of the user IR or SnapTone
+  place it uses, not the sound. Valeton's software has no way to back them
+  up or restore them. The GP-50 has reads for their names (0x20 IR names,
+  0x24 SnapTone names, seen in Valeton Suite's code), not their contents.
+  A restore (uploading the user's own files to the same places) is likely
+  possible by recording what the editor sends; reading the sound back off
+  the pedal is unknown, and finding out by trying unknown commands is
+  against the rules. Uploading one is a write that isn't a patch: needs the
+  developer's OK before any test. The developer may ask the author of the
+  GP-200 custom firmware.
+  *2026-11-27:* a GP-50 research report from a custom-firmware project
+  (developer's copy: `Documents\GP-200\Reference\IR_SNAPTONE_BACKUP_REPORT.md`,
+  outside the repo) says, for GP-50 firmware 1.1.0 and from its firmware
+  only: restoring user IRs and SnapTones over USB works on stock firmware
+  (upload, rename, delete, name lists); backing them up does not, as no
+  stock message returns their data; the pedal stores the converted bytes
+  unchanged, so a re-upload of saved bytes gives the same sound. The GP-200
+  wasn't examined. The developer won't open the pedal; a whole-memory
+  write is too risky (agreed); no reply yet from the GP-200 firmware author.
+  The developer will ask Valeton support for backup and restore of IRs and
+  SnapTones (Valeton's app now loads NAM V2 files).
+  Public GP-200 sources read 2026-11-27 (developer's links): the firmware-mod
+  projects Goaltoday/GP-200-FIRMWARE-MODS and tntexplosivesltd/gp200-patcher
+  offer no IR, SnapTone or patch backup; the blog gp200-reversing.hashnode.dev
+  read the whole flash only through the debug port inside the pedal (not
+  USB), and says IRs and SnapTones sit in their own store, to be covered in a
+  later post (not out as of Oct 2, 2026).
+  *Correction, 2026-11-27:* the developer had already asked Valeton earlier
+  for a one-command backup and restore of the whole pedal, IRs and SnapTones
+  included, and won't write again. The blog's author is the firmware author
+  already contacted (no reply). The developer doesn't use IRs or SnapTones
+  (the built-in sounds are enough), so Q21 waits on outside answers.
+- **Q22. The two bytes after the GP-50's CTRL masks.** (2026-11-25, round
+  trip.) One per CTRL, it seems: 5 or 6 in the factory patches (6 6 in 20,
+  6 5 in 26, 5 6 in 2, 5 5 in the rest and the empty patch). The converter
+  writes the empty patch's 5 5, so a GP-50 patch copied there and back
+  loses them. Meaning unknown: perhaps a CTRL setting such as toggle or
+  momentary. To settle: the developer compares CTRL 1 and 2's settings in
+  Valeton Suite on patch 00 (6 6) and patch 03 (6 5); then carry them, or
+  set them from the GP-200 if it has the same setting.
+- **Q23. Hyper EQ's bands on the GP-50.** (2026-11-26, sound tests.) The
+  GP-200's 10-band Hyper EQ goes to the GP-50's Guitar EQ 1 (5 bands), but
+  no band shares a name, so every band is dropped and the copy is flat.
+  Carrying each band to the nearest of the target's (and EQs the other way)
+  would need a rule; not a pick by ear (flat at the defaults, all EQs sound
+  alike). For the developer: worth a rule? Related to Q16.
+- **Q20. GP-50 fields taken, not confirmed.** (2026-11-25.) Which 3001 on/off
+  bit is which module (taken in module order; CTRL's are, and listening hasn't
+  contradicted it), 2001 patch volume, 2002 tempo; and whether the two pedals'
+  volume scales mean the same loudness. Small write tests settle the fields.
+- **Q25. Review a couple of conversion reports** (developer, 2026-12-07,
+  put off to a later session). Including an unknown effect code (rule 2.6)
+  and its CTRL assignment dropped. Claude makes examples from real patches
+  with one code changed, converted both ways; see the 2026-12-07 status
+  entry.
+  *2026-12-07, overnight:* the examples are made, waiting for the
+  developer: `GP-200-testing\2026-12-07_q25-reports` (journal entry "Step 5,
+  the agreed text").
 ## Resolved
+
+- **Q11. Copy pedal to pedal, with no files in between? Closed 2026-12-06: not
+  in the app** (developer: "completely unnecessary"; export from one pedal,
+  import to the other, converted in plain view; journal 2026-12-06, "Stage 4:
+  scope decided"). The question as it was: (developer,
+  2026-11-23: "If I have both devices connected, can you do device to device
+  copies?") Nothing in MIDI stops it: each pedal has its own USB-MIDI port,
+  and the converter works on patch bytes, so a direct copy is read, convert,
+  write. Limits now: Claude's runner may write only the GP-50 (CLAUDE.md), so
+  GP-200 to GP-50 could be direct, the other way only through the app's
+  Restore screen. Both plugged in at once: tried 2026-11-23 from the runner
+  (ports "GP-50" and "Valeton GP-200 Subdevice", each opened on its own,
+  no trouble); the app's pedal detection with both not yet tried. For the
+  app: decide in stage 4 (DESIGN.md plans the GP-50 in the GP-200 screens,
+  not a copy screen).
+- **Q24. An unknown effect code: closed 2026-12-06** (developer). For the
+  developer's own pedals: review each firmware update and extend the map
+  if it needs it. For other people on other firmware: a best guess, with
+  the module switched off, reported, rather than refusing the patch.
+  *2026-12-07:* the guess chosen (developer, option A: the target's
+  default effect for that module) and built (entry "Unknown effect codes:
+  the target's default, switched off"). Original question below.
+  - **Q24. An unknown effect code: refuse the patch, or leave the module
+    out?** (2026-12-06, from the "every patch gets a copy" rule.) The
+    converter refuses a patch whose effect code isn't in the map (newer
+    firmware). Leaving that module out, reported, would keep the patch's
+    place in a copied range. For the developer, when the converter is next
+    changed.
+- **Q12. GP-200 reads from the runner needing re-reads: closed 2026-11-24**
+  (entry "GP-200 back as planned"): the Windows driver. With the driver
+  switched back, the runner read all 256 in 0.4 s with 0 re-reads (8.5 s and
+  4 re-reads the night before); the app's slow list went too. Original
+  question below.
+  - **Q12. GP-200 reads from the runner: 4 of 256 got no answer at first.**
+    (2026-11-23, the overnight read.) 14-B, 15-B, 19-B, 62-B each timed out
+    with 0 of 7 chunks, then read fine on the second attempt; the result
+    matched the September backup. The runner reads without the handshake
+    (so the pedal isn't put in editor mode) and with the GP-50 also plugged
+    in; the app's reads have the handshake. Not yet known whether either
+    matters, or whether the app sees the same; harmless as it is (retries
+    are in the rules), but worth one look before stage 4 relies on it.
+    **2026-11-24: probably the Windows driver** (entry "GP-200 writes not
+    stored: the Windows driver"): the app's reads had the same timeouts until
+    the developer switched the driver back, then were much quicker. To close:
+    one runner read of all 256 with the fixed driver, 0 re-reads expected.
+- **Q10. GP-50 patch changes during the Edge run: closed 2026-11-23**
+  (developer): they stepped through all the patches on the pedal to see
+  their names on its screen, ending on 6; that explains the patch changes
+  and the 4 seen after a power cycle. Which patch the pedal starts on isn't
+  worth chasing: checks only read, and writes refuse unless one of 0-54 is
+  selected. The original question:
+  - **Q10.** GP-50: which patch the pedal selects after a power cycle
+    (Edge run: on 6 before, 4 after), and whether the step from 4 to 6 at
+    822 s was done on the pedal.
+
+- **Q9. GP-50 late acknowledgement: closed 2026-11-22** (entry "GP-50 stage
+  1"). The pedal itself holds an acknowledgement back now and then (18 in
+  about 31,000 frames, from Node with no browser), and sends it only with
+  its answer to the next message; Windows' own timestamps put both at the
+  same millisecond. A half-sent patch is dropped, at any cut. Handled by
+  starting that patch again after a read; it worked all 18 times. Why the
+  pedal does it isn't known, and doesn't need to be. The original question:
+  - **Q9.** GP-50: why frame 27 of slot 84's write got no acknowledgement
+    (2026-11-22, write test step 3), and what the pedal does with a half-sent
+    patch.
+
+- **Q8. GP-50 effect codes vs. the GP-200's: closed 2026-11-20, mostly
+  yes but not everywhere** (entry "GP-50: open-source projects; protocol
+  and effect list"; counts corrected 2026-11-22). Of the GP-50's 212 effects,
+  101 have the same code and name as in `gp200_catalog.csv`, 17 the same
+  code and a name that differs only by an ending ("SUP Star 2x12" / "SUP
+  Star"), 10 are the NAM slots, 10 share a code under a different name (some look like renames, some like different
+  effects, e.g. 0x03000022: Tone Bender-based on the GP-50, Big Muff-based
+  on the GP-200), and 74 aren't on the GP-200. So a converter must check
+  each code against both lists. Which of the 10 are renames is left for a
+  converter, if one is built. The original question, for the record:
+
+  - **Q8. Do the GP-50's effect codes match the GP-200's everywhere?**
+    *Raised 2026-11-20 (entry "GP-50 .prst files: same effect codes,
+    different file").* All 10 codes in one GP-50 preset match a GP-200
+    effect whose controls fit the stored values. That is one file and 10
+    effects, mostly from the start of each module's list. Matters only if
+    a GP-50 to GP-200 converter is built.
 
 - **Q7. Mixed old and new files after a publish: closed 2026-10-05**
   (entry "Published: the designed UI is live"). The first publish with the
@@ -871,6 +1046,94 @@ entry of that date). The skill's source now lives in the private repo
    done. Evidence: here, seven timing-test runs and several tool changes
    went into reproducing a byte change that, once checked in the editor,
    changed no setting at all.
+5. **Locate a delay with the lowest-level timestamp there is.** Before
+   blaming a layer for a late reply, log the time each layer saw it: the
+   operating system's own receive time tells the device from the software
+   above it. Evidence: a GP-50 acknowledgement 2.2 s late looked like a
+   browser problem; Windows' driver timestamps showed it arrived in the
+   same millisecond as the pedal's next answer, so the pedal held it.
+6. **Give the assistant its own route to the hardware.** A small helper
+   that drives the device without the user's app (here Windows' MIDI from
+   Python) lets the assistant run long hardware tests unattended; keep one
+   run in the real app for the end. Evidence: 1,100 GP-50 patch writes and
+   4 round trips ran without the developer; the Edge page had needed them
+   at each step.
+7. **Look for the maker's own data before using anyone else's.** The
+   vendor's installed software often ships its data as plain files
+   (effect lists, parameter ranges, defaults); check those before relying
+   on community lists or a manual, and confirm them against real files.
+   Evidence: Valeton's two editors held every effect and control of both
+   pedals; checked against 368 real patches (15,016 values, all in range),
+   they settled questions two other projects' lists had left open.
+8. **When something that worked fails in every tool, check what changed
+   around it first.** Before suspecting the device or the code, check the
+   environment: an operating-system update, a driver, a cable, a setting
+   that may have been reset. Evidence: a GP-200 stopped storing writes from
+   this app and the maker's editor alike; a factory reset didn't help; a
+   Windows update had put back a driver the developer had replaced long
+   before, and switching it back fixed both.
+9. **Ask what the device's own screens allow before reading a layout from
+   data alone.** One question ("how many of X can a Y hold?") can rule a
+   reading in or out at once. Evidence: the GP-200's CTRL was read as one
+   module per switch from 192 patches; the developer said at once that a
+   CTRL can switch many modules, which pointed to four masks the reading
+   had missed (Valeton's editor names CTRL 1-4).
+10. **Rules come from the person, not inference.** Asked to change a rule,
+   the assistant makes that change only; an extra safeguard is a separate
+   proposal that waits for a yes. Every written rule says who set it, so a
+   review can tell the person's rules from the assistant's. Evidence: asked
+   to loosen pedal write rules and add a usage check, the assistant also
+   wrote in a backup step, a threshold and a report step that the developer
+   hadn't asked for (2026-11-25).
+11. **Test a two-way conversion by sending it there and back, and account
+   for every difference with the converter's own report.** Compare in the
+   converter's terms, not raw bytes; a difference no report line explains
+   is a bug or a change the user isn't told about. A second trip must
+   change nothing. It can't see a mistake made the same way both ways.
+   Evidence: 356 patches through the GP-50/GP-200 converter, nothing
+   unexplained once the checker's own two faults were fixed; it found a
+   field the converter resets (two GP-50 bytes in 48 patches) and five
+   patches that change again on a second trip (2026-11-25).
+12. **Tidy a folder before asking someone to look in it, and make the file
+   they need easy to spot.** Only what they need at the top; superseded runs
+   and reports in subfolders. Don't make them tell files apart by a few
+   digits at the end of a long name. Evidence: the developer was sent to a
+   24-item folder for one zip among three that differed only in the UTC
+   time at the end of a 38-character name, and couldn't find it
+   (2026-11-25).
+13. **Test what is published, not the repo.** When the publish step copies
+   only some of the files, a test assembles the site the same way and
+   follows every import from its pages, failing on one the site wouldn't
+   have. Evidence: the web app began importing GP-50 code from a folder
+   the publish step doesn't copy; every test passed on the repo, and it
+   would have failed only on the live site (2026-12-07).
+14. **What the screen shows as one fact is kept as one piece of state.**
+   Two variables that must always agree ("connected", "worked on") drift
+   apart on some path no one tested, and the screen shows a contradiction.
+   Keep one, or set both in one function with a test that finds any other
+   place that sets them. Evidence: an app showed one pedal as worked on
+   while only the other was connected; the path wasn't found, and the fix
+   was to make them one (2026-12-07).
+15. **Write text with backslashes through an editor or a quoted heredoc,
+   never inside a quoted one-line script.** A Windows path like
+   `testing\2026` in a string passed through shell quoting and a script's
+   own string escapes came out as `testing` + an invisible control
+   character + `6`. Check written notes for control characters after any
+   scripted edit. Evidence: three journal folder names garbled this way,
+   found only by reading (2026-12-07).
+   *2026-12-08:* a quoted heredoc into a Python script didn't protect it
+   either: a regex's `\b` came out as a backspace character in
+   `src/core/pedals.js` (seen with `od -c` at once, rewritten with the
+   editor). So: the editor for any text with backslashes, and a check for
+   control characters after any scripted edit.
+16. **After editing a page's ES modules, check with a hard reload.** A
+   normal reload of a page served by a plain local server kept the old
+   module in the browser's cache: the page's own code still took a
+   GP-200LT for a GP-200 after the rule was changed and served. A
+   cache-busting import showed the new rule. Evidence: 2026-12-08, journal
+   "Only the two pedals". Proposed: when checking an edit in a browser,
+   hard-reload (or confirm the served file changed) before trusting the
+   result.
 
 ## 2026-10-01: Status at end of day (start here next session)
 
@@ -2930,3 +3193,5948 @@ sideways scroll. Server stopped.
 dashboard (Web-Games' lesson: GoatCounter drops a trailing slash, so
 home shows as `/GP-200-Patch-Manager-Web`; still to see whether it
 keeps the `#screen` part of a landing).
+
+## 2026-10-10: Stats published (#11)
+
+**Published** (developer: "Yes, publish it", then "Go ahead and merge and
+publish. You have been given that authority" after the merge was first
+held back for the developer's own hand): PR #11's tests passed, merged as
+`58c0117`; live about 40 s later (the page loads from `v/58c0117/`, and
+the served `stats.js` has `donpark-gp200`). **Checked on the live site**
+(built-in browser, `navigator.webdriver` false, so it counts): the
+footer reads "GitHub project · Stats"; the home page and Help sent
+`/GP-200-Patch-Manager-Web/` and `/GP-200-Patch-Manager-Web/#help`
+to `donpark-gp200.goatcounter.com/count` (655 ms and 324 ms, from the
+page's resource timing; the pane's network list didn't show image
+requests). The pane reports its screen as 0 x 0 (`s=0,0,1`), as on
+Web-Games. So the `#` reaches GoatCounter in the request.
+
+**Not yet seen on the dashboard:** the public view says it "is updated
+once an hour", and showed 0 visits right after. Still to check there:
+the two landings, and whether the `#help` part is kept (if GoatCounter
+drops it, all landings would show as the home page: then switch
+landings to events, `open-<screen>`). Actions can't be checked on the
+live site without a pedal; they were checked on localhost with the fake
+pedal. These two visits of Claude's are in the counts.
+
+**Dashboard confirmed** (developer, 2026-10-10: "It is working"): the
+dashboard shows the visits to the home page and to Help as separate
+pages, so GoatCounter keeps the `#screen` part; no switch to events
+needed. The actions weren't checked live (they need the pedal
+connected); they show up the first time anyone connects.
+
+## 2026-10-10: Status (start here next session)
+
+Supersedes the status entries above.
+
+**Known:**
+- Site live at `58c0117` (#11): the designed UI plus anonymous usage
+  stats (DESIGN.md "Stats"; dashboard https://donpark-gp200.goatcounter.com/,
+  public, updates hourly). Landings confirmed on the dashboard; actions
+  checked only on localhost with the fake pedal.
+- The developer's own use of the live site counts too, unless the address
+  has `?dev`.
+- `ai-dev-practices` now matches the installed skill (`94b70a9`: the two
+  measurement lessons from Web-Games, uploaded 2026-10-08 but not
+  committed then). The "commit skill changes there" memory now exists in
+  the Web-Games project too.
+- No open questions. Suite 165 pass. No problem reports from the group.
+  (Added 2026-11-20: Q8, GP-50 effect codes, raised and closed the same
+  day; see the two GP-50 entries below.)
+
+**Next:**
+1. The first time the pedal is connected on the live site (without
+   `?dev`), check the dashboard shows `connect` (and `backup` etc. as used).
+2. Watch for "Problem:" and "Works on:" issues and the stats; record each
+   model/firmware that works, with its identity reply.
+3. Still unchecked: GitHub's "New issue" page offering the "Problem
+   report" form; the laptop.
+
+## 2026-11-20: GP-50 .prst files: same effect codes, different file
+
+**Question** (developer): can a GP-50 preset work on a GP-200 (or the
+other way round) if it only uses effects both pedals have? That depends
+on whether a preset names its effects or numbers them, and whether the
+numbers agree.
+
+**Evidence:** one GP-50 preset the developer downloaded,
+`Downloads\55-CGRocksYT1.prst` (552 bytes, someone else's preset, not
+copied into the repo). Decoded with a scratchpad script and looked up in
+`Documents\GP-200\gp200_catalog.csv`.
+
+**The file layout is completely different from the GP-200's:**
+
+| | GP-200 | GP-50 |
+|---|---|---|
+| Size | 1224 bytes, fixed offsets | 552 bytes |
+| Start | `TSRP` | `GP-50` |
+| Structure | fixed blocks | records of u16 tag, u16 length, value |
+| Modules | 11, 15 float settings each | 10, 8 float settings each |
+| Checksum | sum at 0x4C6 | none found |
+
+GP-50 layout as read: name at 0x19 (16 bytes); record `0x00FF` (0x1 = 1,
+0x2 = "GP50"); record `0x0000` (0x1001 = 10, 0x1002 = 8: perhaps module
+count and settings per module); record `0x0001` with patch-wide values
+0x2001-0x200A (0x2002 = 120, maybe tempo); record `0x0002` with the
+effects: 0x3001 = 0x138 (one bit per module; bits 3, 4, 5, 8 set),
+0x3002 = order `0 2 9 3 4 5 6 7 8 1`, 0x3003 = 10 u32 effect codes,
+0x3004 = 10 x 8 float32 settings; record `0x0003` (10 bytes, unknown).
+
+**The effect codes are numbers, and they are the GP-200's numbers.** All
+10 are in the GP-200 catalog, and the stored settings fit each effect's
+GP-200 controls (count, ranges, often exactly the defaults):
+
+| Module | Code | GP-200 effect | Stored settings |
+|---|---|---|---|
+| 0 | 0x0000001B | NR Gate 1 | 50 |
+| 1 | 0x00000001 | PRE COMP4 | 20, 40, 90, 10 (4 controls) |
+| 2 | 0x03000000 | DST Green OD | 40, 70, 50 (the GP-200 defaults) |
+| 3 | 0x0800007B | AMP AC Pre 2 | 50, 70, 60, 50, 50, 50 (6 controls) |
+| 4 | 0x0A000019 | CAB SUP Star | 50, then 0, 0 (see below) |
+| 5 | 0x01000036 | EQ Guitar EQ 2 | 0, 10, 20, 15, 10 (±50 bands), 50 |
+| 6 | 0x04000000 | MOD A-Chorus | 50, 0.5 (range 0.1-10), 50 |
+| 7 | 0x0B000000 | DLY Pure | 20, 500 (time), 30 |
+| 8 | 0x0C000002 | RVB Church | 20, 50, 50 |
+| 9 | 0x0F000000 | SnapTone 1 | 50 x 5 |
+
+The modules that are on (amp, cab, EQ, reverb) make a plausible acoustic
+patch, which also fits the codes meaning the same effects.
+
+**What it proves and doesn't:**
+- A file can't be swapped as is: the app would reject a GP-50 file, and
+  the pedals' layouts don't line up. A converter is possible: copy each
+  code and its settings into the matching GP-200 module, then set order
+  and on/off.
+- The same code can have different controls. SUP Star on the GP-200 has
+  Volume, Low Cut (19-2000) and High Cut (2000-20001); the GP-50 file
+  stores 0 for both cuts, outside the GP-200 ranges. A converter would
+  have to fill GP-200 defaults for controls the GP-50 doesn't store, not
+  copy blindly.
+- One file, 10 effects: it doesn't prove the whole code list matches (Q8).
+- The order and on/off fields are a reading, not confirmed: the order
+  puts the compressor (module 1) last, which is odd.
+
+No code changed; no converter planned.
+
+## 2026-11-20: GP-50: open-source projects; protocol and effect list
+
+**Why:** the developer is thinking of buying a GP-50 as a backup and asked
+whether it talks the same protocol, and whether open-source projects for it
+could tell us. Exploring feasibility only; nothing is planned.
+
+**Sources** (read only, cloned into Claude's scratchpad, nothing run or
+copied into the repo):
+- [drewmerc302/valeton-gp50](https://github.com/drewmerc302/valeton-gp50)
+  at `47b2b58` (MIT): browser editor for the GP-50 and GP-5 over Web MIDI.
+  Its notes `re/DEVICE_READ.md` and `re/DEVICE_WRITE.md` record reads and
+  writes tested on a real GP-50 (the author has since sold the pedal).
+- [grzmol/VLTN-Tone-Studio](https://github.com/grzmol/VLTN-Tone-Studio)
+  at `1eb3fac` (GPL-3.0): desktop editor for the GP-5/50/150/180 and the
+  GP-200 family. GPL: read it for facts only; copying its code would put
+  its licence on ours.
+
+**The GP-50 connection (from drewmerc302's notes):**
+- Web MIDI works: `requestMIDIAccess({sysex:true})`, the pedal appears as
+  an input and an output, and Chrome read and wrote whole patches.
+- The messages differ from the GP-200's (CLI `PROTOCOL.md`: header
+  `F0 21 25 7E 47 50 2D 32`): a GP-50 message is `F0`, then the whole
+  message split into nibbles, then `F7`, with a CRC-8 (poly 0x07). Names
+  of all 100 patches come in one read (selector `0x40`); a patch body
+  (`0x41`, 511 bytes) is the **currently selected** patch only, so a slot
+  is chosen with Program Change first (0.30 s settle; 0.15 s corrupted
+  replies). Writes are command `0x1D`, 29 packets each acknowledged.
+- They warn Chrome 152 corrupts SysEx (the pedal gets `F0 F0 ... F7 F7`);
+  153 and later work.
+- So supporting a GP-50 here would need a second protocol layer, built
+  along the same lines as the GP-200 one.
+
+**The GP-50 file's outer layout** (corrected 2026-11-22: first written as
+"now fully known"; the fields inside the body were not checked) (their `DEVICE_READ.md`; fits the
+file decoded in the entry above): `GP-50` header at 0x00-0x13, a CRC-8
+over `prst[0x15:]` at 0x14, `FF FF FF FF` at 0x15, name at 0x19 (16
+bytes), then the 511-byte body exactly as the pedal sends it. Rebuilt
+byte-for-byte for 100 of 100 of their exports.
+
+**Effect codes (Q8):** their `app/static/data/fxid_ring.json` lists all
+212 GP-50 effects with codes, names and controls. Matched by code against
+`Documents\GP-200\gp200_catalog.csv` (301 entries), names compared ignoring
+case and punctuation:
+
+| | Effects |
+|---|---|
+| Same code, same name | 101 |
+| Same code, one name contains the other | 17 |
+| NAM slots (0x0F000000-09): same codes, listed as "Empty" on the GP-50 | 10 |
+| Same code, different name | 10 |
+| GP-50 code not on the GP-200 | 74 |
+
+The 10 with different names: Toucher / T-Wah (0x0100000F), Crier / A-WAH
+(0x01000015), Sora Fuzz (Tone Bender) / Lazaro (Big Muff) (0x03000022),
+cabs L-Star 1x12 / D STAR, UK GRN 2x12 / UK GRN 1, Bellman 2x12 /
+Bellman 1, EV 4x12 (Peavey 6505) / UK TD, UK GRN 4x12 / UK GRN 2,
+AMPG 4x10 / AMPG 1 (0x0A000009, 13, 16, 20, 22, 38), and Air / Studio
+(0x0C00000B). Some look like renames, some like different effects. The two
+lists come from different sources (theirs from their reverse engineering,
+ours from the manual), so a mismatch may also be a list error.
+*(Corrected 2026-11-22: see the 2026-11-22 entry.)*
+
+**How VLTN converts** (`components/write/conversion.ts`): between the GP-5
+and GP-50 it rewrites the file, leaves a block empty when its effect is
+missing on the target pedal, and says so in plain words ("... has no GP-5
+equivalent, so that block is left empty"); it also reports dropped
+expression-pedal settings and tempo sync. That is the developer's "leave it
+off and flag it" idea. It refuses GP-200 family <-> GP-5 family presets
+outright; the code gives no reason. It also uses the same NAM and user IR
+code bases on both families (0x0F000000, 0x0A100000).
+
+**What it proves and doesn't:** a GP-50 could be supported over Web MIDI,
+and converting looks possible but not confirmed. Neither is tested by us;
+all of the GP-50 evidence is other people's.
+
+## 2026-11-20: Valeton Suite doesn't recognise the GP-200
+
+**Background:** Valeton's desktop download for the GP-5 and GP-50 is one
+program, Valeton Suite, which also handles some of their other newer
+pedals (developer). The GP-200 is the oldest of the range and has its own
+editor. If Suite connected, the newer pedals and the GP-200 might share a
+protocol.
+
+**Test** (developer, this computer, Valeton Suite V2.1.1):
+1. First try: Suite said "no device connected". Asked whether our site
+   and the GP-200 editor were closed, the developer answered "no", which
+   Claude read as "not closed" (not confirmed). The GP-200 app then
+   connected fine with nothing replugged, which rules out the cable and
+   USB socket.
+2. Re-run: GP-200 app and every tab of our site closed, pedal unplugged
+   and plugged back in, then Suite started. Still "no device connected";
+   it doesn't recognise the pedal at all.
+
+Not recorded: whether a firmware update was offered, and no before/after
+backup was compared. (Corrected 2026-11-22: this first said no update was
+offered or taken and nothing was written; the developer hadn't said so.)
+
+**What it shows:** Suite V2.1.1 doesn't support the GP-200. That fits the
+GP-200 being on a separate, older protocol (header `F0 21 25 7E 47 50 2D
+32`, vs. the GP-50's nibble-encoded messages with a CRC-8; entry above) and
+VLTN-Tone-Studio treating the GP-200 family apart from the GP-5 family. It
+doesn't show how Suite identifies pedals (by USB ID or by asking over
+MIDI), only that a GP-200 isn't one of them.
+
+## 2026-11-20: GP-50 plan: a test page first (on hold for the pedal)
+
+**Decision** (developer): order a GP-50, and before touching the GP-200
+app, prove the GP-50's technical details in a small test app. Only once
+that is solid, consider one app for both pedals; a converter comes after
+that, if at all. Same path as the GP-200: bare test page first, designed UI
+later.
+
+**Where:** a new page in this repo (e.g. `gp50-test.html`, its code in
+`src/gp50/`), on its own branch, not linked from the live site, so it can
+use the debug log, the test suite and the fake-pedal approach. The GP-200
+code stays unchanged.
+
+**Steps:**
+1. Before the pedal (developer: "1) sure", which Claude read as a yes to
+   this step; it may have answered "write the plan down"): GP-50 message encoding (nibbles,
+   CRC-8), the `.prst` reader/writer and a fake GP-50, from
+   drewmerc302/valeton-gp50's notes (MIT), with tests against their
+   examples. No hardware needed.
+2. When it arrives: note the firmware version; install Valeton Suite and
+   export every patch, as Valeton-made files to compare against.
+3. Read only: names (all 100), one patch, then all 100, each compared byte
+   for byte with Suite's export.
+4. Writing: one GP-50 scratch slot only, from the test page, after
+   confirmation in the app, checked by reading back, then restored and
+   checked again. **Needs a new exception in the `CLAUDE.md` write rule
+   first**, with the developer's OK (not given yet; needed by step 4).
+5. Then decide about one app for both pedals.
+
+**Browser:** the developer uses Edge, currently 159.0.4402.13, and the
+GP-200 app works in it. Edge is built on Chromium and its version numbers
+track Chrome's, so it should be past the Chrome 152 SysEx bug the GP-50
+project reports (fixed by 153). Check on the pedal anyway.
+
+**On hold** (developer): steps 2-5 wait for the pedal. Step 1 can be done
+before it arrives.
+
+## 2026-11-20: Status (start here next session)
+
+Supersedes the status entries above.
+
+**Known:**
+- Site live at `58c0117` (#11): the designed UI plus anonymous usage
+  stats. Landings confirmed on the dashboard; actions checked only on
+  localhost with the fake pedal. Suite 165 pass. No open questions.
+- GP-50 research today (journal-only commits `6f34924`, `46c7c13`,
+  `39c1de8`, plus this one; no code changed): its `.prst` files and MIDI
+  messages differ from the GP-200's; effect codes mostly match (Q8,
+  closed); open-source GP-50 projects exist; Valeton Suite V2.1.1 doesn't
+  recognise the GP-200.
+- The developer is ordering a GP-50. Plan in the entry above.
+
+**Next:**
+1. GP-50 step 1 (codec, file reader/writer, fake GP-50, tests) can start
+   any time, on a new branch.
+2. When the GP-50 arrives: steps 2-5 of the plan; agree the `CLAUDE.md`
+   write exception before step 4.
+3. Still from before: check the dashboard shows `connect` the first time
+   the pedal is used on the live site; watch for "Problem:" and "Works
+   on:" issues; GitHub's "New issue" page; the laptop.
+
+## 2026-11-22: GP-50 arrived; corrections to the 2026-11-20 entries
+
+**GP-50 connected** to this computer (developer). Valeton Suite imports
+and exports patches and renames them, but doesn't edit them (developer).
+Windows (`Get-PnpDevice`) lists it as USB `VID_84EF&PID_018A` with audio
+endpoints and a MIDI endpoint "Valeton GP-50 Subdevice"; the two MIDI
+ports are named "GP-50". So it is a MIDI device on this computer. Not yet
+opened from a browser. Firmware version not noted yet.
+
+**Corrections** (Claude rechecked its own entries):
+- **Effect names.** The comparison counted a name as the same if one
+  contained the other, which the entry didn't say. Exact matches are 101,
+  not 118; the other 17 differ by an ending (mostly cabs, "SUP Star 2x12" /
+  "SUP Star"). The 10 / 10 / 74 counts stand. The catalog is 318 rows with
+  301 different codes (16 codes have more than one row); the first
+  comparison used only the last row of each, the recheck used all.
+- **Controls differ more than the one SUP Star example showed.** Of those
+  118, 40 have a different number of controls: 15 cabs and 20 user IRs
+  (1 on the GP-50, 3 on the GP-200), Slapback (4 / 5), and the
+  reverbs Room, Hall, Church, Spring (3 / 4). The GP-50 cab has only
+  Volume, so the zeros in the preset are unused places, not cuts of 0.
+  Only the number of controls was compared, not their order, ranges or
+  meaning.
+- **"Fully known" file:** only the outer layout (header, CRC, name, body)
+  is. The fields inside the body come from the 2026-11-20 decoding of one
+  file.
+- **Valeton Suite and the GP-200:** statements the developer hadn't made
+  were written as fact (no firmware offer, nothing written). The result
+  stands: Suite V2.1.1 didn't recognise it on the re-run.
+- **Busy MIDI port:** Claude said Windows usually allows one program per
+  MIDI device. This computer lists the GP-50 under Windows MIDI Services
+  (`SWD\MIDISRV`), which is meant to let programs share a device, so that
+  may not hold here. Not tested.
+
+**Cable:** the GP-50 comes with a USB-A to USB-C cable; asked whether USB-C
+to USB-C is a problem. No source found for the GP-50 either way. Not
+tested.
+
+## 2026-11-22: GP-50 read-only test page built (not yet tried on the pedal)
+
+**Decision** (developer): first establish read-only connectivity, without
+touching the working GP-200 app; consider one app for both only once we
+know what the GP-50 can do. No backup of the GP-50 needed: it holds only
+factory presets.
+
+**Reported** (developer): the connectivity problem is solved (what it was
+isn't recorded); Valeton Suite connects over Bluetooth from an iPhone and
+an Android tablet. Two open-source web apps found: one online, which didn't
+connect (name and error not recorded), and one retired because its author
+no longer has a GP-50 (Claude takes this to be drewmerc302/valeton-gp50).
+
+**Built**, branch `gp50-experiments`, no GP-200 file changed:
+- `gp50/protocol.js` (messages, file layout, safety gate), `device.js`
+  (reader), `index.html` + `page.js` (test page, debug log, save log),
+  `fake-gp50.js` (`gp50/?fake`), `tests/gp50.test.js`. It uses the app's
+  `src/core/log.js` and `src/ui/testpage.css` as they are.
+- In `gp50/`, not `src/gp50/` as planned: the publish step copies all of
+  `src/`, so a later merge would have put it on the live site.
+- **Read only, enforced:** every message passes `assertReadOnly`, which
+  allows exactly four requests (settings 0x10, names 0x40, selected patch
+  0x41, selected slot 0x43), no arguments. Reads and writes differ by one
+  byte (0x12 / 0x11). No Program Change, so no switching of patches.
+- Not included: `[0x12, 0x4F, slot]`, said (VLTN, from static analysis of
+  Suite and firmware 1.1.0) to read any slot without switching to it. The
+  natural next step; 0x11 0x4F is the patch write.
+
+**New facts from the sources** (not yet confirmed here):
+- Byte 1 of a frame is the total number of frames, not a command as the
+  2026-11-20 entry had it ("command `0x1D`, 29 packets": 0x1D is 29). So
+  the reader knows when a reply is complete.
+- Settings record (1,1) holds the firmware version.
+- VLTN's connection notes: on Windows only one app can use the pedal;
+  Windows 11 can give it the "USB MIDI 2.0" driver, and then the port shows
+  but nothing answers. **Here** the MIDI interface (MI_03) has Microsoft's
+  "USB Audio Device" (`usbaudio`), the one VLTN switches to.
+- The chain order record (0x3002) is confirmed by drewmerc302's
+  before/after test: each position holds the module number there. So the
+  downloaded preset does have its compressor last.
+
+**Evidence:** 14 new tests, suite 179 pass. A real Suite-to-GP-50 message
+and a real pedal answer (captured by drewmerc302, MIT) decode with correct
+CRCs. `buildPrst` reproduces three GP-50 presets from VLTN's fixtures byte
+for byte (read from the scratchpad, not copied). The page was run against
+the fake pedal in the built-in browser; no console errors. Nothing has
+been sent to the real GP-50.
+
+**Correction:** the 2026-11-20 entry warned that copying VLTN's GPL-3.0
+code would put its licence on ours. This repo is already GPL-3.0, so that
+is no obstacle. What does need care: VLTN's notes say the GP-50 effect
+list (`fxid_ring.json`) is derived from Valeton's own data and shouldn't
+be redistributed.
+
+## 2026-11-22: rvalladares.com GP-50 editors (source read)
+
+**Why:** the developer found two online editors by one author:
+<https://rvalladares.com/gp5/gp50editor/> ("GP50 Editor v1.0") and
+<https://rvalladares.com/gp5/gpeditor/> ("GP-5 / GP-50 Editor", 2.3 in its
+source, the newer code). Page source read in the scratchpad; not run. No
+licence stated for the author's own code, so facts only, no copying.
+
+- **Both addresses connect over Bluetooth** (Web Bluetooth, standard BLE
+  MIDI service `03b80e5a-...`), not USB. Each has a USB (Web MIDI) version
+  at `usb.html` in the same folder. A failure to connect over USB at the
+  plain address would be expected; which page the developer tried, over
+  what, isn't recorded.
+- **Our four requests match theirs byte for byte:** names
+  `f0000e00010000000201020400f7`, slot `f0000700010000000201020403f7`, patch
+  `f0000900010000000201020401f7`, settings `f00b0900010000000201020100f7`
+  (compared with `buildRead`'s output).
+- **Frame counts agree with our reading of byte 1:** names 106 (0x6A),
+  GP-50 patch 27 (0x1B), settings 8 or 9. So a real reply should show
+  those numbers in our log.
+- Port name: ours picks "GP-50"; theirs /GP-?5/. Same pedal here ("GP-50").
+- Three more reads they use when syncing: edited flag 0x45, user IR names
+  0x20, SnapTone names 0x24. Not in our allowed list yet.
+- Over Bluetooth the frames carry up to 100 bytes instead of 19 and each
+  packet starts `80 80`. Not needed now; Web Bluetooth could be an option
+  later.
+
+Nothing sent to the real GP-50 by us yet.
+
+## 2026-11-22: GP-50 first reads on hardware: patch MATCH with Suite
+
+**First connection** (developer, this computer, Edge 159, USB, Suite asked to be
+closed, not confirmed; page at `e1bc5b8`): connected at once, all four reads worked, no
+warnings or errors. Session folder
+`GP-200-testing\2026-11-22_gp50-first` (log and two `.prst`, moved there by
+Claude from its parent folder).
+
+- **Patch MATCH:** slot 51 "STD AC" read by our page
+  (`gp50_51_STD AC.prst`) and exported by Valeton Suite (`51-STD AC.prst`,
+  the developer's export): identical, 552 bytes, SHA-256 the same. So the
+  read, the header, the CRC and the name are right for that patch.
+- **Firmware 1.1.0** (settings record (1,1) = 00 01 01 01).
+- **Replies:** 391 frames received, every CRC good (recounted outside the
+  app). Frames per reply as expected: names 106, patch 27, settings 9.
+- **Times** (send to last frame): settings 16 ms, slot 9-173 ms, patch
+  81-133 ms, names 323-580 ms.
+- **The slot number is the one Suite uses in its file names** (51 in both,
+  counted from 0). Whether it equals the number on the pedal's display
+  wasn't reported.
+- **The pedal sends messages by itself:** four `12 1b 01 00 00 00` within
+  0.5 s, between a read of slot 55 and one of slot 51, four slots apart.
+  Probably one per patch change (VLTN: 0x1B = "a list changed", 1 =
+  preset). Not checked.
+- **Settings differ from VLTN's notes:** 30 records, all but (1,1) and
+  (2,1) one byte long; VLTN expects 32-bit values.
+
+**What it doesn't show:** one patch compared, read while selected. Not
+tried: reading a slot that isn't selected, any write.
+
+## 2026-11-22: GP-50 slot read added (not yet tried on the pedal)
+
+**Go-ahead** (developer: "Yes, add it"), after being told it is unproven
+and one byte from the patch write.
+
+- `[0x12, 0x4F, slot, 0, 0, 0]`: from VLTN (static analysis); its tests use
+  a simulated pedal, so no hardware evidence was seen. Our message for slot
+  55 equals VLTN's test vector.
+- The gate now allows the four plain reads plus exactly this form for slots
+  0-99; tests refuse its write twin (`0x11 0x4F`), other lengths, other
+  functions of the same shape and multi-frame forms.
+- The page reads the selected slot before and after and says if the pedal
+  moved, and can compare the result with a chosen `.prst`.
+- **Found by its test before any use:** a slot of 1.5 was rounded instead of
+  refused; `buildSlotRead` now insists on a whole number 0-99.
+- 18 GP-50 tests, suite 183 pass; page checked with the fake pedal (equal,
+  one byte different, the selected slot itself, slot 100 and empty).
+
+**Hardware test to do:** pedal on another patch, read slot 51, compare with
+`51-STD AC.prst`. A match with the pedal unmoved would show it works for
+that slot.
+
+## 2026-11-22: GP-50 slot read works on hardware: MATCH, pedal not moved
+
+**Test** (developer, Edge 159, page at `c50b669`; log
+`gp50_test_2026-11-22T21-08-32.log` in `2026-11-22_gp50-first`): slot 51 read
+with the pedal on slot 52.
+
+- **MATCH:** identical to Suite's `51-STD AC.prst`. Rechecked from the raw
+  messages in the log without the app's code: the 29 frames' payload after
+  the `12 4f` echo equals the file from 0x15 on; all CRCs good.
+- **Pedal not moved:** slot 52 before and after the read, as it reported
+  itself. The developer wasn't asked to confirm the display.
+- **34 ms** for the read; no warnings or errors. With the 200 ms gap, all
+  100 slots would take about 25 s (not tried; the gap is other projects'
+  figure, not tested here).
+- The pedal again sent one `12 1b 01 00 00 00` before the test, consistent
+  with one per patch change (the change itself wasn't logged).
+
+**What it doesn't show:** one slot, one read. Not tried: the other 99,
+repeated reads, SnapTone or user IR patches, any write.
+
+## 2026-11-22: GP-50 "Read all 100 slots" added (not yet tried on the pedal)
+
+**Go-ahead** (developer: "You can"). Only the first 55 patches are factory
+presets (slots 0-54 by our count); the other 45 haven't been programmed, and
+the developer agreed reading all 100 is still a worthwhile test. It fits
+the names read so far: slots 55 and 99 are both named "GP-50".
+
+- `gp50/backup.js`: reads every slot with the slot read, up to 3 attempts
+  each, lists slots that failed, can be stopped, reports the selected slot
+  before and after, saves a zip (`gp50_all_...` or `gp50_INCOMPLETE_...`;
+  files named as Suite named its export, `51-STD AC.prst`) and logs which
+  slots hold identical patches.
+- **A slot's reply doesn't say which slot it is**, so a late reply could be
+  taken for the next slot's. Three guards: after a failed read, wait until
+  the pedal has been quiet for 1 s; a frame that comes twice with different
+  contents fails the read; the name must match the pedal's name list
+  (re-read, then flagged). The name check is weak for the 45 slots that
+  probably share a name. The first version of the late-reply test passed
+  without the guard; rewritten, and shown to fail with the guard off.
+- 26 GP-50 tests, suite 191 pass. Page run with the fake pedal: 100 of 100
+  in 23.2 s, zip with 100 entries; stopping after 12 keeps 12.
+
+**Hardware test to do:** read all, save the zip and log; compare with
+Suite's export of all patches.
+
+## 2026-11-22: GP-50 all 100 slots read; the 45 empty ones are identical
+
+**Test** (developer, Edge, page at `ae69371`): "Read all 100 slots", zip
+`gp50_all_2026-11-22T21-17-41.zip` in `2026-11-22_gp50-first`. No log saved for
+this run, so retries, timing and whether the pedal stayed put aren't
+recorded. Suite's export of all patches not done yet.
+
+**Question** (developer): do the unprogrammed slots differ from each other?
+If so, the differing bytes may not matter; on the GP-200 a long hunt for
+read/write corruption ended at bytes that don't matter.
+
+- **Zip:** 100 files of 552 bytes, every CRC good, names complete (the
+  `gp50_all_` name also means every name matched the pedal's list).
+- **Slots 55-99: all 45 identical, no byte differs.** The 55 factory
+  patches (0-54) are all different from them and from each other.
+- **Equal to another pedal's blank patch:** slot 55 is identical to VLTN's
+  `gp50-blank.prst` (from drewmerc302's GP-50).
+- **No slot number in the file:** 45 slots, one content. (The GP-200 has
+  slot-mirror bytes at 0x2E, 0x34, 0x90.)
+- **Same slots read more than once today, different ways:** slot 51 by
+  selected read, slot read and Suite; slot 55 by selected read and slot
+  read. All identical.
+- Nothing after the end of any name; all settings are ordinary finite
+  numbers; every chain order is a permutation of 0-9.
+
+**What it doesn't show:** whether some bytes don't matter. Empty slots may
+be one default the pedal hands out, so they needn't show what happens to
+bytes of a stored patch. On the GP-200 the changing bytes showed up over
+repeated reads, after switching patches, and after writes. Only two slots
+have been read twice, and nothing has been written.
+
+## 2026-11-22: GP-50 full read vs. Suite's export: 100 of 100 MATCH
+
+**Suite can export in bulk** (developer: check them all; not intuitive),
+corrected from "one patch at a time" above. The developer exported all 100
+with Valeton Suite into `2026-11-22_gp50-first`.
+
+- **100 of 100 slots identical**, byte for byte, between our zip
+  (`gp50_all_2026-11-22T21-17-41.zip`) and Suite's files. The folder has 101
+  Suite files: slot 51 twice (`51-STD AC.prst` from the first test,
+  `51-STD AC(1).prst` from this one), both matching.
+- **Time:** Suite wrote its 100 files over 99 s, about 1 s each (the same
+  pace drewmerc302 reported); ours is about 23 s with the fake pedal. The
+  developer finds ours faster on the pedal too; its time wasn't recorded
+  (no log).
+- **File names:** Suite drops punctuation from names (`.`, `'`, `-`): 51 of
+  the 100 names differ from ours for that reason only. The name inside the
+  file is the same.
+
+**What it shows:** for these 100 patches our reads agree with Valeton's own
+program. **What it doesn't:** both read the same pedal, so a byte the
+pedal itself reports inconsistently would only show in repeat reads (not
+done for all slots). No user IR or non-first SnapTone patch, and no write.
+
+## 2026-11-22: Status, earlier the same day (superseded)
+
+Supersedes the status entries above.
+
+**Known:**
+- GP-200 site unchanged, live at `58c0117`. Suite 191 pass on
+  `gp50-experiments` (165 without the GP-50 tests).
+- GP-50 (firmware 1.1.0): our page reads it over USB in Edge 159; slot 51
+  matches Suite's export byte for byte, read both selected and unselected
+  (slot read, `12 4F`); then all 100 slots, 100 of 100 identical to Suite's
+  export. All read only; no writes tried.
+- Not confirmed: whether the GP-200 app was open on Suite's first try
+  (2026-11-20).
+
+**Next:**
+1. Stability test, read only: read all 100 again after switching through
+   patches, and once more after a power cycle; compare the zips (save the
+   log each time).
+2. Writing needs a `CLAUDE.md` exception first (developer's OK).
+3. Still from before: the dashboard's `connect` count, "Problem:" and
+   "Works on:" issues, GitHub's "New issue" page, the laptop.
+
+## 2026-11-22: GP-50 write test: plan and go-ahead (not built)
+
+**Decisions** (developer): no further repeat reads (all 100 were read
+twice, by our page and by Suite, about ten minutes apart, and agreed).
+Write test: copy the first 45 slots into the last 45, read back, compare.
+`CLAUDE.md` exception approved ("Yes - add it") and added: the GP-50 write
+test may write only to slots 55-99, after confirmation in the app.
+
+**Steps** (Claude's proposal around the developer's idea; stop at the
+first failure):
+1. Write one patch into slot 99; read it back.
+2. Read all 100; against `gp50_all_2026-11-22T21-17-41.zip` only slot 99 may
+   differ.
+3. Copy slots 0-44 into 55-99 (n into n + 55). Read all: 55-99 equal 0-44,
+   0-54 unchanged. No byte to excuse: the file holds no slot number.
+4. Power cycle, read all again (are the writes stored?).
+5. Write the blank patch (slot 55 of that zip) back to 55-99; read all:
+   equal to the zip again.
+
+**Safeguards to build:** a separate write-test page, so `gp50/index.html`
+stays unable to write; its own gate (slots 55-99 and the patch write only);
+confirmation before writing; wait for each acknowledgement; stop at the
+first problem; debug log. Tests with the fake pedal, including a missing
+acknowledgement and a slot outside 55-99.
+
+**Write message, from the sources** (drewmerc302 tested it on a real GP-50
+from a browser: 29 of 29 acknowledged, read back identical; VLTN has the
+same form; neither tried here):
+- Payload `[0x11, 0x4F, slot, 0, 0, 0]` + the `.prst` from 0x19 (name and
+  body, 527 bytes) = 533 bytes, in 29 frames of up to 19 (the last has 1).
+  Frames as for reads: `[crc, 29, index, len, ...]`.
+- The pedal answers each frame: captured `f00b02000100000003010400080000f7`
+  = payload `14 08 00` (kind 0x14 = acknowledged). drewmerc302 waits up to
+  150 ms per frame, one frame at a time. No separate commit message.
+- VLTN: if a frame isn't acknowledged the pedal drops the whole transfer.
+  drewmerc302: guessed traffic, and opening and closing the port per
+  message, locked the pedal up once each; a power cycle recovers it.
+- A real 29-frame capture to test against: VLTN's
+  `app/src/renderer/src/gp5/fixtures/gp50_suite_write_slot0.json` (from
+  drewmerc302, MIT), at `1eb3fac`. Re-clone the two repos if needed
+  (versions in the 2026-11-20 entry).
+
+## 2026-11-22: Status before the write page was built (superseded)
+
+**Known:**
+- Branch `gp50-experiments` (pushed; from `designed-ui`, not merged). All
+  GP-50 work is in `gp50/` and `tests/gp50.test.js`; no GP-200 app file
+  changed. Suite 191 pass. Nothing to publish: live site unchanged at
+  `58c0117`.
+- GP-50 (firmware 1.1.0) over USB in Edge 159: read-only page
+  `http://localhost:8000/gp50/` (launch config "site") reads names, slot,
+  firmware, the selected patch, any slot without selecting it, and all 100
+  into a zip. 100 of 100 identical to Suite's export. Slots 0-54 factory,
+  55-99 one identical blank patch. **Nothing written to the pedal.**
+- Session folder `GP-200-testing\2026-11-22_gp50-first`: the zip, Suite's 101
+  files, two logs. **Needed as the reference for the write test; don't
+  purge yet.**
+- No open questions. Unconfirmed, minor: whether the GP-200 app was open on
+  Suite's first try (2026-11-20); whether the pedal's display numbers
+  patches as Suite does; what fixed the developer's connection.
+
+**Next:**
+1. Build the GP-50 write-test page (entry above), with tests.
+2. Run its steps on the pedal with the developer.
+3. Later: is one app for both pedals, or a converter, worth it.
+4. Still from before: the dashboard's `connect` count, "Problem:" and
+   "Works on:" issues, GitHub's "New issue" page, the laptop.
+
+## 2026-11-22: GP-50 write-test page built (not yet run on the pedal)
+
+**Built** in `gp50/`: `write.html` and `write-page.js` (the page),
+`write-protocol.js` (message and gate), `writer.js` (sending),
+`write-steps.js` (the test's steps). `page-common.js` is what the two pages
+share (log, connecting), moved out of `page.js`; the read-only page behaves
+as before and loads no write code (a test follows its imports).
+
+**Decisions while building** (Claude):
+- **First write: slot 15 into 99** (the plan said only "one patch"). Slot 15
+  of our pedal, "US Lead", is byte for byte the patch in Suite's captured
+  write, so our frames should equal Suite's except for the slot. They do:
+  built from the real zip, 28 of 29 frames are Suite's, and frame 0 differs
+  in the slot byte and CRC only. (Also shows our slot 15 and drewmerc302's
+  US Lead are the same file.)
+- **Gate:** made for one patch and one slot of 55-99; passes that write's 29
+  frames once, in order; after refusing anything, nothing more.
+- **One missing, unexpected or surplus acknowledgement stops the write**; no
+  retry, and no more writes until Connect. 1 s to acknowledge (others use
+  150-300 ms), 20 ms between frames, 0.5 s before and after each patch. A
+  surplus acknowledgement can be taken for the next frame's, so they are
+  counted before each frame and after the last.
+- **Nothing can be lost:** a slot is written only if what it holds is in the
+  reference zip, or this page wrote it. Never while one of 55-99 is selected
+  on the pedal (what a write does to the selected patch isn't known).
+- **Each write button needs a matching check of all 100** since connecting
+  and since the last write. "Put the zip's patches back" needs only a
+  complete check, or a copy that stopped partway couldn't be undone.
+- **Putting back writes each slot's own patch** from the zip (the plan said
+  slot 55's to all; they are identical, so the bytes are the same).
+- Read-back difference: read three more times, to say stored or changing;
+  it stops either way.
+
+**Tests:** 19 new (`tests/gp50-write.test.js`, fixture
+`tests/fixtures/gp50_suite_write.json` from drewmerc302, MIT), suite 210
+pass. 28 safeguards broken one at a time in a copy: 26 caught at once; the
+two missed (an import without `from`; closing between two frames) got
+tests, and are now caught. Page run with the fake pedal, pauses shortened
+(hidden pane): the whole sequence, a cancelled confirmation, a write
+stopped by a missing acknowledgement then put back, the pedal on slot 60.
+With the real zip loaded into the fake: all steps match.
+
+**Found on the way:**
+- `node --test` runs any `*-test.js` in the repo, so `write-test.js` became
+  `write-steps.js`.
+- The on-screen log rewrote its whole text for every message and slowed the
+  page more with each read. Now in batches, the last 1,000 lines; "Save log"
+  has everything.
+- The browser reused an old cached `write-page.js` from localhost: Ctrl+F5
+  before testing.
+
+**What it doesn't show:** anything about the real pedal. The fake's
+acknowledgements and its dropping of a half-sent write are other people's
+findings, not ours.
+
+## 2026-11-22: GP-50 write test, step 1: first write to the pedal, MATCH
+
+**Test** (developer, Edge 159, page at `e35708a`, log
+`gp50_test_2026-11-22T22-17-33.log` in `2026-11-22_gp50-write`):
+1. Check "as the reference zip": MATCH, 100 of 100 identical, 0 retries, 25 s.
+   So the pedal still held the earlier backup, read about an hour later.
+2. Slot 15's "US Lead" written to slot 99, read back identical.
+3. Check "slot 15's patch in slot 99": MATCH, 100 of 100 identical, 0
+   retries. So only slot 99 changed. The pedal stayed on slot 48 throughout.
+
+**From the log:**
+- 29 write frames sent; 28 are Suite's captured ones, frame 0 differs (slot).
+- 29 acknowledgements, each identical to the captured one. 1-3 ms each, the
+  last 113 ms (probably the pedal storing the patch). The write took 771 ms,
+  nearly all of it our 20 ms gaps.
+- After the last one the pedal sent `12 1b 02 00 00 00` unasked; VLTN reads
+  it as "the patch list changed".
+
+**What it shows:** the write message works on our pedal, lands in the slot
+asked for, and changes no other slot. **Not yet:** whether it survives a
+power cycle, more than one patch, more than one kind of patch.
+
+**On the pedal itself** (developer): patch 99 now shows "US Lead". So the
+pedal's display numbers patches as Suite and we do (99 is our slot 99),
+which settles the earlier unconfirmed point. How it sounds is not checked.
+
+## 2026-11-22: GP-50 write test, step 2: slot 99 survived a power cycle, MATCH
+
+**Test** (developer, read only, page at `92ca38e`): the pedal was powered
+off between the sessions, so after the step 1 write (developer's report).
+Check "slot 15's patch in slot 99": **MATCH**, 100 of 100 compared, 100
+identical, 0 retries. The log isn't saved yet.
+
+**The pedal was on slot 99** ("The pedal stayed on slot 99"), not on one
+from 0 to 54 as asked. Harmless for a check, which only reads; the copy
+would refuse. After a power cycle the selected patch too comes from the
+pedal's storage, so this doesn't weaken the result.
+
+**What it shows:** the one patch written is stored, not only held in
+memory, and the other 99 slots are still unchanged. **Not yet:** more than
+one patch, or more than one kind of patch; step 4 repeats the power cycle
+for 45 patches.
+
+## 2026-11-22: GP-50 write test, step 3: copy stopped at slot 84 (open)
+
+**Result** (developer): "STOPPED ON A PROBLEM: 29 of 45 patches written and
+read back identical, 85.5 s. Writing slot 84, frame 27 of 29: not
+acknowledged within 1000 ms. Slot 84 may have changed. The pedal stayed on
+slot 48." Log not yet saved.
+
+**Known from the result:**
+- Slots 55-83 written and read back identical (not yet re-checked after the
+  whole run). 85-99 not started. 84 uncertain.
+- The pedal still answered a read afterwards (which slot it is on).
+
+**Not the patch's content:** frame 27 for slot 84 (slot 29's "Twin TREM"),
+built from the reference zip, is byte for byte the frame 27 of slots 81-83,
+which were acknowledged seconds earlier; 16 of its 29 frames had been
+accepted in earlier slots' writes.
+
+**From the log** (`gp50_test_2026-11-22T23-47-56.log`, in
+`2026-11-22_gp50-write`, saved before unplugging):
+- Frame 27 of slot 84 sent at 325.235 s; nothing came; stopped at 326.247 s.
+- The next message (which slot is selected) went at 327.253 s. At
+  327.405 s the acknowledgement arrived, **2.17 s after its frame and in the
+  same millisecond as that read's reply**. One acknowledgement, as expected.
+- That read took 153 ms; of the 32 before it, 31 took 152-154 ms and one 3 ms.
+- 868 acknowledgements in the log: 867 on time (1-3 ms, now and then 25-28
+  ms, the last of a patch 13 or 102-113 ms) and this one.
+- Slot 84 got 27 of 29 frames. Nothing else came in between.
+
+**So** frame 27 arrived at the pedal and was acknowledged; the
+acknowledgement was held up on the way back and came out with the pedal's
+next message. The next read's normal time suggests the pedal itself wasn't
+stalled. Not told apart: held in the pedal's USB side, or in Windows or the
+browser. Once in 868, so rare; not known whether it can be repeated.
+
+**Seen later in the log:** from 382 s the pedal sent `12 1b 01 00 00 00` many
+times unasked, up to ten a second. Probably patches being stepped through
+on the pedal (not confirmed with the developer).
+
+**On the pedal's display** (developer): 84 shows "GP-50", the blank patch's
+name. "Twin TREM" was in the first frames sent, so the pedal seems to have
+dropped the half-sent patch, as VLTN says. A name only; the compare of all
+100 is still to be run.
+
+## 2026-11-22: GP-50 write test, compare after the stop: as expected
+
+**Result** (developer, new tab opened 17:00, read only): Check "slots 0-44
+copied into 55-99": DIFFERENT, 100 of 100 compared, 84 identical, 0 retries,
+differ: 84-99. The pedal stayed on 84.
+
+**What it shows:** 0-54 unchanged; all 29 copies in 55-83 still right after
+the run moved on and stopped; 84-99 don't hold the copies (84 was dropped
+or is damaged, 85-99 were never sent). **Not yet:** what 84-99 hold exactly
+(needs the saved zip). The developer did power cycle the pedal before it
+(answered later). `gp50_test_2026-11-22T23-58-47.log` shows no port
+disconnecting from 16:48:45 to 16:58:47; the gaps before and after it
+aren't logged.
+
+**The page that seemed hung** (16:48 to 16:58): "Read all and compare" was
+off because that page load never read a reference zip: its log has no
+"Reference:" line. The page had been reloaded at 16:48:45 (server log), and
+nothing says why a button is off. Not tested: whether Edge puts the file's
+name back in the box after a reload, without the page reading it.
+**To do:** say next to the buttons what is missing; read a file already in
+the box; make choosing the same file again count.
+
+## 2026-11-22: Status before the copy step (superseded)
+
+Supersedes the status entries above.
+
+**Known:**
+- Branch `gp50-experiments` (pushed; from `designed-ui`, not merged). All
+  GP-50 work is in `gp50/`, `tests/gp50*.test.js` and one fixture; no GP-200
+  app file changed. Suite 210 pass. Nothing to publish: live site unchanged
+  at `58c0117`.
+- GP-50 (firmware 1.1.0): read-only page `http://localhost:8000/gp50/`, 100 of
+  100 identical to Suite's export. Write-test page
+  `http://localhost:8000/gp50/write.html` (launch config "site").
+- **Write test step 1 passed on the pedal:** slot 15's "US Lead" is in slot
+  99, the other 99 slots unchanged, the pedal's display shows it too. Not
+  listened to. Slots 0-54 factory, 55-98 the blank patch.
+- The copy step was described to the developer but, as far as reported, **not
+  run**. Ask first, don't assume.
+- Session folders in `GP-200-testing`: `2026-11-22_gp50-first` (the zip is the
+  write test's reference) and `2026-11-22_gp50-write` (step 1's log).
+  **Don't purge either yet.**
+- No open questions. Unconfirmed, minor: whether the GP-200 app was open on
+  Suite's first try (2026-11-20); what fixed the developer's connection.
+
+**Next** (with the developer, stopping at the first result that isn't MATCH
+or Done). **Steps 1-2 done** (entry above); **3 stopped at slot 84**; 55-83 hold the copies (entries above):
+1. Start the local server; page with Ctrl+F5; **pedal on a slot from 0 to 54**
+   (it may be on 99 from looking at the patch; the page refuses otherwise).
+   Connect, choose `gp50_all_2026-11-22T21-17-41.zip`.
+2. Choose "slot 15's patch in slot 99", Read all and compare: MATCH. (Any
+   power cycle since the write makes this a first storage test: note it.)
+3. Copy slots 0-44 into 55-99 (about 2 minutes, page kept in front): "Done:
+   45 of 45"; Read all and compare: MATCH.
+4. Unplug 10 s, plug in, slot 0-54, Connect, Read all and compare with "slots
+   0-44 copied into 55-99": MATCH. Save the zip and the log into
+   `2026-11-22_gp50-write`. Good moment to listen: a copy against its
+   original (e.g. 70 against 15), before going back to a slot from 0 to 54.
+5. Put the zip's patches back in 55-99; Read all and compare: MATCH; save the
+   log.
+6. Later: is one app for both pedals, or a converter, worth it.
+7. Still from before: the dashboard's `connect` count, "Problem:" and
+   "Works on:" issues, GitHub's "New issue" page, the laptop.
+
+## 2026-11-22: GP-50: a half-sent patch is dropped; plan for the late answer
+
+**Compared** (`gp50_all_2026-11-23T00-03-25.zip` against the reference zip, by
+script; log `gp50_test_2026-11-23T00-03-41.log`; both in
+`2026-11-22_gp50-write`): 100 files.
+- 0-54: 55 of 55 as the reference. 55-83: 29 of 29 hold the copy.
+- **84: byte for byte the blank patch**, as 85-98. 99: still "US Lead".
+
+So the pedal dropped a patch it had 27 of 29 frames of (Q9, second part;
+VLTN's finding, now seen on ours, once). The developer power cycled the
+pedal between the stop and this read (their report; no log covers it). So
+**the 29 copies survived a power cycle**; and "dropped" could mean at once
+or at the power cycle, but nothing partial was kept. Step 4 repeats the
+power cycle with the page open, so the log shows it.
+
+**Chance of finishing as it is:** one late acknowledgement in 868, and a copy
+of 45 patches needs 1,305. At that rate about 1 run in 5 would finish; from
+a single event, so only a rough guess, but running it again unchanged isn't
+a plan.
+
+**Proposed change to the write page** (Claude, not agreed or built):
+1. Wait up to 5 s for an acknowledgement (was 1 s; nothing is sent
+   meanwhile), and warn in the log above 200 ms. Shows whether a late one
+   comes by itself or only with the pedal's next message. Still stops if
+   none; still no automatic retry.
+2. The copy can continue after a stop: skip patches that already hold their
+   copy, and allow it after a complete check if every patch it would
+   overwrite is in the reference zip. The user decides, by pressing it.
+3. Say next to the buttons why they are off; read a file already in the
+   box; make choosing the same file again count.
+
+## 2026-11-22: Big picture for both pedals; can Claude test unattended?
+
+**Goals** (developer):
+- Read and write both pedals: single patches, ranges, full backup and
+  restore. Both save `.prst`, so always know which pedal a file is for.
+- Copy patches from one pedal to the other, with a mapping of effects: the
+  same, a clean rename, or no match; the no-match ones are reviewed
+  together, for a reasonable mapping or an error saying why it can't be
+  copied.
+- Don't put the existing GP-200 app at risk until we are confident.
+- Work to an agreed plan instead of approval at each step: the pedal stays
+  connected, Claude proves control and protocol and changes what fails. The
+  GP-50 is brand new; nothing on it to lose (factory reset possible, not
+  tried by us).
+
+**Checked: how Claude could reach the pedal** (nothing sent to it):
+- The app's built-in browser refuses Web MIDI ("Permission to use Web MIDI
+  API was not granted").
+- Windows' own MIDI calls (winmm, from Python, nothing installed) list the
+  GP-50 as an input and an output, and both opened and closed without
+  error. Edge was running; whether its GP-50 page was still open isn't
+  known. So a small helper could let Node run the same `gp50/` code against
+  the real pedal without a browser. Not built or tried beyond opening.
+- It isn't the browser's MIDI path, so a browser run is still needed at the
+  end of a stage. It may also help with Q9: a late acknowledgement there
+  too would point away from the browser.
+
+**Agreed** (developer: "yes to the plan"): the stages and rules, now in
+DESIGN.md "Both pedals"; the `CLAUDE.md` write exception is updated. Also
+from the developer: forget NAM and IR; they test actual sounds themselves
+at the end; a factory reset is expected to work, else the pedal goes back
+as faulty; in their own testing several programs connected at once didn't
+interfere, but the other apps will be closed. Added by Claude while
+recording: the write page stays at 55-99 with confirmation, since only the
+runner needs more.
+
+## 2026-11-22: Status (start here next session)
+
+Supersedes the status entries above. Topic: **GP-50 stage 1**.
+
+**Known:**
+- Plan and rules agreed: DESIGN.md "Both pedals". Branch `gp50-experiments`
+  (pushed, not merged). Live site unchanged at `58c0117`; nothing to
+  publish. No code changed this session; suite 210 pass at its end.
+- GP-50 write test: 99 survived a power cycle; the copy stopped at 84 after
+  29 of 45 (one acknowledgement 2.2 s late, with the pedal's next message;
+  Q9); the 29 copies survived a power cycle; the half-sent 84 is the blank
+  patch, byte for byte.
+- **On the pedal now:** 0-54 factory, 55-83 the copies of 0-28, 84-98 blank,
+  99 "US Lead", as in `gp50_all_2026-11-23T00-03-25.zip` (session folder
+  `2026-11-22_gp50-write`). Last on 84.
+- **Reference (put this back):** `gp50_all_2026-11-22T21-17-41.zip` in
+  `2026-11-22_gp50-first`. Don't purge either folder.
+- Windows' winmm opens the GP-50's ports from Python without a browser; the
+  app's built-in browser can't. 31 patch writes so far (1 + 29 + the
+  half-sent one), of about 2,000.
+- The developer leaves the pedal connected and on, with Edge's GP-50 pages
+  and Suite closed, and checks back later. They say "patch", not "slot".
+
+**Next (stage 1; go-ahead given in the developer's first message, no
+approval needed at each step):**
+1. Keep the computer awake. New session folder for the run's logs and zips.
+2. A command-line runner: the same `gp50/` reader and writer in Node, over a
+   small Python winmm helper (no installs), with the log and tests on the
+   fake pedal. Not in the published site.
+3. **Read only first:** all 100 must equal `gp50_all_2026-11-23T00-03-25.zip`.
+   That proves the route before any write.
+4. The gate opened to any patch for the runner only. What a write does to
+   the selected patch isn't known: find out early, on one patch.
+5. Put the reference back; compare: MATCH.
+6. The late acknowledgement: find whether it comes by itself (wait 5 s), how
+   often, and what to do then. A half-sent patch is dropped (seen once), so
+   starting that patch again is a candidate. Interrupted writes tested on
+   purpose. Page: say why buttons are off; read a file already in the box.
+7. Single, range and full writes; then the 3 round trips, with the pass
+   criteria in DESIGN.md; put the reference back; MATCH.
+8. Report. Saved up for the developer: a power cycle and compare, one run
+   in Edge, listening.
+
+**Still from before:** the dashboard's `connect` count, "Problem:" and "Works
+on:" issues, GitHub's "New issue" page, the laptop.
+
+## 2026-11-22: GP-50 stage 1: command-line runner, the late acknowledgement, round trips
+
+Unattended, per DESIGN.md "Both pedals" (developer's go-ahead this session:
+"Yes, all closed"). Session folder `2026-11-22_gp50-stage1`: every log and
+zip below. Reference: `gp50_all_2026-11-22T21-17-41.zip` (`2026-11-22_gp50-first`).
+
+**Built** (`gp50/cli/`, never published; tests `tests/gp50-cli.test.js`):
+- `midi_bridge.py`: Windows' winmm from Python (nothing installed). Opens
+  only the one port named GP-50 (same rule as `isGp50Name`), sends only
+  whole SysEx messages, never `midiOutReset` (it sends note-offs). Passes
+  each message on with Windows' own timestamp.
+- `winmm.js`: Web MIDI-like input and output over the helper; puts SysEx
+  back together however Windows buffers it.
+- `run.js` / `commands.js`: `info`, `backup` (all, a range, one), `check`,
+  `restore` (files from a start patch), `roundtrip` (all moved by n and put
+  back, every step checked over all 100). Writes need `--write`, overwrite
+  only patches whose contents are in the reference zip. Log on disk line by
+  line (MIDI included), the rest on screen. Ctrl+C stops after the patch.
+- `gp50/restore.js`: which pedal a file is for, by its first bytes
+  (`TSRP` / `GP-50\0`); order and placement as the GP-200 restore; write and
+  read back each patch. The page's steps (`write-steps.js`) now use it.
+- The write gate takes a range: 55-99 unless asked; only the runner asks
+  for 0-99 (a test checks the pages never do).
+
+**Read only first:** all 100 equal `gp50_all_2026-11-23T00-03-25.zip`, 0
+retries, 26 s. Same reads as Edge's (a slot read 31-34 ms; "which patch is
+selected" always 152-153 ms, here too). So the route works.
+
+**Writing the selected patch** (84, the blank): stored, the pedal's list
+and its current patch (`12 41`) read as the new one at once, and it stays
+on 84; putting the blank back likewise. Not listened to.
+
+**Half-sent patches** (`gp50_exp-interrupt_...`), on 70 and on the selected 84:
+- Stopped after 1, 14 or 28 of 29 frames: the patch keeps its old contents
+  every time (read 2 s later); the selected patch's current contents too.
+- The full write right after a stop: stored. A stop on 70, then another
+  patch to 71: 70 unchanged, 71 stored.
+- A pause of 2 s or 10 s before frame 15, then the rest: stored. So the
+  pedal doesn't give up on a slow write.
+- A read (the selected patch, or patch 70) before frame 15, then the rest:
+  every frame acknowledged, but the last answered **`14 08 01`**, and
+  nothing stored. So a read in the middle spoils a write, and the pedal says
+  so. (The fake pedal now does the same.)
+- The runner killed (TerminateProcess) 450 ms into writing patch 9 of a
+  move by one: 0-8 moved, 9 and everything else its own; the Python helper
+  ended by itself; the next run connected at once. A kill between patches:
+  the same, nothing partial.
+
+**The late acknowledgement (Q9), without a browser.** The writer now waits
+5 s (was 1 s) and warns above 200 ms. It still happened: 18 times in 31,171
+frames (1,082 patch writes in the restores and round trips; 0 in the first
+45, then 1-4 per 100 patches). Never by itself within 5 s: each came only
+with the answer to the next message, a read sent after the timeout. In
+the log, Windows' timestamp for the acknowledgement and for that answer is
+the same millisecond (e.g. 118433 ms for both, 151 ms after the read was
+sent), so Windows had nothing until then: the pedal held it. Frames 20-28
+in 12 of the 18, the rest 1-7. Every other acknowledgement: 29,513 within
+5 ms, 250 in 6-15 ms, 1 in 16-50 ms (the last frame of a patch: 13-122 ms).
+
+**So the writer starts a patch again** (DESIGN.md "Both pedals", "GP-50
+writes"): after no acknowledgement in 5 s, or `14 08 01`, it reads the
+selected patch number (which brings a held one out), waits until quiet for
+1 s, and sends the patch again from frame 0; up to 3 attempts. Anything else
+still stops it. On the real pedal, with faults made on our side: an
+acknowledgement held back (frames 6 and 29) and a frame never sent (1, 13,
+29) were each written on the second attempt. Then the 18 real ones: each
+written on the second attempt, read back identical.
+
+**Results** (all `restore` and `roundtrip` logs; every check reads all 100):
+- Range: 55-99 from a zip (`reference_55_to_99.zip`), 45 written; check
+  MATCH. Full: the reference zip into 0-99, twice (after each kill test):
+  100 of 100 written, check MATCH. One: `15-US Lead.prst` to 99, check
+  DIFFERENT at 99 only, then `99-GP50.prst` back.
+- **3 round trips, all moved by one and put back** (`gp50_roundtrip_2026-11-23T02-14-38.log`):
+  every check MATCH, 600 writes read back identical, 12 started again. A
+  move by one changes only 56 patches (the 45 blanks are alike), so one more,
+  **moved by 45** (every patch different): MATCH both ways, 1 started again.
+- A GP-200 backup zip given to `restore`: each of its files refused ("this
+  is a GP-200 patch, and the pedal is a GP-50"), nothing sent but two reads.
+- The pedal holds the reference now, on patch 84, as at the start.
+
+**Speed:** about 3.1 s a patch, 5.2 min for all 100: the frames 1.0 s (20 ms
+apart, and Windows' timer rounds up), 0.5 s before and after, and three
+reads with 0.2 s after each (which patch is selected, the patch before, the
+read-back). Not tuned: stage 1 was about reliability.
+
+**Tests:** 20 new (230 in the suite, all pass). 27 safeguards broken one at a
+time in a copy: 7 missed at first, tests added; now 1 missed, and it can't be
+reached (a close while no frame is waiting; the read before starting again
+fails anyway).
+
+**Edge page** (`gp50/write.html`): same writer, so it starts patches again
+too. It now says next to the buttons why one is off, reads a file the
+browser put back after a reload, and empties the box once read so choosing
+the same file counts. Checked with the fake pedal in the app's browser:
+reasons shown at each stage; a lost acknowledgement started the patch again
+(8 + 29 frames), stored once.
+
+**Patch writes:** 1,124 begun this session (each attempt and half-sent one
+counted), 1,155 in all of about 2,000.
+
+**Found on the way:** the Bash tool fails on a long heredoc (it reports an
+unmatched quote); files were written with the editor instead.
+
+## 2026-11-22: Status (start here next session)
+
+Supersedes the status entries above. Topic: **GP-50 stage 1, waiting for the
+developer's Edge run.**
+
+**Known:**
+- Stage 1 done on Claude's side (entry above): runner, retries, 4 round
+  trips MATCH. Branch `gp50-experiments`, pushed, not merged; live site
+  unchanged at `58c0117`. Suite 230 pass. No open questions.
+- **On the pedal now:** the reference zip, byte for byte; on patch 84.
+- Patch writes: 1,155 of about 2,000.
+- Run the runner from the session folder, e.g.
+  `node C:\Users\dpark\Documents\GP-200-Patch-Manager-Web\gp50\cli\run.js check --out . --reference ..\2026-11-22_gp50-first\gp50_all_2026-11-22T21-17-41.zip`
+
+**Saved up for the developer** (asked for at the end of this session):
+1. One run in Edge on `http://localhost:8000/gp50/write.html`, with a power
+   cycle in the middle: check, copy 0-44 into 55-99, unplug 10 s, check
+   "copied", put back, check, save the log into `2026-11-22_gp50-stage1`.
+2. Listening: not needed for stage 1 (the patches written are byte for byte
+   the factory ones); saved for stage 3.
+3. Speed: whether to tune it, and to what target (criteria first).
+
+**Next:** after the Edge run, stage 2 (the effect map); no pedal writes needed
+for it. Don't purge `2026-11-22_gp50-first`, `-write` or `-stage1`.
+
+## 2026-11-23: GP-50 speed: about 0.65 s a patch, every check kept
+
+Developer: "worth running the speed tests. At any point if errors are
+detected we can back off that step", not trading integrity for speed. Run
+unattended. Session folder `2026-11-23_gp50-speed`: every log below.
+
+**Goal and pass bar** (set before the tests): faster writes and reads with
+no check removed (every patch read back; overwrite only what's in the
+reference). A change passes on a round trip moved by 45 and back (every patch
+different) if every check over all 100 is MATCH, every read-back identical,
+no warning other than held acknowledgements, and those no more than about 4
+per 100 patches (stage 1: 18 in 1,082, 1-4 per 100).
+
+**Where the time went** (stage 1, about 3.1 s a patch): 28 gaps of 20 ms
+between frames, which Windows' timer made about 1.0 s; 0.5 s before and after
+each patch; three reads each followed by 0.2 s (which patch is selected, 152
+ms; the patch about to be overwritten; the read-back). The 29 frames are the
+pedal's format (Suite's own write, byte for byte), kept: the pedal answers
+each in 1-3 ms. From the stage-1 log: the pedal's unasked "patch list
+changed" (`12 1b 02`) comes in the same millisecond as the last frame's
+acknowledgement, 100-113 ms after it, so the 0.5 s after waited for nothing.
+
+**1. Reads, 50 ms after each instead of 200** (read only, no writes): check
+of all 100 at 200 / 100 / 50 ms: 24.5 / 15.0 / 9.8 s, MATCH each, then twice
+more at 50 ms (9.9, 9.8 s). No warnings. Not tried below 50 ms: a lock-up
+there would need a power cycle, with nobody here.
+
+**2. Test A, writes: no gap between frames, 0.1 s before and after** (reads
+at 200 ms; `gp50_roundtrip_2026-11-23T17-29-43.log`): PASSED, every check
+MATCH, 200 of 200 read back identical. 100 patches in 165 / 158 s with 4 and
+3 started again. 7 held acknowledgements (frames 7-21), more than stage 1's
+rate would predict (about 3); each recovered as before (came out with the
+next read, patch written on the second attempt).
+
+**The 5 s wait buys nothing** (all logs, stage 1 and these): the only
+acknowledgements later than 200 ms that came by themselves were from stage
+1's own pause experiment (2 s and 10 s pauses mid-patch). Otherwise, in
+about 37,000 frames, every one came within 122 ms, or not until the next
+message (25 held). So 1 s, as at first; a timeout costs about 1 s instead of
+5 s, and the patch is still read back.
+
+**3. Test B, all together: A's writes, 50 ms reads, 1 s wait, and the runner
+asks which patch is selected once** (before the first patch and after the
+last; `gp50_roundtrip_2026-11-23T17-37-11.log`): PASSED, every check MATCH
+(10-11 s each), 200 of 200 read back identical, **100 patches in 67 / 65 s**
+(stage 1: about 310 s), 2 and 1 started again. 3 held acknowledgements, as
+stage 1's rate. A and B sent frames at the same pace, so A's 7 was likely
+chance; A and B together: 10 in 400 (2.5 per 100, stage 1: 1.7). Warnings:
+only the 3 held ones. "Patch list changed" 200 times for 200 writes. Selected-
+patch reads in the log: 216 in A, 14 in B. Comparison note: stage 1's round
+trip moved by 45 (same test, same pedal, the day before) is the baseline; it
+wasn't run again, to save writes.
+
+**Now the defaults** (`writer.js`, `device.js`): frames 0 ms apart, 0.1 s
+before and after a patch, 1 s for an acknowledgement, 50 ms after a read;
+`writePatches({selectedEach: false})` from the runner only (the pages' guard
+refuses while one of 55-99 is selected, so they still ask before every
+patch). DESIGN.md "GP-50 writes" says so. A check with the defaults
+afterwards: MATCH, 10.9 s. The pedal holds the reference, on patch 84.
+Not yet run in Edge: the developer's Edge run (status below) will be the
+first with these values in a browser.
+
+**Tests:** 1 new (the pages ask before every patch and see a change made
+mid-run; the runner asks twice, and reports where the pedal ended up);
+suite 231 pass. The write page in the app's browser: loads, no console
+errors, says "within 1 s", and loads the new values.
+
+**Patch writes:** 410 begun (207 + 203, each attempt counted), 1,565 in all
+of about 2,000.
+
+## 2026-11-23: Status (start here next session)
+
+Supersedes the status entries above. Topic: **GP-50 speed tuned; waiting for
+the developer's Edge run.**
+
+**Known:**
+- Stage 1 done on Claude's side, now about 0.65 s a patch (entry above): 4
+  round trips MATCH at the old pace, 2 at the new (A, and B with every
+  change). Branch `gp50-experiments`, pushed,
+  not merged; live site unchanged at `58c0117`. Suite 231 pass. No open
+  questions.
+- **On the pedal now:** the reference zip, byte for byte; on patch 84.
+- Patch writes: 1,565 of about 2,000.
+- Runner, from the session folder:
+  `node C:\Users\dpark\Documents\GP-200-Patch-Manager-Web\gp50\cli\run.js check --out . --reference ..\2026-11-22_gp50-first\gp50_all_2026-11-22T21-17-41.zip`
+
+**Saved up for the developer:**
+1. One run in Edge on `http://localhost:8000/gp50/write.html`, with a power
+   cycle in the middle: check, copy 0-44 into 55-99, unplug 10 s, check
+   "copied", put back, check, save the log into `2026-11-23_gp50-speed`.
+   The first run of the new pace in a browser.
+2. Listening: saved for stage 3.
+
+**Next:** after the Edge run, stage 2 (the effect map); no pedal writes needed
+for it. Don't purge `2026-11-22_gp50-first`, `-write`, `-stage1` or
+`2026-11-23_gp50-speed`.
+
+## 2026-11-23: GP-50 Edge run with a power cycle: MATCH (stage 1 done)
+
+The developer's run in Edge 159 on `http://localhost:8000/gp50/write.html`
+(page at `4661019`), the first at the new pace in a browser. Two logs in
+`2026-11-23_gp50-speed`: `gp50_test_2026-11-23T19-33-16.log` (first half)
+and `gp50_test_2026-11-23T19-55-13.log` (the whole run, the first half
+included). Pass bar: the same as the speed tests (entry above).
+
+| Step | Result |
+|---|---|
+| Check "the same as the reference zip" | MATCH, 100 of 100, 0 retries |
+| Copy 0-44 into 55-99 | 45 of 45 written and read back identical, 36.9 s; no warnings |
+| Check "copied" | MATCH, 100 of 100 |
+| Unplug (259-343 s), Connect | ports reported disconnected, then open again |
+| Check "copied" | MATCH, 100 of 100: **the 45 copies survived the power cycle** |
+| Second unplug (855-867 s), Connect | as the first |
+| Check "copied" | MATCH, 100 of 100 |
+| Put the zip's patches back in 55-99 | 45 of 45 read back identical, 39.2 s |
+| Check "the same as the reference zip" | MATCH, 100 of 100 |
+
+**Warnings:** only one held acknowledgement (slot 96, frame 8, during the
+put-back), as in stage 1: none came for 1 s, the read before starting again
+brought it out (it came in the same millisecond as that read's answer), and
+the patch was written whole on the second attempt. 1 in 90 patches, within
+the bar (about 4 per 100). "Patch list changed" (`12 1b 02`) 90 times for 90
+writes.
+
+**Speed in the page:** about 0.82-0.87 s a patch, against the runner's 0.65 s;
+the page asks which patch is selected before every patch (its guard), the
+runner only twice. As designed (DESIGN.md "GP-50 writes").
+
+**Also in the log, from the pedal itself:** after the first power cycle the
+pedal was on patch 4 (on 6 before). At 822 s it sent `12 1b 01` twice, 0.8 s
+apart (one per patch change, journal 2026-11-22), and the checks after the
+second power cycle found it on 6 again: likely patches stepped on the pedal,
+4 to 6 (developer: yes, stepping through every patch to see its name on
+the screen; Q10, closed). A check only reads, and the copy and put-back refuse
+unless one of 0-54 is selected, so neither the selected patch nor the steps
+affect the result (Q10).
+
+**What it shows:** the new pace works the same from Edge as from Node: 90
+patches written and read back, 2 power cycles, every check MATCH. Together
+with stage 1's 4 round trips and the speed tests' 2, **stage 1's "done when"
+is met** (DESIGN.md "Both pedals"). **What it doesn't:** listening (saved for
+stage 3); another computer.
+
+**Patch writes:** 91 begun (45 + 46), 1,656 in all of about 2,000. The pedal
+holds the reference zip again, on patch 6.
+
+## 2026-11-23: Status (start here next session)
+
+Supersedes the status entries above. Topic: **GP-50 stage 1 done; stage 2
+(the effect map) next.**
+
+**Known:**
+- Stage 1 done: the developer's Edge run passed with two power cycles (entry
+  above), after 4 round trips at the old pace and 2 at the new. Branch
+  `gp50-experiments`, pushed, not merged; live site unchanged at `58c0117`.
+  Suite 231 pass.
+- **On the pedal now:** the reference zip, byte for byte; on patch 6.
+- Patch writes: 1,656 of about 2,000.
+- Runner, from the session folder:
+  `node C:\Users\dpark\Documents\GP-200-Patch-Manager-Web\gp50\cli\run.js check --out . --reference ..\2026-11-22_gp50-first\gp50_all_2026-11-22T21-17-41.zip`
+- No open questions (Q10 closed by the developer's answer).
+
+**Saved up for the developer:** listening, for stage 3.
+
+**Next:** stage 2, the effect map: a table in both directions, each
+control's order and range included; done when the developer has reviewed
+the close and no-match lists. No pedal writes needed. Don't purge
+`2026-11-22_gp50-first`, `-write`, `-stage1` or `2026-11-23_gp50-speed`.
+
+## 2026-11-23: GP-50 stage 2: the effect map, from Valeton's own files
+
+**Goal and pass bar** (set before building): (1) the map is written by a tool
+from the makers' own data, and a test fails when the committed files are
+stale; (2) every effect code in our real patches is in it, and every stored
+value at a control's position is in range; (3) every in-scope effect has an
+entry in both directions (same / rename / close / none), every control
+moved, dropped or set to its default; (4) tests, the normal case and broken
+input; (5) the developer has reviewed the close, conflict and no-match lists.
+1-4 done; 5 is with the developer (`gp50/EFFECT_MAP.md`).
+
+**Sources: Valeton's own installed files**, found on this computer, better
+than the 2026-11-20 sources (other projects' lists and the manual):
+- GP-200 editor, `C:\Program Files\Valeton\GP-200\Resource\GP-200\File\`:
+  `algorithm.xml` (305 effects; each control's name, `ID`, `idx`, range,
+  default, menu; four kinds, Knob, Slider, Switch, Combox) and
+  `description_en.xml`. `algorithm_lt.xml` (284) is likely another model's;
+  not used.
+- Valeton Suite, `...\Valeton Suite\data\flutter_assets\assets\data\module50_data.json`:
+  212 GP-50 effects in 10 modules, each control's `algId`, range, default,
+  and which position holds its Sync switch. (Also `module_data.json`,
+  `module150_data.json`: other models, not used.)
+- Only facts go in the repo (codes, names, positions, ranges, defaults, and
+  what an effect is "based on" where the text says so), not Valeton's text.
+
+**Where a setting is stored** (the key question; checked on real patches):
+the GP-50's `algId` is the position among its module's 8 values; the
+GP-200's is the control's `ID`, not `idx` (display order; they differ in 687
+of the file's 1,401 controls). Evidence, `node tools/make-effect-map.js --patches` over
+102 GP-50 patches (`2026-11-22_gp50-first`: Suite's 100 exports, our zip,
+one more) and 266 GP-200 ones (`GP-200\Backups\2026-09-30_full-backup.zip`,
+`GP-200\Patches`): 3,946 modules, **every code known; 15,016 values at a
+control's position, all in range**. With `idx` instead of `ID`, GP-200 cabs
+would put Volume (40-79 in real patches) at Low Cut's place.
+- **206 values only look out of range:** a delay's Time or a modulation's
+  Rate holds a small whole number (4, 7, 10) when its Sync switch is on: a
+  note length, not ms or Hz. Counted apart; Sync switches are named "Sync",
+  "Time Sync", "Sync A/B", "Sweep Sync". None of our GP-50 patches has Sync
+  on.
+- Values at positions no control claims are often nonzero (mostly 50):
+  left over from an effect used there before. Ignored.
+
+**What the map says** (`gp50/effect-map.json`, review page
+`gp50/EFFECT_MAP.md`):
+
+| | same | rename | close | conflict | none | out of scope |
+|---|---|---|---|---|---|---|
+| GP-50 to GP-200 | 100 | 6 | 4 | 2 | 0 | 100 |
+| GP-200 to GP-50 | 69 | 4 | 91 | 2 | 109 | 30 |
+
+- **Every GP-50 effect has a place on the GP-200.** 128 of its 132 in-scope
+  effects have the same code there; the other 4 (Rev Echo, Plate L, Plate,
+  Sweet Space) have namesakes under other codes, suggested as close.
+- **Same code, settings in other places:** the GP-50's cabs keep Volume at
+  0, the GP-200's at 1 (Low/High Cut at 5/6, not on the GP-50); Ping Pong,
+  Ring Echo and Sweep Echo swap Time and Feedback (1 and 2); Pitch's two
+  volumes are at 3-4 on the GP-50, 4-5 on the GP-200. The map moves each.
+- **Limits:** GP-50 delays' Time stops at 1000 ms (Ping Pong 500, Rev Echo
+  780), the GP-200's at 4000; several GP-50 reverbs have no Pre Delay or
+  Tone. Copying to the GP-50 limits or drops these, so those entries are
+  "close".
+- **Two conflicts**, the same code described as different effects:
+  0x03000022 (GP-50: Sora Fuzz, Tone Bender; GP-200: Lazaro, Big Muff) and
+  0x0A000020 (GP-50: EV 4x12 "Halen"; GP-200: UK TD, Marshall). Only
+  listening settles them (stage 3).
+- **The 2026-11-20 counts, explained:** its 74 "GP-50 codes not on the
+  GP-200" were the 70 SnapTone places beyond the GP-200's 10, plus these 4;
+  its 10 "different names" are renames (Toucher / T-Wah, Crier / A-WAH, Air /
+  Studio, cab names) except the two conflicts.
+- **Near matches by hand** (`gp50/effect-map-choices.json`, 4 + 58): Claude's
+  suggestions, each with its reason (same amp on another channel, same
+  maker's 4x12, the GP-50's only wah or gate, acoustic bodies to its one AC
+  sim). The tool refuses a choice whose names no longer match Valeton's
+  files, or that pairs a control one side lacks (it caught one of Claude's:
+  Plate L has no Damp). 109 GP-200 effects are left as no match.
+- **Module places:** GP-50 C-Wah is in the GP-200's WAH module, Detune in
+  its MOD. The GP-200 has WAH and VOL modules the GP-50 lacks; where a
+  GP-200 patch's PRE and WAH both hold effects, or VOL does, is for the
+  converter (stage 3), with chain order, on/off, CTRL and EXP.
+
+**Built:** `gp50/effect-map.js` (parsers, `mapControls`, `buildMap`,
+`checkMap`, `renderReview`, `patchEffects`; no DOM), `tools/make-effect-map.js`
+(writes the map one effect per line, 287 KB, and the review page; `--check`
+exits 1 when stale; `--patches` checks real patches). Tests: 8 new (parsing
+in Valeton's shapes, positions, limits, classes, refused choices, 8 kinds of
+broken map, both pedals' patch layouts, the committed files; the stale check
+skips where Valeton's programs aren't installed, as in CI). Shown failing:
+one character added to `EFFECT_MAP.md`, `--check` exited 1 and the test
+failed. Suite 239 pass.
+
+**What it doesn't show:** that a "same" effect sounds the same on both
+pedals (stage 3, listening); whether a GP-50 effect without a GP-200 control
+(Pre Delay) behaves like that control at its default; the GP-50's Sync note
+numbers (no synced patch to check). No pedal writes (1,656 of about 2,000).
+
+## 2026-11-23: Status (start here next session)
+
+Supersedes the status entries above. Topic: **GP-50 stage 2: effect map
+built; the developer's review is next.**
+
+**Known:**
+- Stage 1 done (Edge run, entry before last). Stage 2 built (entry above):
+  map, tool, review page, tests; suite 239 pass. Branch `gp50-experiments`,
+  pushed, not merged; live site unchanged at `58c0117`.
+- **On the pedal now:** the reference zip, byte for byte; on patch 6.
+- Patch writes: 1,656 of about 2,000.
+- Rebuild the map: `node C:\Users\dpark\Documents\GP-200-Patch-Manager-Web\tools\make-effect-map.js`
+  (add `--check`, or `--patches <files, folders or zips>`).
+- No open questions.
+
+**Saved up for the developer:**
+1. Review `gp50/EFFECT_MAP.md`: the close lists (sections 2 and 4; the
+   hand-picked rows have a reason) and the no-match list (section 5); the
+   two conflicts were closed by the developer (entry "The two conflicts
+   closed"). Changes go in `gp50/effect-map-choices.json`; then run the
+   tool. Stage 2 is done when this review is.
+2. Listening: saved for stage 3 (the two conflicts are on that list).
+
+**Next:** after the review, stage 3 (the converter): module places, chain
+order, on/off, CTRL/EXP, and the patch-level report of what was dropped or
+limited. Don't purge `2026-11-22_gp50-first`, `-write`, `-stage1` or
+`2026-11-23_gp50-speed`.
+
+## 2026-11-23: GP-50 manual checked against the effect map
+
+The developer's copy of the GP-50 user manual
+(`C:\Users\dpark\OneDrive\Documents\Manuals\GP-50.pdf`, not in the repo), its
+"Effect List" (pp. 31-48), read as text with `pdftotext`, and compared with
+the map. **What it adds:**
+- **Cabs:** Suite's file gives no "based on" for GP-50 cabs; the manual does.
+  For all 20 cab codes the pedals share, it names the same model as the
+  GP-200 editor's description, except one (below). The 20 "same" cab
+  entries stand.
+- **EV 4x12 (0x0A000020):** the manual says a Peavey 6505 4x12, the model
+  the GP-200 calls EV (0x0A000023); at 0x0A000020 the GP-200 has UK TD, a
+  Marshall basketweave. Still a conflict (only listening settles it), now
+  with a likely answer: if listening agrees with the manual, copy it to the
+  GP-200's 0x0A000023.
+- **Sora Fuzz (0x03000022):** the manual says a Fuzz Face, in text identical
+  to its Red Haze entry, so probably copied by mistake; Suite says Tone
+  Bender, the GP-200 Big Muff. Still a conflict.
+- **No other code differs:** comparing each shared code's "based on" text on
+  the two pedals found no other pair with nothing in common (the remaining
+  ones are the same thing worded differently, e.g. "Boss VB-2" / "a BBD-based
+  blue vibrato pedal").
+- **Delays and reverbs:** the manual lists the same controls as Suite's file
+  (Room, Hall, Church: Mix, Decay, Trail) and says nothing of a fixed
+  pre-delay; Sync is only "switches Tap Tempo sync on/off".
+
+**Also corrected, from the GP-200 editor's own text** (prompted by reading the
+manual's Vibrato entry): Vibrato T's **Sens** sets how much playing strength
+changes the depth, so the position match Sens = Depth (Claude's choice) was
+wrong. A choice can now give a pair as null, which drops that control; Sens
+is dropped and the GP-50's Depth set to its default. The same text confirms
+the Sync reading: with Sync on, Rate sets a "tap divide value", default 1/4.
+
+Choices file, map and review page updated; 1 test added (a null pair). No
+pedal writes.
+
+## 2026-11-23: The two conflicts closed by the developer; listening plan
+
+**Developer:** neither conflict matters for copying. 0x0A000020: Peavey made
+the EV cabs for years and later sold them as the 6505, all Marshall-style, so
+"any of them" gives usable, similar sounds. 0x03000022: likewise, any of the
+possible matches (Tone Bender, Fuzz Face, Big Muff) is usable and close.
+**Done:** both are now close matches on the same code, with that reason, in
+both directions (`effect-map-choices.json`; the conflicts list is empty). The
+GP-200's EV (0x0A000023) still goes to the GP-50's EV 4x12. Counts now: GP-50
+to GP-200 same 100, rename 6, close 6; GP-200 to GP-50 same 69, rename 4,
+close 93, none 109.
+
+**Listening (developer's offer):** Claude makes several patches for both
+pedals and the developer plays them side by side to pick the closest. Saved
+for stage 3, where listening is already planned; the GP-200 patches need the
+developer's OK first (DESIGN.md "Both pedals": no GP-200 writes before stage
+3, and then only after asking).
+
+**Seen in passing: a flaky test.** `gp50 read all: the late rest of a failed
+reply can't pass for the next slot's` (`tests/gp50.test.js`, from
+2026-11-22) failed once in four full runs, passed alone. It uses real timers
+(a reply's rest 110 ms after a 100 ms timeout, the next reply 40 ms late), so
+a busy machine can reorder them: against the standards' "tests don't read
+the clock". Not changed yet.
+
+## 2026-11-23: Flaky test fixed; near matches for the no-match effects
+
+**The flaky test** (entry above, "Seen in passing"): the rest of slot 0's
+reply was sent 110 ms after the read began, so it had to land after the
+100 ms timeout and inside the 20 ms quiet wait: 10 ms of slack on each side,
+against Windows timers that step about 15 ms. Now it isn't timed against the
+timeout: it is sent 5 ms after the read has given up, inside a 300 ms quiet
+wait (this test only), and slot 1's reply stays 40 ms slow so the rest would
+land in it without the wait. **Shown failing:** with the quiet wait removed
+from `gp50/device.js` (temporarily), the test failed; put back, it passed 10
+of 10 alone and in every full run since. `device.js` unchanged.
+
+**Near matches by the developer's rules** ("one compressor is much like
+another ... one chorus ... high-gain amps"; cabs by "brand and config", open
+or closed back, number of speakers; it's easier to change one module than
+build a patch; what was substituted is shown to the user, for the UI stage).
+Claude picked a substitute for 102 of the 109 GP-200 effects with no match,
+each with the rule as its reason in `effect-map-choices.json`: overdrives to
+an overdrive of the same kind (Klon, Zendrive, TS9 to Green OD; Bluesbreaker
+to Yellow OD), distortions to SM Dist or La Charger, bass drives to Bass OD,
+choruses to A-Chorus, Mesa Mark leads to Mess DualV, clean channels to a
+clean amp, cabs by maker and speaker layout (bass cabs to AMPG 4x10,
+acoustic bodies to AC), delays to the nearest plain one (Dual Echo to Ping
+Pong with its A side). **Left as no match (7):** Step Filter, Ring Mod, Auto
+Swell, Hold, Freeze, Bit Smash, and the Volume module; nothing on the GP-50
+is like them, so the converter will leave that module off and say so.
+
+**Corrected while checking the picks: no position pairing between two
+different effects.** Matching a control by position when the names differ
+is sound for the same code (the same algorithm stores it in the same place;
+J-120 CL's Gain / VOL), but between two effects it paired nonsense: S-Comp's
+Threshold with COMP4's Sustain (they work opposite ways), FAT BB's Bass with
+Boost's Gain, Hammy's Position with Pitch's H-VOL, G-Chorus's Volume with
+A-Chorus's Tone. Now only names and pairs given in the choices count there;
+10 sensible pairs are given (Saturation = Gain, Low = Bass, Gain = Gain 1 ...).
+The earlier Vibrato T / Sens mistake was one of these.
+
+**Counts now:** GP-50 to GP-200 same 100, rename 6, close 6, none 0; GP-200
+to GP-50 same 69, rename 4, close 195, none 7. Real patches still all in
+range (368, 15,016 values). Tests: 3 asserts added (position pairing);
+suite 239 pass.
+
+## 2026-11-23: Stand-ins for the no-match effects; EXP off on the GP-50
+
+**Developer:** the effects with no match (Ring Mod and the like) are very
+special effects they never use; a reasonable compromise is a chorus with the
+module left off. The GP-50 has a jack for an external expression pedal but no
+built-in one, so EXP assignments should be off. "I never expected the
+conversion to be perfect", and a less-than-perfect copy has value.
+
+**Found when checking it against Valeton Suite's `module50_data.json`:** the
+GP-50's modules are fixed, and its PRE takes only Comp, Boost, Filter, Wah,
+Pitch and Sim, so a chorus can't go there. Five of the seven no-match effects
+sit in the GP-200's PRE, and Auto Swell, Hold and Freeze can also sit in MOD
+(Auto Swell in NR too). **Agreed (developer, "yes to all"):**
+- **Stand-ins, switched off, at their defaults, no setting carried:** a chorus
+  (A-Chorus) in MOD, COMP4 in PRE (Crier, the GP-50's auto-wah, for Step
+  Filter, a filter like it), the GP-50's only gate in NR. One per module the
+  effect can sit in.
+- **Volume** has no GP-50 module to go to: stays *none*, left out and reported.
+- **EXP assignments off** on the GP-50; **a wah driven by EXP is switched off**
+  with it (else it sits at one fixed setting); **a CTRL or footswitch
+  assignment that would switch a stand-in on is dropped.** All three are
+  converter rules for stage 3 (DESIGN.md "Converter rules"); where the GP-50
+  file keeps EXP and CTRL isn't known yet.
+
+**Built:** a *stand-in* class in the map (`off: true`, every source control
+dropped, every target control at its default; `inModule` gives the stand-in
+for another module). The tool refuses a stand-in without a reason, with
+control pairs, or in a module the effect can't sit in or the stand-in isn't
+from; `checkMap` reports one not switched off, carrying a setting, or missing
+for a module the effect can sit in. **Shown failing:** before the MOD and NR
+stand-ins were added, `make-effect-map.js` stopped with "Hold can sit in MOD
+but has no stand-in there" (and Freeze, Auto Swell); the new test feeds each
+broken case and checks its message. Review page: the stand-ins are a table
+in section 5, with a "stand-in" column in the counts.
+
+**Counts:** GP-200 to GP-50 same 69, rename 4, close 195, stand-in 6, none 1
+(Volume); GP-50 to GP-200 unchanged. `--check --patches` over the same
+sources as before: 468 patches read, every code known, 18,564 values all in
+range. Tests: 1 added; suite 240 pass.
+
+**How often it matters, in the developer's 266 GP-200 patches** (backup zip
+and `GP-200\Patches`): every patch has a WAH and a VOL module (a code is
+always there, often switched off), so their on/off state matters more than
+the effect: WAH V-Wah 186, P-Wah 59, C-Wah 12, Hammy 5, S-Wah 3, B-Wah 1.
+Stand-in effects in 14 modules: Hold 5, Step Filter 3, Bit Smash 3, Auto
+Swell 2. Also seen (stage 3): boosts and overdrives that can sit in the
+GP-200's PRE or DST and wahs from its WAH module all land in one GP-50 module
+(22 effects), so module places need rules of their own. No pedal writes.
+
+## 2026-11-23: Status (start here next session)
+
+Supersedes the status entries above. Topic: **GP-50 stage 2: stand-ins and
+EXP rules agreed; ready for stage 3.**
+
+**Known:**
+- Stage 1 done. Stage 2: map, near matches by kind (102 by Claude), stand-ins
+  (entry above); suite 240 pass. Branch `gp50-experiments`, pushed, not
+  merged; live site unchanged at `58c0117`.
+- **On the pedal now:** the reference zip, byte for byte; on patch 6.
+- Patch writes: 1,656 of about 2,000.
+- Rebuild the map: `node C:\Users\dpark\Documents\GP-200-Patch-Manager-Web\tools\make-effect-map.js`
+  (add `--check`, or `--patches <files, folders or zips>`).
+- No open questions.
+
+**Saved up for the developer:**
+1. The close lists in `gp50/EFFECT_MAP.md` (sections 2 and 4), if not yet
+   looked at: stage 2 is done when they are reviewed.
+2. Listening: for stage 3 (GP-200 patches need the developer's OK first).
+
+**Next: stage 3 (the converter):** module places (PRE/DST boosts and
+overdrives, the WAH module into the GP-50's PRE, a patch with both), chain
+order, on/off, CTRL/EXP (find where the GP-50 keeps them), the converter
+rules in DESIGN.md, and the patch's report of what was substituted, dropped
+or limited. Don't purge `2026-11-22_gp50-first`, `-write`, `-stage1` or
+`2026-11-23_gp50-speed`.
+
+## 2026-11-23: Stage 2 done; the developer's listening test for stage 3
+
+**Developer:** reviewed `gp50/EFFECT_MAP.md`: "as good as it is going to get
+without sound tests". Stage 2 done (DESIGN.md).
+
+**Listening test proposed by the developer** (for stage 3, once the converter
+works): convert 45 of the GP-200's factory patches into the GP-50's empty
+patches (55-99, all 45 identical, entry 2026-11-22) and the GP-50's 55 factory
+patches (0-54) into the GP-200's empty patches; then play both pedals side
+by side and compare each pair. **Claude's notes on it:**
+- **Fits:** in the 2026-09-30 GP-200 backup, 50-B to 63-D are empty ("It's
+  GP-200") and exactly 55 in a row, so the 55 go there in order and 64-A to
+  64-D stay as scratch. To be checked against the pedal's list on the day.
+- **GP-200 writes through the app** (CLAUDE.md: the runner's exception is
+  GP-50 only): Claude makes the zip, the developer restores it on the Restore
+  screen from 50-B after a fresh full backup. GP-50: the runner, 45 writes
+  (1,656 of about 2,000 used so far); the reference zip goes back afterwards.
+- **Pick the 45 for coverage**, not the first 45: patches using close
+  matches and stand-ins, plus some all-same ones as a control (a "same" pair
+  that sounds different points at the converter, not the map).
+- **A sheet per pair** (session folder): source, target patch, what the
+  report says was substituted, dropped or limited, and a column for the
+  developer's verdict (same / close / off), so each listen is recorded.
+- **Things that would differ for reasons other than the conversion:** global
+  settings (global EQ, output mode), the pedals' output level, EXP-driven
+  wahs (off on the GP-50 by rule). Same headphones or monitor for both.
+- **Hermetic test to add first:** a GP-50 patch converted to the GP-200 and
+  back must come out unchanged where every effect is *same*; no ears needed.
+
+## 2026-11-23: Two points for stage 3 from the developer
+
+- **Patch names:** the GP-50 allows 10 characters, the GP-200 16, so a GP-200
+  name may have to change when copied: plain truncation, or something better
+  (to discuss in stage 3). Things to weigh then: two names that end up the
+  same once cut, and words that shorten well (abbreviations).
+- **The 45 GP-200 patches for listening: a consecutive run**, not picked
+  across the pedal (developer): A/B is far easier stepping up one patch at a
+  time on both pedals. Replaces "pick the 45 for coverage" above; coverage
+  can still decide which run of 45 (Claude can count what each run uses).
+
+## 2026-11-23: Status (start here next session)
+
+Supersedes the status entries above. Topic: **stage 2 done; stage 3 (the
+converter) next, starting with a discussion.**
+
+**Known:**
+- Stages 1 and 2 done (DESIGN.md "Both pedals"). Suite 240 pass. Branch
+  `gp50-experiments`, pushed, not merged; live site unchanged at `58c0117`.
+- **On the GP-50 now:** the reference zip, byte for byte; on patch 6.
+- Patch writes: 1,656 of about 2,000.
+- Rebuild the map: `node C:\Users\dpark\Documents\GP-200-Patch-Manager-Web\tools\make-effect-map.js`
+  (add `--check`, or `--patches <files, folders or zips>`).
+- No open questions.
+
+**To discuss first in stage 3 (developer):** patch names (10 characters on
+the GP-50, 16 on the GP-200; the entry above), and the listening test (entry
+"Stage 2 done", with a consecutive run of 45 GP-200 patches).
+
+**Stage 3 work:** module places (boosts and overdrives that sit in the
+GP-200's PRE or DST, its WAH module into the GP-50's PRE, a patch with both),
+chain order, on/off, CTRL/EXP (find where the GP-50 keeps them), the converter
+rules in DESIGN.md, the patch's report of what was substituted, dropped or
+limited, and the round-trip test (all-same patches unchanged). Don't purge
+`2026-11-22_gp50-first`, `-write`, `-stage1` or `2026-11-23_gp50-speed`.
+
+## 2026-11-23: GP-50 patch names: Valeton style (developer)
+
+**Measured** on the 2026-09-30 GP-200 backup (a scratchpad script reading
+each `.prst`'s name with `prstFileName`): 194 named patches (not "It's
+GP-200"), **75 over 10 characters** (11: 16, 12: 18, 13: 11, 14: 6, 15: 12,
+16: 12). A plain cut at 10 makes **9 groups of different names the same**,
+all numbered sets whose number is cut off ("Wu Shizheng1-4" → "Wu Shizhen",
+"Nathania Jualim1-4", "Angelo Paddeu1/2", ...). Valeton's own GP-50 factory
+names (`2026-11-22_gp50-first`) are all 10 or fewer, and shorten by running
+words together ("LuxuryRiff", "ModernCore") and with LD/CL/AC ("Smooth LD",
+"Tweedy CL", "STD AC").
+
+**Two rules tried on all 75:** (A) cut, keeping a trailing number: 0 groups
+the same; (B) Valeton style: keep the number, Lead→LD, Clean→CL, drop small
+words (of, the, a, and, in), run words together, cut: 0 groups the same.
+Examples (cut / B): "Lack of Ox" / "LackOxygen", "Nathania J" /
+"NathaniaJ3", "Modern Cle" / "Modern CL", "Slow Danci" / "SlowDancin" (B
+keeps more letters, but may read less easily). One flaw found in the trial:
+"Friedman BE100" came out "Friedma100", the number taken as a patch number;
+only 1-2 digits after a letter count, and not when they're part of a word
+like "BE100".
+
+**Developer chose B** (DESIGN.md, "Converter rules"). Duplicates that remain
+are kept and reported; the GP-200 already has some ("JCM800 Recipe" twice).
+
+**The 10-character limit** (developer, after the above): the GP-50's display
+is 10 characters wide and Valeton Suite allows only 10, though the file has
+room for 16. So the converter never writes more than 10, and no test write
+of a longer name is needed. Whether the pedal shows punctuation the rule
+keeps (. and ') as typed shows up in the listening writes, which carry real
+names. Brackets are dropped when words are run together ("FatBirdWah"), as
+in the trial the developer chose from (DESIGN.md).
+
+## 2026-11-23: Listening test: which run of 45 GP-200 patches
+
+**Counted** on the 2026-09-30 backup (scratchpad script: each patch's
+switched-on modules, enabled flag at block +5 per the CLI's `PROTOCOL.md`,
+classed by `gp50/effect-map.json` `toGp50`; the Volume module left out, as
+it has no GP-50 module and is on in every patch):
+- Empty patches: 1-A, 45-A, 45-B, 50-B to 64-D. Runs of 45 with no empty
+  patch lie in 1-B to 44-D only (131 runs). 50-B to 63-D is 55 empty in a
+  row, for the GP-50's 55 factory patches; 64-A to 64-D stay scratch.
+- Whole pedal, switched-on modules: close 617, same 362, rename 6, stand-in
+  5. **No patch converts all-same:** every one has at least one close module
+  (most often RVB Sweet Space 64, PRE S-Comp 59, DLY Digital Delay S 50,
+  NR Gate 3 45). So the planned all-same control pairs don't exist; a
+  same-heavy run is the nearest thing.
+- Runs (close / same / stand-ins): 1-B to 12-B 135 / 117 / 3 (and four
+  "(Wah)" patches, the EXP-wah rule); 16-B to 27-B 124 / 125 / 1 (most
+  same); 33-D to 44-D 176 / 18 / 0 (mostly close).
+
+**Agreed with the developer:** **1-B to 12-B first** (most kinds of change;
+the four wah patches will differ by design, the wah being switched off).
+Depending on the results, **33-D to 44-D next**, as a test of the near
+matches. Each run is 45 GP-50 writes plus 45 to put the reference back
+(1,656 of about 2,000 used so far).
+
+## 2026-11-23: Stage 3: patch layouts, the converter, copying
+
+**Patch layouts** (scratchpad scripts over the 2026-09-30 GP-200 backup, 256
+patches, and the GP-50's factory patches in `2026-11-22_gp50-first`, 102
+files). Both files are records of [u16 tag, u16 length, value].
+- **GP-200**, beside what `PROTOCOL.md` has: 0x36 u16 **tempo** (120 in 246,
+  250 in 6), 0x38 u16 **patch volume** (50 in 225, 30-100 in artist
+  patches). 0x8C is a record (tag 8, 16 bytes) whose 0x94-0x9E is the
+  **chain order**, the 11 module numbers in playing order: **160 of 256 are
+  not the default order** (74 NR, VOL, PRE, WAH, DST, ...; 52 WAH, NR, DST,
+  AMP, CAB, PRE, ...). `PROTOCOL.md` says 0x8C-0x9F is 0 "in every real
+  sample seen"; our backup's isn't (to tell the CLI repo; nothing here
+  depends on it). Effect blocks are records too (tag 0x14, 68 bytes): +4 the
+  module number (always the block's own), +5 on/off. 0x3B8: 9 **EXP**
+  records (tag 0x0C): id 00-02, 10-12, 20-22, module (FF none), control, two
+  floats; 250-256 of 256 have EXP 1 on the volume module and EXP 2 on the
+  wah's control 3, nothing else. 0x448: 3 **CTRL** records (tag 0x10): n,
+  module, v (the v the pedal changes, journal 2026-10-01, is in these).
+  Not known: 0x3A (1 in three "(Wah)" patches), 0x3C (0-11), 0x92-0x93.
+- **GP-50**, same offsets in all 102: tag 1 holds 2001 (u8, 50 in 92: taken
+  as **patch volume**), 2002 (u32, 120 in all: taken as **tempo**), 2003-200A
+  (the same in all: taken as EXP); tag 2 holds 3001 (u32, a bit per module:
+  **on/off**, 0 in the 45 empty patches), 3002 (**chain order**, 10 bytes;
+  5 factory patches move PRE or MOD; the gate is first in all 102), 3003
+  codes, 3004 values; tag 3, 10 bytes: two u32 that look like **CTRL module
+  masks** (09 Solo Wah: DLY and RVB) and 2 bytes (05 05 in the empties).
+- Not confirmed on the pedal: which 3001 bit is which module (taken in
+  module order), 2001 and 2002, CTRL on either pedal, whether the GP-50
+  takes the gate anywhere but first.
+
+**The converter** (`gp50/convert.js`; rules in DESIGN.md). Notes from
+building it:
+- Run over all 256 GP-200 patches and the 101 GP-50 patch files: none
+  refused. GP-200 to GP-50 orders: 100 put the gate after the amp, as the
+  GP-200's default order does.
+- A delay Time of 4 came out "limited 4 -> 20": the delay was synced, so 4
+  is a note length. Synced Time/Rate are now carried as they are when the
+  target is synced too.
+- Renames ("Gate -> Gate 1") and filled defaults of same effects made every
+  report long and said nothing was lost; they're left out.
+- The base for a GP-50 patch is its empty patch "GP-50" (55-99 as they
+  came), embedded; rebuilt, it matches `55-GP50.prst` byte for byte.
+
+**Tests:** `tests/gp50-convert.test.js` (12) and `tests/gp50-copy.test.js`
+(6): names, a GP-50 patch of same effects through the GP-200 and back
+unchanged, order, the wah and stand-in rules, two modules for one, sync,
+CTRL/EXP notes, refusals, the GP-200 gate, copy and convert end to end on
+the fake pedals. Shown to fail: a shifted on/off bit, order ignored, values
+off by one, and the GP-200 sent editor mode (each caught). Suite **258 pass**.
+
+**Copying** (`gp50/cli/copy.js`, the runner's `copy` and `convert`; the
+developer's Q11). `midi_bridge.py --pedal gp200` opens the GP-200 port and
+refuses anything but its identity query and read requests; `copy.js` checks
+the same, and never sends the handshake (editor mode). Ports now: only
+"GP-50" (the GP-200 isn't plugged in); with `--pedal gp200` the bridge says
+"0 MIDI input ports are named GP-200" and stops.
+
+**Session `2026-11-23_stage3-listening`:**
+- `check` against the reference: MATCH, 100 of 100, on patch 6.
+- GP-50 factory patches 0-54, taken from the reference zip into
+  `gp50_factory_00-54` (the first folder holds two exports of patch 51),
+  converted: `gp200_converted_convert_2026-11-23T22-31-05.zip`, 55 patches,
+  50-B to 63-D, checksums valid; sheet
+  `listening_convert_2026-11-23T22-31-05.csv`. All 55 say CTRL not carried;
+  other notes: Plate (5), EV 4x12 -> UK TD (4), Detune left out, no free MOD
+  (2), Rev Echo and Sweet Space close (2 each). Not written anywhere yet.
+
+## 2026-11-23: Two answers from the developer; a simpler listening plan
+
+- **The gate's place** (developer): with digital effects it hardly matters,
+  as they add no noise; it must not come after delay or reverb, where it would
+  cut the repeats short. The GP-50 lets it be moved (Valeton Suite). Counted:
+  none of the 256 GP-200 patches and none of the GP-50 factory patches has
+  the gate after delay or reverb, and the converter keeps the source's order,
+  so nothing changes. DESIGN.md "Converter rules".
+- **No copy command for the listening run** (Claude, after the developer
+  asked why one was needed, since the web app reads and writes the GP-200
+  fine): the plan already has the developer take a fresh full GP-200 backup
+  in the app before restoring to 50-B, and that backup holds 1-B to 12-B.
+  So Claude converts those from the file and writes them to the GP-50 with
+  the runner's `restore`, as in stage 1. Both pedals needn't be plugged in at
+  once, and the new GP-200 read path isn't relied on. `copy` stays for later
+  (Q11, stage 4); it's tested on the fake pedals only.
+
+## 2026-11-23: Status (start here next session)
+
+Supersedes the status entries above. Topic: **stage 3: converter built and
+tested; next, the listening run.**
+
+**Known:**
+- Stages 1 and 2 done. Stage 3: names, run of 45, gate and plan decided
+  (entries above); converter, `copy` and `convert` built. Suite 258 pass.
+  Branch `gp50-experiments`, pushed, not merged; live site unchanged at
+  `58c0117`.
+- **On the GP-50 now:** the reference zip, byte for byte; on patch 6.
+- Patch writes: 1,656 of about 2,000. The listening run adds 45, and 45 to
+  put the reference back.
+- Ready in `C:\Users\dpark\Documents\GP-200-testing\2026-11-23_stage3-listening`:
+  `gp200_converted_convert_2026-11-23T22-31-05.zip` (the GP-50's factory
+  patches 0-54 for the GP-200's 50-B to 63-D) and its sheet
+  `listening_convert_2026-11-23T22-31-05.csv`.
+- Open question: Q11 (copy pedal to pedal in the app, for stage 4).
+
+**The listening run, in that folder:**
+1. The developer: a full GP-200 backup in the web app, saved into the
+   session folder; check in the patch list that 50-B to 63-D are empty.
+2. Claude, from that backup: `node C:\Users\dpark\Documents\GP-200-Patch-Manager-Web\gp50\cli\run.js convert <the 45 files 1B to 12B> --start 55 --out .`,
+   then `node C:\Users\dpark\Documents\GP-200-Patch-Manager-Web\gp50\cli\run.js restore <the converted zip> --start 55 --reference ..\2026-11-22_gp50-first\gp50_all_2026-11-22T21-17-41.zip --write --out .`
+   (every patch read back).
+3. The developer: Restore `gp200_converted_convert_2026-11-23T22-31-05.zip`
+   from 50-B in the web app.
+4. Listening, pair by pair, with the two sheets (verdict: same / close /
+   off). Also: what CTRL switches on GP-50 patch 9 (Solo Wah); the file
+   suggests delay and reverb, which would confirm its CTRL layout.
+5. Afterwards: the reference back on the GP-50 (Claude); the GP-200's 50-B to
+   63-D back from the backup if wanted (the developer).
+
+Don't purge `2026-11-22_gp50-first`, `-write`, `-stage1`,
+`2026-11-23_gp50-speed` or `2026-11-23_stage3-listening`.
+
+## 2026-11-23: Overnight: GP-200 1-B to 12-B on the GP-50; listening roadmap
+
+The developer, leaving for the night with both pedals plugged in: nothing on
+either needs keeping ("a factory reset of either or both would be fine");
+asked for whatever progress could be made towards tomorrow's listening, and a
+roadmap of which patches to compare.
+
+**Change of plan, and why:** the listening plan had the developer take the
+GP-200 backup in the app first. With both pedals plugged in and the
+developer away, Claude read the GP-200 itself through the runner's
+read-only path (`readGp200Slots` in `gp50/cli/copy.js`, from a scratchpad
+script). Everything else is the plan's commands. No GP-200 write (CLAUDE.md):
+the GP-50 to GP-200 restore stays the developer's, in the app.
+
+**Session `2026-11-23_stage3-listening`:**
+- Ports: in "GP-50", "Valeton GP-200 Subdevice"; out "", "GP-50", "Valeton
+  GP-200 Subdevice" (`midi_bridge.py --list`).
+- GP-200 read, all 256: 8.5 s, 4 re-reads (Q12), 0 skipped:
+  `gp200_all_patches.zip`. `compare-zips` against
+  `GP-200\Backups\2026-09-30_full-backup.zip`: **251 identical**; 36-D to
+  37-D differ, named "Template" now vs "JCM800 Recipe"/"DefaultName" then
+  (the Template-screen tests of October). So the runner's GP-200 read gives
+  the same bytes as the CLI-checked backup. 50-B to 63-D: 55, all "It's
+  GP-200".
+- `convert` of 1-B to 12-B (`gp200_1B-12B\`, 45 files) `--start 55`:
+  PASSED, 45 converted, 0 refused: `gp50_converted_convert_2026-11-24T02-26-51.zip`,
+  sheet `listening_convert_2026-11-24T02-26-51.csv`.
+- `restore` of that zip `--start 55` with the 2026-11-22 reference: **45 of 45
+  written and read back identical**, 26.5 s, 0 started again, selected 6
+  before and after. One "patch list changed" (`12 1b 02`) per write, as in
+  stage 1. `info` afterwards: 0-54 the factory names, 55 "50s Plexi" to 99
+  "Hard Rock".
+- Patch writes: **1,701** of about 2,000.
+- `ROADMAP_listening.md` in the folder: the one step left for the developer
+  (Restore `gp200_converted_convert_2026-11-23T22-31-05.zip` from 50-B), what
+  differs by design (CTRL, EXP wahs, stand-ins), and a table per direction,
+  pair by pair, with what to listen for (scratchpad script over the two
+  sheets). Part A (GP-200 to GP-50): every pair has swapped modules; 3
+  EXP-wah patches (2-B, 4-A, 6-D), stand-ins in 8-C, 9-C, 10-C, Detune left
+  out of 4-C. Part B (GP-50 to GP-200): **42 of 55 are control pairs** (only
+  CTRL not carried), so a difference there points at the converter or a
+  global setting.
+
+## 2026-11-23: Status (start here next session)
+
+Supersedes the status entries above. Topic: **stage 3: listening run ready;
+the developer listens.**
+
+**Known:**
+- Stages 1 and 2 done. Stage 3: converter built, suite 258 pass; GP-200 1-B
+  to 12-B converted and on GP-50 55-99 (entry above). Branch
+  `gp50-experiments`, pushed, not merged; live site unchanged at `58c0117`.
+- **On the GP-50 now:** 0-54 factory (the reference), 55-99 the converted
+  GP-200 patches; on patch 6. **On the GP-200:** as in `gp200_all_patches.zip`
+  (50-B to 63-D empty) until the developer's restore.
+- Patch writes: 1,701 of about 2,000.
+- Open questions: Q11 (copy pedal to pedal in the app), Q12 (GP-200 reads
+  from the runner needing re-reads).
+
+**At the start of the next session** (developer, 2026-11-24, before a
+reboot): repeat to the developer, step by step, what they are to do (1 and 2
+below, with the file names and the roadmap's "Before listening" points).
+
+**Next, from `ROADMAP_listening.md` in
+`C:\Users\dpark\Documents\GP-200-testing\2026-11-23_stage3-listening`:**
+1. The developer: Restore `gp200_converted_convert_2026-11-23T22-31-05.zip`
+   from 50-B in the web app.
+2. The developer: listen, part B (control pairs first, to level-match), then
+   part A; verdicts in the sheets or in chat. CTRL on GP-50 patch 9.
+3. Claude: look into anything "off"; record verdicts here.
+4. Then: another run (33-D to 44-D) if wanted; the GP-50 reference back
+   (optional now, developer: nothing needs keeping).
+
+Don't purge `2026-11-22_gp50-first`, `-write`, `-stage1`,
+`2026-11-23_gp50-speed` or `2026-11-23_stage3-listening`.
+
+## 2026-11-24: GP-200 restore of the converted GP-50 patches: nothing stored
+
+The developer ran step 1 of the listening roadmap: the live site (58c0117),
+Edge, Restore from 50-B, `gp200_converted_convert_2026-11-23T22-31-05.zip`
+(55 patches). Both pedals plugged in. Log:
+`2026-11-23_stage3-listening\gp200_web_2026-11-24T19-36-14.log`.
+
+**Seen:**
+- **0 of 55 verified.** Each patch took the full 3 s of read-backs; every
+  read-back still held the empty patch ("It's GP-200": name, chain order
+  0..10, all modules off), so the pedal stored none of them. 50-B was the same
+  in all 106 reads; others varied between reads (an "unreadable" read, and
+  some bytes), as a slot being read with errors would.
+- No patch name changed, on the pedal or in the app's list.
+- **Reads were flaky too:** the patch list on connect needed 9 re-reads
+  (timeouts with 0 of 7 chunks), the one after the restore 17. The app's
+  reads had 0 re-reads in every run of September and October. Q12 (4
+  re-reads from the runner overnight) is the same kind of thing.
+
+**The converted files, against a real GP-200 export** (scratchpad script):
+the same 1224 bytes, the same header and tail, a valid checksum. They differ
+from the pedal's own empty patch only in the PC-software stamp (never sent),
+the slot mirrors (the upload sets them), the name, the chain order and the
+effect blocks. Block headers (`14 00 44 00 k on 0f 00`) are as in real
+patches; no parameter is NaN or infinite. 49 of 55 have the chain order
+`04 00 01 02 03 05 06 07 08 09 0a`, which one real patch (from 1-B to 12-B)
+also has. Nothing in the files explains a pedal refusing them.
+
+**Two explanations left:** (a) something in the converted patches' content
+the pedal rejects, which a byte-level look doesn't show; (b) the GP-200 isn't
+storing writes in its present state (both pedals plugged in, reads failing
+now where they never did). One test tells them apart: restore one patch the
+pedal itself made (`gp200_1B-12B\1B_50s Plexi.prst`, read from it overnight)
+to the empty 50-B, nothing else changed.
+
+**Follow-up (developer, same day):** the patch list loaded every name on
+connect (the timeouts were first attempts; every slot read on a retry). The
+developer then restored one of their own old `.prst` files to 50-B: **not
+stored either.** So the converter is ruled out; the GP-200 isn't storing the
+app's writes in its present state. Next: a save from Valeton's GP-200 editor,
+with nothing else changed, to see whether the pedal takes writes from any
+tool.
+- **Valeton's GP-200 editor** (developer, nothing else changed): it reported
+  the patch imported successfully, but the name on the pedal didn't change.
+  So the pedal isn't storing writes from any tool. The GP-50 was plugged in
+  the whole time, switched off and charging; its USB ports still show up
+  (the app's log lists "GP-50" in and out).
+- Next, before any factory reset: unplug the GP-50, power-cycle the GP-200,
+  then repeat the one-patch restore from the app.
+- **GP-50 unplugged, GP-200 power-cycled, other USB cables and power
+  supplies** (developer): still not stored, from the app or Valeton's editor.
+  The app's patch list took about 10 s to fill on connect (it took 0.3 s in
+  October: journal, Resolved). So the GP-200 itself is slow to answer reads and
+  doesn't store writes, with nothing else plugged in.
+- Next: save a patch from the pedal's own controls (no USB involved). If that
+  fails too, the fault is in the pedal's storage; factory reset next. Backups:
+  `gp200_all_patches.zip` (2026-11-23, this folder) and
+  `GP-200\Backups\2026-09-30_full-backup.zip`.
+- Valeton's editor's slot-to-slot copy: the editor shows it done, the pedal
+  doesn't (still USB). Firmware 1.8.0, unchanged. The developer recalls a
+  similar fault long before these apps (the software said done, the pedal
+  didn't have it); what fixed it then isn't remembered.
+- **Factory reset** (developer): didn't help; writes from the app and
+  Valeton's editor still not stored, after a power cycle and another USB port.
+  But the reset itself did rewrite the patches (the names went back to the
+  defaults), so the pedal can still write its own storage: the fault looks
+  like the pedal's handling of writes over USB, not its memory. Reads still
+  work in both tools. Next: the developer is considering reinstalling
+  firmware 1.8.0 with Valeton's own updater.
+
+## 2026-11-24: GP-200 writes not stored: the Windows driver (fixed)
+
+**Cause and fix (developer):** a known incompatibility between the driver
+Windows usually gives the Valeton pedals and Web MIDI. The developer had
+switched the driver by hand in Device Manager long ago; a Windows update
+seems to have put the old one back. Switching it again fixed the GP-200:
+writes are stored again from Valeton's editor and from this app, and the
+patch list on connect fills much quicker. The developer switched the GP-50's
+driver too. (Journal 2026-11-22 has VLTN's note on the same thing: Windows 11
+can give the pedal the "USB MIDI 2.0" driver; the one to use is Microsoft's
+"USB Audio Device", `usbaudio`.) The earlier, similar fault the developer
+remembers was probably the same.
+
+**So the troubleshooting above was chasing the wrong thing.** The converter
+and the app were never at fault; the factory reset wasn't needed.
+
+**What still holds, and why:**
+- The overnight GP-200 read (`gp200_all_patches.zip`) was made under the
+  wrong driver, but it matched the September backup in 251 of 256 patches and
+  the 5 others are the October Template tests. Its data is good.
+- The GP-50 writes overnight were each read back identical (and the GP-50
+  sounds were never in doubt). The converted files of both directions were
+  made from good data and stay valid.
+- **Changed:** the GP-200 was factory reset, so its patches are now the
+  factory set, not those in `gp200_all_patches.zip`, and part A of the
+  listening needs the GP-200's 1-B to 12-B back as they were.
+
+**Signs to remember** if it comes back: the list on connect slow (about 10 s
+instead of under a second) with first-attempt read timeouts, and every write
+"not verified" with the read-back still the old patch, in Valeton's editor
+too (it says done; the pedal doesn't change). Check the driver in Device
+Manager first. Open questions: Q12 (probably this), Q13 (tell users).
+
+## 2026-11-24: GP-200 back as planned; Q12 closed
+
+With the driver fixed, the developer ran the two restores in the web app:
+`gp200_all_patches.zip` (last night's read) from 1-A, then
+`gp200_converted_convert_2026-11-23T22-31-05.zip` from 50-B. Both without
+errors and fast; the names changed on the pedal and in the app.
+
+**Claude's check, reads only** (scratchpad script over `readGp200Slots`, as
+overnight), into `2026-11-23_stage3-listening\after-driver-fix_2026-11-24\`:
+- Ports now "GP-200" in and out (was "Valeton GP-200 Subdevice" under the
+  other driver); the app and the runner both found it.
+- **All 256 read in 0.4 s, 0 re-reads, 0 skipped** (8.5 s and 4 re-reads
+  last night): `gp200_all_patches.zip`. Q12 closed.
+- Against the expected state (last night's read with 50-B to 63-D replaced by
+  the 55 converted files), by the write verify's rule (PC-software stamp, slot
+  mirrors, tail live bytes and dead bytes ignored; 302,592 bytes): **252
+  identical, 4 with pedal-managed bytes only, 0 different.** The check can
+  fail: against last night's read it reports the 55 converted slots.
+- Small, harmless: the converter's GP-200 files carry the skeleton's
+  PC-software stamp (`4d 52 41 50 94 04`) and slot mirrors (`0x92`), not a
+  patch's (`00 00 04 00 01 00`); neither is sent in an upload. Left as is.
+
+**Now on the pedals:** GP-200 1-A to 50-A and 64 as last night (1-B to 12-B
+the sources of part A), 50-B to 63-D the converted GP-50 factory patches.
+GP-50 as last night (0-54 factory, 55-99 converted). Ready for listening.
+
+## 2026-11-24: First listening verdicts; CTRL wanted
+
+**Verdicts (developer):** the first 4 pairs tried: "the feel and vibe of the
+conversions is great". Not expected to be perfect ("the two units will always
+have their own colour"), "but the algorithm is definitely working". Swapping
+the guitar between the pedals is slow and risks loud pops (volume down before
+every swap); there's no A/B switch here.
+
+**CTRL (developer):** both pedals have two CTRL switches by default. The
+developer's own convention: CTRL 1 switches the DST module, CTRL 2 the MOD
+module. Asked why the converter doesn't at least carry CTRL 1 and 2.
+
+**Why it doesn't yet, and what's known** (Claude): the converter leaves CTRL
+out because the GP-50's CTRL layout is a guess (stage 3 entry: tag 3, two
+u32 that look like module masks), and so is which bit of a mask is which
+module. A wrong guess would put a switch on the wrong module, silently.
+Claude should have put this to the developer as a question, not only a note.
+The GP-200 side reads plainly from the September backup (192 patches with a
+CTRL, scratchpad tally): three records at 0x448, each naming **one module**
+(record 3 always module 11); records 1 and 2 are CTRL 1 and 2: PRE/DST 43,
+PRE/DLY 14, DST/DLY 14, DST/MOD 13 (the developer's convention), PRE/MOD 9,
+and 18 other pairs. Their third byte (0, 1 or 2) is the pedal-managed byte of
+2026-10-01, so probably the switch's state, not a setting.
+
+**To confirm the GP-50 side:** one patch on the GP-50 with CTRL 1 = DST and
+CTRL 2 = MOD, saved by the developer (on the pedal or in Valeton Suite); Claude
+reads it (reads only) and compares it with the file written there. That shows
+both masks and two modules' bits; factory patch 09 (DLY and RVB, if the guess
+is right) is a second check. Then the converter carries CTRL 1 and 2 both ways,
+reporting any it can't (a module the other pedal lacks, a stand-in).
+- **Developer's better plan, taken:** start from a GP-50 patch that already
+  has CTRL assignments, copied to a free patch; the developer reads its CTRL
+  settings off the pedal, changes them, saves; the diff gives two known states
+  instead of one. Claude: GP-50 backup of all 100 as the reference
+  (`after-driver-fix_2026-11-24\gp50_all_2026-11-24T22-05-39.zip`, 0
+  retries), then factory **47 Bass Drive copied to patch 99** (was the
+  converted 12-B Hard Rock): written and read back identical, 1.0 s, selected
+  47 before and after. Patch writes: 1,702.
+
+## 2026-11-24: CTRL confirmed on the GP-50; the converter carries CTRL 1 and 2
+
+**The test (developer's plan):** GP-50 patch 99 held a copy of factory 47
+Bass Drive. The developer read its CTRL off the pedal: CTRL 1 = PRE, CTRL 2
+= DST, the same as 47 itself (so the copy carried CTRL). They changed it to
+CTRL 1 = NR, CTRL 2 = EQ and saved. Claude read 99 back (reads only;
+`after-driver-fix_2026-11-24\99-Bass Drive.prst`) and compared it with the
+factory file: **3 bytes differ**: 0x14 (the header CRC), 542 `02 -> 01`, 546
+`04 -> 20`. So tag 3 is CTRL 1 and CTRL 2 as u32 masks, **bit m = module m**
+in the GP-50's module order (NR 1, PRE 2, DST 4, AMP 8, CAB 16, EQ 32, MOD 64,
+DLY 128, RVB 256). Factory 09 Solo Wah is 128/256, DLY and RVB, as guessed
+before. 8 of the 55 factory patches put two modules on one CTRL (e.g. 01 Neo
+Soul: CTRL 2 = DLY + RVB). The 2 bytes after the masks (5 or 6) didn't change;
+not known, kept as they are.
+
+**GP-200 side** (from the September backup, entry above): records 0 and 1 at
+0x448 are CTRL 1 and 2, one module each. Not yet checked on the pedal; 7
+patches have PRE on both (e.g. 9-C Step Up 1), which is odd but may be real.
+
+**Converter** (`gp50/convert.js`; rule in DESIGN.md): CTRL 1 and 2 go to the
+module the effect went to. Left out, with a note: a module whose effect didn't
+go over, a stand-in, a wah switched off for EXP; and on the GP-200, every
+module after the first (in playing order) on one CTRL. **Tests:** 4 new, 1
+changed; suite **262 pass**. Each new check shown to fail: a mask bit off by
+one (2 tests fail), the playing order reversed (1), masks written one byte off
+(4).
+
+**Re-converted** into `2026-11-23_stage3-listening\ctrl_2026-11-24\`:
+- GP-200 1-B to 12-B -> GP-50: `gp50_converted_convert_2026-11-24T22-19-57.zip`,
+  45, 0 refused. CTRL notes: only 6-D (CTRL 1 on PRE, which lost the GP-50's
+  PRE to the wah) and 9-C (both on PRE, a stand-in).
+- GP-50 0-54 -> GP-200: `gp200_converted_convert_2026-11-24T22-19-50.zip`, 55, 0
+  refused. CTRL notes: 01, 02, 11, 21, 43 (a second module on one CTRL), 02 and
+  43 (CTRL 1 on PRE, not carried over).
+- **Tool fault:** both converts ran in the same second and the second
+  overwrote the first's sheet (the names carry a stamp to the second; the log
+  is appended to). The first was run again a few seconds later. To fix: a
+  name that's taken gets a suffix.
+- GP-50 backup (100, 0 retries) as the reference, then the 45 written to
+  **GP-50 55-99: 45 of 45 read back identical**, 27.9 s. Patch writes: 1,747.
+  (Patch 99 is Hard Rock again; the CTRL test patch is kept as the file above.)
+
+**For the developer:** restore `ctrl_2026-11-24\gp200_converted_convert_2026-11-24T22-19-50.zip`
+to the GP-200 from 50-B, then check CTRL on a few pairs, including one of
+the GP-200's own (1-B to 12-B) against the pedal's screen, to confirm the
+GP-200 side.
+
+## 2026-11-24: GP-200 CTRL: probably four masks, not the 0x448 records
+
+**The developer (2026-11-24):** a CTRL switch can turn several modules on or
+off together. On the GP-200 all 11 modules look assignable to one CTRL; on the
+GP-50 up to 3 per switch. So GP-200 to GP-50 can't always be exact, the other
+way should be; heuristics needed when a GP-200 CTRL has more than 3. The
+GP-50 test (entry above) had one module on each CTRL.
+
+**What that showed (Claude, reads of files only):** the converter's GP-200
+CTRL (three 8-byte records at 0x448, one module byte each) can't hold several
+modules, so that reading is in doubt. Scanning which bytes vary across the
+September backup (`GP-200\Backups\2026-09-30_full-backup.zip`, 256 patches)
+found **four 12-byte records at 0x460**: `0f 00 08 00`, an index 0-3,
+`00 00 00`, then a u32 whose low 11 bits read as one bit per GP-200 module
+(PRE 0, WAH 1, DST 2 ... VOL 10). Valeton's GP-200 editor names "CTRL 1" to
+"CTRL 4" (`English.lng`, beside "Stomp Mode" and "Footswitch"). So these are
+very probably CTRL 1-4, and the 0x448 records something else (record 2's
+module is always 11, which isn't a module).
+- In 1,024 masks: at most **3 modules on one CTRL**; 14 have 2 or more (e.g.
+  1-C Clean FUZZ CTRL 1 = PRE + DLY, 7-B Dizzy Devil CTRL 1 = EQ + RVB). 72
+  patches have no CTRL at all.
+- **Bits 11-15 are set in 73 masks**, all in patches 1-4 and 33-35 (A-D),
+  the empty patch "It's GP-200" among them (CTRL 1 `0x3001`). Not modules
+  (there are 11); meaning unknown.
+- The two readings disagree often: 1-C old PRE/DST, masks PRE+DLY / DST / MOD
+  / RVB; 3-B old PRE/MOD, masks PRE / EQ+MOD / DLY / none; 7-B old PRE/RVB,
+  masks EQ+RVB / none / none / none.
+- On the pedal now, 50-B to 63-D (converted before CTRL was carried) have
+  no CTRL in either reading: the masks are 0, as in the converter's skeleton.
+- **So yesterday's CTRL conversion is probably wrong in the GP-200 half:**
+  GP-200 to GP-50 took CTRL from the 0x448 records; GP-50 to GP-200 wrote
+  there. The GP-50 half (tag 3, bit per module) stands: confirmed on the
+  pedal, and 8 factory patches already hold two modules on one CTRL.
+
+**To settle it (asked of the developer, reads only, nothing saved):** CTRL 1
+to 4 on the GP-200 for 1-C, 3-B and 7-B (they're as in the September backup
+on the pedal now). The masks predict the lists above; the old records predict
+one module on CTRL 1 and 2 only.
+
+**Proposed rules if the masks are confirmed** (for the developer's OK):
+- GP-200 to GP-50: CTRL 1 and 2 go to the GP-50's CTRL 1 and 2; CTRL 3 and 4
+  have nowhere to go (the GP-50 has two) and are reported. Each module goes to
+  the module its effect went to, left out as now (not carried, a stand-in, a
+  wah switched off for EXP); two that land on one GP-50 module (PRE and WAH)
+  count once. **More than 3 left: the first 3 in playing order are kept**, the
+  rest reported. Never needed in the backup (at most 3), so a simple rule is
+  enough.
+- GP-50 to GP-200: every module carried bit for bit (a GP-200 mask holds
+  them all); CTRL 3 and 4 none; bits 11-15 as the skeleton has them until
+  their meaning is known.
+- The old 0x448 records left as the skeleton has them.
+- No more GP-50 samples needed for the format: bit per module is confirmed,
+  and factory patches already hold two per CTRL.
+
+**Held:** the restore of `ctrl_2026-11-24\gp200_converted_...22-19-50.zip`
+(yesterday's next step) until this is settled; it would write CTRL into the
+wrong place. Tool fault from yesterday (sheets overwritten in the same
+second) still to fix.
+
+## 2026-11-24: GP-200 CTRL: eight masks, confirmed on the pedal; converter changed
+
+**The developer's readings** (GP-200, nothing saved): all 8 footswitches can
+be CTRL switches; in patch select mode (the only mode the developer uses)
+just two, the others being bank up/down and the bank's 4 patches.
+- 1-C Clean FUZZ: CTRL 1 PRE + DLY (both off when the patch is selected),
+  CTRL 2 DST (on), CTRL 3 MOD (on), CTRL 4 RVB (on), CTRL 5-8 nothing.
+- 3-B Vintage OD: CTRL 1 PRE (off), CTRL 2 EQ + MOD (both off), 3-8 nothing.
+- 7-B Dizzy Devil: CTRL 1 EQ + RVB (on), 2-8 nothing.
+
+**Against the two readings:** the masks predicted every one of these except
+3-B's CTRL 3; the 0x448 records got 7-B's and 1-C's CTRL 1 wrong. So the
+masks are CTRL, and there are **eight records, not four** (the entry above
+missed CTRL 5-8: `0f 00 08 00 n` at 0x460 + 12n for n 0-7; 5-8 are empty in
+all 256 patches of the backup). The on/off states the developer gave match
+the module blocks' on bits. The 0x448 records' meaning stays unknown; kept
+as they are.
+- **Not explained: 3-B's CTRL 3** is `0x9900`, DLY's bit plus bits 11, 12,
+  15, but the developer saw nothing there. Its CTRL 1 and 2 have high bits too
+  and read right. Open (Q14); it doesn't touch copying, which carries CTRL 1
+  and 2 only.
+
+**Converter** (`gp50/convert.js`; DESIGN.md "Converter rules", CTRL):
+GP-200 CTRL is read from and written to the eight masks; GP-200 to GP-50
+carries CTRL 1 and 2, up to 3 modules each (the first in playing order),
+reports CTRL 3-8 and any module over 3; bits 11-15 are logged, not carried.
+GP-50 to GP-200 carries every module of CTRL 1 and 2; CTRL 3-8 none.
+**Tests:** 4 CTRL tests rewritten, 2 new (the developer's three patches as
+read; more than 3 on one CTRL); suite **265 pass**. Each new check shown to
+fail: records 4 bytes off (15 tests fail), a cap of 4 (1), a mask bit off by
+one (4), the playing order reversed (1), only the low byte written (4).
+(A first try at that showed 0 failures for every one: the count looked for
+TAP's "not ok" in Node's other report format. Counted again with
+`--test-reporter=tap`.)
+
+**Tool fault fixed:** a sheet or zip name already in the folder gets `-2`,
+`-3` ... (`freeTag` in `gp50/cli/run.js`; test in `gp50-copy.test.js`, shown
+to fail). It happened at once in the real run below: both converts in one
+second, the second saved as `...22-46-57-2`.
+
+**Re-converted** into `2026-11-23_stage3-listening\ctrl8_2026-11-24\`:
+- GP-200 1-B to 12-B -> GP-50: `gp50_converted_convert_2026-11-24T22-46-57.zip`,
+  45, 0 refused. CTRL 1/2 notes only for 4-C (MOD's effect didn't go over),
+  6-D (PRE lost to the wah), 8-C and 9-C (PRE a stand-in). E.g. 1-C is now
+  GP-50 56 with CTRL 1 PRE + DLY, CTRL 2 DST. 70 notes for CTRL 3-8 (most
+  patches have CTRL 3 or 4 set).
+- GP-50 0-54 -> GP-200: `gp200_converted_convert_2026-11-24T22-46-57-2.zip`,
+  55, 0 refused; CTRL notes only 02 and 43 (CTRL 1 on PRE, which didn't go
+  over).
+- GP-50 backup as the reference (`gp50_all_2026-11-24T22-47-25.zip`, 100, 0
+  retries), then the 45 to **GP-50 55-99: 45 of 45 read back identical**,
+  28.4 s. Patch writes: **1,792**.
+- Supersedes `ctrl_2026-11-24\` (CTRL from the wrong place on the GP-200
+  side); don't use its GP-200 zip.
+
+**For the developer:** restore `ctrl8_2026-11-24\gp200_converted_convert_2026-11-24T22-46-57-2.zip`
+to the GP-200 from 50-B; then CTRL on a pair or two, e.g. GP-50 56 (from 1-C:
+PRE + DLY / DST) against the GP-200's 1-C.
+
+
+## 2026-11-24: More than one module per CTRL: data, a GP-50 test, heuristics
+
+**The developer:** does Claude need more GP-50 data (the CTRL test had one
+module per switch, a GP-50 CTRL takes up to 3)? And the heuristic for a
+GP-200 CTRL with more than 3 needs discussing.
+
+**What the data has** (reads of files only):
+- GP-50 factory 0-54: 110 CTRLs; 20 empty, 84 one module, **6 two** (01 Neo
+  Soul CTRL 2 DLY+RVB; 02 Star Night CTRL 1 PRE+MOD, CTRL 2 DLY+RVB; 11 Flow,
+  21 Eddie Solo, 43 Nebula), **none three**. So two modules are seen only in
+  the bytes, three not at all.
+- GP-200 September backup: 2,048 CTRLs (8 per patch); 496 one module, 12
+  two, **2 three** (28-C and 28-D, CTRL 2 DST+EQ+DLY), **none over 3**. The
+  over-3 rule never applies to the developer's patches; it's for others'.
+  Common pairs: DST+NR (6), PRE+DLY (3).
+
+**GP-50 test, set up:** GP-50 backup as the reference
+(`ctrl3-test_2026-11-24\gp50_all_2026-11-24T22-57-28.zip`, 100), then patch
+99 (the converted 12-B Hard Rock) rewritten as **"CTRL Test"**: CTRL 1 =
+PRE + DST + DLY (`0x86`), CTRL 2 = MOD + RVB (`0x140`); against the original,
+only the name, the header CRC and bytes 542 and 547 differ. Written and read
+back identical, 0.9 s; selected 99 before and after. Patch writes: **1,793**.
+For the developer: read CTRL 1 and 2 of patch 99 off the GP-50 (select
+another patch and come back first), and of factory 02 Star Night (the bytes
+say PRE+MOD / DLY+RVB). That checks three modules written by this tool and
+two in a patch Valeton made.
+
+**Heuristic options for over 3** (for the developer to choose; the converter
+now keeps the first 3 in playing order):
+- A. Playing order (now): predictable; keeps early modules (PRE, DST, AMP),
+  drops late ones (DLY, RVB), which a lead CTRL is often about.
+- B. Utility modules go first: drop NR, then CAB, then EQ (small audible
+  change; NR often rides along with DST), then playing order.
+- C. A fixed rank by how much the switch is heard, e.g. DST, AMP, PRE, MOD,
+  DLY, RVB, WAH, EQ, CAB, NR.
+- D. All or nothing: carry no module of that CTRL, so a switch never does
+  half of what it did.
+Every option reports what was dropped. Claude's recommendation: B.
+
+**Result (developer, GP-50 patch 99 "CTRL Test"):** "looks good". CTRL 1
+switches PRE, DST and DLY (all off when the patch is selected; all three come
+on with the switch); CTRL 2 switches MOD (off) and RVB (on), each changing
+state when the switch is pressed. So a GP-50 CTRL written by this tool with
+**three modules works, and two too**, exactly as the masks say; a CTRL
+toggles each of its modules from the state the patch stores. Nothing more
+needed from the GP-50 for CTRL. (02 Star Night not looked at; not needed
+now.) Patch 99 stays "CTRL Test" for now (a test patch; nothing there to
+keep, developer 2026-11-23). Over-3 rule: still the developer's choice.
+
+## 2026-11-24: Over 3 modules on a CTRL: the developer's ranking
+
+**The developer's rule** (instead of options A-D above): keep the most
+important, in this order: DST, EQ, DLY, MOD, RVB, PRE, CAB, AMP, NR, VOL,
+WAH. Claude agreed: it keeps what a lead or boost switch is usually for (the
+drive, an EQ boost, the delay) and drops what changes the sound least. Two
+points, both built in: a module that can't go over (VOL, a stand-in, a module
+whose effect wasn't carried, an EXP wah) is dropped first and takes no place,
+so the next in the ranking moves up; and VOL never goes over anyway (no GP-50
+module), so its place in the ranking only matters for completeness.
+
+**Built:** `CTRL_RANK` in `gp50/convert.js`; the over-3 test rewritten (two
+sets of five modules, and VOL with four others); suite **265 pass**. Shown to
+fail: the ranking reversed (1 test), playing order back (1), MOD and RVB
+swapped (1). Re-converting both directions gives files identical to
+`ctrl8_2026-11-24\`'s (45 of 45, 55 of 55), as expected (no patch has more
+than 3), so GP-50 55-99 and the GP-200 zip there stay valid.
+
+## 2026-11-24: The runner writes GP-200 patches (gp200-restore), safely
+
+**The developer's next step** (instead of the restore): a couple of patches
+with CTRL from each pedal, converted, and all put in the same order on both
+pedals (each original copied too), so the developer can step from pedal to
+pedal. Permission to write to both pedals. Claude raised that the runner
+had blocked GP-200 writes on purpose (CLAUDE.md, a gate in `copy.js` and
+`midi_bridge.py`, tests on both) and suggested the web app for the GP-200
+half; **the developer:** "I would rather remove the block. Safely. We
+already have a well tested working webapp that writes to the GP-200."
+
+**Built** (`gp50/cli/gp200.js`, two runner commands):
+- `gp200-restore <files> --start 63-A --reference <zip> --write` runs the
+  web app's restore code unchanged: `GP200.connect()` (identity query, editor
+  mode), `planUpload()`, `writeSlots()` with the fast pacing and its verify.
+- **Gate** (`patchWriteGate`): reads, the identity query and editor mode
+  pass; uploads only whole (7 chunks in order, nothing else in between), to a
+  slot in the plan (read from inside the first chunk); preset changes only
+  to planned slots; anything else throws before it's sent.
+- **Bridge:** sends write-kind messages (editor mode, upload chunks, preset
+  change) only when opened `--pedal gp200 --gp200-patch-writes`, which only
+  `gp200-restore` asks for; otherwise read-only as before. Checked by hand in
+  Python: read-only lets through only the read; with the flag, read, editor
+  mode, upload and preset change, not an unknown command or a GP-50 message.
+- **Before writing:** every target slot is read and must match the reference
+  backup's patch for it (the write verify's rule), else nothing is written.
+  **After:** every written slot is read again and must still match its file.
+- `gp200-backup [--from 1-A] [--to 64-D]`: reads only, saves
+  `gp200_all_<stamp>.zip` (entries named as the CLI).
+- CLAUDE.md and DESIGN.md carry the permission and the rules. Claude added
+  one rule of its own for the developer to check: the developer's own patches
+  (1-A to 50-A) aren't touched unless the developer names them.
+
+**Tests** (`tests/gp200-runner.test.js`, 5; one check in `gp50-copy.test.js`
+updated): the gate (planned slot, unplanned slot, chunk order, a message
+mid-upload, an unknown command, backup's empty plan), the bridge flag, a
+backup, a restore to two slots (only they written, editor mode on, verified,
+end check, then read back in label order), and the refusals (a slot changed
+since the reference, a slot not in it, no `--write`: nothing written, not
+even editor mode). Suite **270 pass**. Each shown to fail: any slot allowed
+(1 test), chunk order unchecked (1), the reference unchecked (1), no editor
+mode (1: the fake drops uploads, as the pedal does), the end check always
+failing (1), the backup opened with writes (2).
+
+## 2026-11-24: CTRL pairs on both pedals, in step (first GP-200 writes from the runner)
+
+Session folder `C:\Users\dpark\Documents\GP-200-testing\2026-11-24_ctrl-pairs\`.
+- **Backups first:** `gp200_all_2026-11-24T23-17-12.zip` (the new
+  `gp200-backup`: 256 in 0.4 s, 0 re-reads), `gp50_all_2026-11-24T23-17-21.zip`.
+  The GP-200 one against this afternoon's read (`compare-zips`): MATCH, with
+  pedal-managed bytes changed in 4 (5-D, 13-C, 17-C ..., all 0x456). 0x456
+  is the third byte of the second 0x448 record; the developer had pressed
+  CTRLs while checking, so these records may hold the switches' states
+  (a guess, for Q14).
+- **The four** (two of each pedal's, with CTRL): GP-200 1-C Clean FUZZ and
+  12-B Hard Rock, GP-50 02 Star Night and 21 Eddie Solo, converted by the
+  runner's `convert` (sheets `listening_convert_2026-11-24T23-17-47.csv` and
+  `...-48.csv`), originals copied from the backups.
+- **GP-200 63-A to 63-D** (`gp200-restore`, reference the backup above):
+  "4 slot(s) hold what the reference has", 4 of 4 verified in 0.3 s, end
+  check: all 4 match. A second backup (`after\`) against the first:
+  **exactly 63-A to 63-D differ, the other 252 identical** (313,344 bytes
+  compared). First GP-200 writes from the runner: 4.
+- **GP-50 96 to 99:** 4 of 4 read back identical, 2.7 s. GP-50 patch writes:
+  **1,797**.
+
+**For the developer to step through** (module states are as each patch is
+selected):
+
+| Step | GP-200 | GP-50 |
+|---|---|---|
+| 63-A / 96 | Clean FUZZ (original): CTRL 1 PRE off + DLY off; 2 DST on; 3 MOD on; 4 RVB on | converted: CTRL 1 PRE off + DLY off; 2 DST on (3 and 4 have no GP-50 switch) |
+| 63-B / 97 | Hard Rock (original): CTRL 1 DST off; 2 MOD off; 3 DLY off | converted: CTRL 1 DST off; 2 MOD off |
+| 63-C / 98 | Star Night converted: CTRL 1 MOD on; 2 DLY on + RVB on | original: CTRL 1 PRE on + MOD on; 2 DLY on + RVB on (its PRE effect has no GP-200 match, so CTRL 1 lost PRE) |
+| 63-D / 99 | Eddie Solo converted: CTRL 1 DST on + MOD on; 2 DLY on | original: CTRL 1 DST on + MOD on; 2 DLY on |
+
+## 2026-11-24: Status (start here next session)
+
+Supersedes the status entries above. Topic: **stage 3: CTRL on both pedals;
+the developer checks the 4 pairs.**
+
+**Known:**
+- GP-200 CTRL is 8 masks at 0x460 (confirmed on the pedal); GP-50 CTRL 2
+  masks, up to 3 modules (confirmed). The converter carries CTRL 1 and 2 both
+  ways; over 3 on a GP-200 CTRL: the developer's ranking. Suite 270 pass.
+- **The runner writes the GP-200** now (`gp200-restore`, gated; CLAUDE.md has
+  the rules) and backs it up (`gp200-backup`). First use: 63-A to 63-D, 4
+  verified, nothing else changed.
+- Branch `gp50-experiments`, pushed, not merged; live site unchanged at
+  `58c0117`.
+- **On the GP-200:** 1-A to 50-A the developer's; 50-B to 62-D the converted
+  GP-50 factory patches (from before CTRL); 63-A to 63-D the 4 pairs; 64 as
+  before. **On the GP-50:** 0-54 factory, 55-95 converted GP-200 1-B to 11-B
+  (ctrl8, with CTRL), 96-99 the 4 pairs.
+- Writes: GP-50 1,797 of about 2,000; GP-200 4 from the runner.
+- Open: Q11 (copy pedal to pedal in the app), Q13 (driver note for users),
+  Q14 (3-B's CTRL 3; mask bits 11-15; the 0x448 records).
+
+**Checked (developer, end of session):** stepped through all 4 pairs:
+"Everything looks as you described. So I think we have a good handle on
+mapping CTRL settings now."
+
+**Next** (developer: start the next session by reviewing next steps):
+1. Review the next steps with the developer, starting from the list below.
+2. 50-B to 62-D could get the ctrl8 conversions (the runner can do it
+   now, with the developer's OK), and more listening if wanted.
+3. Stage 3's "done when": tests pass, patches read back right on both
+   pedals, the developer has listened. Then stage 4 (one app).
+
+Don't purge `2026-11-22_gp50-first`, `-write`, `-stage1`,
+`2026-11-23_gp50-speed`, `2026-11-23_stage3-listening` or
+`2026-11-24_ctrl-pairs`.
+
+## 2026-11-25: Conversion rules in one document; unmappables still open
+
+**Developer (2026-11-25):** neither pedal holds a "precious" patch now. The
+developer has backups of everything worth keeping and is happy to factory-reset
+if it comes to that, so write experiments aren't a concern, as long as a
+factory reset or re-flashing the firmware stays possible. Claude's note: that
+holds for patch writes (a reset puts patches back); firmware, global settings
+and unknown commands stay off limits, since they're what could make a reset
+or re-flash necessary, or not enough. A backup before each run still costs
+under a minute. CLAUDE.md's write rules are unchanged until the developer
+says which to relax (they did, below).
+
+**Asked for:** every mapping heuristic in one document. Done:
+`gp50/CONVERSION_RULES.md` (written by hand, linked from DESIGN.md "Both
+pedals"): principles, effect classes, near matches by kind, stand-ins,
+settings (positions, name vs. position pairing, defaults, limits, sync),
+module places and the two-for-one rule, chain order, on/off, EXP, CTRL,
+names, tempo and volume, what isn't carried, and the open unmappables.
+Gathered from DESIGN.md, `gp50/convert.js`, `EFFECT_MAP.md` and the entries
+of 2026-11-23 and -24; no rule was changed. Per-effect rows stay in the
+generated `EFFECT_MAP.md`.
+
+**Unmappables still open:** six new questions, Q15-Q20 (list at the top):
+synced times worked out from the tempo, lost tone controls rebuilt in a free
+EQ, a second place for the loser of a shared module, the GP-200 volume
+module folded into patch volume, EXP both ways, and the GP-50 fields taken
+but not confirmed. No pedal writes.
+
+## 2026-11-25: Write rules loosened; a usage check before each write run
+
+**Developer's worry:** a 5-hour or weekly usage limit could cut Claude off
+partway through a write run. A test of a cut on the GP-200 (it has never been
+tested; the GP-50 keeps a half-sent patch's old contents, 2026-11-22) was
+"a lot of overhead". **Chosen instead:** Claude checks usage (`get_usage`,
+which reports both limits and when they reset) before every write run, and
+defers the run if either limit is over 85% used. Runs take under a minute,
+so headroom at the start covers them. At the time of asking, weekly was 92%
+used (resets 2026-11-25 07:00 UTC), 5-hour 4%.
+
+**CLAUDE.md** (developer: "Yes, do both"): the runner may write patches to
+any slot on either pedal without asking first (the GP-200 still only through
+`gp200-restore`). Each run: usage check, backup of that pedal, report of the
+patches changed. Never firmware, global settings or unknown commands. The
+GP-50 write budget and the GP-200 limits (planned patches only, 1-A to 50-A
+off limits) are gone. The web app's own rules are unchanged (writes only
+from Restore and Template, after confirmation). DESIGN.md "Working rules"
+updated to match.
+
+## 2026-11-25: Rules come from the developer, not inference
+
+**Developer:** "back up the pedal first" has costs and wasn't asked for: skip
+it, or ask first. The other limits in the entry above (85%, report the
+patches changed) "seem to have been inferred rather than specified" too, and
+"this is not the first time". Claude shouldn't add rules by inference without
+confirming first; maybe the rules need a periodic review.
+
+**Claude:** that's right. Asked to loosen the rules and add a usage check,
+Claude added a backup step, a report step and the 85% figure on its own. The
+2026-11-20 entry records another case (statements the developer hadn't made
+written as fact). **Changed:** no backup before a run (CLAUDE.md, DESIGN.md);
+the report step dropped; 85% kept as Claude's proposal, marked "to confirm";
+the "no firmware, global settings or unknown commands" rule kept but marked
+as Claude's wording, source to confirm; a CLAUDE.md rule that Claude proposes
+rules and waits for a yes, and that each rule says who set it. Saved in
+Claude's memory too.
+
+**Proposed addition to the standards skill:** item 10 of "Proposed additions
+to the standards skill" (*Rules come from the person, not inference*), for
+the developer's review.
+
+## 2026-11-25: Rules review list (RULES.md)
+
+At the developer's request, `RULES.md` lists every working rule in CLAUDE.md,
+DESIGN.md and Claude's memory, each with who set it (developer; Claude,
+agreed; Claude, not confirmed; not traced), traced through the journal and
+CLAUDE.md's history. **Found while tracing:**
+- The firmware/global settings ban was in the stage plan the developer
+  agreed on 2026-11-22 ("yes to the plan"); CLAUDE.md's "to confirm" note
+  corrected.
+- **A conflict:** "no backup before a run" (developer, 2026-11-25) vs. the
+  runner's reference check (both write paths refuse to overwrite a patch
+  that doesn't match a reference backup). As things stand a write run needs
+  a backup or fails. Options A-C in RULES.md, for the developer.
+- Two memories are partly stale ("reliability over speed": its reason and
+  the 64-A to 64-D limit; "work in stages": its write limits). Left as they
+  are until the developer's review.
+Seven items to decide, in RULES.md section 1. No pedal writes.
+
+## 2026-11-25: Rules reviewed by the developer
+
+Decisions on RULES.md's seven items (now in its section 1):
+1. **Usage:** a fixed 85% doesn't fit. The weekly limit's last 15% is worth
+   far more than the 5-hour limit's, and which resets first changes by day.
+   Goal: never begin a write run that can't finish within both limits. How to
+   judge that is still to agree (Claude's proposal: measure a run's cost from
+   usage read before and after, then keep a margin; ask when unsure).
+2. **Reference check:** too hard, from before there was confidence. It is to
+   ask for confirmation instead of refusing, and an explicit instruction
+   overrides it. The code (both runner write paths) still refuses: to change,
+   after the weekly reset (93% used at this entry, resets 2026-11-25 07:00
+   UTC).
+3. `gp200-restore`'s gate: keep. 5, 6: agreed. 7: periodic review agreed for
+   now, to refine.
+4. **The GP-50 write page's 55-99 limit:** the developer doesn't know its
+   intent. Claude's explanation is in RULES.md (kept when the runner got
+   wider rights; no other reason). Still open.
+
+**Principle (developer):** rules made before anything was proven get too
+strict; revisit them when a milestone passes (CLAUDE.md).
+
+**Design note (developer, for later):** when copying reaches the app, show
+the user the mapping rules and let them change them, kept in the browser
+(DESIGN.md "Both pedals", after the stages table).
+
+## 2026-11-25: GP-50 write page: the 55-99 limit dropped
+
+**Developer:** "Drop the limit" (RULES.md row 4). **Done:** the write gate's
+default range is every patch, 0-99 (`ALL_PATCHES` in
+`gp50/write-protocol.js`; it was 55-99 unless the runner asked for more).
+The page still asks for confirmation. Its three test steps still write 55-99
+(their layout: copy 0-44 there and put it back). The page's guard used to
+refuse while any of 55-99 was selected; it now refuses only while the pedal
+is on a patch the step writes. That keeps the guard's purpose (from before
+writing the selected patch was known to be safe, 2026-11-22) without the
+range. Tests: 3 changed; suite 270 pass. Shown to fail: the gate at 55-99
+again (2 tests), the guard switched off (1). Not run on the pedal.
+
+## 2026-11-25: Status (start here next session)
+
+Supersedes the status entries above. Topic: **mapping rules in one
+document; the working rules reviewed and loosened.**
+
+**Why this work:** copying patches between the GP-200 and GP-50 (stage 3)
+works and sounds right to the developer. Before more write tests, the
+mapping heuristics needed one place (`gp50/CONVERSION_RULES.md`), and the
+working rules, many set before there was confidence, needed a review.
+
+**Rules changed this session** (all in RULES.md, with who set each):
+- The runner may write patches anywhere on both pedals without asking, and
+  with no backup first (developer: no patch is precious; a factory reset is
+  the safety net).
+- Never begin a write run that can't finish within both the 5-hour and the
+  weekly limit. How to judge that: still to agree (RULES.md row 1).
+- The runner's reference check is to ask for confirmation instead of
+  refusing, overridable by explicit instruction. **The code still refuses**
+  (RULES.md row 2).
+- The GP-50 write page's 55-99 limit is dropped (done).
+- Rules come from the developer; Claude proposes, doesn't infer; revisit
+  rules at milestones. The session-start summary now includes why and rules
+  changed (here, in the ai-dev-practices template, and in Web Games).
+
+**Known:** suite 270 pass. Branch `gp50-experiments`, pushed, not merged;
+live site unchanged at `58c0117`. Pedals as in the 2026-11-24 status. No
+pedal writes this session. Open: Q11, Q13, Q14, and the new unmappables
+Q15-Q20.
+
+**Next** (developer: start with next steps):
+1. Change the reference check in both runner write paths to ask, with an
+   override (RULES.md row 2); tests.
+2. Agree how to judge whether a write run can finish (RULES.md row 1).
+3. Then stage 3's remaining items: 50-B to 62-D could get the conversions
+   with CTRL; pick from Q15-Q20 (Q15 needs no pedal); then stage 4.
+4. Two memories are partly stale (RULES.md section 4); review with the
+   developer.
+
+Don't purge the folders listed in the 2026-11-24 status entry.
+
+## 2026-11-25: The runner's reference check asks instead of refusing
+
+**Developer:** go ahead with RULES.md row 2 (the check asks, an explicit
+instruction overrides it). **Done,** in both runner write paths
+(`gp50/cli/commands.js` for restore and copy to the GP-50,
+`gp50/cli/gp200.js` for `gp200-restore`; options in `gp50/cli/run.js`):
+- **Asks before anything is written.** The GP-50 runner used to find a
+  patch not in the reference only when it reached it, so a restore stopped
+  partway with the patches before it already written (the old test: 0-3
+  written, stopped at 4). Now every patch to be overwritten is read first;
+  if any isn't in the reference, nothing is written and the log lists them
+  all (`patch 4 "My own", patch 9 "Mine too"`), so one question covers the
+  run. `gp200-restore` already read its slots first; a mismatch or a slot
+  the reference lacks now asks instead of failing. A slot that couldn't be
+  read is still a plain failure (not a question).
+- **Exit code 2** ("NEEDS AN ANSWER") when nothing was written and the
+  developer is to be asked; 1 stays for failures, 0 for passes.
+- **No `--reference`** for restore, copy or `gp200-restore` asks too, found
+  before any port is opened (copy reads the GP-200 only after that).
+- **`--skip-reference-check`** writes without the check, logged as a
+  warning. Claude uses it only on the developer's explicit instruction
+  (CLAUDE.md). Refused with `--reference` too ("not both"), and for check
+  and roundtrip (a round trip's reference is its data).
+- **Kept:** the check during the write (a patch changed after the first
+  read is still never overwritten), and a round trip's own check of all 100
+  before it starts, so a round trip has no extra reads.
+- **Cost:** the first read adds one read per patch to a restore or copy on
+  the GP-50 (the write loop already read each patch once, for its guard;
+  left as it is, per "reliability over speed"). Not timed on the pedal.
+
+**Tests:** 2 changed, 3 new; suite 273 pass. Shown to fail, one at a time:
+the first read finding nothing (1 test), the guard during the write off
+(1), the GP-200 mismatch ignored (1), exit 2 dropped (3), both options
+allowed (2). Not run on either pedal. CLAUDE.md, DESIGN.md (GP-50 writes,
+GP-200) and RULES.md row 2 updated.
+
+## 2026-11-25: How to judge whether a write run can finish (RULES.md row 1)
+
+**Claude proposed, the developer agreed ("Yes, agreed"):**
+- Read both limits (`get_usage`) before every write run.
+- Measure a run's cost: both limits read before and after, Claude's turns
+  reading the logs included; recorded in the journal. The figures are whole
+  percents, so it may take a few runs to show a cost.
+- Until there are figures: start only when both limits have at least 10
+  points left; otherwise ask.
+- With figures: start only when each limit has at least twice the run's
+  cost left.
+- In the weekly limit's last 15%: always ask first.
+
+Not checked, noted with the proposal: a run is one local command of under a
+minute, so a limit reached mid-run probably wouldn't stop it, only Claude
+reading the result; the margin matters most for runs spread over several
+commands. At the time: 5-hour 6% used (resets 22:30 UTC), weekly 1% (resets
+2026-12-02 07:00 UTC). CLAUDE.md, RULES.md row 1 and Claude's memory
+updated.
+
+## 2026-11-25: Two out-of-date memories updated (RULES.md section 4)
+
+**Developer:** "Yes, update both." Claude's memory (outside the repo):
+- *Reliability over speed:* the tuning rule kept (remove a pedal I/O step
+  only when a hardware test proves it unneeded; a fast but flaky restore is
+  worse than a slow reliable one), now for both pedals. Dropped: the reason
+  "the pedal holds the user's real patches" and the limit to 64-A to 64-D
+  (CLAUDE.md's write rules say where to write). The web app's dev timing
+  test is still limited to 64-A to 64-D by CLAUDE.md; that rule is apart.
+- *Work in stages:* working through a stage without asking at each step
+  kept; its write limits replaced by a pointer to CLAUDE.md and RULES.md.
+RULES.md section 4 marks both updated.
+
+## 2026-11-25: Round trips with no pedal; A/B pairs for the GP-200
+
+**Developer's two ideas** (both agreed, with Claude's suggestions):
+1. GP-50 patches to GP-200 and back, compared: a consistency check of the
+   converter, no pedal.
+2. GP-200 patches that exercise the heuristics, each put on the GP-200
+   twice side by side: A unchanged, B converted to the GP-50 format and
+   back. B carries what the GP-50 copy loses or substitutes, so the
+   developer can listen on one pedal. Claude prepares the zip; the
+   developer loads it with the web app's Restore.
+
+**Built:**
+- `gp50/roundtrip.js`: a patch there and back, compared in the converter's
+  terms (name, tempo, volume, each module's effect, on/off and settings,
+  chain order, CTRL, EXP, the unknown GP-50 CTRL bytes), not raw bytes.
+  Each difference is *explained* (a note in one of the two reports names it:
+  the module for an effect, the control for a setting, "left out" for a
+  whole module, the CTRL number), *by rule* (a written rule says it isn't
+  carried and it isn't reported: the GP-200 volume module, CTRL bits 11-15,
+  GP-200 EXP, the GP-50 CTRL bytes) or *unexplained*. A second trip from
+  what came back must change nothing. `mapAsymmetries()` checks the map on
+  its own. `gp50/convert.js` now also returns `placed` (which module each
+  effect went to); conversion itself unchanged.
+- `gp50/ab-pairs.js` and `tools/round-trip.js` (below).
+- Tests: `tests/gp50-roundtrip.test.js`, 9 tests; suite 282 pass. Shown to
+  fail, one at a time: a tempo change explained, "left out" no longer
+  explaining settings, CTRL bits 11-15 not compared, settings compared
+  loosely, map asymmetries not found (2 tests), open cut filters counted as
+  heard, the cleanest patch not taken (caught only after a test was added
+  where the choice arises), user IR patches not skipped, B's checksum not
+  redone, a refused patch passing.
+
+**Two faults in the checker, found on the real backups and fixed:** a module
+left out came back as the blank patch's effect, and when that was the same
+effect its settings showed as unexplained (366 of them, all off wahs); and a
+module left out on the way could move in the chain without being the
+"changed" kind (18). Neither was the converter's.
+
+**Results** (session folder `GP-200-testing\2026-11-25_round-trip`, the
+`18-13-29` files; the `18-11-55` set is an earlier run, superseded):
+- **GP-50, factory backup (2026-11-22), 100 patches:** 0 unexplained, all
+  settle, 52 unchanged. Explained: 2 patches (Star Night, Nebula) lose a
+  Detune in PRE ("no free MOD module on the GP-200": their MOD is taken);
+  2 (70 Britain, SRV) come back with Plate instead of Plate L. By rule: Q22's
+  bytes in 48. The converted-patches backup (2026-11-24) gives the same,
+  plus 3 patches whose off C-Wah in PRE is lost (below).
+- **GP-200, the developer's 2026-09-30 backup (the originals; 36-D to 37-D
+  and 50-B on hold test patches now), 256 patches:** 0 unexplained, 251
+  settle. 911 effect differences, all explained: an effect with no exact
+  GP-50 twin comes back as its near match's own GP-200 twin (G-Chorus ->
+  A-Chorus in 173, mostly off; S-Comp -> COMP4 in 70, 59 on; Digital Delay
+  S -> Pure in 50, all on). No module that is on changes place in the chain
+  (checked apart; the volume module goes to the end, at full).
+- **The map alone:** every exact GP-50 effect comes back as itself (33 come
+  back "close" only because a setting such as a cab's cut filters is
+  dropped). The one GP-50 effect that comes back as another: **Plate L ->
+  Plate -> the GP-50's small Plate** (the GP-200 has one plate).
+
+**For the developer to decide** (mapping choices, not changed):
+1. Plate L: should the GP-200's Plate go to the GP-50's Plate L instead of
+   Plate? Then GP-50 Plate L patches would come back as they went, and
+   Plate ones wouldn't.
+2. A Detune in the GP-50's PRE is left out when the patch's MOD is in use
+   (the GP-200's Detune is a MOD effect only). Nothing to change unless
+   another GP-200 module could hold it.
+3. An off wah loses a shared module to an off effect in its own module (the
+   rule: on before off, then the module's own effect). Five GP-200 wah
+   patches don't settle for it: the first trip switches the wah off (the
+   EXP rule), the second then loses it to an off COMP. And a GP-50 patch
+   with an off wah in PRE loses it on the way back to the blank patch's
+   COMP. Prefer the wah when both are off?
+4. The converter notes a cab's Low Cut / High Cut as "dropped" even when the
+   filter is off (19 / 20001 Hz, the default, in most patches): noise in
+   the report. Only note it when the filter is on?
+5. Q22 (the GP-50 CTRL bytes).
+
+**A/B pairs** (`gp200_ab_pairs_2026-11-25T18-13-29.zip`, sheet
+`listening_ab_2026-11-25T18-13-29.csv`): 11 pairs, 22 patches, labelled 51-A
+to 56-B, from the 2026-09-30 backup (read only; no pedal touched).
+- **Picked by Claude (for review):** every kind of heard change in the
+  reports (18: close matches by module, stand-in, lost shared module, wah
+  off for EXP, synced time, limited, dropped, CTRL 3-8, the volume module at
+  full) at least once; close amps, cabs and drives twice. Rarest kind first,
+  each from the patch where it comes with the fewest other changes. Not
+  heard, so not counted: a module that's off, and a cab that is the same cab
+  on both pedals with its cut filters off. Patches with a user IR or
+  SnapTone left out. First pair: a check pair (Pop Bass, 23-B) with nothing
+  heard changed; A and B should sound alike. B is named with "~50" (not yet
+  seen on the pedal's display).
+- An earlier pick had 5 pairs each changing up to 10 things, and a check
+  pair with every module off; both changed as above.
+- Checked as Restore reads it: ordered by slot label, 22 items from 51-A, no
+  warnings; every A byte for byte the backup's; every B a valid .prst.
+- One pair (14-C Glory Moment) is marked "way back also guessed": its Rev
+  Echo is a close match both ways, so B has two substitutions stacked.
+- **Assumes** the same effect at the same settings sounds alike on both
+  pedals. Can't show: the two pedals' volume scales (Q20), hardware.
+- Close cab matches and dropped settings are in most pairs: nearly every
+  GP-200 cab loses its cut filters on the GP-50.
+
+**For the developer, to listen:** in the web app, Restore, pick the zip,
+start at 51-A (or any A patch: each pair then stays in one bank; it writes
+22 patches from there), and fill in the sheet's verdict column. No pedal
+writes by Claude.
+
+## 2026-11-25: The developer's decisions on the round-trip findings
+
+Taken one by one with the developer (the list in the entry above; item 5,
+Q22, stays open).
+1. **Plate L: keep as is** (developer). The GP-200's Plate goes to the
+   GP-50's Plate (Small Plate): the only GP-50 plate with a Damp, so every
+   setting carries. A GP-50 Large Plate patch comes back as Small Plate
+   after a round trip (2 factory patches); changing it would only move the
+   loss to Small Plate patches and drop the GP-200's High Damp.
+2. **Detune: keep as is** (developer). Left out, and reported, when the
+   GP-50 patch's MOD is in use (Star Night: V-Roto; Nebula: A-Chorus; both
+   Detunes on). Checked: the GP-200's Pitch (PRE) can't stand in, it shifts
+   by semitones (0-24), Detune by cents (-50 to 50).
+3. **Rank by the state on the target pedal** (developer: "keep an effect the
+   pedal supports (and its state) and just document the effect that was
+   dropped. Keeping something that can't be heard seems less useful";
+   Claude's reading, agreed: on the target, not the source; stand-ins
+   included, agreed). When two effects want one module, one that will be on
+   there wins; a stand-in, and a wah the expression pedal worked going to
+   the GP-50, are off there, so they rank as off. Their note: "left out (on,
+   but would be off on the GP-50, the expression pedal worked it)". Off
+   against off is unchanged (the module's own effect). Before asking, Claude
+   checked: in the developer's backup no CTRL switches a wah that is lost
+   (0 of 249).
+4. **Cab cut filters: note only when set** (developer). Counted in the
+   2026-09-30 backup: 137 of 256 patches have both off, 119 have one set
+   (Low Cut in 66, High Cut in 61; the cab on in 74). At the off ends (19 /
+   20001 Hz) they're dropped, or set (GP-50 to GP-200), with no note; one
+   that is set is noted with its value ("Low Cut (120 Hz) dropped"). A cab
+   that is a close match only for them, with no reason given in the map, is
+   said no more about than a rename. Claude also applied it to the GP-50 to
+   GP-200 side ("set to 19 / 20001"), the same noise.
+
+**Code:** `gp50/convert.js` (`place()` ranks by `onThere`; `wasState()` for
+the note; `atOffEnd()` for the cuts); `gp50/ab-pairs.js` (`cutsOffOnly()`
+reads the new cab note, which names no change when the cuts are off);
+DESIGN.md (converter rules).
+
+**Tests:** 284 pass (2 new: a stand-in loses the PRE to a wah that will be
+on; cut filters off, set, a cab mapped to another, and the GP-50 side; 3
+changed for decision 3). Shown to fail with each change put back, one at a
+time: ranking by the source state (3 tests), off cuts noted (3), the value
+left out (1), stand-ins counted on (1).
+
+**Round trips rerun** (session folder, the `21-53-17` / `21-53-18` files):
+- GP-50 factory backup: 0 unexplained, 100/100 settle, 52 unchanged (as
+  before).
+- GP-200 2026-09-30 backup: 0 unexplained, **256/256 settle** (251 before).
+  The rule changed 7 patches, all wahs on the expression pedal (Wild Fruit,
+  CAT CAT, Fart Voice, Fat Bird, Pair Of Pandas1, both Specials): the GP-50
+  copy keeps the off PRE effect. No stand-in competed for a module.
+  "Cut" in the log: 169 lines (316 before).
+- **A/B pairs:** the pick is now 9 pairs (`gp200_ab_pairs_2026-11-25T21-53-18.zip`,
+  `listening_ab_2026-11-25T21-53-18.csv`, 51-A to 55-B). Every patch the two
+  zips share is byte for byte the same (A and B); the new one drops Funky,
+  Hard Rock (their cab notes are gone, so fewer are needed for coverage) and
+  Special (its "wah switched off" kind is gone), and adds Summer Bass.
+  Checked as Restore reads it: 18 items from 51-A, no warnings, every A the
+  backup's, every B valid. The 18-13-29 zip is still a fair test for the
+  pairs it shares; its Special B differs from today's converter (the wah
+  off, not left out: sounds the same).
+
+## 2026-11-25: A/B pairs loaded; the session folder tidied
+
+- **Developer:** loaded `gp200_ab_pairs_2026-11-25T21-53-18.zip` with the
+  web app's Restore from 51-A (Pop Bass): "It looks good." The listening
+  test (the sheet's verdicts) is for tomorrow.
+- **Developer's feedback:** the right zip was hard to find: 24 items in the
+  folder, three zips told apart only by the end of a long name (the time in
+  it is UTC, 7 hours ahead of the file's time in Explorer). Asked: clean up
+  before asking the developer to look, and make what matters easy to see.
+  Kept as a memory ("easy-to-see files"); proposed for the standards skill
+  (item 12).
+- **Done:** in `GP-200-testing\2026-11-25_round-trip`, the two earlier runs
+  (`18-11-55`, `18-13-29`: 16 files) moved to `older runs\`, and the latest
+  round-trip reports (`21-53-17` / `21-53-18`: 6 files) to
+  `round-trip reports\`. Top level now: the zip and its sheet. Moved, not
+  deleted; the file names in the entries above are unchanged.
+- **The tools' file names: UTC stays** (developer: "UTC is fine. It sorts
+  well. So does sort by date modified. Having 'significant differentiators'
+  at the front of a file name might help."). No change to the tools now.
+  When a tool gets a new kind of output, or two outputs must sit side by
+  side, Claude proposes a name with what tells them apart at the front.
+
+## 2026-11-26: A/B listening, pairs 1-2; two candidate changes, held
+
+The developer is listening to the A/B pairs (`gp200_ab_pairs_2026-11-25T21-53-18.zip`,
+51-A to 55-B on the GP-200) one pair at a time, tweaking B on the pedal.
+
+- **Pair 1, 51-A/51-B Pop Bass (check pair):** "seemed fine".
+- **Pair 2, 51-C/51-D Radio Cat:** CTRL kept; amp and cab choices good;
+  patch level the same, but **B much louder**. With amp, cab, PRE and EQ
+  switched off on both, still hard to get the same sound (still on and
+  different then, Claude's reading: A's Detune in MOD, lost in B; the
+  Slapback synced in A, 150 ms in B, Q15). The developer's tweaks on B:
+  - **PRE:** A has Saturate (Saturation 100, Mix 50, Volume 50). B has
+    Boost at Gain 100, +3dB on, Bright on (Saturation paired to Gain by
+    Claude, by hand; Mix and Volume dropped; +3dB and Bright at the
+    Boost's defaults). **Boost at Gain 20 (its default) is much closer**
+    than at 100.
+  - **AMP:** SUPDual CL -> SUPDual OD fills Gain 2 (the second channel,
+    which CL lacks) at its default, 50. **Gain 2 at 0 to 10 is closer.**
+- Claude's reading of the dump (`readGp200` on both, scratch script):
+  other differences that could add level, not yet heard on their own: the
+  cab's Low Cut 150 / High Cut 5000 dropped, Hyper EQ's -12 dB at 31 and
+  63 Hz dropped. Saturate is in 4 backup patches (3-C, 4-C, 8-B, 14-A).
+
+**Candidate changes, not made** (developer: track both, but go through
+the other pairs first before changing the approach; more may turn up
+that points to a general rule):
+1. Saturate -> Boost: don't carry Saturation into Gain; Gain at 20.
+2. SUPDual CL -> SUPDual OD: Gain 2 at 0, not its default 50.
+
+A possible general pattern to watch for in the other pairs (Claude, not
+a rule): both came from a control filled in or paired on a close match
+that adds gain or level (a second channel, a boost's gain, +3dB). The
+target's default may be the wrong fill for such a control; the setting
+that adds least may be better.
+
+**Developer's aim for the rules:** "good enough" rules that apply to any
+patch, including custom patches made in future, not a hundred
+patch-specific rules; a conversion is never expected to be perfect.
+
+**Recorded as a standing rule** (developer: "Yes, record it"): conversion
+rules are general and good enough for any patch; no patch-specific rules;
+listening findings are held as candidates until a general rule shows.
+In CLAUDE.md (project rules) and RULES.md section 2.
+
+**Pair 3, 52-A/52-B Step Up 2** (stand-in): with A's PRE switched off,
+"almost identical". As designed: A's PRE is Step Filter, on; B's is the
+stand-in (the GP-50's Crier, back on the GP-200 as A-WAH), off at its
+defaults. A's CTRL 1 switched the Step Filter; B's CTRL 1 is empty (the
+rule: a stand-in stays off, so its CTRL is dropped). Nothing to change.
+
+**Pair 4, 52-C/52-D Warm Plexi:** "pretty good"; B a little louder. The
+only module on that differs: DST, Swarm (Gain 30, Tone 90, Volume 50) ->
+Super OD at the same values (same three controls, so all carried; PRE is
+an off COMP in both). The developer tried the other GP-50 drives with
+Gain, Tone and VOL that the GP-200 also has (Green OD, SM Dist, La
+Charger): **Super OD is the closest pick, but with Gain at 20 instead of
+30 the overall sound is closer.** Candidate 3: Swarm -> Super OD with a
+lower Gain.
+
+**The pattern so far** (three of four heard changes, all on close
+matches, all a gain set too high on B): Boost Gain 100 -> 20, SUPDual OD
+Gain 2 50 -> 0-10, Super OD Gain 30 -> 20. Scaling a carried Gain by the two
+effects' defaults (target default / source default) doesn't explain it:
+30 x 50/40 = 37.5 here (Swarm's default 40, Super OD's 50), higher, not
+lower; 100 x 20/50 = 40 for Saturate -> Boost, not 20. A general rule is
+for the end of the listening.
+
+**Pair 5, 53-A/53-B Glory Moment:** "really close" with MOD off on both,
+so the chorus substitute made the most difference. A: M-Chorus (three
+voices) Mix 81, Rate 4 synced, Filter 82, Depth L/C/R 53/34/50. B:
+A-Chorus Depth 50 (set: no Depth on M-Chorus), Rate 4 synced, Tone 82.
+PRE is taken (COMP4, on), so the GP-50's Detune wasn't an option. Claude
+suggested A-Chorus with less Depth, B-Chorus, M-Vibe. **Developer: A-Chorus
+at Depth 20, Rate 1/2D, "sounds pretty good".** Candidate 4: M-Chorus ->
+A-Chorus at Depth 20 (and the Rate, below). The fourth heard change of
+five that is a close match set too strong on B.
+
+Rate: both patches hold 4, a synced note length; which note 4 is isn't
+known (the pedals' note menus aren't in Valeton's files read so far).
+Asked the developer what A's Rate shows.
+**Developer: A's M-Chorus Rate shows 1/4.** So synced value 4 = 1/4 on
+M-Chorus (one point toward Q15's note table; A-Chorus's menu assumed the
+same, not checked). B carried 1/4, and the developer slowed it to 1/2D
+(three times as long). Candidate 4 is then: A-Chorus at Depth 20 and a
+slower Rate than the M-Chorus's. Both tweaks make the single chorus
+gentler, the same direction as the gain findings.
+
+## 2026-11-26: A new approach: one module, one effect at a time (developer)
+
+**Developer:** pause the whole-patch pairs; each pair changes many things
+at once. Instead, go module by module (amps, then cabs, MOD, PRE and so
+on) through every GP-200 effect the GP-50 lacks, and find by ear the
+closest GP-50 effect, using effects both pedals have. Not ranked by the
+backup (it is mostly Valeton's sample patches, not what people design).
+Done once, for safer, more predictable results; firmware updates that
+add effects are rare (and `tools/make-effect-map.js`'s staleness test
+would show them). **No text review of the candidates** ("hearing is
+believing"): if nothing is close, try other candidates; where a found
+match needs a gain, EQ or volume tweak, extrapolate a ratio for the
+mapping. Not perfect, a really good starting point.
+
+**Agreed format** (Claude's proposal, the developer's yes): one bank per
+GP-200 effect. A = the GP-200 effect; B, C, D = three GP-50 alternatives
+at the same settings (the current pick and two others of the same kind),
+all of which the GP-200 also has, so the test runs on the GP-200 alone.
+A neutral chain: the module under test, plus what it needs to be heard
+(for amps, one cab; a bass cab for bass amps), everything else off. The
+developer picks the closest, tweaks it, and reports its settings. At each
+effect's defaults first; a second setting only where the tweak is large.
+Batches of about 10, loaded with the web app's Restore.
+
+**Size** (from `gp50/effect-map.json`, GP-200 effects whose GP-50 copy is
+another effect): CAB 49, AMP 39, DST 18, PRE 14 (plus 5 stand-ins), DLY
+13, MOD 12, RVB 8, WAH 4, NR 2, EQ 1; about 160. Another 34 keep the
+effect and lose only a setting (21 cabs' cut filters, 8 delays, mostly
+sync, 5 reverbs): a separate question, later.
+
+The four pairs not heard (Mad Bass, Summer Bass, Marcelo Roascio2,
+Clean) are kept for the end: rebuilt with the new rules, they become the
+check that the module rules add up to close patches. Candidates 1-4
+(above) stand until their module's turn.
+
+## 2026-11-26: Status (start here next session)
+
+Supersedes the status entries above. Topic: **A/B listening; the
+module-by-module sound tests planned.**
+
+**Why this work:** copying patches between the pedals works, but by ear
+several close matches came out too strong on the copy (gain, chorus
+depth). Testing one effect at a time, by ear, gives general mapping
+rules that hold for any patch, including ones made in future (the
+developer's standing rule, 2026-11-26, CLAUDE.md and RULES.md).
+
+**Rules changed this session:** conversion rules are general and "good
+enough" for any patch, no patch-specific rules; listening findings are
+held as candidates until a general rule shows (developer).
+
+**Known:** suite 284 pass (not rerun; no code changed this session).
+Branch `gp50-experiments`, pushed, not merged; live site unchanged at
+`58c0117`. No pedal writes by Claude. The developer heard pairs 1-5 of 9
+(entries above); candidates 1-4 held: Saturate -> Boost Gain 20;
+SUPDual CL -> OD Gain 2 at 0; Swarm -> Super OD lower Gain (30 -> 20);
+M-Chorus -> A-Chorus Depth 20 and a slower Rate. Synced value 4 = 1/4
+(M-Chorus). Open: Q11, Q13-Q22.
+
+**Next:**
+1. Build a tool for the module test banks (no pedal; tests; the zip as
+   Restore reads it, checked as for the A/B pairs): for each GP-200
+   effect in a module whose GP-50 copy is another effect, a bank of A +
+   three GP-50 alternatives the GP-200 also has, in a neutral chain.
+   Pick the alternatives by kind (maker, gain level, layout); the current
+   map pick is always one of them.
+2. Amps first: 39, in batches of about 10, into a session folder
+   (`GP-200-testing\2026-11-26_amp-tests\` or the day's date). Tell the
+   developer which patches the Restore will overwrite.
+3. Record each verdict and tweak; once a module is done, propose its
+   rules (ratios where tweaks repeat), then on to cabs, MOD, PRE.
+
+Don't purge `GP-200-testing\2026-11-25_round-trip` (the four pairs kept
+for the end) or the folders listed in the 2026-11-24 status entry.
+
+## 2026-11-26: Module sound tests built: 12 zips, 162 tests
+
+**Developer** (before leaving for the day): put all the zips in one new
+folder; make every module's tests now, to go through one by one tomorrow;
+load at 32-A and above (the user patches start there), splitting a module
+that doesn't fit; the next module may overwrite the last one's patches. No
+backup wanted (everything worth keeping was backed up before the project;
+a factory reset or re-flash is acceptable). The pedal can be off: nothing
+here touches it.
+
+**Built:**
+- `gp50/sound-tests.js` (no DOM): resolves the choices against the map,
+  builds each bank, splits, writes the sheet and read-me, and checks.
+  `tools/sound-tests.js --out <folder> [--start 32-A]` writes the files and
+  a log (Node, OS, every bank, every check), exit 0 / 1 / 2.
+- `gp50/sound-test-choices.json`: Claude's judgments, kept apart as for the
+  effect map: the alternatives per effect (by kind: maker, gain level,
+  speaker layout, sort of effect), the neutral chains, and what isn't
+  tested and why. Named as Valeton's files name them; the tool refuses a
+  name that isn't there, an effect tested twice, the pick listed again, an
+  alternative the GP-200 lacks, more than three.
+- **What a bank holds:** A = the GP-200 effect at its defaults. B = the
+  map's current pick, C and D = others, each at what a copy carries: A's
+  settings through the map's entry for the pick (its hand pairings, e.g.
+  Saturation -> Gain), by control name for the others (DESIGN.md), then
+  back on the GP-200 by the map's GP-50 -> GP-200 entry. Fewer than three:
+  the empty patch ("It's GP-200"). Patch names start with the letter.
+- **Neutral chains** (Claude's, in the choices file): clean = Dark Twin +
+  Dark Twin 2x12; crunch = UK 800 + UK GRN 4x12; high = Mess DualV + Mess
+  4x12; bass = Classic Bass + AMPG 4x10; acoustic = AC Pre1 + AC. The
+  tested amp or cab takes the chain's place; everything else off but the
+  volume pedal (the empty patch's, on at 100, EXP 1 on it, EXP 2 on the wah).
+  Amps and cabs get the chain of their kind (one per bank); drives, MOD,
+  DLY, RVB, PRE, WAH the clean one (bass drives the bass one); gates the
+  high-gain one, so the gate has noise to cut. An effect sits in the
+  test's module where it can (a PRE/DST boost in DST), else its own
+  (Ring Echo in DLY for Ring Mod).
+
+**Tests:** `tests/sound-tests.test.js`, 11; suite 295 pass. The checks
+shown to fail: two files swapped in a zip, a module on that should be off,
+the zip restored from the wrong start, B's settings changed by one (against
+the real converter), an effect left out of the choices (the tool exits 1),
+a name not in the map (exits 2), and ten kinds of bad choices. The cut
+filter fix (below) was seen failing in the sheet first.
+
+**Made** (folder `GP-200-testing\2026-11-26_module-tests`): `00_READ ME.txt`,
+then `01_AMP-1` (20 tests) and `02_AMP-2` (19), `03_CAB-1` (25) and
+`04_CAB-2` (24), `05_MOD` (12), `06_PRE` (7), `07_DST` (25, the PRE/DST
+boosts and overdrives with the drives), `08_DLY` (13), `09_RVB` (8),
+`10_WAH` (4), `11_NR` (2), `12_SPECIAL` (3, optional): a .zip and a .csv
+sheet each. Tool: "12 zips, 162 tests; checked 648 files, 6886 modules as
+Restore reads them from 32A; 0 problem(s). PASSED". Each zip: ordered by
+slot label, every file to the slot its name gives, no warning, every patch
+the one built, only the tested module differs within a bank. Every B is
+what the real converter makes of A, but the four wahs: the converter leaves
+an EXP-worked wah out (as designed); the test keeps it on, so it can be
+heard.
+
+**Claude's calls, for the developer to know:**
+1. B is always the map's pick; the sheet says so (not a blind test).
+2. Three picks can't be heard on the GP-200 (its effect at that code is
+   another, or none): Rev Echo (DLY), Plate and Sweet Space (RVB). Their
+   banks have three other alternatives; the GP-50's own needs the GP-50.
+3. Not tested: Hyper EQ (flat at its defaults, and no band shares a name
+   with a GP-50 EQ: it needs a band rule, Q23) and three stand-ins with
+   nothing to try (Auto Swell, Hold, Freeze). The other three stand-ins
+   (Step Filter, Ring Mod, Bit Smash) are in the optional SPECIAL zip.
+4. Bass cabs (9) have one bass cab to try (AMPG 4x10); the others are
+   Bellman 2x12 (the Bassman's 2x10) and Mess 4x12. Acoustic cabs (7): the
+   GP-50's one acoustic cab, AC, and two flat guitar cabs (J-120, TWD CP).
+   Wahs (4) and gates (2): one each to try.
+5. Foxy 15TB: Valeton's description says a Vox AC-100 bass amp, which is
+   why the map picked Foxy Bass; its controls (Gain, Tone Cut, Volume,
+   Bass, Treble) and name read as an AC15 top boost, so it plays through
+   the clean guitar chain, against Foxy 30TB and 30N.
+6. A cab's cut filters at their off ends aren't listed as lost on the
+   sheet (decision 4); the first run listed them in every cab row.
+
+**For the developer, to listen:** in the web app, Restore, one zip at a
+time, start at 32-A. Fill in the sheet: closest (B / C / D / none), the
+tweak that made it closer. No pedal writes by Claude.
+
+## 2026-11-26: Status (start here next session)
+
+Supersedes the status entries above. Topic: **module sound tests built**.
+
+**Why this work:** copying patches between the pedals works, but by ear
+several close matches came out too strong on the copy (gain, chorus
+depth). Testing one effect at a time, by ear, gives general mapping rules
+that hold for any patch, including ones made in future (the developer's
+standing rule, 2026-11-26).
+
+**Rules changed this session:** none (the developer's loading range for
+the tests, 32-A and above, is a choice for these tests, recorded in the
+entry above).
+
+**Known:** suite 295 pass. Branch `gp50-experiments`, pushed, not merged;
+live site unchanged at `58c0117`. No pedal writes by Claude. The tests are
+in `GP-200-testing\2026-11-26_module-tests` (entry above). Candidates 1-4
+(2026-11-26, A/B pairs) still held for their modules. Open: Q11, Q13-Q23.
+
+**Next:**
+1. The developer listens, zip by zip, from `01_AMP-1`, and fills in the
+   sheets.
+2. Claude reads each finished sheet into the journal (verdicts and tweaks
+   as evidence), and once a module is done proposes its rules: a new pick
+   where another is closer; a ratio where tweaks repeat (as the gain
+   findings so far: Boost 100 -> 20, SUPDual OD Gain 2 50 -> 0-10, Super
+   OD 30 -> 20).
+3. Then: the 34 effects that keep the effect and lose a setting; Q23; the
+   four held A/B pairs, rebuilt, as the end check.
+
+Don't purge `GP-200-testing\2026-11-26_module-tests`,
+`GP-200-testing\2026-11-25_round-trip` (the four pairs kept for the end) or
+the folders listed in the 2026-11-24 status entry.
+
+## 2026-11-27: Listening, AMP-1 (banks 32-51); how a tweak becomes a rule (developer)
+
+The developer is listening to `01_AMP-1.zip` (session folder
+`2026-11-26_module-tests`) and giving results in chat instead of filling
+in the sheets; Claude writes them into `01_AMP-1.csv` (developer,
+2026-11-27: "Is it OK if I just give you feedback as I test").
+
+| Bank | GP-200 amp | Closest | Tweak from the copy |
+|---|---|---|---|
+| 32 | Dark DLX | B Dark Twin (pick) | Gain +10, Volume +10, Bass +10, Middle 30 (default 40), Treble +5 |
+| 33 | Dark Vibra | B Dark Twin (pick) | Gain +10, Volume +10, Middle 50 (default 40) |
+| 34 | Silver Twin | B Dark Twin (pick) | Gain 0, Bass -20, Treble +20 |
+| 35 | SUPDual CL | B SUPDual OD (pick) | none |
+| 36 | Foxy 15TB | D Foxy 30N (pick was Foxy Bass) | Gain +5, Tone Cut -28 |
+| 37 | BogSV CL | none of B-D; Foxy 30N closer (developer: very like bank 36) | not given |
+| 38 | Z38 CL | D Match CL (pick was Foxy 30N) | Gain 0, Presence 30 (default 65), Bass +15, Middle -10, Treble -10 |
+| 39 | Knights CL | C Match CL (pick was Foxy 30N) | none |
+| 40 | Knights CL+ | C Match CL (pick was Foxy 30N) | none |
+| 41 | Bad-KT CL | B Match CL (pick) | Presence +10, Volume +10, Middle 60 (default 50) |
+| 42 | Solo100 CL | D L-Star CL (pick was Dark Twin) | Gain +10, Presence +10, Middle +10, Treble +10, Bass -5 |
+| 43 | UK 45+ | D Bellman 59B (pick was UK 45) | Gain -5, Middle -10, Treble +15, Presence +10 |
+| 44 | UK 45JP | C UK 50JP (pick was UK 45) | Gain 1 -10, Bass -10, Treble +10 |
+| 45 | UK 50 | B UK 50JP (pick) | Bass +10, Treble -10 |
+| 46 | UK 50+ | C UK 800 (pick was UK 50JP) | Gain -5, Bass +10, Middle -20, Treble -20 |
+| 47 | UK SLP | D UK 45 (pick was UK 50JP) | Volume -5, Bass -20 |
+| 48 | Match OD | B Foxy 30TB (pick) | Gain +10, Volume +10, Treble +10, Char Hot (default Cool) |
+| 49 | Knights OD | B Foxy 30TB (pick) | Gain +11, Tone Cut 70 (default 50), Volume +10, Bass +10 |
+| 50 | Juice30 OD | C UK 800 (pick was Juice R100) | Volume -20, Treble -20 |
+| 51 | BogSV OD | B Bog RedV (pick) | Gain -15, Presence -50 (to 0), Volume -10 |
+
+AMP-1 done (2026-11-28): the map's pick won 9 of 20 banks (32-35, 41, 45,
+48, 49, 51) and lost 11. Results were given in chat, with a few slips the
+developer corrected or Claude read from context (bank 41's settings first
+typed under 42; "64" for 46, "50" for 51, Gain "600" for 60), each noted
+in the sheet's comment. No change is common to a whole group: Gain went up
+on most clean amps and down on most crunch amps, and EQ moved both ways
+from amp to amp. Bank 51's Presence 0 is below the 5-95 limit, so as an
+offset it would stop at 5; a menu (bank 48's Char) is a chosen value, not
+an offset.
+
+Candidate picks (held until the module is done): Foxy 15TB -> Foxy 30N,
+BogSV CL -> Foxy 30N, Z38 CL, Knights CL and Knights CL+ -> Match CL,
+Solo100 CL -> L-Star CL, UK 45+ -> Bellman 59B, UK 45JP -> UK 50JP,
+UK 50+ and Juice30 OD -> UK 800, UK SLP -> UK 45. Foxy 15TB plays as a guitar amp,
+as its controls suggested (not the bass amp Valeton's text says). Developer
+on the amps: "so many choices but the differences are subtle".
+Watching: Match CL's Presence default (65) was too bright where the GP-200
+amp has no Presence (one case).
+
+**How a tweak becomes a rule: as an offset** (developer, 2026-11-27). The
+developer asked whether Claude assumed the controls are linear; Claude
+said no (one point per setting can't tell an offset, a ratio or a fixed
+level apart) and proposed lining up the defaults while keeping 0 and 100
+at the ends. The developer: no more sound testing than planned; assume
+the controls are linear, so a tweak from 30 to 40 means "add 10" in the
+mapping, which is a better guess than copying the level. So a rule from
+the tests adds the difference found at the defaults to whatever the
+patch's setting is, per pair of effects and per setting, limited to the
+control's range. A setting the GP-200 effect lacks gets the value chosen
+in the test (the GP-50 default plus the difference). Rules still wait
+until each module's listening is done (2026-11-26 rule: candidates first).
+**Never above 95 or below 5** (developer, 2026-11-27: "I've heard some
+settings have issues at the extreme ends"): an offset stops at 5 and 95
+instead of the control's ends. Scope (Claude's reading; developer "Yes,
+only those", 2026-11-27): only for a
+setting an offset moves, on a 0-100 knob; a value copied unchanged (a
+patch's own 0 or 100) stays as it is, and switches and menus aren't
+touched.
+
+## 2026-11-28: Listening, AMP-2 (banks 32-50)
+
+Same way as AMP-1 (results in chat, Claude writes `02_AMP-2.csv`).
+Settings are given as the change from the copy; every B-D here carried
+all of A's settings at 50 unless noted.
+
+| Bank | GP-200 amp | Closest | Tweak from the copy |
+|---|---|---|---|
+| 32 | L-Star OD | D Solo100 OD (pick was UK 800) | Gain +10, Volume +10, Bass +10 (Input lost) |
+| 33 | UK 900 | B UK 800 (pick) | Gain -10, Middle -10, Treble -10 |
+| 34 | Flagman 1 | B Flagman+ (pick) | Middle +10, Treble +10 |
+| 35 | Flagman 2 | B Flagman+ (pick) | Volume +10, Middle +10, Treble +10 |
+| 36 | Flagman+ 2 | B Flagman+ (pick) | Volume +10, Treble +10 |
+| 37 | Bog BlueV | B Bog RedV (pick) | Gain -20, Presence -30, Treble -10 |
+| 38 | Bog BlueM | B Bog RedV (pick) | Gain -30, Bass +10, Treble +10 |
+| 39 | Bog RedM | B Bog RedV (pick) | none |
+| 40 | Mess2C+ 1 | B Mess DualV (pick) | Volume +10 |
+| 41 | Mess2C+ 2 | C Mess DualM (pick was Mess DualV) | Gain -10, Presence -20, Bass +10 |
+| 42 | Mess2C+ 3 | B Mess DualV (pick) | none |
+| 43 | Mess4 LD | C Mess DualM (pick was Mess DualV) | Gain +10, Presence -30, Bass +10, Middle -20, Treble -10 |
+| 44 | Mess4 LD 2 | C Mess DualM (pick was Mess DualV) | Presence -25, Volume +10, Bass +10, Middle +10, Treble -15 |
+| 45 | Mess4 LD 3 | C Mess DualM (pick was Mess DualV) | as bank 44 (developer: the two amps are pretty close) |
+| 46 | Eagle 120+ | B Eagle 120 (pick) | none |
+| 47 | Dizz VH S | C Dizz VH+ (pick was Dizz VH) | Volume +10 |
+| 48 | Dizz VH+ S | C Dizz VH (pick was Dizz VH+) | Volume +10 |
+| 49 | Mini Bass | B Classic Bass (pick) | none |
+| 50 | Bass Pre | B Classic Bass (pick) | none |
+
+AMP-2: the pick won 12 of 19 and lost 7. **AMP module overall: the pick
+won 21 of 39 and lost 18.** Candidate picks from AMP-2: L-Star OD ->
+Solo100 OD; Mess2C+ 2, Mess4 LD, Mess4 LD 2 and Mess4 LD 3 -> Mess DualM;
+Dizz VH S -> Dizz VH+ and Dizz VH+ S -> Dizz VH (the two Dizz amps look
+swapped). Repeats seen, per GP-50 amp: copied to Mess DualM, Presence
+-20 to -30 and Bass +10 every time (4 amps); copied to Bog RedV, Gain down
+for 3 of 4 amps (-15, -20, -30; Bog RedM as copied); copied to Flagman+,
+Treble +10 for all 3. Under the developer's rule these stay per pair of
+effects (offsets), not per GP-50 amp; a shared offset per GP-50 amp is a
+possible simplification to propose once all modules are in.
+
+## 2026-11-28: Listening, CAB-1 (banks 32-56)
+
+Same way (results in chat, Claude writes `03_CAB-1.csv`). A GP-50 cab has
+one setting, Volume; every B-D was copied at Volume 50. Amp: Dark Twin for
+banks 32-41 and 43-49, UK 800 for 42 and 50-56.
+
+| Bank | GP-200 cab | Closest | Volume |
+|---|---|---|---|
+| 32 | SUP ZEP | B TWD CP 1x8 (pick) | as copied |
+| 33 | TWD PRC | D L-Star 1x12 (pick was Dark VIT 1x12) | as copied |
+| 34 | TWD LUX | B Dark VIT 1x12 (pick) | as copied |
+| 35 | DARK LUX | B Dark VIT 1x12 (pick) | as copied |
+| 36 | ROUT | B Dark VIT 1x12 (pick) | as copied |
+| 37 | TOM OPEN | D L-Star 1x12 (pick was Dark VIT 1x12) | as copied |
+| 38 | US STO | B L-Star 1x12 (pick) | as copied |
+| 39 | ACE | C L-Star 1x12 (pick was Foxy 1x12) | as copied |
+| 40 | BogSV | B L-Star 1x12 (pick) | +10 |
+| 41 | Bad-KT | D L-Star 1x12 (pick was Foxy 1x12) | as copied |
+| 42 | UK G12 | B UK GRN 2x12 (pick) | as copied |
+| 43 | Match | B Foxy 2x12 (pick) | +20 |
+| 44 | MATT TWD | D SUP Star 2x12 (pick was Foxy 2x12) | as copied |
+| 45 | TWD SUP | D Dark Twin 2x12 (pick was Dark CS 2x12) | +15 |
+| 46 | SUP | D Dark Twin 2x12 (pick was Dark CS 2x12) | +20 |
+| 47 | BOUTI | B Dark CS 2x12 (pick) | +5 |
+| 48 | Bellman 2 | B Bellman 2x12 (pick), not close | as copied |
+| 49 | Dumb | B UK GRN 4x12 (pick) | +20 |
+| 50 | Blue SK | D Dark CS 2x12 (pick was Foxy 2x12) | as copied |
+| 51 | Freed | none of B-D; TWD CP 1x8 closer (pick was SUP Star 2x12) | -10 |
+| 52 | DB Rock | D SUP Star 2x12 (pick was Dark CS 2x12) | +10 |
+| 53 | UK LD | B UK GRN 4x12 (pick) | as copied |
+| 54 | UK MD | B UK GRN 4x12 (pick) | as copied |
+| 55 | UK Dark | B UK GRN 4x12 (pick) | +5 |
+| 56 | UK 75 | B UK GRN 4x12 (pick) | as copied |
+
+CAB-1: the pick won 15 of 25 and lost 10. Candidate picks: TWD PRC, TOM
+OPEN, ACE and Bad-KT -> L-Star 1x12; MATT TWD and DB Rock -> SUP Star
+2x12; TWD SUP and SUP -> Dark Twin 2x12; Blue SK -> Dark CS 2x12; Freed ->
+TWD CP 1x8. L-Star 1x12 won all 6 banks it was in as pick or winner.
+Volume: changed in 9 banks, up in 8 (+5 to +20) and down only for Freed
+(-10, "lower volume and tiny sounding"); a cab-wide Volume offset is a
+possible simplification to propose at the end.
+
+Two GP-200 cabs have no close GP-50 cab (developer's listening):
+- **Bellman 2** is a 4x10; the GP-50's guitar cabs are 1x8, 1x12, 2x12 and
+  4x12. Its only 4x10, AMPG 4x10 (bass; GP-200 AMPG 1), tried by the
+  developer: worse. The pick stays Bellman 2x12, the closest of those
+  heard.
+- **Freed** sounds quieter and tiny; the 2x12s had "more body, less high
+  end". Claude suggested the GP-50's smallest cab, TWD CP 1x8 (GP-200 TWD
+  CP), which the developer found closer at Volume 40.
+
+## 2026-11-28: Listening, CAB-2 (banks 32-55); CAB module done
+
+Same way (results in chat, Claude writes `04_CAB-2.csv`).
+
+| Banks | GP-200 cabs | Result |
+|---|---|---|
+| 32-37 | H-WAY, Way, EV, Uban, TRP, King (4x12s, amp UK 800) | the pick won all 6; EV (to EV 4x12, which is GP-200 UK TD) Volume -5 |
+| 38-46 | ADM 1, ADM 2, Workman 1, Workman 2, F-TOP, US BASS, MATT, HACK, AMPG 2 (bass, amp Classic Bass) | the pick (AMPG 4x10, the GP-50's only bass cab) won only F-TOP; Mess 4x12 closer for ADM 1, ADM 2, US BASS, MATT, HACK; Bellman 2x12 for Workman 1, Workman 2, AMPG 2 (Volume +10) |
+| 47-53 | AC Dream, OM, JUMBO, Bird, GA, Classic AC, Mandolin (acoustic, amp AC Pre1) | the pick (AC) won all 7 |
+| 54-55 | Fretless Bass, Double Bass (amp Classic Bass) | the pick (AC) won both |
+
+CAB-2: the pick won 16 of 24 and lost 8. **CAB module: the pick won 31 of
+49 and lost 18.** All heard with a guitar: for the bass cabs a guitar cab
+was closer 8 times of 9, which a bass player might hear differently; to
+decide with the CAB rules (copy bass cabs as a guitar cab, or keep AMPG
+4x10). Claude misstated this count in chat once (7 of 9) and corrected it
+from the sheet.
+
+**Sound tests so far: 88 banks (AMP and CAB), the pick won 52 and lost
+36.** Of the 36, another GP-50 effect was close in all but a few (Bellman 2,
+Freed, BogSV CL had nothing close among B-D). The developer asked whether
+the many differences come from the GP-50 having fewer effects or from the
+effects being different; Claude's answer: every test is by design an
+effect the GP-50 lacks, and the picks lost mostly because they were
+chosen from names and descriptions, not by ear; the GP-50 nearly always
+had a close sound under another name.
+
+## 2026-11-28: Listening, MOD (banks 32-43); MOD module done
+
+Same way (results in chat, Claude writes `05_MOD.csv`).
+
+| Bank | GP-200 effect | Closest | Tweak from the copy |
+|---|---|---|---|
+| 32 | G-Chorus | B A-Chorus (pick) | none |
+| 33 | C-Chorus | C B-Chorus (pick was A-Chorus) | none |
+| 34 | M-Chorus | C B-Chorus (pick was A-Chorus) | none |
+| 35 | G-Roto | D A-Chorus (pick was V-Roto) | none |
+| 36 | Vibrato T | B Vibrato (pick) | Rate 5 Hz (middle) |
+| 37 | B-Jet | B Jet (pick) | Rate 1 Hz |
+| 38 | Trem Jet | B Jet (pick) | Rate 1 Hz |
+| 39 | G-Phase | B O-Phase (pick) | none; **rule (developer): G-Phase maps to O-Phase, always switched off** (very subtle, hard to hear unless Depth is 100) |
+| 40 | S-Phase | D Jet (pick was O-Phase) | Rate about 30% of its range |
+| 41 | Pan Phase | B O-Phase (pick) | none |
+| 42 | Vibe | B M-Vibe (pick) | none |
+| 43 | Triangle Trem | D Bias Trem (pick was Sine Trem) | Depth 40 |
+
+MOD: the pick won 7 of 12 and lost 5.
+
+**Finding: Rate was too slow in the test patches.** The copies carried
+the GP-50's default Rate, 0.5 Hz (the knob runs 0.1-10 Hz in 0.1 steps, so
+0.5 is 4% of the range), and the effects could hardly be heard. The
+developer set Rate by ear in banks 36-38 and 40 (5 Hz, 1 Hz, 1 Hz, about
+30% of the range) and suggested testing modulation effects at 30%. Open:
+how Rate is stored in the patch bytes (to check on a real patch), and a
+general Rate rule for modulation effects (to propose with the MOD map
+changes). Claude had written bank 39's rule only in the sheet; the map and
+a test come with the other changes.
+
+**Sound tests so far: 100 banks (AMP, CAB, MOD), the pick won 59 and lost
+41.**
+
+## 2026-11-28: Status (start here next session)
+
+Supersedes the status entries above. Topic: **listening to the module
+sound tests: AMP, CAB and MOD done**.
+
+**Why this work:** copies between the pedals came out wrong by ear in
+places. Hearing each GP-200 effect against GP-50 alternatives, one module
+at a time, gives general rules (new picks, offsets) that hold for any
+patch (developer's rule, 2026-11-26).
+
+**Rules changed this session (developer, 2026-11-27):** a tweak heard in a
+test becomes an **offset** (the controls taken as linear), per pair of
+effects and per setting; an offset never takes a setting above 95 or
+below 5, and that limit applies only to settings an offset moves. No more
+sound testing than planned. (DESIGN.md "Module sound tests".)
+
+**Known:** results in `GP-200-testing\2026-11-26_module-tests\01-04_*.csv`
+and the entries above (AMP-1, AMP-2, CAB-1, CAB-2, MOD). Results come in chat;
+Claude writes them into the sheets with a scratchpad helper (not in the
+repo). Nothing in the converter or the map is changed yet. Q21 (IR and
+SnapTone backup) is parked waiting on outside answers. Suite 295 pass;
+branch `gp50-experiments`, pushed, not merged; no pedal writes by Claude.
+
+**Next:**
+1. The developer listens on from `06_PRE` (7 banks), then 07_DST,
+   08_DLY, 09_RVB, 10_WAH, 11_NR; 12_SPECIAL is optional.
+2. When all are in, Claude proposes the map changes module by module: new
+   picks from the candidates, offsets from the tweaks, and simpler shared
+   offsets where one GP-50 effect repeats (Mess DualM Presence about -25,
+   Bass +10; Bog RedV Gain down; Flagman+ Treble +10; cab Volume up) for
+   the developer to decide; plus the bass-cab question.
+3. Then: the 34 effects that keep the effect and lose a setting; Q23; the
+   four held A/B pairs, rebuilt, as the end check.
+
+Don't purge `GP-200-testing\2026-11-26_module-tests`,
+`GP-200-testing\2026-11-25_round-trip` or the folders listed in the
+2026-11-24 status entry.
+
+## 2026-12-05: Listening, PRE (banks 32-38); PRE module done
+
+Same way (results in chat, Claude writes `06_PRE.csv`). Banks 32-35 were
+heard on 2026-11-28 after the last commit (in the sheet, not the journal
+until now); 36-37 today; 38 settled by rule, not heard (developer).
+
+| Bank | GP-200 effect | Closest | Tweak from the copy |
+|---|---|---|---|
+| 32 | S-Comp | B COMP4 (pick) | none |
+| 33 | AC Refiner | B AC Sim (pick) | Mode standard |
+| 34 | Saturate | B (pick) | Bright off, 3dB off, Gain 35 |
+| 35 | P-Bend | B Pitch (pick) | Hi Pitch 7 (was 12): GP-200 Range scales the pitches (Range 50 with Hi 12 is about a 5th up); offset tied to Range |
+| 36 | Hammy | B Pitch (pick) | rule (below) |
+| 37 | Harmonizer 1 | B Pitch (pick) | rule (below) |
+| 38 | Harmonizer 2 | B Pitch (pick), not heard | rule (below) |
+
+PRE: the pick won 7 of 7 (36-38 by rule).
+
+**Hammy -> Pitch (developer, candidate).** Hammy needs an expression pedal
+to do anything; Position (the pedal's control, also a knob) sets the shift.
+How Position works (developer, by ear): for -2, -1, +1, +2 Oct, 0 = no
+shift, 100 = the full Range; for +/-1 and +/-2 Oct, 50 = no shift, 0 = the
+full Range down, 100 = the full Range up, one pitch at a time. Pitch (High
+0..+24, Low -24..0 semitones, two voices) reaches every note Hammy can; the
+GP-50's OCTA only octaves. Rule: no shift -> copy switched off; otherwise
+shift in semitones = Range x Position / 100 (one-way) or Range x
+(Position - 50) / 50 (+/-), rounded; up -> High, down -> Low, the other
+voice's volume 0; Hammy Volume -> that voice's volume; Harmony off -> Dry
+0, on -> Dry kept. Lost: Hammy's glide between semitones.
+
+**Harmonizer 1/2 -> Pitch (developer, rule).** The GP-200's harmonizers
+follow Key and Mode, so the interval changes with each note; Pitch is a
+fixed interval. 3rds can't be copied; 4ths, 5ths and octaves work
+(developer; 4ths being 5ths inverted). Rule: Interval +/-Oct, +/-5th,
++/-4th -> a fixed pitch of +/-12, 7, 5 semitones on the High (up) or Low
+(down) voice, the other voice at volume 0; any other interval -> copy
+switched off. Harmonizer 2: Interval 1 and 2 each to one voice by the same
+rule; one that doesn't qualify -> its voice at volume 0; neither -> off;
+both qualifying the same way -> the second dropped. Claude's note: in the
+seven church modes a fixed 5th or 4th is wrong on one note of seven (B-F
+in C major), in Harmonic Minor on three; good enough by the "general,
+good enough" rule.
+
+**Sound tests so far: 107 banks (AMP, CAB, MOD, PRE), the pick won 66 and
+lost 41.**
+
+Also fixed: control characters had replaced `\20` in five folder paths in
+the journal (entries 2026-11-25 and the 2026-11-28 status), e.g.
+`GP-200-testing\2026-11-26_module-tests`.
+
+## 2026-12-05: Listening, DST (banks 32-56); DST module done
+
+Same way (results in chat, Claude writes `07_DST.csv`). Tweaks are the
+settings the developer ended at; "from" is what the copy carried (A's
+value by control name, else the GP-50 effect's default).
+
+| Bank | GP-200 effect | Closest | Tweak (from) |
+|---|---|---|---|
+| 32 | AC Boost | B B-Boost (pick) | none |
+| 33 | P-Boost | D Micro Boost | Gain 25 (20) |
+| 34 | 14 Boost | C Micro Boost | Gain 16 (20) |
+| 35 | FAT BB | B Boost (pick) | Gain 15 (Boost's default 20; FAT BB has no Gain) |
+| 36 | OD 9 | B Green OD (pick) | Gain 55 (40) |
+| 37 | Scream OD | B Green OD (pick) | Gain 35 (30) |
+| 38 | Penesas | B Green OD (pick) | Gain 30 (40) |
+| 39 | Tube | D Super OD | Gain 70 (50), Tone 0 (default 50) |
+| 40 | TaiChi OD | B Green OD (pick) | Gain 45 (40) |
+| 41 | Precise OD | C Super OD | Gain 25 (30), Tone 70 (50) |
+| 42 | Blues OD | C Green OD | none |
+| 43 | Swarm | D Yellow OD | Gain 20 (40) |
+| 44 | Master OD | C Green OD | none |
+| 45 | Timmy OD | D B-Boost | Bass 65 (50), Treble 40 (50) |
+| 46 | Blues Master | B Yellow OD (pick) | none |
+| 47 | Empire OD | D Green OD | Gain 45 (50), Tone 30 (50) |
+| 48 | Force | B La Charger (pick) | Gain 30 (40), Tone 80 (60) |
+| 49 | Chief | B La Charger (pick) | Gain 40 (50), Volume 45 (50), Tone 65 (default 50) |
+| 50 | Master Dist | C Darktale | Gain 90 (50), Volume 60 (50), Filter 20 (default 50); off the map |
+| 51 | Revolt | B SM Dist (pick) | Gain 60 (50), Volume 45 (50) |
+| 52 | Flex OD | C La Charger | Volume 45 (50), Tone 60 (50) |
+| 53 | Flagman Dist | C La Charger | Gain 90 (50), Volume 60 (50), Tone 30 (default 50); off the map, nothing close (very bass heavy) |
+| 54 | Sora Fuzz | C Red Haze | Fuzz 40 (50), Volume 60 (50) |
+| 55 | Black Bass | C Darktale | Filter 20 (default 50) |
+| 56 | Bass Hammer | D Plustortion | Volume 45 (50) |
+
+DST: the pick won 10 of 25 and lost 15. Green OD won 7 (5 TS-style and
+light overdrives), La Charger 4 (Tone up each time it had a Tone to
+carry), Micro Boost 2. Gain offsets vary in sign (-20 to +15) outside
+the two off-the-map banks; Swarm agrees with the 2026-11-26 A/B finding
+(lower gain), now on a different pick. The bass drives (55-56) were heard
+with a guitar, as the bass cabs were.
+
+**Developer, on banks 50 and 53:** the GP-200 effect was "off the map";
+nothing came close without cranking. Near the ends of their ranges,
+controls make little difference, and with amps that saturate, more PRE
+or DST volume doesn't always make the patch louder. So a linear offset
+(the 2026-11-27 rule) fits poorly there; Claude's proposal for the DST
+rules: treat these two as "closest effect, near the top, good enough",
+not as +40 offsets. Claude suggested trying a GP-50 EQ for 53's bass (the
+Q16 idea); not tried.
+
+**Sound tests so far: 132 banks (AMP, CAB, MOD, PRE, DST), the pick won
+76 and lost 56.** Left: DLY 13, RVB 8, WAH 4, NR 2 (27), SPECIAL 3
+optional. The developer asked how many were left (surprised at the
+number); Claude offered to settle WAH and NR by rule; not taken up.
+
+## 2026-12-06: Listening, DLY (banks 32-44); DLY module done
+
+Same way (results in chat, Claude writes `08_DLY.csv`).
+
+| Bank | GP-200 effect | Closest | Tweak / note |
+|---|---|---|---|
+| 32 | Digital Delay S | B Pure (pick) | none |
+| 33 | Vintage Rack | B Pure (pick) | none |
+| 34 | Dual Echo | C Pure | none; Pure was at its defaults (Mix 20, Time 500, F.Back 30), none carried from Dual Echo |
+| 35 | 999 Echo | B Analog (pick) | none |
+| 36 | BBD Delay S | B Analog (pick) | none |
+| 37 | Lofi Echo | B Analog (pick) | none |
+| 38 | M-Echo | B Tape (pick) | Mix 10, Feedback 10; "very subtle, almost inaudible; more like a reverb than a delay" |
+| 39 | Tape Delay S | C Tube | none |
+| 40 | Rev Echo | the pick (GP-50 Rev Echo), not heard | developer: keep it; a same-name match, probably shouldn't have been in the test |
+| 41 | Ambience 1 | B Pure (pick) | none |
+| 42 | Ambience 2 | B Pure (pick) | none |
+| 43 | Broken Delay | B Pure (pick) | none |
+| 44 | Ice Delay | C Sweep Echo | none really close |
+
+DLY: the pick won 10 of 13 (40 by the developer's decision, not heard)
+and lost 3. The wins at 34 and 44 were Pure and Sweep Echo at their own
+defaults, so they may say more about settings than about the effect.
+
+**Developer, on bank 44:** "better to do something rather than just throw
+an error and say a patch cannot be mapped." Fits the 2026-11-26 "general,
+good enough" rule; asked whether it is a standing rule of its own.
+**Developer: yes, for now** ("I may change my mind with experience").
+Reason: when a range of patches is copied for a show, their order matters;
+a skipped patch would leave a confusing gap if the GP-50 ever stood in for
+the GP-200. Recorded in CLAUDE.md, RULES.md section 2 and
+`gp50/CONVERSION_RULES.md` principle 2. Claude checked the converter
+(`gp50/convert.js`): it already sends a stand-in for every effect in the
+map, so nothing changes in the code. It still refuses a patch it can't
+read: a layout it doesn't know, or an effect code missing from the map
+(newer firmware). Those are unknown data, not "nothing close"; whether
+the second should leave the module out and report it, instead of refusing
+the whole patch, is Q24 (closed the same day: a best guess, switched
+off, reported; not yet built).
+
+To check when proposing the map changes: why the test generator listed
+Rev Echo (a GP-50 effect of the same name) at all.
+
+**Sound tests so far: 145 banks (AMP, CAB, MOD, PRE, DST, DLY), the pick
+won 86 and lost 59.** Left: RVB 8, WAH 4, NR 2 (14), SPECIAL 3 optional.
+
+## 2026-12-06: Same-name matches settled by name (developer)
+
+At RVB bank 32 (Plate) the developer asked why a match by name was in the
+listening test at all (the second, after DLY's Rev Echo). Why (Claude,
+from `gp50/sound-tests.js`, `candidates`): the generator takes every
+GP-200 effect whose copy goes to another effect code; it compares codes,
+not names. Four map entries are the same name at another code: Rev Echo,
+Plate, Sweet Space, and Sora Fuzz. For the first three the bank can't play
+the pick (the GP-200 has no such effect at the GP-50's code), so the test
+couldn't settle them without the GP-50. Sora Fuzz was worth hearing:
+Valeton's files disagree on what that GP-50 effect is (Tone Bender, Fuzz
+Face, or the GP-200's Lazaro at that code), and Red Haze won (DST bank 54).
+
+**Rule (developer, 2026-12-06):** a same-name match is settled by its
+name, not heard, unless Valeton's files disagree on what the effect is.
+Developer: "It would be curious for Valeton to use the same names on two
+devices if they were not at least similar." RVB banks 32 (Plate) and 33
+(Sweet Space): the map's picks kept, not heard. Recorded in RULES.md
+section 2 and a comment in `gp50/sound-tests.js` (the generator isn't
+changed; it only matters if more tests are made).
+
+## 2026-12-06: Listening, RVB (banks 32-39); RVB module done
+
+Same way (results in chat, Claude writes `09_RVB.csv`). "From" is what the
+copy carried (A's value by control name; every A at its GP-200 defaults).
+
+| Bank | GP-200 effect | Closest | Tweak (from) |
+|---|---|---|---|
+| 32 | Plate | the pick (GP-50 Plate), not heard | settled by name (entry above) |
+| 33 | Sweet Space | the pick (GP-50 Sweet Space), not heard | settled by name |
+| 34 | Shimmer | B N-Star (pick) | none |
+| 35 | Club | C Air | none |
+| 36 | Concert | D Room | Mix 50 (25), Decay 65 (50) |
+| 37 | Arena | B Hall (pick) | Mix 65 (25) |
+| 38 | Amp Spring | B Spring (pick) | Mix 50 (25), Decay 75 (50) |
+| 39 | Tube Spring | B Spring (pick) | Mix 50 (25), Decay 70 (50) |
+
+RVB: the pick won 6 of 8 (32-33 by name) and lost 2. Candidate (Claude,
+held): in four of the six banks heard, the GP-50 copy needed more Mix
+than the GP-200 value carried (25 -> 50-65) and, where Decay was 50, more
+Decay (-> 65-75); 34-35 needed nothing. Arena (Decay 70) kept its Decay.
+A Mix offset for reverbs may be general; DLY bank 38 went the other way
+(M-Echo, Mix and Feedback down to 10).
+
+**Sound tests so far: 153 banks (AMP, CAB, MOD, PRE, DST, DLY, RVB), the
+pick won 92 and lost 61.** Left: WAH 4, NR 2, SPECIAL 3 optional.
+
+## 2026-12-06: WAH and NR settled without listening (developer)
+
+WAH (V-Wah, S-Wah, B-Wah, P-Wah -> C-Wah) and NR (Gate 2, Gate 3 ->
+Gate): the GP-50 has one effect in each, so every bank was A against B
+alone. **Rule (developer, 2026-12-06):** "If GP-50 only has one choice,
+the choice seems clear without testing." The developer said it of WAH;
+Claude applied it to NR, the same case. All six banks: the map's pick,
+not heard (`10_WAH.csv`, `11_NR.csv`). What isn't measured: any offset a
+single-choice copy might want (e.g. P-Wah's lost EQ); none is planned.
+RULES.md section 2.
+
+**Sound tests: all listening modules done. 159 banks; the pick won 98
+and lost 61.** Ten of the 98 were settled without listening: Rev Echo,
+Plate and Sweet Space (by name), WAH 4 and NR 2 (one choice), PRE's
+Harmonizer 2 (by rule). SPECIAL (3 banks, stand-ins for effects the GP-50 has
+nothing like): skipped (developer, 2026-12-06); the switched-off
+placeholders stay.
+
+## 2026-12-05: Status (start here next session)
+
+Supersedes the status entries above. Topic: **module sound tests: AMP,
+CAB, MOD, PRE, DST done**.
+
+**Why this work:** copies between the pedals came out wrong by ear in
+places. Hearing each GP-200 effect against GP-50 alternatives, one module
+at a time, gives general rules (new picks, offsets, on/off rules) that
+hold for any patch (developer's rule, 2026-11-26).
+
+**Rules changed:** none since 2026-11-27.
+
+**Known:** results in `GP-200-testing\2026-11-26_module-tests\01-06_*.csv`
+and the entries above. Nothing in the converter or map is changed yet;
+held for the map: the offsets, G-Phase off, the Rate finding, the bass-cab
+question, P-Bend's Range offset, the Hammy and Harmonizer rules, the
+DST picks and offsets (two banks off the map). Suite 295
+pass (no code changed); branch `gp50-experiments`, pushed, not merged; no
+pedal writes by Claude.
+
+**Next:**
+1. The developer listens on from `08_DLY` (13 banks, Restore from 32-A),
+   then 09_RVB, 10_WAH, 11_NR; 12_SPECIAL optional. **Update, later on
+   2026-12-05:** `08_DLY` is loaded on the GP-50 (developer); listening
+   starts next session, at bank 32. Bank 40's map pick (the GP-50's Rev
+   Echo) isn't in the zip: select it by hand to compare. **Update,
+   2026-12-06:** DLY and RVB done; WAH and NR settled without listening (entries above). SPECIAL skipped (developer). Next is step 2. To build when the converter
+   is next changed: Q24's decision (unknown effect code -> best guess,
+   switched off, reported).
+2. When all are in, Claude proposes the map changes module by module, for
+   the developer to decide.
+3. Then: the 34 effects that keep the effect and lose a setting; Q23; the
+   four held A/B pairs, rebuilt, as the end check.
+
+Don't purge `GP-200-testing\2026-11-26_module-tests`,
+`GP-200-testing\2026-11-25_round-trip` or the folders listed in the
+2026-11-24 status entry.
+
+## 2026-12-06: Status (start here next session)
+
+Supersedes the status entries above. Topic: **listening done; DLY, RVB
+heard, WAH/NR/same-name settled without listening, SPECIAL skipped**.
+
+**Why this work:** copies between the pedals came out wrong by ear in
+places. The module sound tests (all done now) say which GP-50 effect is
+closest to each GP-200 one and how its settings should be nudged. Those
+results go into the effect map so every conversion, for any patch, gets
+them (developer's "general, good enough" rule, 2026-11-26). Then the web
+app gets GP-50 support and copying (DESIGN.md stage 4, "One app").
+
+**Rules changed this session (developer, 2026-12-06):** every patch gets
+a copy (nothing close -> closest effect, reported; "for now"); in the
+sound tests, a same-name match is settled by its name unless Valeton's
+files disagree, and a module where the GP-50 has one choice is settled
+without listening. Q24 closed (review firmware updates; for others, an
+unknown effect -> best guess, switched off, reported; not yet built).
+DESIGN.md: audit on connect and the unknown-effect report, for stage 4.
+All in RULES.md section 2.
+
+**Known:** results in `GP-200-testing\2026-11-26_module-tests\01-11_*.csv`
+and the listening entries above (AMP 2026-11-27/28 ... RVB 2026-12-06).
+159 banks; the pick won 98, lost 61. Nothing in the map or converter is
+changed yet. Suite 295 pass; branch `gp50-experiments`, pushed, not
+merged; no pedal writes by Claude.
+
+**Next (developer agreed the order, 2026-12-06):**
+1. Apply the listening to the map (`gp50/effect-map-choices.json`, then
+   `tools/make-effect-map.js`): the 61 lost picks -> the winners. No
+   decisions needed; list what changed. **Done 2026-12-06** (entry
+   "Listening applied to the map"): 53 applied; the 8 bass cabs held for
+   the bass-cab question, then kept on AMPG 4x10 (developer, same day).
+2. Every tweak -> an offset by the 2026-11-27 rule (added to the patch's
+   value, per pair of effects and setting, kept within 5-95; a setting
+   the GP-200 effect lacks gets the tested value). Mechanical. Bring the
+   developer only the cases the rule doesn't fit: DST banks 50/53 ("off
+   the map": Claude proposed "closest, near the top"), the Hammy and
+   Harmonizer rules (PRE entry), G-Phase off (MOD), the bass-cab
+   question (CAB). The RVB Mix candidate and DLY 34/44 (winners at their
+   own defaults) are noted in their entries. Tests for the offsets.
+3. Then: the web app design for the GP-50 and copying (stage 4), with
+   the DESIGN.md notes (user-customizable rules, audit on connect,
+   unknown-effect report). Also open: the 34 effects that keep the
+   effect and lose a setting; Q23; the four held A/B pairs, rebuilt, as
+   the end check.
+
+The developer asked whether a mapping is "a scaling thing": the map moves,
+pairs, limits and defaults each setting, and tweaks become offsets (not
+ratios), as agreed 2026-11-27.
+
+Don't purge `GP-200-testing\2026-11-26_module-tests`,
+`GP-200-testing\2026-11-25_round-trip` or the folders listed in the
+2026-11-24 status entry.
+
+## 2026-12-06: Listening applied to the map (step 1)
+
+The developer's go-ahead for step 1 of the status above. The sheets
+(`GP-200-testing\2026-11-26_module-tests\01-11_*.csv`) give 61 lost picks
+(C 30, D 29, and 2 where the developer named another effect: BogSV CL ->
+Foxy 30N, Freed -> TWD CP 1x8). Claude read them with a scratch script,
+matched names to codes in `gp50/effect-map.json`, and wrote each winner
+into `gp50/effect-map-choices.json` (`toGp50`), its reason citing the
+module, date and bank ("closest of the three heard (was ...)"). Then
+`tools/make-effect-map.js` (OK; GP-200 to GP-50 still close 195,
+same 69, rename 4, stand-in 6, none 1, out of scope 30).
+
+**Applied: 53** (AMP 18, CAB 10, MOD 5, DST 15, DLY 3, RVB 2); the list is
+the `toGp50` entries whose reason starts "Developer's listening".
+**Held: the 8 bass cabs** (ADM 1, ADM 2, Workman 1, Workman 2, US BASS,
+MATT, HACK, AMPG 2; a guitar cab won, heard with a guitar). Moving them
+would decide the open bass-cab question (2026-11-28, CAB-2), so they stay
+on AMPG 4x10 until the developer decides (step 2's list).
+
+Details worth knowing:
+- **Tube (DST)** had no choice entry before (its code was taken as is,
+  Green OD); it has one now (Super OD). Its name is shared with the DLY
+  Tube, so the script took the DST one.
+- **Control pairings from the old picks**, checked against the new target:
+  UK 45JP, UK 50+ and UK SLP's Gain/Gain 1 pairings now pair by name, so
+  were dropped; M-Chorus's Filter -> Tone and Black Bass's Low -> Bass have
+  no place on B-Chorus or Darktale (dropped, as heard: the copies lost
+  them). Dual Echo keeps its A side paired to Pure (Mix, Time, F.Back,
+  Sync), the general rule; note the developer heard Pure at its own
+  defaults (DLY entry).
+- **Timmy OD now goes to B-Boost, a GP-50 PRE effect**, so it lands in PRE
+  (rule: an effect goes to its target's module); where a patch also has a
+  GP-200 PRE, the existing two-for-one rule picks one and reports the
+  other. P-Boost and 14 Boost (to Micro Boost) were PRE already.
+- Offsets (the tweaks) are **not** applied: step 2.
+
+**The sound-test generator** (`gp50/sound-test-choices.json`) refused
+the new map (4 tests failed): an alternative (C/D) may not be the map's
+pick, and now 51 were. Fix: in each such test the winner's place among the
+alternatives was given to the old pick, so each bank still holds the
+same three effects heard, B now the winner. BogSV CL and Freed (the winner
+wasn't among those heard) keep their alternatives; the old pick drops out
+of those two banks. The generator itself isn't changed. Suite: 295 pass.
+
+`gp50/CONVERSION_RULES.md` 2.1a added: picks heard by ear win over the
+kind rules of 2.1, with examples, and the bass cabs held.
+
+## 2026-12-06: Bass cabs stay on AMPG 4x10 (developer)
+
+The bass-cab question (2026-11-28, CAB-2), asked after step 1: copy the
+GP-200's bass cabs as the guitar cab heard closer (Mess 4x12 or Bellman
+2x12, heard with a guitar), or keep AMPG 4x10? **Developer: "Keep AMPG
+4x10."** The 8 held entries are unchanged in the map; their reasons in
+`gp50/effect-map-choices.json` now say so, and `gp50/CONVERSION_RULES.md`
+2.1a names it as the exception to "heard picks win". Map regenerated
+(only the reasons changed); suite 295 pass. Step 2's list loses the
+bass-cab question.
+
+## 2026-12-06: Offsets (step 2, the mechanical part)
+
+The developer's go-ahead for step 2. Every tweak in the sheets became an
+offset by the 2026-11-27 rule, except the cases it doesn't fit (below).
+
+**How the offsets were measured** (scratch scripts, not in the repo):
+for each of the 78 sheet rows with a tweak, the value the test patch
+actually held was read from the zip (`2026-11-26_module-tests\*.zip`,
+bank and letter of the winner, the module holding the winner's code),
+and the offset is the developer's value minus that. Every held value
+matched what the sheets' comments say the copy carried. Freed (TWD CP
+1x8 was tried by hand, not in the zip) is taken from the default, 50.
+Written into `gp50/effect-map-choices.json` as `"offsets"` (by the GP-50
+control's name) and `"heard"` (sheet, bank, date): **66 effects** (AMP 30,
+CAB 10, MOD 1, PRE 1, DST 19, DLY 1, RVB 4). Zero tweaks (Gain "40 -> 40")
+aren't written.
+
+**Code:**
+- `gp50/effect-map.js`: a choice's offsets go into the map entry as
+  `offsets: [{ pos, name, by }]`; refused, naming it, when the control
+  isn't on the target, isn't a 0-100 knob, the amount is 0, not a number
+  or 100 or more, or the choice is a stand-in. `EFFECT_MAP.md` lists them
+  ("tuned by ear: Gain +10").
+- `gp50/convert.js`, `applyOffsets`: added after the settings are moved
+  and defaults set. Stops at 5 and 95, but never moves a value the other
+  way (a patch's own 0 or 100 stays; 3 with -10 stays 3): Claude's reading
+  of "an offset stops at 5 and 95" and "a value copied unchanged stays".
+  Skipped on a synced Time/Rate (a note length). Reported: "Gain 30 -> 40
+  (tuned by ear, +10)"; a setting the source lacks: "Middle set to 30
+  (tuned by ear)".
+- `gp50/sound-tests.js`: B (the pick) gets the offsets too, through the
+  same function, so B stays what the converter carries (its check against
+  the converter failed otherwise).
+
+**Tests** (297 pass): the map takes and refuses offsets (fixtures); Dark
+DLX at its defaults converts to exactly what the developer set by ear
+(Gain 40, VOL 60, Bass 60, Middle 30, Treble 55); the ends (90 +10 -> 95,
+100 stays, 8 +5 -> 13, BogSV OD's Presence 50 -50 -> 5, its 0 and 3 stay);
+all 66 entries checked at their defaults. The offsets test was shown to
+fail with the limits removed. Saturate's sound test now carries Gain 35.
+
+**Real data:** `tools/round-trip.js` on `GP-200\Backups\2026-09-30_full-backup.zip`
+(session folder `GP-200-testing\2026-12-06_offsets`): 256 patches, 0
+unexplained, 123 by rule, 1,844 explained, 0 refused, all settle on a
+second trip. PASSED. "tuned by ear" in 105 report lines.
+
+**Not offsets (for the developer):**
+1. DST 50 Master Dist -> Darktale (Gain +40, VOL +10, Filter -30) and 53
+   Flagman Dist -> La Charger (Gain +40, VOL +10, Tone -20): "off the map".
+2. Switches and menus, all on settings the GP-200 effect lacks (so the
+   rule's "gets the value chosen in the test" could cover them; the
+   2026-11-27 scope said switches and menus aren't touched): Match OD ->
+   Foxy 30TB Char Hot (default Cool); Saturate -> Boost Bright off, +3dB
+   off (default on; only its Gain 35 is applied now); AC Refiner -> AC Sim
+   Mode Standard (default Enhanced).
+3. MOD Rate, in Hz, not a 0-100 knob: Vibrato T 5 Hz, B-Jet and Trem Jet
+   1 Hz, S-Phase "about 30% of its range" (the GP-50 default 0.5 Hz was too
+   slow to hear; journal 2026-11-28).
+4. P-Bend -> Pitch Hi Pitch 7 (was 12): tied to the GP-200's Range (0-24
+   semitones, not a 0-100 knob).
+5. Rules decided or proposed, not built: G-Phase -> O-Phase always off
+   (developer, MOD entry); Harmonizer 1/2 (developer, rule) and Hammy
+   (candidate), PRE entry.
+6. AMPG 2's Volume +10 was for Bellman 2x12, not the kept AMPG 4x10:
+   dropped.
+
+## 2026-12-06: Switches and menus chosen by ear (developer)
+
+Case 2 of the list above. The developer was confused by Claude's wording
+("settings the GP-200 effect lacks"): every switch and menu changed in
+the tests exists on both pedals. Claude explained: the setting belongs to
+the GP-50 effect (Foxy 30TB's Char), and it's the original GP-200 effect
+(Match OD) that has none, so a copy has nothing to carry and gets the
+GP-50 effect's default; the 2026-11-27 scope (offsets on 0-100 knobs;
+switches and menus not touched) left those at the default. **Developer:
+"Yes, use my choices."** A switch or menu the GP-200 effect lacks takes
+the setting chosen in the test.
+
+Built: `"set"` in `gp50/effect-map-choices.json` (Match OD Char 1 = Hot;
+Saturate Bright 0, +3dB 0; AC Refiner Mode 0 = Standard); the map tool
+refuses a set on a control the source effect has (its own value is
+carried), a knob, a value out of range, an unknown control, or a
+stand-in; `applyChosen` in `gp50/convert.js`, reported "Char set to Hot
+(chosen by ear)"; the sound-test generator's B gets them too.
+`CONVERSION_RULES.md` 3.8. Tests: 299 pass (the converter test fails
+with the choices disabled). Round trip on the full backup: PASSED, 0
+unexplained; chosen settings in 5 of the developer's patches (Saturate 4,
+Match OD 1).
+
+Left from the list: 1 (DST 50/53 off the map), 3 (MOD Rate), 4 (P-Bend),
+5 (G-Phase off, Harmonizer, Hammy).
+
+## 2026-12-06: DST 50 and 53: offsets kept (developer)
+
+Case 1 of the list. Claude had proposed (2026-12-05) treating Master
+Dist -> Darktale and Flagman Dist -> La Charger as "closest, near the
+top" rather than +40 offsets; on a second look it suggested plain
+offsets, since the 5-95 stop already gives "near the top". Developer:
+inclined to keep the offsets, aware linear scaling pushes some values to
+the end, because without them a patch with a much lower setting would be
+far off. Claude agreed, correcting one point: no value goes past its
+range; the cost is that settings above 55 all land at 95 (Gain 10 -> 50,
+50 -> 90, 70 -> 95). **Developer: "Yes, add them."**
+
+Added: Master Dist Gain +40, VOL +10, Filter -30; Flagman Dist Gain +40,
+VOL +10, Tone -20 (68 effects with offsets now). Test: Master Dist Gain
+10/50/70 -> 50/90/95. Suite 299 pass; round trip on the full backup
+PASSED, 0 unexplained (the two effects in 2 report lines).
+
+Left: 3 (MOD Rate), 4 (P-Bend), 5 (G-Phase off, Harmonizer, Hammy).
+
+## 2026-12-06: MOD Rate: no rule (carried as it is)
+
+Case 3 of the list. Claude checked: Rate is 0.1-10 Hz, default 0.5, on
+both pedals for all four (Vibrato T -> Vibrato, B-Jet and Trem Jet's Flg
+Rate -> Jet, S-Phase -> Jet), and the map carries it in Hz unchanged. So
+a copy keeps the patch's own rate. Asked whether A had been at the same
+faster rate when the developer raised B's. **Developer: not sure; Rate
+strongly changes how deep the effect sounds, so the change was "more of
+me trying to get a similar 'feel' for the amount of audible effect"** at
+the slow test default, not a difference between the pedals. So no Rate
+offset or rule; nothing changed in the code. (Triangle Trem's Depth -10,
+a 0-100 knob, stays as an offset.) The developer's earlier suggestion
+(test modulation at 30% of the Rate range) matters only if MOD is ever
+tested again.
+
+Left: 4 (P-Bend Hi Pitch tied to Range), 5 (G-Phase off, Harmonizer 1/2,
+Hammy).
+
+## 2026-12-06: Status (start here next session)
+
+Supersedes the status entries above. Topic: **listening applied to the
+map; offsets built**.
+
+**Why this work:** the module sound tests said which GP-50 effect is
+closest to each GP-200 one and how to nudge its settings. Putting that in
+the map and converter makes every copy, of any patch, sound closer
+(developer's "general, good enough" rule, 2026-11-26). Then the web app
+gets GP-50 support and copying (DESIGN.md stage 4).
+
+**Rules changed this session (developer, 2026-12-06):** bass cabs stay
+on AMPG 4x10 (a guitar cab sounded closer with a guitar); a switch or
+menu the GP-200 effect lacks takes the setting chosen by ear
+(`CONVERSION_RULES.md` 3.8); DST Master Dist and Flagman Dist keep their
+offsets; MOD Rate gets no rule. Offsets are built as agreed 2026-11-27
+(3.7), with Claude's reading of the 5-95 limit: an offset never moves a
+value the other way (a patch's own 0 stays 0).
+
+**Known:** 53 picks changed to the ones heard (entry "Listening applied
+to the map"); 68 effects with offsets, 3 with chosen switches/menus
+(entries "Offsets" and after). Suite 299 pass; round trip on the full
+backup PASSED, 0 unexplained (session folder
+`GP-200-testing\2026-12-06_offsets`). Branch `gp50-experiments`, pushed,
+not merged; no pedal writes.
+
+**Next:**
+1. The rest of the list, each needing code and the developer's view:
+   P-Bend -> Pitch Hi Pitch 7 at Range 50 (PRE entry: Range scales the
+   pitch; an offset tied to Range); G-Phase -> O-Phase always off
+   (developer's rule, MOD entry); Harmonizer 1/2 -> Pitch (developer's
+   rule, PRE entry); Hammy -> Pitch (candidate, PRE entry).
+2. Then the stage 4 design (web app: GP-50 and copying), with the
+   DESIGN.md notes (user-customizable rules, audit on connect,
+   unknown-effect report, Q24). Also open: the 34 effects that keep the
+   effect and lose a setting; Q23; the four held A/B pairs, rebuilt, as
+   the end check; possible simplifications (a cab-wide Volume offset, an
+   RVB Mix offset) only if the developer wants them.
+
+Don't purge `GP-200-testing\2026-11-26_module-tests`,
+`GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`
+or the folders listed in the 2026-11-24 status entry.
+
+## 2026-12-06: G-Phase, Hammy and Harmonizer carried by rule
+
+The developer's go-ahead ("Yes, all four"), which also made Hammy's
+candidate rule (PRE entry, 2026-12-05) a rule. P-Bend comes separately: its
+Range offset needs a design first.
+
+**Code:**
+- `gp50/effect-map-choices.json`: `"rule"` on four entries (G-Phase
+  `always off` with `ruleWhy`; Hammy `hammy`; Harmonizer 1 and 2
+  `harmonizer`). `gp50/effect-map.js` carries it into the map
+  (`RULE_NAMES`), refusing an unknown rule, a rule on a stand-in, a rule
+  GP-50 to GP-200, and `always off` without a reason. `EFFECT_MAP.md`
+  lists "by rule: ...".
+- `gp50/convert.js`, `EFFECT_RULES` and `applyRule`: each rule reads the
+  GP-200 settings by name and sets the GP-50 Pitch/O-Phase settings by name,
+  after the moves, choices and offsets; its text goes first in the report
+  and names the settings it used, so they aren't also listed as "dropped",
+  and the Pitch settings it set aren't listed as "set to". The rules as
+  written in `CONVERSION_RULES.md` 3.9. Hammy's shift is rounded with
+  halves away from 0 (Claude: the rule says "rounded").
+- A copy a rule switches off is treated like a stand-in (Claude, following
+  the existing stand-in rule, 2.4 and 6.4; for the developer to confirm or
+  change): it counts as off when two effects want one module (so an on wah
+  takes the GP-50's PRE from an off-by-rule harmonizer), and a CTRL that
+  switched it isn't carried (it stays off). A Hammy the expression pedal
+  worked gives the pedal as the reason, not "no shift": its Position was
+  the pedal's.
+- `gp50/sound-tests.js`: the pick (B) gets the rule too, as the converter
+  does, so its check against the converter still holds.
+- Fixed on the way: the stand-in path returned the bare values (a test
+  caught it at once).
+
+**Tests** (303 pass; 4 new, 1 changed): G-Phase on -> O-Phase off, Rate
+still carried, CTRL not carried, nothing said when it was off; Hammy at
+every kind of Range (+1 Oct 100 -> High +12 at Volume 70, L-VOL 0, Dry 0;
+-2 Oct 50 -> Low -12; +2 Oct 30 -> +7; +/-1 Oct 25 -> Low -6; +/-2 Oct 100
+-> +24), no shift (50 on a +/- range, 2 on +1 Oct) -> off, from the WAH
+module, on the expression pedal; Harmonizer 1 at all six intervals that
+carry and five that don't; Harmonizer 2 at its defaults (+3rd, +5th ->
+High +7, Low muted), both voices, two up (second dropped), none; an off
+harmonizer loses PRE to an on wah; the map refusals; every rule name has
+code. The test of two effects wanting PRE had taken Hammy as its wah; it
+now takes a wah with no rule. Shown to fail: +4th as 6 semitones, G-Phase
+not off, and Hammy's +/- ranges read as one-way each failed their test.
+
+**Real data:** `tools/round-trip.js` on `GP-200\Backups\2026-09-30_full-backup.zip`
+(session folder `GP-200-testing\2026-12-06_pitch-rules`): 256 patches, 0
+unexplained, 123 by rule, 1,844 explained, 0 refused, all settle on a
+second trip. PASSED; the same counts as before. The backup's only uses of
+these effects are four Hammys in WAH, all left out (two off, two on the
+expression pedal, losing PRE as before), so no copy of the backup changes.
+
+## 2026-12-06: P-Bend carried by rule (option A)
+
+Claude proposed two readings of the one P-Bend finding (PRE bank 35: Range
+50 with Hi Pitch 12 sounded about a 5th up, and the developer set the copy
+to High 7): **A**, Range scales each voice's pitch ratio, ratio = 1 +
+(2^(pitch/12) - 1) x Range/100, which gives exactly 1.5, a 5th (+7.02); **B**,
+Range scales the semitones, Hi x Range/100 = +6, one off what was heard.
+Plus: both voices at 0 -> the copy switched off, as for Hammy. Developer:
+"Yes, option A".
+
+**Code:** rule `p-bend` (`gp50/effect-map.js` `RULE_NAMES`;
+`gp50/convert.js` `EFFECT_RULES`; `effect-map-choices.json`). Hi Pitch and
+Low Pitch each go through the formula, rounded (halves away from 0), to
+High and Low. Wet is still dropped and reported; the voice volumes stay at
+Pitch's defaults. Reported: "Hi Pitch +12, Low Pitch 0 at Range 50 -> High
++7, Low 0 semitones (Range scales the pitch)". `CONVERSION_RULES.md` 3.9
+(and 3.7, which listed P-Bend as "not an offset, so far").
+
+**Tests** (304 pass; 1 new): the heard case (Range 50, Hi 12 -> +7); Range
+100 -> the full pitches; Hi 7 / Low -12 at 50 -> +4 / -5; Range 0 -> off;
+one voice shifted keeps it on. Shown to fail: with option B's formula in
+its place, the test failed.
+
+**Real data:** round trip on `GP-200\Backups\2026-09-30_full-backup.zip`
+(`GP-200-testing\2026-12-06_pitch-rules`): PASSED, the same counts (0
+unexplained, 123 by rule, 1,844 explained); no patch in the backup uses
+P-Bend.
+
+The listening list is now done: every finding from the module sound tests
+is in the map or the converter, or settled as no rule (MOD Rate).
+
+## 2026-12-06: Status (start here next session)
+
+Supersedes the status entries above. Topic: **pitch rules (G-Phase,
+Hammy, Harmonizer, P-Bend); listening findings all built**.
+
+**Why this work:** the module sound tests said which GP-50 effect is
+closest to each GP-200 one and how to nudge it. With every finding now in
+the map and converter, any copy of any patch sounds closer (developer's
+"general, good enough" rule, 2026-11-26). Next the web app gets GP-50
+support and copying (DESIGN.md stage 4).
+
+**Rules changed this session (developer, 2026-12-06):** Hammy's candidate
+rule made a rule; P-Bend by option A (Range scales the pitch ratio).
+**Claude's, agreed** (developer, "Yes, keep it", later the same day): a
+copy a rule switches off is treated like a
+stand-in (counts as off when two effects want one module; a CTRL that
+switched it isn't carried). Entry "G-Phase, Hammy and Harmonizer carried
+by rule".
+
+**Known:** `CONVERSION_RULES.md` 3.9 holds the four rules. Suite 304 pass;
+round trip on the full backup PASSED, 0 unexplained (session folder
+`GP-200-testing\2026-12-06_pitch-rules`; none of the backup's copies
+changed). Branch `gp50-experiments`, pushed, not merged; no pedal writes.
+
+**Next:**
+1. The stage 4 design (web app: GP-50 and copying), with the DESIGN.md
+   notes: user-changeable rules, audit on connect, unknown-effect report
+   (Q24), and Q11 (pedal to pedal) and Q13 (driver) to decide there.
+2. Also open: the 34 effects that keep the effect and lose a setting; Q23
+   (Hyper EQ bands); the four held A/B pairs, rebuilt, as the end check;
+   possible simplifications (a cab-wide Volume offset, an RVB Mix offset)
+   only if the developer wants them.
+
+Don't purge `GP-200-testing\2026-11-26_module-tests`,
+`GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`
+or the folders listed in the 2026-11-24 status entry.
+
+## 2026-12-06: Copies switched off by a rule: treated like stand-ins (agreed)
+
+Claude's choice in the entry "G-Phase, Hammy and Harmonizer carried by
+rule" (a copy a rule switches off counts as off when two effects want one
+module, and a CTRL that switched it isn't carried) put to the developer:
+"Keep copies switched off by a rule treated like stand-ins?" Developer:
+"Yes, keep it". Recorded in `CONVERSION_RULES.md` 3.9 and `RULES.md`
+section 2; the status entry above updated. No code change.
+
+**Purged** (developer's OK, 2026-12-06): `GP-200-testing\2026-12-06_pitch-rules`
+sent to the Recycle Bin. It held only the round-trip report (md, csv, log),
+whose results are in the entries above; `tools/round-trip.js` remakes it.
+
+## 2026-12-06: Stage 4: scope decided (developer)
+
+A discussion of options before designing stage 4 (one app, three apps, or
+two pedal apps that import each other's files; and how visible the file
+format should be). The developer's decisions, recorded in DESIGN.md "Stage 4
+scope":
+
+1. **No screen for changing the mapping rules** (developer: "a time
+   consuming and complex feature (for us and for users)"; "it may be easier
+   and even preferable to just manually tweak a patch"). Revisit if feedback
+   asks for it. Claude agreed: the copy's report says what to adjust, and a
+   changed rule changes every later copy. Replaces the 2026-11-25 design note.
+2. **Scope: the developer's own two pedals.** The GP family has many models
+   (GP-5 to GP-200, GP-200LT, GP-200JR, GP-150, GP-180 and maybe more); none
+   besides these two are tested, and the developer won't buy them for a free
+   tool. "Making it do what I want rather than trying to envision a product
+   to serve all GP customers." Others may adapt the open code; the developer
+   may send Valeton the links.
+3. **No pedal-to-pedal copy** (closes Q11): "completely unnecessary. If I
+   can export patches to my computer and import them, and convert them back
+   and forth between formats, it accomplishes the same thing." Copies are
+   rare; the developer uses about 8 patches at a gig, and copies factory
+   patches to user places rather than using them where they are. Making it
+   too transparent risks "going the wrong way", so conversion is shown
+   plainly.
+
+Claude's notes for the design (not decisions): the direction can't go wrong
+in itself (the connected pedal and the file's content fix it); what matters
+is that a conversion is never missed. A same-pedal restore stays exact and
+unchanged. The case that matters most for a backup pedal is a GP-200 that
+has failed: only the GP-50 and a GP-200 backup file, so file-to-pedal
+conversion is the essential path.
+
+**Next, before the screens** (developer): the site's name and landing page,
+which are GP-200 throughout (address, page titles, the pedal drawing, the
+text).
+
+## 2026-12-06: Stage 4: name (developer)
+
+Claude listed where "GP-200" appears (the address, from the repo name; page
+title and header, description, lead, pedal drawing, connect messages, Help,
+about text, problem report, file names; the stats code and code names, not
+seen by users) and four names: keep "GP-200 Patch Manager"; "GP-200 & GP-50
+Patch Manager"; "GP Patch Manager"; a name of its own with the pedals in a
+subtitle. Developer: **2**, "the simplest and most accurate".
+
+On the address, the developer raised a new site for the new features, the
+old one retired once the new is done, since the old site "does its job very
+well" and shouldn't break during development. Options under discussion.
+
+**Decided (developer):** a new repository for the GP-200 & GP-50 app,
+started from this one with its full history; this repository and its site
+left alone, so the working GP-200 app is always available, and as "a
+preferred starting point for someone else wanting to base new projects on
+that base". Development is tested on localhost (a hosted site is needed only
+for phones and tablets, not relevant here). Claude had listed: A, rename this
+repository at the end; B, a new repository now; C, a subfolder of the old
+site. Later decisions: whether `gp50-experiments` stays in this repository.
+
+**The old site isn't retired** (developer: "It does what it does very
+well"): both stay up, with links to each other once both are live. Claude's
+notes: GitHub's free Pages limits (1 GB a site, about 100 GB of traffic a
+month) are far above these sites' needs; the costs are a fix to shared
+GP-200 code made in both (or the old left as is), and stats and problem
+reports in two places. The new repository: `donpark2000/GP-200-GP-50-Patch-Manager`.
+
+## 2026-12-06: Moved to this repository
+
+`donpark2000/GP-200-GP-50-Patch-Manager` created (public, empty; Pages not
+enabled) and given `main` (the live GP-200 app, `58c0117`) and
+`gp50-experiments` (`e27491a`) from `GP-200-Patch-Manager-Web`, full
+history. Cloned to `C:\Users\dpark\Documents\GP-200-GP-50-Patch-Manager` on
+`gp50-experiments`: suite 304 pass, 0 fail, working tree clean afterwards
+(the same count as in the old folder). Claude's memory notes and the local
+Claude settings copied over (memory folders compared: identical), plus a
+note in both memories that the work lives here now (the desktop app tends to
+open sessions in the old folder).
+
+Changed here: CLAUDE.md (a note on where this repo came from; the two
+paths to this folder), README (a "work in progress" note pointing to the
+live GP-200 app). **Not changed yet, on purpose:** the app's own name, links
+and stats paths (`index.html`, `src/core/report.js`, `src/core/stats.js`,
+`test.html`, their tests). They still point at the old repository and site,
+which is right until this app is published; they change with the stage 4
+renaming.
+
+The old repository's CLAUDE.md gets one line saying the work continues
+here; nothing else there changes.
+
+## 2026-12-06: Status (start here next session)
+
+Supersedes the status entries above. Topic: **stage 4 scope and name; the
+new repository**.
+
+**Why this work:** the converter is done (every listening finding built
+in). Stage 4 puts the GP-50 and conversion into the web app, so the GP-50
+can stand in for the GP-200 (the developer's backup pedal) without Claude's
+command line, above all when the GP-200 has failed and only a GP-200 backup
+file and the GP-50 are at hand.
+
+**Decided this session (developer):** no screen for changing the mapping
+rules; scope is the developer's two pedals, not the GP family; no
+pedal-to-pedal copy (Q11 closed): export to a file, import to the other
+pedal, converted in plain view; name "GP-200 & GP-50 Patch Manager"; a new
+repository (this one), the old one and its site left up for good, the two
+sites cross-linked once both are live. DESIGN.md "Stage 4 scope".
+
+**Known:** this repo is a copy of the old one plus the move (entry above).
+Suite 304 pass. Branch `gp50-experiments`; `main` here is still the old GP-200
+app, unpublished (Pages off). No pedal writes this session.
+
+**Next:**
+1. Draft the stage 4 screens: one address that shows which pedal is
+   connected in large type; the GP-50's patch list (00-99, 10-character
+   names); backup and restore for both; a file for the other pedal
+   converted in plain view (notice, report, starting patch, optional save
+   of the converted file); a GP-50 Template screen (probably); both pedals
+   drawn on the landing page (GP-50 drawing done, entry "GP-50
+   drawing" below); file names starting with the pedal. Then the renaming of
+   page text, links and stats.
+2. Still open: whether `gp50-experiments` stays in the old repository; the
+   34 effects that keep the effect and lose a setting; Q23; the four held
+   A/B pairs as the end check (stage 3 isn't marked done in DESIGN.md);
+   Q13 (driver note).
+
+Don't purge `GP-200-testing\2026-11-26_module-tests`,
+`GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`
+or the folders listed in the 2026-11-24 status entry.
+
+## 2026-12-06: GP-50 drawing
+
+The developer sent a straight-on photo of their GP-50 and asked for the
+same treatment as the GP-200 ("a drawing rather than a photo"). Drawn by
+hand as SVG, `src/ui/pedal-gp50.svg` (viewBox 340 x 480, portrait): photo
+positions scaled by 0.4, then adjusted by eye against a side-by-side render
+(photo, drawing, GP-200 drawing) made with headless Edge, as the built-in
+browser shows local files only as snapshots. As for the GP-200: the pedal
+only, the screen as in the photo (patch 14, "70 Britain"), no Valeton name
+or logo, the model name "GP-50" kept (outlined, like the pedal's lettering).
+One guess: the screen's right module tag is unreadable in the photo; drawn
+as "WAH" (next after PRE in the chain).
+
+Not on a page yet: where it goes is part of the stage 4 screens. The
+existing `pedal.svg` keeps its name until the stage 4 renaming.
+
+**Evidence:** suite 305 pass (304 + 1). New test in `site.test.js`: the
+file's viewBox, alt label, closing tag, no "Valeton", no outside
+references. Shown to fail on "VALETON" added to the drawing and on a broken
+viewBox, then restored.
+
+**Footswitches redrawn** (developer: "Almost perfect", but the caps, drawn
+off centre as the camera saw them, looked "like little joysticks rather
+than switches to step on"; asked for the GP-200 drawing's look). Now seen
+from above: the cap centred in the chrome nut, with faint rings like the
+GP-200's toppers but dark metal, as the GP-50 has no plastic toppers.
+
+## 2026-12-06: Stage 4 screens: first draft (mockup)
+
+A throwaway clickable mockup, as for the GP-200 screens (2026-10-02): a
+private Claude design canvas, "GP-200 & GP-50 Patch Manager: stage 4
+screens (draft)", https://claude.ai/artifact/6GEYLAMrdzN5VasBWucMR9. No app
+code; nothing in the repo but this entry. A bar at its top (mockup only)
+picks the connected pedal and the file chosen on Restore. Built from real
+data: both pedals' names from the full backups of 2026-11-24
+(`GP-200-testing\2026-11-24_ctrl-pairs`), and the converter's real reports
+(`gp50/cli/run.js convert`): GP-200 33-A to 35-D to GP-50 50-61 (12
+patches, all with changes, 4 to 9 each) and GP-50 10-19 to GP-200 45-A to
+47-B (10 patches, 2 with one change each). Outputs in
+`GP-200-testing\2026-12-06_stage4-mockup`.
+
+What the draft proposes (Claude's, for the developer to decide):
+1. **Which pedal:** the header shows it in large type on a chip in the
+   pedal's colour; the home page says "Connected to the GP-50." and dims
+   the other pedal's drawing. Connect finds out which pedal it is; to
+   switch, unplug one and connect the other.
+2. **The GP-50's list:** 00-99 in 10 columns of 10, "14 70 Britain";
+   ranges, clicks, drags, Back up, the colours: as on the GP-200. File
+   names start with the pedal: `gp50_all_patches.zip`,
+   `gp50_10_to_19.zip`, one patch `14-70 Britain.prst` (the runner's
+   style).
+3. **A file for the other pedal, on Restore:** the file's pedal comes from
+   its content. A framed panel (its own colour, purple) says "Converting
+   GP-200 patches for the GP-50", "a copy is close, not exact", and lists
+   each patch (source -> target, number of changes); a click opens its
+   report. The report lines are the converter's, less the "(Developer's
+   rule/listening ...)" notes, which say where a rule came from, not what
+   changed. The button reads "Convert and restore 12 patches", and so
+   does the confirmation. "Save converted file"
+   (`gp50_converted_from_gp200_33-A_to_35-D.zip`) and "Save report".
+4. **A file bigger than the pedal** (the failed-GP-200 case: a full
+   GP-200 backup, 256 patches, onto the GP-50's 100): "Patches from the
+   file: From / To", a new control. Not needed the other way.
+5. **Template on the GP-50:** the same screen; a file for the other pedal
+   converted as on Restore. What counts as an empty GP-50 patch: to ask
+   (all 100 carry factory names; the GP-200's empty is "It's GP-200").
+6. **Home and Help:** text for both pedals, both drawings; Help gains
+   "Which pedals?", "Copying between the pedals" and "If the GP-200
+   fails".
+
+Not in the draft: files from both pedals in one choice (proposal:
+refused, with the reason); the drawings aren't to scale with each other.
+
+## 2026-12-06: One question at a time (developer)
+
+The reply presenting the draft asked about six proposals and two questions
+at once. Developer: "too many things for me to respond to and keep track
+of. Lets just do one question at a time. It makes it much easier to ask
+nuances about a specific question." And: "I often have the feeling that you
+are keeping old questions open without me even knowing it, but when you
+bring them up, so much context has passed by, I can't remember. I prefer to
+close questions as they come up, while the context is clear. I may choose
+to divert some, but I would like to control that."
+
+Recorded in RULES.md section 4 (memories "Clear questions" and "Record open
+questions", both updated): one question per reply, asked when it comes up;
+several to decide (as the draft's) are a queue, asked one by one; the open
+questions list holds only what the developer chose to put off, plus
+technical unknowns Claude is still working on. This replaces the 2026-10-02
+practice of saving questions for checkpoints. Q25 (an empty GP-50 patch),
+added to the list in the entry above, came off it again: it's in the
+draft's queue instead. The older ones (Q13-Q23) were listed under the old
+practice.
+
+**GP-50 firmware: 1.1.0** (developer, "the most recent"), for the welcome
+page's "tested with" line.
+
+**The draft's queue,** in order: 1 which pedal (header chip, dimmed
+drawing); 2 the GP-50 list and file names; 3 the conversion panel on
+Restore (and the report wording); 4 choosing patches from a file bigger
+than the pedal; 5 Template on the GP-50 (what counts as empty); 6 Home
+and Help text; then files from both pedals in one choice.
+
+## 2026-12-07: Stage 4 draft, first comments (developer)
+
+On the draft (canvas link in the entry above), the developer's first look:
+
+- **Scale:** the drawings were sized to the same height, so the GP-50
+  looked as big as the GP-200. Measured top to bottom, as the drawings show
+  them: GP-200 about 26 cm, GP-50 about 12 cm. The draft now draws them at
+  260 px and 120 px high. The app will use the same ratio.
+- **Dark theme:** preferred, as in the GP-200 app. The draft now uses
+  `app.css`'s dark colours (the app itself follows the system setting); the
+  mockup-only bar at the top is black with a dashed edge to keep it apart.
+  The header chip gained a grey edge so the GP-50's dark chip shows.
+- **"Same pedal" / "Other pedal":** these were the mockup's stand-ins for
+  choosing a file, not app buttons; explained. The developer's idea for a
+  file from the other pedal: say so in a question, e.g. "This file holds 12
+  GP-200 patches. Convert them for the GP-50 and restore them to patches
+  50-61?", with the per-patch list under it. Held for queue item 3.
+- **Factory patches aren't protected** (developer asked whether it was
+  understood): writes may go to any patch on either pedal; the only
+  difference is what a factory reset puts back. Already the rule
+  (CLAUDE.md, 2026-11-25); the draft follows it (its example overwrites
+  GP-50 50-54).
+
+Queue item 1 (which pedal: header chip, dimmed drawing) still open.
+
+**Later the same day (developer):** the GP-50 drawing a little bigger
+than true scale, to be easier to see: 26 to 15 (260 px and 150 px), the
+two drawings centred on each other. One Help, as the draft has.
+
+**Both pedals connected, one worked on** (developer chose this over one
+pedal at a time, 2026-12-07). Claude's pros and cons: one at a time keeps
+every write on the only pedal there, keeps each screen simple, and loses
+little (copying goes through a file anyway); against it, swapping cables
+to back up one pedal and restore to the other, and a landing page that
+can't show both. The developer isn't worried about writing to the wrong
+pedal: a file for the other pedal is always met by the convert-or-cancel
+question (queue item 3), so a wrong pick shows itself before anything is
+written. Drafted:
+- Home stays on the landing page after Connect (no jump to Back up); the
+  drawings show each pedal as working on it, connected, or not connected
+  (dimmed); clicking a connected pedal's drawing picks it.
+- The header has a chip per connected pedal; the one worked on is filled
+  and large, the other dashed; clicking a chip picks it. Back up, Restore
+  and Template work on the picked pedal, as before; the menu is unchanged.
+- The app notices a pedal plugged in or unplugged after Connect (Web MIDI
+  reports port changes). Unplugging the pedal being worked on goes back to
+  the home page with the chosen file cleared, and the other pedal (if
+  there) is picked; nothing carries over to it.
+- The write confirmation names the pedal: "Restore 10 patches to the
+  GP-200?".
+- To confirm when the app is built: the code finds the GP-200 by port name
+  (`src/core/device.js`, `/gp/i` and `/200/`), so two pedals need two
+  device objects, one per port pair.
+
+**Queue item 1 closed** (developer, "Yes, looks good"): the connected
+pedals shown as drafted above. Next: item 2, the GP-50 list and file names.
+
+**Queue item 2 closed** (developer): the GP-50 list as drafted (00-99, 10
+columns of 10, same clicks, drags and colours as the GP-200's). File
+names: `gp50_all_patches.zip`, `gp50_10_to_19.zip`, one patch
+`14_70 Britain.prst`; the GP-200's stay as now (`gp200_all_patches.zip`,
+`gp200_12A_to_12C.zip`, `12A_Hard Rock.prst`). Single patches lead with
+the patch number, as Restore reads it; the draft's `14-70 Britain.prst`
+(from `gp50/backup.js`) is dropped for the underscore. Developer on why
+the numbers differ: the GP-200 groups patches in banks of four, one per
+footswitch; the GP-50 has no banks.
+
+**Queue item 3 drafted** from the developer's idea (earlier today): a file
+for the other pedal brings up a question as soon as it's chosen, "These
+are GP-200 patches" / "... Convert them for the GP-50? ...", with Cancel
+(clears the file) and Convert. Only after Convert do the per-patch report
+and the Restore button ("Restore 12 converted patches") appear; the usual
+write confirmation follows. Two questions in all: convert-or-cancel at the
+choice, then the write.
+
+**Queue item 4 closed** (developer): a file with more patches than fit
+from the starting patch restores what fits, in order, and lists what was
+left out; no error, no picker. Someone who wants other patches unzips the
+backup and picks the ones they want. This is what the GP-200 app and the
+CLI already do (`planUpload` in `src/core/upload.js`: files past the last
+patch go to `overflow`, reported as not written). Restore also takes plain
+.prst files, ordered by their leading patch number, so no new zip is
+needed: choosing the unzipped files is enough. The draft's From/To row is
+gone; its GP-200-to-GP-50 example is now `gp200_33A_to_35D.zip` (12
+patches) and Help's "If the GP-200 fails" says how to pick others.
+Proposed: the convert question names what's left out before converting.
+
+Item 3 (convert-or-cancel) was drafted; the developer moved on to item 4
+without comment, so it stands as drafted, not confirmed.
+
+**Item 5 groundwork:** the draft said all 100 GP-50 patches carry factory
+names. Wrong: 55-99 came from the factory as 45 identical empty patches
+named "GP-50" (entries of 2026-11-20/22; `55-GP50.prst`, the converter's
+base). So "GP-50" is the GP-50's counterpart of "It's GP-200".
+
+**Queue item 5 closed** (developer): on the GP-50, a patch named "GP-50"
+is empty, as "It's GP-200" is on the GP-200; Template's "every patch in
+the range" left off writes only those. A file from the other pedal gets
+the same convert-or-cancel question as on Restore. The draft now dims
+"GP-50" patches in the list and gives the GP-50's firmware as 1.1.0.
+Next: item 6, Home and Help text.
+
+**Item 6, Home** (developer): the first sentence becomes "This is an
+independent open-source tool (not made by Valeton) to back up, restore and
+copy patches for the Valeton GP-200 and GP-50 pedals, in your browser."
+(the old "An independent tool, not made by Valeton." wasn't a sentence).
+The limits of conversion (no one-to-one mapping either way) go in Help:
+drafted as "Why a copy isn't exact": shared effects copied with settings;
+others become the closest, with missing settings dropped and new ones at
+defaults; some settings tuned by ear; what has no place is left out (one
+PRE for PRE and WAH, two CTRLs, no built-in expression pedal); names over
+10 characters shortened; play copies before relying on them.
+
+**Item 6, Help's conversion text** (developer's own wording, edited
+together; replaces Claude's draft above): no exact copy, as the pedals'
+effects differ; shared effects copied with all settings; others replaced
+by the closest effect, settings as close as it can; "Some things have no
+straightforward match. For example:" as a list (one PRE for PRE and WAH;
+fewer CTRL assignments; no built-in expression pedal); names over 10
+characters shortened; a copy is always made, so a set keeps its order;
+each patch's report lists what changed; go through and listen, a better
+starting point than recreating from scratch. Claude's edits: "pedal"
+throughout, "as close as it can" (rules are "good enough", not best
+possible), the report pointer, the PRE/WAH and name points.
+
+**Help, last changes** (developer): names and patch counts (GP-200 256,
+GP-50 100) are bullets in the "For example" list; "If the GP-200 fails"
+is replaced by "A file with more patches than fit", for either pedal:
+those that fit go in, in order, the rest are listed; to restore others,
+copy the wanted .prst files out of the zip and choose them on Restore.
+
+## 2026-12-07: Status (start here next session)
+
+Supersedes the status entries above. Topic: **stage 4 screens, the
+draft's decisions**.
+
+**Why this work:** stage 4 puts the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line,
+above all when the GP-200 has failed and only a GP-200 backup file and the
+GP-50 are at hand. The screens are agreed on a mockup first, one decision
+at a time, then built.
+
+**Decided this session (developer; entries above, from "Stage 4 draft,
+first comments"):** drawings to scale but the GP-50 a little bigger
+(26:15), centred; the GP-200 app's dark theme; both pedals may be
+connected, one worked on at a time (picked by its drawing or header chip);
+home stays on the landing page after Connect; the GP-50 list (00-99, 10 x
+10); file names (`gp50_all_patches.zip`, `gp50_10_to_19.zip`,
+`14_70 Britain.prst`); a file too big restores what fits and lists the
+rest (as the app and CLI already do); "GP-50" is the GP-50's empty patch;
+the home sentence; Help's conversion text (developer's wording).
+
+**Draft:** https://claude.ai/artifact/6GEYLAMrdzN5VasBWucMR9 (private
+canvas, `project/Main.dc.html`). Suite 304 pass (no code changed this
+session). Branch `gp50-experiments`, pushed.
+
+**Next:**
+1. Help confirmed as last changed (developer, "Help is good").
+2. Item 3 (convert-or-cancel question on Restore) is drafted; the developer
+   moved on without comment: stands as drafted, not confirmed.
+3. Files from both pedals in one choice: **refused** (developer,
+   2026-12-07). Each .prst shows its pedal in its content, so the app
+   can tell; the message counts each pedal's patches, lists which file is
+   which, and says to choose each pedal's files separately. Nothing is
+   converted or written. Why not accept: the pedals number patches
+   differently (12A vs 14), so the order of a mix would be hard to
+   predict, and keeping a set's order is why every patch gets a copy.
+   The draft's queue is now done.
+4. Then build stage 4 from the agreed draft, and the renaming of page
+   text, links and stats.
+5. Still open from before: whether `gp50-experiments` stays in the old
+   repository; the 34 effects that keep the effect and lose a setting;
+   Q23; the four held A/B pairs as the end check; Q13 (driver note).
+
+Don't purge `GP-200-testing\2026-11-26_module-tests`,
+`GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`
+or the folders listed in the 2026-11-24 status entry.
+`GP-200-testing\2026-12-06_stage4-mockup` holds the converter reports the
+draft uses; keep it until stage 4 is built.
+
+## 2026-12-07: Stage 4 build, step 1: finding both pedals
+
+The developer's go-ahead ("Yes, start") on building stage 4 from the
+agreed draft. First piece: telling the pedals' ports apart, so two pedals
+connected at once give two device objects (the "to confirm when the app is
+built" point in "Stage 4 draft, first comments").
+
+- `src/core/pedals.js` (no DOM): `pedalOfPortName` uses each pedal's
+  existing rule, nothing new: the GP-200's is the CLI's auto-detect
+  (`findGp200Ports`: "gp" and "200"), the GP-50's is `isGp50Name`
+  ("GP-50" not followed by a digit). A name that fits both is neither.
+  `findPedals` sorts every input and output port: a pedal with exactly one
+  input and one output of its own is found; one with ports but not one of
+  each is "unclear", with why, and never guessed. One debug line per port
+  says what it was taken for. `pedalOfPort` says which connected pedal a
+  port that changed state belongs to; `pickPedal` keeps the pedal worked
+  on, else the first connected (GP-200, then GP-50), else none.
+- `tests/pedals.test.js`, 6 tests: the real port names seen 2026-11-23
+  (in "GP-50", "Valeton GP-200 Subdevice"; out "", "GP-50", "Valeton
+  GP-200 Subdevice") give two pairs; one pedal; none; two GP-50 inputs and
+  an output with no input are unclear; the unplug cases. Shown to fail:
+  with the "fits both" guard and the one-of-each rule loosened, 2 of 6
+  failed, naming those rules.
+- Suite: 311 pass (the last status said 304; it was written before this
+  session's count, and 311 - 6 new = 305, so one more test than recorded
+  was already there).
+- Not yet in the app: `src/ui/app.js` still connects one GP-200.
+
+**Technical question, for when the app is wired:** the app's manual port
+picker (shown when auto-detect can't pick) chooses GP-200 ports only. With
+two pedals, a manual pick has to say which pedal the ports are; planned:
+the picker shows only when neither pedal is found or one is unclear, and
+asks for that pedal's ports.
+
+## 2026-12-07: Stage 4 build: the pieces and their order (Claude)
+
+What the app's pipeline needs from a pedal, from reading the code:
+the GP-200 side is `GP200` (`src/core/device.js`) driven by
+`readPatchList`/`readSlots` (`export.js`), `planUpload`/`writeSlots`
+(`upload.js`) and `planTemplate`/`recheckTemplate` (`template.js`), with
+GP-200 labels (`slots.js`, 256 patches). The GP-50 side already has its
+own: `Gp50Reader` (reads; all 100 names in one read), `readAllSlots`
+(`gp50/backup.js`), `planRestore`/`writePatches` (`gp50/restore.js`, same
+ordering rules as `upload.js`), `Gp50Writer`, and both converters
+(`gp200ToGp50`, `gp50ToGp200` in `gp50/convert.js`). `src/ui/app.js`
+calls the GP-200 functions directly throughout.
+
+Order (each with tests and debug-log lines, committed and pushed):
+1. Finding both pedals' ports. **Done** (entry above).
+2. One pedal interface for the app, a module per pedal over the code
+   above: count, labels, empty-patch name, connect, read names, read
+   patches (with the agreed file names), plan a restore, write with
+   read-back, close. Tests against both fake pedals. No screen changes.
+3. Files on Restore and Template: each file's pedal by its content; a file
+   for the other pedal brings the convert-or-cancel question, then the
+   per-patch report; files from both pedals in one choice refused (with
+   the counts and which file is which). Core logic and tests first.
+4. The app: both pedals connected, home drawings and header chips, picking
+   a pedal, plug and unplug after Connect, the GP-50 list (10 x 10), the
+   write confirmation naming the pedal.
+5. Text: the home sentence, Help, the new name in page text, links and
+   stats.
+6. The stage's gate: suite passes; a full round trip on each pedal; one run
+   in Edge (developer).
+
+## 2026-12-07: Stage 4 build, step 2: one pedal interface; GP-50 code moved into src/
+
+(The effort level: Claude said this session ran at low effort and
+suggested high; it was already Opus 5.5 at high. Claude can't read the
+effort setting, and shouldn't have said it could.)
+
+**The interface** (`src/core/pedals.js`, described there), in two parts:
+- a *kind*, `KINDS["GP-200"]` / `KINDS["GP-50"]`: count, empty-patch name,
+  labels (GP-200 "12A" for files and "12-A" on screen; GP-50 "07"), label
+  parsing, file checks, file ordering, restore plan and warnings, the
+  backup file. No pedal needed.
+- a *connection*, `openPedal(kind, ports)`: `connect`, `readNames`,
+  `readNamesOf`, `readPatches`, `write`, `close`. `write` refuses unless
+  passed `confirmed: true`, for both pedals (the app passes it only after
+  its confirmation dialog).
+- `gp200-pedal.js` wraps `device.js`, `export.js`, `upload.js` unchanged;
+  `gp50-pedal.js` wraps the GP-50 writer, `readAllSlots` and
+  `writePatches` unchanged. GP-50 specifics: the list is one read of all
+  100 names (3 attempts, each failure logged); Connect reads the firmware
+  version and the selected patch, for the log, and fails if the pedal
+  doesn't answer; the first problem in a write stops the run (DESIGN.md
+  "GP-50 writes"), reported as `stopped`; file names as agreed
+  (`14_70 Britain.prst`, `gp50_10_to_19.zip`, `gp50_all_patches.zip`), the
+  name made safe by the GP-200's own rule. The runner and the GP-50 test
+  pages keep their `14-70 Britain.prst` names (`slotFileName`); Restore
+  reads both.
+- `template.js` takes a kind (the GP-200's by default), so Template works
+  on either pedal: on the GP-50 only patches named "GP-50" are empty.
+  `recheckTemplate` now takes a connection (`readNamesOf`).
+- `src/ui/app.js` uses the GP-200 connection through the interface; no
+  visible change.
+
+**Change of approach: the GP-50 code moved into `src/`.** Before:
+the GP-50 modules lived in `gp50/`, unpublished, and the app never loaded
+them. Found while wiring: publishing copies only `index.html`, `src/` and
+`LICENSE` (ci.yml), and `stamp-site.js` moves `src/` into `v/<stamp>/`, so
+an app module importing `../../gp50/...` works on localhost and fails only
+on the live site. Now: the six modules the app needs (`protocol`, `device`,
+`writer`, `write-protocol`, `backup`, `restore`) are in `src/core/gp50/`
+(`git mv`, history kept); 45 imports in 20 files were rewritten by a
+script that resolves each import (a plain text search would also have hit
+`src/core/device.js`, the GP-200's). The converter and effect map stay in
+`gp50/` until step 3 needs them in the app (the effect map's JSON then
+needs loading in the browser too). Nothing the developer runs changed
+(`gp50/cli/run.js`, `gp50/index.html`, `gp50/write.html`; both pages load
+on `?fake` with no console errors; the runner prints its commands).
+What this means for safety: the GP-50 write code is now in the published
+folder, as stage 4 needs (the app writes to either pedal on Restore and
+Template, after confirmation; CLAUDE.md). The GP-50 test pages stay
+unpublished (`tests/gp50.test.js`, "gp50 is not published").
+
+**Tests** (suite 324, all pass):
+- `tests/pedal-interface.test.js`, 12: labels both ways and bad labels;
+  the agreed file names; which pedal a file is for, by content; GP-50
+  restore plan (ordered by number, a GP-200 file keeps its place and is
+  skipped, overflow past 99); GP-50 connect, names (one lost reply read
+  again; three fail), a silent pedal fails Connect; GP-50 backup zip and
+  single file; GP-50 write refused unless confirmed (nothing sent), then
+  written and read back; a read-back difference stops the run, the rest
+  unwritten; GP-50 Template ("GP-50" = empty, re-check catches a patch
+  saved since); the GP-200 through the same calls.
+- `tests/site.test.js`, 1 new: follows every import from the published
+  pages through the assembled, stamped site; fails on a module the site
+  doesn't have (shown with a planted `../../../../gp50/device.js`). The
+  suite's fake pedal, imported only on localhost with `?dev&fake`, is the
+  one listed exception.
+- The three source-scanning safety tests now read the moved files where
+  they are; the "read-only page loads no write code" check follows any
+  relative import (was `./` only), shown to fail with a planted writer
+  import in `gp50/page.js`.
+- Shown to fail: with the GP-50 write's confirmation check removed and
+  its empty-patch test always true, 3 of 12 failed.
+
+**In the app, on the fake GP-200** (`?dev&fake`, built-in browser):
+connect and list (256 names); backup 1-A to 1-C saved as
+`gp200_1A_to_1C.zip`; that zip restored to 64-A to 64-C: "Restored 3
+patches, all verified"; a one-patch backup (`2A_Clean 2.prst`) as a
+template on 63-A to 63-D: re-check, "range unchanged", 4 written, all
+verified. No console errors. (Downloads were caught in the page, not saved.)
+
+**Lesson, proposed for the standards skill:** "Test what is published,
+not the repo. When the publish step copies a subset of the files, a test
+should assemble the site the same way and follow every import from its
+pages; code that works locally can be missing only from the live site."
+Evidence above: an app import from `gp50/` would have passed every test
+and failed only once published.
+
+Next: step 3, files on Restore and Template (each file's pedal by its
+content, convert-or-cancel, the per-patch report, both pedals' files in
+one choice refused); the converter moves into `src/` with it.
+
+## 2026-12-07: Status (start here next session)
+
+Supersedes the status entries above. Topic: **stage 4 build, steps 1-2
+done**.
+
+**Why this work:** stage 4 puts the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line,
+above all when the GP-200 has failed and only a GP-200 backup file and the
+GP-50 are at hand. The screens were agreed on the draft
+(https://claude.ai/artifact/6GEYLAMrdzN5VasBWucMR9); now they're built, in
+the order of "Stage 4 build: the pieces and their order".
+
+**Done this session** (entries above): step 1, finding both pedals' ports
+(`src/core/pedals.js`); step 2, one pedal interface (`KINDS`,
+`openPedal`; `gp200-pedal.js`, `gp50-pedal.js`), Template for either
+pedal, the app on the GP-200 through it (no visible change), and the GP-50
+app code moved to `src/core/gp50/` because publishing copies only `src/`.
+A site test now follows every import from the published pages. Suite 324
+pass. Branch `gp50-experiments`, pushed.
+
+**Next:** step 3, files on Restore and Template: each file's pedal by its
+content (`pedalOfFile`); a file for the other pedal brings the
+convert-or-cancel question, then the per-patch report; both pedals' files
+in one choice refused (counts, which file is which). Core logic and tests
+first. The converter (`gp50/convert.js`) and the effect map move into
+`src/core/gp50/` with it; the effect map's JSON must then load in the
+browser (`fetch`), which the site test's import check doesn't cover:
+extend it to `fetch` paths. Then step 4 (the screens), 5 (text), 6 (the
+gate).
+
+**Open, technical:** the manual port picker with two pedals (entry "step
+1"). **Still open from before:** whether `gp50-experiments` stays in the
+old repository; the 34 effects that keep the effect and lose a setting;
+Q23; the four held A/B pairs as the end check; Q13 (driver note); where
+the renamed app is served from.
+
+Don't purge `GP-200-testing\2026-11-26_module-tests`,
+`GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`,
+`GP-200-testing\2026-12-06_stage4-mockup` (until stage 4 is built) or the
+folders listed in the 2026-11-24 status entry.
+
+## 2026-12-07: Stage 4 build, step 3: files for either pedal (core and tests)
+
+The developer's go-ahead ("Yes, start step 3"). Core logic and tests only;
+the screens are step 4. Session: Opus 5.5.
+
+**The converter and the effect map moved into `src/`** (`git mv`, history
+kept): `gp50/convert.js`, `gp50/effect-map.js` and `gp50/effect-map.json`
+are now in `src/core/gp50/`, since publishing copies only `src/` (entry
+"step 2"). 29 import paths in 15 files rewritten by the same kind of
+script as step 2 (each path resolved, not searched as text). One slip,
+caught in its output and undone before anything ran: the script also
+"tidied" `tests/helpers/fixtures.js`'s `"../fixtures/"` to drop the
+trailing slash. `tools/make-effect-map.js` writes the JSON to its new
+place; `gp50/EFFECT_MAP.md`, `effect-map-choices.json` and
+`CONVERSION_RULES.md` stay in `gp50/`. Checked after the move: suite 324
+pass, `make-effect-map.js --check` "up to date", the runner and the
+round-trip and sound-test tools start.
+
+**Change of approach: the effect map loads as a JSON module, not with
+`fetch`.** The last status entry planned `fetch` and a site test extended
+to `fetch` paths. Now `loadEffectMap()` (`src/core/pedal-files.js`) does
+`import("./gp50/effect-map.json", { with: { type: "json" } })` the first
+time a conversion needs it, then keeps it. Why: Node's `fetch` can't read
+`file:` paths, so `fetch` would have needed a second loader for the tests;
+the JSON import is the same code in Node and the browser, still loaded only
+when a file is converted, and the site test's import follower already sees
+`import(...)`. Supported by Chrome and Edge since version 123 (2024) and by
+Node 22 (CI) and 24 (here). **Checked in a browser:** in the built-in
+browser (Chrome 156, `localhost:8001`) the map loaded and the empty GP-200
+patch converted to a GP-50 file with 6 report lines, in 60 ms; the app page
+(`?dev&fake`) loaded with no console errors.
+
+**`src/core/pedal-files.js`:**
+- `sortFiles(entries, target)`: each file's pedal by its content
+  (`pedalOfFile`). One log line counts each pedal's files and the ones of
+  neither. Files for the pedal worked on: `convert: false`, nothing
+  changes. Files for the other pedal: `convert: true` and the count, for the
+  convert-or-cancel question (logged). Files for both pedals: throws
+  `MixedPedalsError`, "These files hold patches for both pedals: 2 for the
+  GP-200 (33A_Rock.prst, 33B_Clean.prst); 1 for the GP-50
+  (14_Britain.prst). Choose each pedal's files separately; nothing was
+  converted or written." Files of neither pedal keep their place, as now.
+- `convertFiles(entries, {from, to, map, log})`: orders by the **source**
+  pedal's rule (GP-200 labels "9D" before "10A"; GP-50 numbers), so a
+  range keeps its order, then converts each. A converted entry carries
+  the new .prst and a report `{source, name, notes}`; two names that come
+  out the same are both kept and each report says so (as the runner's
+  `convertFiles`). A patch the converter refuses keeps its data and gets
+  `problem` ("can't be converted for the GP-50: ..."), logged as a warning;
+  both pedals' restore plans now treat an entry with `problem` like an
+  invalid file: its place kept, that patch left unchanged, the reason in
+  the plan (`upload.js`, `gp50-pedal.js`; the only changes to existing
+  code). Planned items carry the report through.
+- `reportLine(note)`: the line as the app shows it, less the
+  "(Developer's rule, ...)" and "(Developer's listening, ...)" notes,
+  nested brackets included (the draft, item 3); other brackets stay
+  ("(Marshall JCM900 / JCM800)", "(tuned by ear, -10)").
+- Template needs nothing new: a converted file goes to `planTemplate` as
+  any file (tested on the GP-50: "GP-50" patches written, "Song" kept).
+
+**Tests** (suite 333, all pass):
+- `tests/pedal-files.test.js`, 8: the map loads once; the files' pedal and
+  the convert flag, both ways, neither; both pedals refused for either
+  target, with the exact message; GP-200 -> GP-50 in label order, a long
+  name shortened in the report, a patch with a broken chain order refused
+  and kept in place, a file of neither, the GP-50's plan from 97 (one
+  written, two left unchanged with their reasons, one past 99); GP-50 ->
+  GP-200 in number order, the GP-200's plan from 64-C with the reports,
+  and a refused patch kept in place on the GP-200; duplicate names; a
+  converted Template file; `reportLine` on six real report lines.
+- Shown to fail: with the mixed check loosened, the ordering taken from
+  the target pedal, `reportLine` blind to nested brackets and the GP-50
+  planner ignoring `problem`, 4 of 8 failed; with the GP-200 planner
+  ignoring `problem`, 1 failed.
+- `tests/site.test.js`, 1 new: follows the imports of **every** module in
+  the published `src/` (33), not only those the pages load, since the app
+  doesn't import `pedal-files.js` until step 4; it checks the effect map
+  is found where `pedal-files.js` imports it. Shown to fail with the map's
+  path wrong, and with a planted import of `gp50/effect-map.json`.
+
+**Not in this step, a question for the developer:** an effect code the map
+doesn't know (newer firmware) still makes the converter refuse the patch;
+in the app that patch would now keep its place, left unchanged, and say
+why. Q24's decision (a best guess, switched off, reported) isn't built: how
+to make the guess is to ask.
+
+**Also changed:** `.claude/launch.json` gained a second server,
+`site-8001`, because another session's server held port 8000 and this
+session's preview couldn't start on it.
+
+Next: step 4, the screens.
+
+## 2026-12-07: Unknown effect codes: the target's default, switched off (Q24)
+
+Asked at the end of step 3: how to make Q24's "best guess" for an effect
+code the map doesn't know. Claude's options: **A**, the target pedal's own
+default effect for that module (the one in its empty patch), switched off,
+the code named in the report; **B**, the known effect with the nearest code
+in the same group, switched off (looks more specific, but codes near each
+other aren't necessarily alike). Claude recommended A. Developer: **"Use A"**.
+
+**Built** (`src/core/gp50/convert.js`, `unknownWant`; `CONVERSION_RULES.md`
+2.6): the module keeps its place in the chain and gets the target's default
+effect for it (the GP-50's empty patch "GP-50", the GP-200's skeleton "It's
+GP-200"), switched off at its defaults. Report line, e.g. "AMP: effect code
+0x07FFFFF0 (not known to this app; newer firmware?) -> <effect>, the
+GP-50's default for AMP, switched off at its defaults". Also:
+- No CTRL switches it on ("CTRL 1: AMP not carried: its effect isn't known,
+  so the module stays off"), as for a stand-in (rule 6.4). **Claude's,
+  by analogy with the agreed stand-in rule; to confirm** (RULES.md).
+- Where the target has no such module (an unknown code in the GP-200's WAH,
+  to the GP-50), it's left out and reported; an unknown code in the PRE
+  module would anyway lose PRE to the patch's own PRE effect.
+- An unknown NAM/SnapTone or user-IR code is out of scope, like a known one
+  (before, the "not in the map" refusal came first).
+- The converter still refuses unreadable data: a layout it doesn't know, a
+  setting outside its range for a rule (Hammy's Range), a "conflict" entry
+  (none in the map). In the app, such a patch keeps its place, left
+  unchanged (step 3).
+
+**Tests** (suite 334, all pass): `tests/gp50-convert.test.js`, 1 new: both
+directions, the default code, off, at its defaults, first in the chain,
+CTRL 1 keeps DST but not the unknown AMP, WAH left out, unknown user IR and
+NAM codes out of scope. Shown to fail four ways (the copy left on in either
+direction, the CTRL check removed, the GP-200 side leaving it out). Two
+tests that expected the old refusal changed: "refusals say why" lost its
+two unknown-code lines (now in the new test); the round-trip tool's
+refusal test now uses a Hammy whose Range is outside its menu, which the
+converter refuses after the patch reads (a chain order it can't read
+throws before the round trip starts, out of that test's path).
+
+**Real patches unchanged:** every patch of the 2026-09-30 GP-200 backup,
+the 2026-11-24 GP-200 backup and the 2026-11-24 GP-50 backup
+(`GP-200-testing\2026-11-24_ctrl-pairs`), 612 in all, converted by the
+committed converter and by the new one: same bytes and same report lines
+for all 612 (none has an unknown code). The comparison shown to fail: with
+the patch volume limit planted at 99, it named the one patch at 100
+(26-D Demetrio S).
+
+**CTRL confirmed** (developer, on Claude's question "Should a CTRL be kept
+from switching on a module whose effect the app didn't know?"): "if a
+module was assigned to a ctrl, and its initial state was on, our rule for
+an unknown state would make it off. And stepping on the ctrl would then
+turn something on that could be completely inappropriate. Probably better
+to drop the ctrl assignment - at least then stepping on it does nothing
+rather than something completely unexpected. The patch conversion summary
+should of course include the decision to unassign the control." Claude
+confirmed the reading, adding: a CTRL toggles from the stored state, so the
+copy (always stored off) would be switched on whatever the original was;
+only that module leaves the CTRL, the others on it go over; the report
+line ("CTRL 1: AMP not carried: its effect isn't known, so the module
+stays off") was already built. RULES.md now says "Claude, agreed". No code
+change.
+
+## 2026-12-07: Status (start here next session)
+
+Supersedes the status entries above. Topic: **stage 4 build, step 3
+done** (core and tests).
+
+**Why this work:** stage 4 puts the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line,
+above all when the GP-200 has failed and only a GP-200 backup file and the
+GP-50 are at hand. The screens were agreed on the draft
+(https://claude.ai/artifact/6GEYLAMrdzN5VasBWucMR9); they're built in the
+order of "Stage 4 build: the pieces and their order".
+
+**Done:** steps 1-3. Step 3 (entry above): the converter and effect map
+in `src/core/gp50/`; `src/core/pedal-files.js` sorts chosen files by
+pedal, refuses both pedals' files in one choice, converts the other
+pedal's in their own order with a report each, and keeps a refused
+patch's place; the effect map loads as a JSON module on first use (checked
+in Chrome). Suite 333 pass. Branch `gp50-experiments`, pushed.
+
+**Also done:** Q24's guess (entry above: the target's default effect for
+the module, switched off, and no CTRL switches it on, confirmed by the
+developer).
+
+**To do (developer, 2026-12-07, put off to a later session):** review a
+couple of conversion reports, including the cases just built: an unknown
+effect code (the target's default, switched off) and its CTRL assignment
+dropped. No real patch has an unknown code (612 checked), so Claude makes
+the examples: a few real patches with one module's code changed to an
+unknown one, one of them on a CTRL, converted both ways, the reports as the
+app will show them (`reportLine`). Listed under "Open questions" (Q25).
+
+**Next:** step 4, the screens: both pedals connected, home
+drawings and header chips, picking a pedal, plug and unplug, the GP-50
+list, the convert-or-cancel question and per-patch report on Restore and
+Template, the write confirmation naming the pedal. Then 5 (text) and 6
+(the gate).
+
+**Open, technical:** the manual port picker with two pedals (entry "step
+1"). **Still open from before:** whether `gp50-experiments` stays in the
+old repository; the 34 effects that keep the effect and lose a setting;
+Q23; the four held A/B pairs as the end check; Q13 (driver note); where
+the renamed app is served from.
+
+Don't purge `GP-200-testing\2026-11-26_module-tests`,
+`GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`,
+`GP-200-testing\2026-12-06_stage4-mockup` (until stage 4 is built) or the
+folders listed in the 2026-11-24 status entry.
+
+## 2026-12-07: Stage 4 build, step 4: the screens
+
+The developer's go-ahead ("Yes, start step 4"). Built from the agreed draft
+(canvas in the entry "Stage 4 draft, first comments"), in two commits:
+core first, then the app.
+
+**Core (Node-tested, `src/core/screens.js`):** every screen text takes the
+pedal worked on (GP-200 by default, so the GP-200's texts are unchanged,
+word for word): range and start boxes in the pedal's own labels and
+examples ("e.g. 14" on the GP-50), backup file names as agreed
+(`gp50_10_to_19.zip`, `14_70 Britain.prst`), "empty" by the pedal's own
+empty name, overflow "after 99". New: the write confirmation's title names
+the pedal ("Restore 12 converted patches to the GP-50?", "Write Base.prst
+to 4 patches on the GP-50?") and says a converted copy is close, not
+exact; `homeView` (head line, other-pedal line, each drawing's state and
+caption); `convertQuestion` (as drafted: "gp200_33A_to_35D.zip holds 12
+GP-200 patches. Convert them for the GP-50 and restore them to patches 50
+to 61?", Template's "... and use it as the template?"); `reportRows`
+(source label and name -> target label and name, the lines as
+`reportLine` gives them, "No changes: ..." for none), `reportHeading`,
+`reportText` (Save report), `convertedZipName`. Each pedal's kind gained
+`example`, `startExample`, `filePrefix`, `zipName`, `patchFileName`,
+`fileSlot`. `screenAfterConnect` now keeps the screen showing (Home stays
+Home, developer 2026-12-07); it was Back up.
+
+**The app (`src/ui/app.js`, `index.html`, `app.css`):**
+- Connect asks for MIDI once, then sorts the ports into pedals
+  (`findPedals`), connects each one found and reads its list, the one
+  worked on first. After that first Connect, a pedal plugged in is
+  connected by itself; a connected pedal's port going away drops it at
+  once. Unplugging the pedal worked on goes Home, clears its files, picks
+  the other (draft). Events are taken 300 ms after the last one (a cable
+  sends one per port); a pedal plugged in during a job is connected when
+  the job ends.
+- Header: "Working on" and a chip per connected pedal (worked on filled
+  and large, the other dashed; click to pick). Home: the two drawings at
+  260 and 150 px, centred on each other, each "working on it" (outlined),
+  "connected, click to work on it" (dimmed a little) or "not connected"
+  (dimmed more); the head and line from `homeView`.
+- The list is built for the pedal worked on: the GP-200's 64 banks of 4,
+  the GP-50's 10 columns of 10 (5 of 20 below 1200 px), no bank lines.
+- Restore and Template: files for the other pedal bring the question as
+  soon as they're chosen; Cancel clears the choice; Convert converts them
+  (`convertFiles`) and shows the report panel (one row per patch, the
+  first open, a click opens another), "Restore 12 converted patches",
+  then the write confirmation. Restore's panel has Save converted file
+  (the copies named for the patches they'd go to, so it needs a start)
+  and Save report; Template's has Save report.
+- The manual port picker gained a "Pedal" choice; it shows only when no
+  pedal could be connected by its ports' names (the plan in "step 1").
+- **Claude's choices, for the developer to look at:** picking the other
+  pedal clears both screens' files and boxes (labels differ; a file chosen
+  for one pedal would be the other's for the next; the draft reset the
+  boxes, not the file); the convert question also says what won't fit
+  (proposed in "Stage 4 draft, first comments", not answered); the GP-200's
+  "slot" wording and the old home text are left for step 5 (text).
+
+**Checked in the built-in browser, `?dev&fake`, both fake pedals**
+(`fake-dev.js` now gives a fake MIDI access holding both, with
+`fakeMidi.unplug("GP-50")` / `plug` sending the port events a cable
+would; the fake GP-50 is writable, 00-19 hold the GP-200 skeleton
+converted):
+- Connect: both chips, Home stays, GP-200 picked; the GP-50's drawing
+  picks it; its Back up shows 00-99 in 10 x 10, "All 100 slots: 00 to 99,
+  saved as gp50_all_patches.zip".
+- GP-50 10-12 backed up (`gp50_10_to_12.zip`, caught in the page), GP-200
+  picked by its chip, zip chosen on Restore at 40-A: the question as
+  drafted; Convert: report panel, "Restore 3 converted patches",
+  confirmation "Restore 3 converted patches to the GP-200?"; written, all
+  verified, list re-read (40-A to 40-C "Fake 10" to "Fake 12").
+- GP-200 1-A to 1-D backed up, GP-50 picked (boxes and files reset), zip at
+  60: 4 rows, 5 changes each; Save converted file
+  (`gp50_converted_from_gp200_1A_to_1D.zip`) and Save report
+  (`gp50_conversion_report_from_gp200_1A_to_1D.txt`, read back); restored,
+  all verified; the saved converted zip chosen again: no question, "in
+  order of patch number".
+- Cancel clears the choice; a GP-200 and a GP-50 .prst in one choice:
+  refused with each pedal's count and file; Template on the GP-50 with a
+  GP-200 patch: its question, report, "Empty slots only (“GP-50”)",
+  confirmation naming the pedal, 80-83 written, all verified.
+- Unplug the pedal worked on: Home, the other picked; plug it back:
+  connected by itself, the one worked on kept; both unplugged: Connect
+  shows again with "The GP-50 was disconnected. Plug it back in ...";
+  one plugged in: connected by itself.
+- GP-50 unplugged mid-restore (3rd of 10): the write stopped ("Stopped
+  after 2 of 10, all verified: ... no reply"), Home shows that result and
+  "The GP-50 was unplugged during the write", the GP-200 worked on.
+- No console errors from the new code.
+
+**Found and fixed while checking (three):**
+1. Cancel on one question cancelled the next one (Template's, ~1 s
+   later): a dialog's close event comes a moment after `close()`, and the
+   leftover one reached the next question, which shares the dialog. Now
+   a close event while the dialog is open is ignored (Esc closes it
+   first, so Esc still cancels). Shown again with the same sequence after
+   the fix; a test reads the guard in `app.js` and was shown to fail
+   without it. (Evidence for the skill's "check a screen after every way
+   into it": every earlier check opened the question fresh.)
+2. Both pedals unplugged offered the manual port picker: the unplugged
+   ports stay listed as disconnected and were counted. Only ports still
+   there count now.
+3. A write cut by an unplug labelled the failed patch "9-A" (the GP-200's
+   label for 32, the GP-200 being worked on by then), and Home didn't say
+   what was written. Labels in a write are now the written pedal's; the
+   result goes to Home.
+Also: the progress line kept the other pedal's last result after a
+switch; now "Ready.".
+
+**Not checked:** real hardware and Chrome's real port events (step 6's
+gate: a full round trip on each pedal and one run in Edge); the manual
+picker with real odd port names; narrow windows beyond the CSS rules.
+
+Tests: suite 342, all pass (341 + the dialog test). `screens.test.js`: the
+GP-50's boxes, names, restore and template texts, the home view, the
+question, the report rows and files; three rules broken by hand, two
+caught (the third, a range guard, is redundant: each pedal's label parser
+already refuses a patch out of range). `site.test.js`: both drawings as
+buttons with captions, 260 and 150 px; the fake GP-50 listed as
+localhost-only.
+
+## 2026-12-07: Status (start here next session)
+
+Supersedes the status entries above. Topic: **stage 4 build, step 4 done**
+(the screens, on the fake pedals).
+
+**Why this work:** stage 4 puts the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line,
+above all when the GP-200 has failed and only a GP-200 backup file and the
+GP-50 are at hand. The screens follow the agreed draft
+(https://claude.ai/artifact/6GEYLAMrdzN5VasBWucMR9), built in the order of
+"Stage 4 build: the pieces and their order".
+
+**Done:** steps 1-4 (entry above for 4). Suite 342 pass. Branch
+`gp50-experiments`, pushed.
+
+**For the developer (from step 4):** two choices of Claude's in the
+entry above ("Claude's choices"): the convert question names what won't
+fit; wording left for step 5. (The third, pedal switch clears files and
+boxes, agreed: entry below.) A look at
+the screens on the fake pedals: `?dev&fake` on localhost.
+
+**Next:** step 5, the text: the home sentence (developer's wording, entry
+"Stage 4 draft, first comments", item 6), Help (the conversion text and "A
+file with more patches than fit", both written with the developer), the
+new name in page text, title, links and stats; "slot" or "patch" in the
+screen texts. Then step 6, the gate: suite; a full round trip on each
+pedal; one run in Edge (developer).
+
+**Still to do (developer, put off):** Q25, review a couple of conversion
+reports with an unknown effect code (Claude makes the examples).
+
+**Open, technical:** the manual port picker with real odd port names
+(built, not tried on hardware). **Still open from before:** whether
+`gp50-experiments` stays in the old repository; the 34 effects that keep
+the effect and lose a setting; Q23; the four held A/B pairs as the end
+check; Q13 (driver note); where the renamed app is served from.
+
+Don't purge `GP-200-testing\2026-11-26_module-tests`,
+`GP-200-testing\2026-11-25_round-trip`, `GP-200-testing\2026-12-06_offsets`,
+`GP-200-testing\2026-12-06_stage4-mockup` (until stage 4 is built) or the
+folders listed in the 2026-11-24 status entry.
+
+## 2026-12-07: Picking the other pedal clears the files (developer)
+
+Asked: should picking the other pedal clear the chosen files (as built),
+or keep the file and bring the convert question for it? Developer: "Yes,
+clear them". So the step 4 behaviour stands: both screens' files and boxes
+start afresh on a switch, as on an unplug. Recorded in DESIGN.md ("Both
+pedals connected").
+
+## 2026-12-07: Two pedals on real hardware: port events in Edge
+
+**What the developer saw first** (localhost, both pedals, before this test;
+not logged): an unplug not noticed until a refresh; after a refresh and
+Connect with the GP-50 plugged in, "GP-50 connected" beside "GP-200:
+working on it" with the GP-200 not connected; Back up then showed a full
+list; after another refresh, Home asked to connect and showed the GP-50
+"not connected" (true: nothing connects before Connect after a reload).
+The developer leans towards a Connect button per pedal.
+
+**Claude's theory before the test:** Edge's port list didn't change on the
+unplug, and the GP-200's connect goes ahead without an identity reply
+(`device.js`, "continuing anyway"), so stale GP-200 ports would make an
+unplugged GP-200 "connected" and worked on. Also: the fake pedals' port
+events were made up, not recorded from a browser.
+
+**Test** (developer's hands; `GP-200-testing\2026-12-07_port-events\`,
+`gp200_web_2026-12-08T00-27-00.log`): Edge 159 on Windows, fresh tab at
+`localhost:8000/?dev` (the server started by Claude for this test; none was
+running on 8000 before), both pedals plugged in. Connect; unplug the GP-50,
+10 s, plug back; the same for the GP-200; Save log.
+
+| Time | Edge reported | The app |
+|---|---|---|
+| 8.0 s | 4 ports, all `connected/open` | both connected (GP-200 answered the identity query), both lists read; GP-200 worked on |
+| 45.7 s | GP-50 in and out `disconnected/pending` | GP-50 dropped at once; GP-200 stays |
+| 62.1 s | GP-50 in and out `connected/open` | GP-50 connected by itself, its list read |
+| 73.5 s | GP-200 in and out `disconnected/pending` | GP-200 dropped; GP-50 worked on |
+| 86.2 s | GP-200 in and out `connected/open` | GP-200 connected by itself, list read; GP-50 still worked on |
+
+Developer: "It seemed to work from what I could see on the screen."
+
+**What it shows:** Edge reports an unplug at once, with the connection
+going to `pending` (not `closed`), and on a replug reopens the same ports
+itself (`connected/open`, no `open()` by the app). The app did what it was
+built to do every time. **The first failure was not reproduced**; what was
+different that time is not known yet (asked: the address used).
+**The fake** keeps `connection: "open"` on an unplug, where Edge says
+`pending`; the app reads only `state`, so it doesn't matter now, but the
+fake should copy Edge.
+
+## 2026-12-07: Two Connect buttons, one pedal at a time (developer)
+
+*Superseded the same day: one at a time dropped by the developer (entry
+"Both pedals again, each with Connect / Disconnect"). Kept: the GP-200
+connected only once it answers, the port picker per button, the fake
+ports' states.*
+
+**Why:** the developer's first try with both pedals (entry above) showed
+the GP-200 as "working on it" while only the GP-50 was connected, and
+other confusion; the developer leaned towards a Connect button per pedal
+and pointed out the cause: two things on screen (connection status and
+"which pedal is worked on") that must change together. The code kept them
+as two pieces of state, and the home page showed "working on it" without
+checking the pedal was connected, so any path that left them out of step
+showed exactly that. That path wasn't found by reading, and the test in
+Edge (entry above) didn't hit it. Claude's proposal: one pedal connected at
+a time, so they're one thing. Developer: "Yes, build it". Replaces "Both
+pedals connected" (DESIGN.md, built in step 4).
+
+**Built:**
+- Home: under each drawing, "Connect GP-200" / "Connect GP-50"; the
+  connected one's caption "GP-50: connected" (outlined), its button
+  "Connected", greyed; the other dimmed, "not connected", with its button.
+  Once connected: "Connected to the GP-50." and "To work on the GP-200
+  instead, press “Connect GP-200” under its drawing. Both pedals can stay
+  plugged in." (`homeView`, now taking the one connected pedal). The old
+  single "Connect to pedal" button is gone; the three Help lines that named
+  it now name the pedal's button (the rest of Help waits for step 5).
+- Header: "Connected to" and the pedal's chip in its colour, or "Not
+  connected" / "Connecting...". No clickable chips.
+- `app.js`: one connection, `state.conn`, and `state.kind`, set only in
+  `usePedal` (it closes the old connection, clears the files, boxes and
+  list). A Connect lets the old pedal go only once the new one answers.
+  Gone: connecting by itself on a plug-in, the 300 ms settle, the sync loop,
+  `pickPedal`. An unplug of the connected pedal goes Home with the reason;
+  other port events only refresh the port picker if it shows.
+- The port picker belongs to the button pressed (its "Pedal" choice is
+  gone): shown when that pedal's ports aren't clear by name and some port
+  could be it (several named like it, or ports named like no pedal);
+  otherwise "No GP-50 found. Connect it by USB and turn it on, then press
+  “Connect GP-50” again."
+- **The GP-200 counts as connected only once it answers:** the identity
+  reply, or failing that a read of 1-A (`Gp200Pedal.connect`;
+  `GP200.connect` now returns whether the identity query was answered).
+  Before, it went ahead with no reply at all, so stale ports of an
+  unplugged GP-200 would have looked connected.
+- The fake pedals' ports now go `disconnected/pending` and back to
+  `connected/open`, as Edge 159 reported them.
+
+**Tests:** suite 343, all pass (341 before less `pickPedal`'s test, plus
+three). `screens.test.js`: the home view for none and each pedal, and that
+only the connected pedal is ever shown as connected (shown to fail with
+the GP-200 always shown connected). `pedal-interface.test.js`: GP-200
+connect with an identity reply, with only a read, with neither (rejects;
+shown to fail with the old connect). `site.test.js`: each drawing has its
+own Connect button naming it; `state.conn`/`state.kind` are set nowhere
+but `usePedal` (shown to fail with a stray `state.kind = null`).
+
+**Checked in the built-in browser, `?dev&fake`, 1400 x 900:** both buttons
+under the drawings before Connect; Connect GP-50: its list (10 x 10, 00 to
+99), header "Connected to GP-50"; Connect GP-200: the GP-50 let go, 256
+patches; unplugging the pedal not connected: nothing changes; unplugging
+the connected one on Back up: Home, "Not connected", "The GP-200 was
+disconnected. Plug it back in and turn it on, then press “Connect
+GP-200”."; plugging it back: nothing connects; Connect GP-200 while it's
+unplugged: "No GP-200 found ..."; GP-50 10-12 backed up, GP-200 connected,
+the zip restored converted at 40-A: question, "Restore 3 converted patches
+to the GP-200?", all verified, 40-A to 40-C "Fake 10" to "Fake 12"; GP-50
+unplugged at "Writing 3 of 10": "Stopped after 2 of 10, all verified ...
+The GP-50 was unplugged during the write ..." on Home. No console errors.
+
+**Not checked:** real pedals (for the developer: the same steps as the
+port-events test, with the two buttons); the port picker with real odd
+port names.
+
+## 2026-12-07: Status (start here next session)
+
+Supersedes the status entries above. Topic: **two Connect buttons, one
+pedal at a time** (entry above), before step 5.
+
+**Why this work:** stage 4 puts the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line. The
+developer's first try with both pedals connected showed a contradiction
+(one pedal worked on, the other connected); one pedal at a time makes them
+one thing.
+
+**Done:** steps 1-4, and the connect change. Suite 343 pass. Branch
+`gp50-experiments`, pushed.
+
+**Next:** the developer tries the two buttons on the real pedals (Edge,
+`localhost:8000/?dev`; Save log if anything looks wrong, before any
+refresh). Then step 5, the text (home sentence, Help incl. conversion and
+"A file with more patches than fit", the new name, "slot" or "patch"),
+then step 6, the gate.
+
+**Still for the developer (from step 4):** the convert question names what
+won't fit (Claude's choice, not answered yet). **Put off:** Q25.
+
+**Open, technical:** the manual port picker with real odd port names.
+**Still open from before:** whether `gp50-experiments` stays in the old
+repository; the 34 effects that keep the effect and lose a setting; Q23;
+the four held A/B pairs as the end check; Q13 (driver note); where the
+renamed app is served from.
+
+Don't purge `GP-200-testing\2026-12-07_port-events` (the record of Edge's
+port events, until the real-pedal check of the two buttons), nor the
+folders listed in the previous status entry.
+
+## 2026-12-07: Both pedals again, each with Connect / Disconnect (developer)
+
+**Tried on the real pedals** (`GP-200-testing\2026-12-07_port-events\`,
+`gp200_web_2026-12-08T01-13-50.log`): one pedal at a time worked as built
+(Connect GP-50, Connect GP-200 "(was the GP-50)", back), but the developer
+didn't want it: "Connecting both pedals at once seems not to be possible."
+The log looked to the developer as if both were connected: its header
+lists the browser's ports, all four `connected/open` (Edge keeps a
+plugged-in pedal's ports open once used), above the app's own one-pedal
+line. Asked one or both, the developer: "Both at once along with the
+toggles to control which one is being worked on like we had earlier ...
+I don't recall any reason to change that. Was there a reason?" Claude: no
+good one; one at a time was Claude's proposal, prompted by a symptom that
+wasn't reproduced, and two buttons never required it.
+
+**Built:** step 4's both-pedals design back (header chips, drawings to pick
+the pedal worked on, the home lines), with, from the developer: a Connect /
+Disconnect button under each drawing, no single "Connect to pedal" and no
+connecting by itself on a plug-in. Kept from "Two Connect buttons": the
+GP-200 counts as connected only once it answers; the port picker per
+button. New:
+- `setPedals(k, conn, work)` is the one place the connections and the
+  pedal worked on change; the pedal worked on is always a connected one
+  (`k` if asked and connected, else the one before if still connected,
+  else the first connected). Connecting a pedal works on it (Claude's
+  choice: pressing Connect GP-200 means working on it next).
+- `homeView` shows a pedal as worked on only if it's connected; a stale
+  `working` counts as none.
+- Disconnect lets that pedal go; if it was worked on, the other (if
+  connected) is. Its button turns "quiet" (less prominent) while connected.
+- The saved log: "MIDI ports, as the browser sees them (not what the app is
+  connected to):" and "Connected in the app: ...; working on: ...".
+
+**Tests:** suite 343, all pass. `screens.test.js`: the home view for none,
+one, both, and a stale pedal worked on, and over every combination only a
+connected pedal is shown connected (shown to fail with step 4's logic,
+which showed "working on it" for a pedal not connected). `site.test.js`:
+each drawing a button that picks its pedal, with its own Connect button;
+`state.conns`/`state.kind` set nowhere but `setPedals` (shown to fail with a
+stray `state.conns[k] = null`).
+
+**Checked in the built-in browser, `?dev&fake`, 1400 x 900:** Connect
+GP-50 (worked on, 100 patches), Connect GP-200 (both, GP-200 worked on, 256);
+the GP-50's drawing and the GP-200's chip pick each; Disconnect GP-200 (the
+GP-50 worked on), Disconnect GP-50 (none, "Not connected"); unplugging the
+pedal not worked on: its chip and button change, the screen stays; plugging
+it back connects nothing; Connect it again: worked on; unplugging the one
+not worked on leaves the screen; GP-50 10-12 restored converted to the
+GP-200 at 40-A, all verified, 40-A to 40-C "Fake 10" to "Fake 12"; GP-50
+unplugged at "Writing 3 of 10": "Stopped after 2 of 10, all verified ...
+The GP-50 was unplugged during the write ...", Home, the GP-200 worked on.
+The saved log's new lines read as above. No console errors.
+
+**Also seen:** the built-in browser's navigate to the page's own address
+only changed the `#` part and didn't reload, so the first check ran the
+old page; a reload fixed it. Not the developer's first failure (a
+different browser), but a reminder that a page left open keeps its old
+code until reloaded.
+
+**Not checked:** the real pedals with this version (for the developer).
+
+## 2026-12-07: Status (start here next session)
+
+Supersedes the status entries above. Topic: **both pedals, each with
+Connect / Disconnect** (entry above), before step 5.
+
+**Why this work:** stage 4 puts the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line. The
+developer's first try with both pedals showed a contradiction (one pedal
+worked on, the other connected), and wanted a button per pedal; both stay
+connectable at once, and the pedal worked on is now always a connected one.
+
+**Done:** steps 1-4, and the connect change. Suite 343 pass. Branch
+`gp50-experiments`, pushed.
+
+**Next:** the developer tries it on the real pedals (Edge,
+`localhost:8000/?dev`, reload first; Save log if anything looks wrong,
+before any refresh). Then step 5, the text (home sentence, Help incl.
+conversion and "A file with more patches than fit", the new name, "slot"
+or "patch"), then step 6, the gate.
+
+**Still for the developer (from step 4):** the convert question names what
+won't fit (Claude's choice, not answered yet). **Put off:** Q25.
+
+**Open, technical:** the manual port picker with real odd port names.
+**Still open from before:** whether `gp50-experiments` stays in the old
+repository; the 34 effects that keep the effect and lose a setting; Q23;
+the four held A/B pairs as the end check; Q13 (driver note); where the
+renamed app is served from.
+
+Don't purge `GP-200-testing\2026-12-07_port-events` (Edge's port events
+and the developer's tries, until the real-pedal check of this version),
+nor the folders listed in the 2026-12-07 step 4 status entry.
+
+## 2026-12-07: Home after Connect, the pedal worked on kept, header buttons (developer)
+
+**The developer tried connect / disconnect on the real pedals** ("the pedal
+connect/disconnect is working now"; no backups or restores) and made three
+suggestions, agreed after Claude's view ("Yes, all three"):
+1. **Stay on the connect screen after connecting**, not jump to Back up.
+   Claude's guess at the cause: the tab's address ended in `#backup` (a
+   reload keeps it); Back up shows the welcome panel until a pedal is
+   connected, so it looked like Home, and Connect then showed Back up.
+   Now a Connect from the welcome panel goes to `#home`
+   (`screenAfterConnect`: Home from any screen but Help, which has no
+   Connect).
+2. **Connecting a second pedal doesn't change the pedal worked on.** Only a
+   pick does; the first pedal connected is worked on; when the one worked
+   on goes, the one left is. Connecting used to work on the pedal connected
+   (Claude's choice in the previous entry). `pickPedal(current, connected,
+   picked)` in `pedals.js` again, now with the pick.
+3. **Header: two pedal buttons always**, in place of "Not connected" and
+   "Working on" (the developer: "working on" is a different concept from
+   "connected", and "not connected" is plain from the only screen shown).
+   Worked on: filled in its colour; connected: outlined, click to work on
+   it; not connected: faded, dashed, not clickable (`aria-disabled`, so the
+   hover text "GP-50: not connected. Connect it on Home" still shows).
+   `headerPedals` in `screens.js`. The header's status text and its CSS
+   are gone.
+
+**Tests:** suite 345, all pass. `pedals.test.js`: `pickPedal` (a pick wins,
+a second pedal keeps the one worked on, the one left takes over; shown to
+fail with "keep it only while it's the only one"). `screens.test.js`: Home
+after Connect from every screen but Help; the header's two buttons in every
+state, never "worked on" unless connected.
+
+**Checked in the built-in browser, `?dev&fake`, 1400 x 900**, starting at
+`#restore` with nothing connected: header both faded; Connect GP-50: `#home`,
+GP-50 filled; Connect GP-200: GP-50 still worked on, GP-200 outlined;
+the GP-200's header button: worked on; Disconnect GP-200: GP-50 worked on,
+GP-200 faded; a click on the faded GP-200 does nothing; with both
+connected and the GP-50 worked on, unplugging it on Back up: Home, the
+GP-200 worked on. No console errors.
+
+## 2026-12-07: Connect / Disconnect colours swapped (developer)
+
+The developer checked the three changes on the real pedals ("The connect
+changes work on the real pedals now") and asked one more: the button
+colours were backwards (Connect bright orange, "an on vibe"; Disconnect
+dark, "an off vibe"); "things light up when they are on". Now a connected
+pedal's "Disconnect" is lit (the accent orange), a "Connect" dark (the
+quiet style). Checked on the fake pedals: before Connect both buttons dark;
+after Connect GP-50, "Disconnect GP-50" orange, "Connect GP-200" dark.
+Suite unchanged (no test checks button colours).
+
+**Then traffic lights** (developer: "more like green to turn on and red to
+turn off"): Connect green (`--ok`), Disconnect red (`--bad`), each theme's
+own; greyed like any button while a job runs (`:not(:disabled)`, as the
+colour rules would otherwise win over the grey). Checked on the fake
+pedals, dark theme: before Connect both green; while connecting both grey;
+after Connect GP-50, "Disconnect GP-50" red, "Connect GP-200" green. The
+words still say which is which, for anyone who can't tell red from green.
+
+## 2026-12-07: Status (start here next session)
+
+Supersedes the status entries above. Topic: **both pedals, each with
+Connect / Disconnect; Home after Connect; header buttons** (this entry and
+the two above), before step 5.
+
+**Why this work:** stage 4 puts the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line. The
+developer's first try with both pedals showed a contradiction (one pedal
+worked on, the other connected); now each pedal has its own Connect /
+Disconnect, the pedal worked on is always a connected one and changes only
+by a pick, and the header shows both pedals' states.
+
+**Done:** steps 1-4, and the connect changes, all checked by the developer
+on the real pedals (connect / disconnect, Home after Connect, the pedal
+worked on kept, header buttons); the button colours swapped after that.
+Suite 345 pass. Branch `gp50-experiments`, pushed.
+
+**Next:** a backup and a restore with both pedals connected, on the real
+pedals (not tried yet). Then step 5, the text (home sentence, Help incl. conversion
+and "A file with more patches than fit", the new name, "slot" or "patch"),
+then step 6, the gate.
+
+**Still for the developer (from step 4):** the convert question names what
+won't fit (Claude's choice, not answered yet). **Put off:** Q25.
+
+**Open, technical:** the manual port picker with real odd port names.
+**Still open from before:** whether `gp50-experiments` stays in the old
+repository; the 34 effects that keep the effect and lose a setting; Q23;
+the four held A/B pairs as the end check; Q13 (driver note); where the
+renamed app is served from.
+
+Don't purge `GP-200-testing\2026-12-07_port-events` (Edge's port events
+and the developer's tries, until the real-pedal check of this version),
+nor the folders listed in the 2026-12-07 step 4 status entry.
+
+## 2026-12-07: Backup and restore with both pedals connected (developer)
+
+**Goal:** each kind of backup and restore works on the real pedals with
+both connected: a restore of the pedal's own patches on each, and a
+converted restore each way. Pass criteria set beforehand: every restore
+"all verified", the list shows the new names, the other pedal stays
+connected, no errors in the log; then Claude compares the files (same-pedal
+copies byte for byte with their source, converted ones with the saved
+converted file).
+
+**What the developer did** (Edge, `localhost:8000/?dev`; own ranges, not
+Claude's listed steps): backed up GP-200 1-A to 3-A
+(`gp200_1A_to_3A.zip`, 9 patches) and GP-50 00 to 09
+(`gp50_00_to_09.zip`, 10), then restored to both pedals, each pedal's own
+patches and converted patches both ways. "No sound test, but it all looks
+good from the user interface."
+
+**What it shows:** the restores, both conversions and both pedals
+connected work on the real pedals as far as the screens show (each write's
+own read-back included). **Not done:** the byte compares (no backup of
+the written patches was saved, nor a log), so the end state wasn't
+checked; step 6's gate (a full round trip on each pedal, compared) covers
+it. The files are in the developer's Downloads; the session folder
+`GP-200-testing\2026-12-07_both-pedals` was made empty and removed.
+
+**The developer's suggestion:** a way to export the notes after a
+restore, both the changes made by conversion and the patches that didn't
+fit (not enough patches after the start). Today Save report is in the
+conversion panel, before the write, and has only the conversion changes;
+what didn't fit is a line on the screen. Being worked out with the
+developer (entry to follow).
+
+## 2026-12-07: Save notes after a write; Stop button dropped (developer)
+
+**The developer's request** (entry above): export the notes after a
+restore, both a conversion's changes and the patches that didn't fit.
+Claude's proposal (a Save notes button when a restore or Template write
+ends; the result, each patch and what it replaced, a converted one's
+changes, what wasn't written and why; Save report kept for before the
+write) agreed: "Yes - build it".
+
+**"Stop after this patch" dropped** (developer: "Yes, drop it"). Asked
+for its use case: a mistake noticed during a long restore; it stops
+between patches, everything before verified. Used once (2026-10-02, a
+run on the slow pacing by mistake). But restores are short (about 8
+patches: about 1 s on the GP-200, 5 s on the GP-50; only full restores
+give time to react: about 30 s and 65 s), and the confirmation names the
+range. It was Claude's choice (October, "Decisions taken while building"),
+not the developer's. The core's `isCancelled` stays (the test page and
+the write-timing test use it).
+
+**Also asked: a pedal disconnected mid-restore** (answered from the
+record): the write stops, earlier patches written and verified, later
+ones untouched, Home with the result, the other pedal worked on if
+connected. The cut patch: the GP-50 keeps its old contents (hardware,
+2026-11-22); the GP-200 untested (developer, 2026-11-25: "a lot of
+overhead"). The app's handling tried on the fake pedals only.
+
+**Built:** `writeNotesText`, `notesFileName`, `notesTime` in
+`src/core/screens.js` (no clock read inside: the app passes the time).
+Save notes takes Stop's place on the progress line, greyed until a write
+ends ("Nothing written yet" on hover), and cleared when the next write
+starts. After a write the pedal was unplugged in, the progress line is
+hidden (Home), so Home shows Save notes under the result (Claude's
+choice). Each patch's name before the write is taken as the write
+starts, so the notes say what was replaced. A write that threw: the plan,
+and that which patches were written isn't known.
+
+**Tests:** suite 349, all pass (345 + 4 in `screens.test.js`: converted
+restore with changes, an invalid file and two that don't fit; cut by an
+unplug; one not verified; the write threw; a GP-200 restore of its own
+patches; Template with its changes once and the kept patches; file names
+and time). Four rules broken by hand (no overflow line, no "not reached",
+no replaced name, no "NOT verified"): each caught.
+
+**Checked in the built-in browser, `?dev&fake`:** GP-50 00-09 and GP-200
+1-A to 3-B backed up; GP-50 zip on the GP-200 at 63-A: convert question
+says 2 don't fit; 8 written, all verified; Save notes enabled:
+`gp200_restore_notes_from_gp50_00_to_09.txt`, 8 patches each "replacing
+"It's GP-200"", "2 files didn't fit after 64-D: 08_Fake 08.prst, 09_Fake
+09.prst". GP-200 zip on the GP-50 at 90, the GP-50 unplugged at "Writing
+3 of 10": Home with the result and Save notes: 2 written with their
+conversion changes, 92-99 "not reached". No console errors. Not on real
+pedals.
+
+**The developer noticed:** the agreed Home text is missing (the name is
+still "GP-200 Patch Manager", the old "An independent tool, not made by
+Valeton." is there). Nothing was dropped: the agreed text (entry "Stage 4
+draft, first comments", item 6, and Help's conversion text) is in the
+draft and this journal, and was planned for step 5 (the text), not yet
+built; the app still has the GP-200 app's text.
+
+## 2026-12-07: Step 5, the agreed text; proposals for what isn't decided (overnight)
+
+The developer, leaving for the night: "take this as far as you can while
+I am gone". Pedals off; no pedal used.
+
+**The developer's question before this:** the agreed Home text seemed to
+have been dropped ("I do not recall approving these changes"). Answered:
+nothing was dropped; it was step 5, not yet built (entry above).
+
+**Applied (agreed):** from the draft (canvas, `project/Main.dc.html`, read
+2026-12-07) and the journal's item 6:
+- The name "GP-200 & GP-50 Patch Manager": tab title, header, page
+  description, Help's About, the log's first line and saved log heading.
+- Home: the first sentence (developer's), the draft's four lines (back
+  up; restore exactly; put them on the other pedal, converted; Template),
+  the draft's "Plug in one pedal or both by USB and turn them on" and
+  Valeton's editor line, the tested line with the GP-50 on 1.1.0.
+- Help: "Copying between the pedals", "Why a copy isn't exact" and "A
+  file with more patches than fit", in the developer's wording; "Which
+  pedals and firmware?" names both pedals and firmware, with the draft's
+  "the app tells them apart when it connects".
+
+**Changed from the draft by later decisions (Claude):** the draft's single
+Connect and "The app finds out which pedal each one is, and notices one
+plugged in or unplugged later" are gone (each pedal has its own Connect;
+plugging in connects nothing), so Home says "then press each pedal's
+Connect button". Kept from the old page, not in the draft: "The browser
+will ask to allow MIDI access: choose Allow. Questions? See Help." Left
+out, as the draft did: the old "Nothing is written to the pedal until you
+confirm, and every patch written is read back and checked." **For the
+developer to check.**
+
+**Claude's own new text (not agreed yet), for review:** Help's Quick start
+for both pedals (Connect GP-200 or GP-50; with both connected, pick by the
+drawing or the header button; all 256 or 100); "on the GP-50, 05 or 5" in
+choosing a range; Template's empty name on the GP-50 ("GP-50"); a "Notes on
+a restore" paragraph (Save notes); a troubleshooting line "The pedal was
+unplugged during a restore" (the answer given earlier today); About for
+both pedals.
+
+**Not applied (needs a decision):**
+- "slot" or "patch" on screen: **proposal branch `proposal-patch-wording`**
+  (pushed, not merged): "patch" in every screen and Help text, User-IR /
+  SnapTone slots kept as "slot" (a different thing), logs and code names
+  unchanged; suite 350 pass there.
+- Links that depend on where the renamed app is served (open): GitHub
+  project, LICENSE, README, "tell us it worked" and Report a problem
+  (`src/core/report.js`) still point to `GP-200-Patch-Manager-Web`; the
+  stats paths (`/GP-200-Patch-Manager-Web/`) and the GoatCounter site
+  (`donpark-gp200`); `README.md`.
+- Two draft wordings that would replace October decisions: the write
+  confirmation's reminder ("Back up the GP-50 first if you may want those
+  patches back." for "If you haven't already, back up these slots first
+  (Back up screen).", developer 2026-10-05) and Template's shorter intro.
+
+**Tests:** suite 350, all pass. `site.test.js`: the name in the header and
+tab; the tested line with both firmware; a new test for the agreed Home
+and Help text (the first sentence, the old line gone, the three Help
+headings, three of the developer's sentences); shown to fail with one
+heading renamed. **Checked in the built-in browser** (`?dev&fake`): Home
+reads as above, tab "GP-200 & GP-50 Patch Manager", no console errors.
+
+**Q25 examples** (put off to "a later session"; made now):
+`GP-200-testing\2026-12-07_q25-reports` (README.txt there). From the
+2026-11-24 full backups, by the app's own `convertFiles` and `reportText`
+(script in Claude's scratchpad): GP-200 2-B Wild Fruit (Wah) (MOD on
+CTRL 2) and GP-50 02 Star Night (MOD on CTRL 1), each as it is and with
+its AMP and MOD codes changed to unknown ones (0x07FFFFF0, 0x04FFFFF0).
+What the reports show:
+- GP-200 -> GP-50: "AMP: effect code 0x07FFFFF0 (not known to this app;
+  newer firmware?) -> Tweedy, the GP-50's default for AMP, switched off at
+  its defaults", the same for MOD (A-Chorus), and "CTRL 2: MOD not
+  carried: its effect isn't known, so the module stays off".
+- GP-50 -> GP-200: the AMP line as above; the unknown MOD is **left out**
+  ("on, but would be off on the GP-200, its effect isn't known: no free MOD
+  module"), because the GP-50's PRE effect (Detune) also wants the
+  GP-200's MOD module, and an effect that will be on wins over one that
+  won't (rule of 2026-11-25). The known Detune now goes over, where the
+  unchanged patch lost it. Consistent with the rules; worth the
+  developer's eye.
+- A copy whose amp code is unknown has its amp switched off: no amp in
+  the copy until the user picks one.
+
+**Step 6, the parts without a pedal:** suite 350 pass; clean room (the
+committed tree copied to an empty folder by `git archive`, the suite run
+twice: 350 of 350 both times, the file listing before and after
+identical, 133 files). Still to do: a full round trip on each pedal, and
+one run in Edge (developer).
+
+Also fixed: a second folder name garbled the same way
+(`GP-200-testing\2026-11-24_ctrl-pairs` in the Q24 entry).
+
+## 2026-12-07: Status (start here next session)
+
+Supersedes the status entries above. Topic: **Save notes; step 5's
+agreed text; proposals and Q25 examples for the developer** (entries
+above).
+
+**Why this work:** stage 4 puts the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line.
+Step 5 makes the app's words match the agreed draft; step 6 is the gate
+that ends stage 4.
+
+**Done:** steps 1-4; the connect changes; both-pedal backup and restore
+checked on the real pedals by the developer (screens only, no byte
+compare); Save notes; "Stop after this patch" dropped; step 5's agreed
+text; step 6's suite and clean room. Suite 350 pass. Branch
+`gp50-experiments`, pushed; proposal branch `proposal-patch-wording`,
+pushed, not merged.
+
+**For the developer to check** (one at a time, in this order):
+1. Home and Help in Edge (`localhost:8000/?dev`, reload): the agreed text
+   as applied, and the three changes from the draft (entry above).
+2. Claude's own new Help lines (entry above): keep, change or drop.
+3. "slot" or "patch": the proposal branch.
+4. The two draft wordings not applied (backup reminder, Template intro).
+5. The Q25 reports (`GP-200-testing\2026-12-07_q25-reports`).
+6. Save notes after a real restore.
+Then **step 6, the gate**: a full round trip on each pedal and one run in
+Edge. Links and stats wait for where the renamed app is served (open).
+
+**Still for the developer (from step 4):** the convert question names what
+won't fit (Claude's choice, not answered yet).
+
+**Open, technical:** the manual port picker with real odd port names.
+**Still open from before:** whether `gp50-experiments` stays in the old
+repository; the 34 effects that keep the effect and lose a setting; Q23;
+the four held A/B pairs as the end check; Q13 (driver note); where the
+renamed app is served from.
+
+Don't purge `GP-200-testing\2026-12-07_q25-reports` (until the developer
+has read the reports), `GP-200-testing\2026-12-07_port-events`, nor the
+folders listed in the 2026-12-07 step 4 status entry.
+
+## 2026-12-08: Help's browser line; only the two pedals; README; guide to adding a pedal
+
+Session start: reviewing step 5's text with the developer, one item at a
+time (status entry above, item 1).
+
+**Home:** "looks good" (developer). Step 5's Home text, with the three
+changes from the draft, is agreed.
+
+**Help, Quick start point 3** (developer: "too specific. Surely there are
+other browsers that support web midi"). Now: "You must use a browser that
+supports Web MIDI (for example, Chrome or Edge on a computer). If yours
+doesn't, the page says so as soon as it opens: "This browser can't reach
+the pedal: it has no Web MIDI."" The developer had suggested "when trying
+to connect"; the message shows on opening (`src/ui/app.js` checks at
+start-up; seen on the developer's iPhone, 2026-10-02, with no pedal), which
+Claude told the developer. "Will it work in my browser?" left as it is
+(developer). New test: Quick start quotes the app's own message, so the two
+can't drift; shown to fail with the quote changed.
+
+**Only the two pedals** (developer, 2026-12-08). Claude's first draft kept
+other GP-200 family pedals "at your own risk", noting that Connect GP-200
+already took any port named with "gp" and "200" (the CLI's rule), so a
+GP-200LT or JR would be connected as a GP-200, and that the port picker
+lets anyone pick any port. Developer: "I don't like it. Even if it sort of
+works", e.g. a GP-5 "will almost certainly not work" (fewer effects than
+the GP-50, a whole new mapping). If other pedals were to be encouraged it
+should be explicit (a "Scan for other pedals" button, a choice, a button
+with that pedal's name, "all kinds of disclaimers and warnings"). Claude
+recommended not building that (stage 4's scope: the developer's two
+pedals) and narrowing the app instead; developer: "Yes - go ahead", and
+"We should still say somewhere that it is very likely other pedals could
+be made to work and if you have a different member of the GP family, you
+are free to make a fork", with a README update and a guide to adding a
+pedal "useful to both a human reading it and another AI agent".
+
+Built:
+- `src/core/pedals.js`: the GP-200 port rule is "GP-200" ("GP 200",
+  "gp200") not followed by a letter or digit, and without the word LT or
+  JR. Real names still match ("GP-200", "Valeton GP-200 Subdevice",
+  "gp200 MIDI 1"); "GP-200LT", "Valeton GP-200JR Subdevice", "GP-200 LT",
+  "GP-2000" don't. Those pedals' real port names are unknown. The CLI's rule
+  stays in `findGp200Ports` (the test page). New test, shown to fail on the
+  old rule.
+- The port picker: "Pick only the GP-200's own ports: this app works with
+  no other pedal." (also for the GP-50).
+- Home: "other models and firmware at your own risk" -> "other firmware".
+  Help, "Which pedals and firmware?": other firmware at your own risk; the
+  app works with these two pedals only, don't pick another pedal's ports by
+  hand; other GP pedals could very likely be made to work, fork the source
+  (GitHub project link at the bottom of the page), the guide says how to
+  start. "Tell us it worked" now asks about other firmware (its example
+  body says "GP-200, firmware 1.9.0" instead of "GP-200LT").
+- `README.md` rewritten for the new name: not published yet (the GP-200
+  app's site named as staying where it is), both pedals, copying, two
+  pedals only and the guide, credits for the GP-50 sources (valeton-gp50,
+  VLTN Tone Studio, Valeton's installed files), contributor links.
+- `ADDING_A_PEDAL.md` (new): a short outline: before you start; learn the
+  messages, reads first, a fake pedal from real replies, patch writes
+  only, a round trip; the file; the pedal interface; converting (facts from
+  the maker's files, measure the overlap by class, closest match by kind
+  with a written reason, settings by name, modules, general rules, never
+  silent, listen); testing. A note at the top for AI assistants (read
+  first, ask before writes, rules are the person's).
+- Test: the README has the new title and no "other models"; every repo
+  path the README and guide name exists (25 checked; shown to fail on one
+  wrong path); Help mentions the guide.
+- DESIGN.md: "Only the two pedals" and the narrower port rule (stage 4
+  scope); the picker's warning.
+
+Suite 353, all pass. Checked in the built-in browser (`?dev&fake`): Help
+and Home read as above, no console errors. The browser had kept the old
+`pedals.js` through a normal reload (proposed skill addition 16); a fresh
+import gave GP-200LT -> none, "Valeton GP-200 Subdevice" -> GP-200.
+
+**Links still to the old repository** (GitHub project, LICENSE, README,
+"tell us it worked", Report a problem): unchanged, waiting for where the
+renamed app is served (open).
+
+**README and guide agreed** (developer, 2026-12-08: "I think it all looks
+good"), after reading both; Claude had pointed out its own additions (the
+GP-50 credits, "Not published yet", the guide's note for AI assistants, and
+"back up with the manufacturer's own editor").
+
+**Claude's own Help lines kept** (developer, 2026-12-08: "Keep them all"):
+Quick start's end of point 3 and point 4, "on the GP-50, 05 or 5", both
+pedals' empty names in Templates, the "Notes on a restore" paragraph, the
+"pedal was unplugged during a restore" troubleshooting line, and About for
+both pedals. Item 2 of the status entry's list is done.
+
+## 2026-12-08: Slot and patch (developer)
+
+Item 3 of the status entry's list. Claude showed the proposal branch
+(`proposal-patch-wording`: "patch" for every on-screen "slot", 71 lines)
+and its catch: "patch" would mean both the numbered place and what's in
+it ("writes one patch into every patch of a range"). The developer: "I
+think both have a meaning... patches load into slots. A slot can hold any
+patch. When picking things to backup, "patches" is logical - it represents
+the function you are preserving. When you restore patches, you restore
+them to a slot... Slots only have a number - patches have a name... the
+data in the prst file does not know what slot it came from. Just the patch
+name." Claude agreed it's coherent and fits the data: a `.prst` holds the
+name and settings, the slot goes in the write message, and Restore orders
+files by the slot in their file names (`fileSlot`); an "empty" slot holds
+the placeholder patch. Developer: "Yes, use that rule", for the screens,
+Help and Claude's messages.
+
+Done: DESIGN.md "Designed UI" (the rule); RULES.md section 4 row updated
+(was "patch" for both, in messages, 2026-11-22); Claude's memory updated.
+The proposal branch deleted on GitHub and locally (it was 4431e82, if ever
+wanted). Next: Claude's list of on-screen words that don't fit the rule,
+for the developer, before any change.
+
+**The list, the developer's answers** (2026-12-08). Claude listed ten
+places where the on-screen word didn't fit the rule:
+- 1, Home's Template line: not "empty" ("its not really 'fill and empty
+  range' - its 'fill a range'. It can overwrite existing patches"). Now
+  "Fill a range of slots with one patch (Template)."
+- 2, choosing a range ("from the first patch to the last"): **kept**
+  ("the existing wording is more logical - you are picking what to back up
+  based on the patches you are interested in").
+- 4: "Patch slots" (developer). Now "The GP-200 has 256 patch slots, the
+  GP-50 100."
+- 3, 5, 8, 9, 10, no comment, applied as proposed: "click the slot where
+  the restore should start"; "from the starting slot you choose"; the
+  Back up summary "3 patches: 12-A to 12-C" / "All 256 patches"; the
+  confirmation's reminder "back up the patches in these slots first" (item
+  4 of the status list, the draft's other wording, still to come); "2
+  patch(es) couldn't be read".
+- 6, Templates' "Clearing old patches" ("Export an empty slot..."):
+  developer "Not sure we need this at all". Open.
+- 7, troubleshooting "A write wasn't verified": developer wants to see the
+  paragraph in context. Open.
+Suite 354 pass (one new test for the Help and Home wording, shown to fail
+on the old text; screens tests updated to the new strings).
+- 7, "A write wasn't verified": the developer: it's about restoring, and
+  "back up" reads as "back up the red slot again", which makes no sense;
+  try the restore again. Claude's longer draft (the whole file or just
+  that patch, and templates): "Too complex. If, after applying a template
+  to a range of slots, any of them look red, simply apply the template
+  again to the red slots." Now: "A write wasn't verified (red slots): if,
+  after a restore, any slots are red, restore the same file again. If,
+  after applying a template to a range of slots, any of them are red,
+  simply apply the template again to the red slots." (The restore sentence
+  is Claude's, made to match.)
+- 6, "Clearing old patches" in Templates: **dropped** (developer: "The
+  app does not need to do that. A factory reset does it for all 'user
+  slots'"; a slot you don't want can take another patch, your template, or
+  simply go unused; "I'm not feeling we have a compelling use case to
+  discuss making copies of 'Its GP-200' or 'GP-50'"). Claude found no
+  scenario either: "Every slot in the range" overwrites directly, so
+  clearing first gains nothing. Item 3 of the status list is done.
+
+Checked in the built-in browser (`?dev&fake`, fresh load): Home's Template
+line, the start slot, "256 patch slots", the red-slots line, Clearing old
+patches gone, the new backup reminder served; no console errors.
+
+**Item 4, the write confirmations' backup reminder: dropped** (developer,
+2026-12-08). The developer couldn't judge it from one sentence; Claude
+showed both dialogs whole (made by the app's own functions; the restore
+one also in the app's dialog in the built-in browser): title, text, the
+reminder, "This can't be undone except by restoring a backup.", buttons.
+Choices were the current reminder, the draft's ("Back up the GP-50 first
+if you may want those patches back."), a mix, or none. Developer: "none. I
+understand the bias towards safety but sometimes throwing a lot more words
+at someone does not help - it just turns people off. They would not be
+using this tool in the first place without an understanding that it is
+about reading and writing patches. We do not need to be more verbose than
+Valeton's own software." Also fixed by the slot rule (Claude had missed it
+in the list): the Template confirmation's title "Write X to 3 patches on
+the GP-200?" now says "3 slots", as its text and button do. Suite 354
+pass; the screens tests now expect no reminder.
+
+Still in item 4: Template's intro (the draft's shorter one). Asked next.
+
+**Standing rule** (developer, 2026-12-08, asked by Claude whether the
+reason above was one): the app's text is no more verbose than Valeton's
+own software. In DESIGN.md "Designed UI", RULES.md section 3 and Claude's
+memory.
+
+**Template's intro: the draft's** (developer, 2026-12-08), with "slots"
+for the place: "Writes one patch (any .prst file) into a range of slots: a
+starting point for new sounds." (was the longer one with the wah, gate and
+switch example, which Help's Templates section already gives). Item 4 of
+the status list is done. Suite 354 pass.
+
+## 2026-12-08: Status (start here next session)
+
+Supersedes the status entries above. Topic: **reviewing step 5's text
+with the developer** (entries of 2026-12-08 above).
+
+**Why this work:** stage 4 puts the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line.
+Step 5 makes the app's words match what the developer agreed; step 6 (a
+full round trip on each pedal, one run in Edge) is the gate that ends
+stage 4.
+
+**Rules set this session (developer):**
+- **Slot and patch:** a slot is a numbered place (number only), a patch is
+  what's in it (name, settings); each word for its own meaning, on
+  screens, in Help and in Claude's messages (DESIGN.md "Designed UI").
+- **App text no more verbose than Valeton's own software** (standing
+  rule; DESIGN.md "Designed UI", RULES.md section 3).
+- **Only the two pedals:** the app connects to a GP-200 or GP-50 only;
+  other GP pedals are invited as forks (DESIGN.md "Stage 4 scope").
+
+**Done today:** items 1-4 of the 2026-12-07 list: Home agreed; Help's
+browser line; only the two pedals (GP-200 port rule narrowed, picker
+warning, Help and Home); README rewritten and `ADDING_A_PEDAL.md` (both
+agreed); Claude's own Help lines kept; slot/patch wording; red slots
+line; Clearing old patches and the backup reminder dropped; Template's
+intro. Proposal branch `proposal-patch-wording` deleted. Suite 354 pass.
+Branch `gp50-experiments`, pushed.
+
+**Next, for the developer (one at a time):**
+5. The Q25 reports (`GP-200-testing\2026-12-07_q25-reports`, README.txt
+   there; journal 2026-12-07 "Step 5, the agreed text").
+6. Save notes after a real restore.
+Then **step 6, the gate**: a full round trip on each pedal and one run in
+Edge (hard reload, Ctrl+Shift+R: a normal reload kept an old module).
+
+**Still for the developer:** the convert question names what won't fit
+(from step 4, not answered). Where the renamed app is served from: links
+(GitHub project, LICENSE, README, "tell us it worked", Report a problem)
+and stats still point to `GP-200-Patch-Manager-Web`.
+
+**Still open from before:** whether `gp50-experiments` stays in the old
+repository; the 34 effects that keep the effect and lose a setting; Q23;
+the four held A/B pairs as the end check; Q13 (driver note); the manual
+port picker with real odd port names.
+
+Don't purge `GP-200-testing\2026-12-07_q25-reports` (until the developer
+has read the reports), `GP-200-testing\2026-12-07_port-events`, nor the
+folders listed in the 2026-12-07 step 4 status entry.
+
+## 2026-12-08: Build, then one review (developer); report tables; links
+
+**How we work (developer, "Yes, switch"):** one question at a time across
+sessions took days, and "the data I need to make a decision is no longer
+present". Now: Claude builds a whole version on its own calls, then hands
+over one review file where each item stands alone. RULES.md section 4,
+memory "clear-questions". The developer read the Q25 reports: the effect
+code isn't helpful; what was used and the module's state is; wondered about
+a structured, per-module report, without much effort.
+
+**Built:**
+- Converter returns `table`: one row per source module in playing order
+  (module, effect, on; target module, effect, on, or null when left out);
+  an unknown effect's stand-in shows as "<effect> (default)". Unknown codes
+  no longer appear in any report line ("an effect this app doesn't know
+  (newer firmware?)"; an out-of-scope code with no name: "a user IR or
+  SnapTone").
+- The saved report prints the table (aligned plain text) above each
+  patch's lines (`moduleTableText`, `src/core/screens.js`); the report
+  panel shows it as an HTML table when a patch is opened.
+- Links (GitHub project, LICENSE, README, tell us it worked, Report a
+  problem, test page) point to `GP-200-GP-50-Patch-Manager`; stats keep
+  the GoatCounter site `donpark-gp200`, told apart by path (DESIGN "Stats",
+  Claude's call, in the review).
+- Slot wording: the convert question ("restore them to slots 95 to 99")
+  and the save hint ("Enter a start slot").
+
+**Tests:** suite 354 pass. New checks: the table's rows, playing order and
+unknown/left-out entries (convert test); no `0x........` code in any note;
+the table's text layout; no table when a report has none; the table passed
+through `convertFiles`. Shown to fail: iterating modules in file order
+instead of playing order fails "playing order: AMP first".
+
+**Checked in the built-in browser** (`?dev&fake`, the developer's server on
+8000; the preview's own server couldn't bind 8000): the Q25 GP-200 zip
+chosen on the GP-50's Restore, converted (nothing written), a patch opened:
+the table shows as in the review's example; no console errors.
+
+**Examples and review:** `GP-200-testing\2026-12-08_stage4-review`
+(`review.md`, both example reports, made from the Q25 sources with the
+app's own code; script in Claude's scratchpad).
+
+**Found:** GitHub Pages isn't on for the new repository (API 404); the old
+repository still has `gp50-experiments`. Both in the review.
+
+## 2026-12-08: Status (start here next session)
+
+Supersedes the status entries above. Topic: **stage 4 first version,
+handed over for one review.**
+
+**Why this work:** stage 4 puts the GP-50 and conversion into the web app,
+so the GP-50 can stand in for the GP-200 without Claude's command line. The
+first version is built; the developer reviews it once, then a check on
+real pedals ends the stage.
+
+**Waiting for the developer:** `GP-200-testing\2026-12-08_stage4-review\review.md`
+(changes to look at; turning on GitHub Pages; the real-pedal check, steps
+written there; what's left out of version 1; purge of
+`2026-12-07_q25-reports`).
+
+**Next for Claude:** apply the review's changes; after the developer's
+real-pedal run, compare backups and read the notes; then, with the OK,
+merge to `main` to publish.
+
+**Way of working:** build, then one self-contained review (above). No
+references to earlier steps or sessions in messages to the developer.
+
+Suite 354 pass. Branch `gp50-experiments`, pushed.
+
+Don't purge `GP-200-testing\2026-12-08_stage4-review`,
+`2026-12-07_port-events`, nor the folders listed in the 2026-12-07 step 4
+status entry; `2026-12-07_q25-reports` waits for the developer's OK.
+
+## 2026-12-08: Review, first replies (developer)
+
+- Help, the developer's wording: "In every case the converter makes a
+  "best efforts" copy rather than skip a patch, so a set of patches keeps
+  its order."; "When restoring patches, you can choose a single .prst file
+  or a zip archive of a number of patches. On either pedal, when the
+  selected zip file holds more patches than fit from the starting slot
+  ...". Applied; site test updated; seen in Help (`?dev&fake`).
+- Report table: preferred. Unknown effect wording: fine.
+- Stats on one GoatCounter site: OK "as long as I can see which version of
+  our tool each stat applies to". Landings already differ by path; events
+  (connect, backup, restore, template) were plain names, the same as the
+  old app's, so they'd have been counted together. Now this app's events
+  are `gp200-gp50/<name>` (`EVENT_PREFIX`, `src/core/stats.js`; test
+  updated, DESIGN "Stats").
+- Items 3, 4, 6 needed explaining where to see them (answered in chat):
+  the review should say where in the app each item shows.
+
+**Purged** (developer's OK, 2026-12-08): `GP-200-testing\2026-12-07_q25-reports`
+sent to the Recycle Bin; its examples are repeated in
+`2026-12-08_stage4-review`.
+
+**GitHub Pages on** (developer, 2026-12-08): first "Deploy from a branch"
+(main), which served `main`'s raw files (still the GP-200-only app copied
+from the old repository) at
+`https://donpark2000.github.io/GP-200-GP-50-Patch-Manager/`, skipping
+ci.yml's stamp and folder-per-publish; switched to "GitHub Actions" at
+Claude's request (API: `build_type: workflow`). That raw copy stays at the
+address until the first merge to `main` deploys through ci.yml.
+
+## 2026-12-08: Step 6, the gate: round trip on both pedals, MATCH
+
+**The developer's run** (Edge, `localhost:8000/?dev`, this version): GP-200
+backed up all 256 and restored to 1-A; GP-50 all 100, restored to 00; Save
+notes after each. Files copied from Downloads to
+`GP-200-testing\2026-12-08_round-trip`. Notes: "256 of 256 written, all
+verified" and "100 of 100 written, all verified", every patch replacing
+itself.
+
+**End state, read afterwards by Claude's runner (reads only):**
+- GP-50: `run.js check --reference gp50_all_patches.zip`: "MATCH. 100 of
+  100 compared, 100 identical, 0 retries" (31 ms per read).
+- GP-200: `run.js gp200-backup` (256 in 0.4 s, 0 re-reads), then
+  `compare-zips.js gp200_all_patches.zip after\gp200_all_...zip`: "256
+  slot(s) identical", 313,344 bytes compared, MATCH.
+
+**Runner fix found on the way:** `parseReference` (`gp50/write-steps.js`)
+took only the test page's names (`00-Name.prst`) and refused the app's
+GP-50 backup (`00_Name.prst`, stage 4 naming). Now both; test added (the
+app's names parsed to the same bytes).
+
+**GP-50 restore seemed slower for fewer patches** (developer; not to be
+pursued). Expected from the pacing, not measured (the notes carry no time):
+a GP-50 patch goes in 29 frames, each waiting for the pedal's
+acknowledgement, with 100 ms before and after each patch
+(`WRITE_SETTLE_MS`) and a 29-frame read back (about 30 ms) plus 50 ms
+settle: roughly 0.3-0.4 s a patch, 30-40 s for 100. The GP-200's restore is
+about 0.1 s a patch, about 28 s for 256 (2026-10-02). So the GP-50 taking a
+little longer overall is what the settings predict.
+
+**Stage 4's gate passed.** Suite 354 pass (the runner check is new assertions in an existing test).
