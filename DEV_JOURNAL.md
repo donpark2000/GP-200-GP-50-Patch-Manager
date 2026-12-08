@@ -9245,3 +9245,9 @@ the way ci.yml's sed does it, read back as "1.0.0 (abc1234, 2026-12-08)";
 shown to fail with ci.yml's old sed (replacing VERSION). Suite 356 pass.
 Seen locally: "Version 1.0.0 (dev, local, unstamped)" (after Ctrl+Shift+R;
 plain reloads kept the old module). DESIGN "Platform".
+
+**Published 1.0.0:** pull request #3 merged (`f0c0c16`); CI started by hand
+again (pushes still don't start it); test and deploy passed. Live
+`version.js`: RELEASE "1.0.0", BUILD "f0c0c16, 2026-12-08". GitHub
+Release `v1.0.0` ("1.0.0", Latest) made at `f0c0c16` with a few lines on
+what the app does.
