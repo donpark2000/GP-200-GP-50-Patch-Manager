@@ -399,6 +399,17 @@ decided"):
   feedback from users asks for it; fixing one patch on the pedal is
   simpler. This replaces the design note of 2026-11-25 (show the rules and
   let users change them, kept in the browser).
+- **Only the two pedals** (developer, 2026-12-08; journal "Only the two
+  pedals"). The app connects to a GP-200 or a GP-50 and nothing else; Help,
+  Home and the README no longer offer other models "at your own risk".
+  Help and the README say other GP pedals could very likely be made to
+  work, and invite a fork; `ADDING_A_PEDAL.md` outlines how. A "scan for
+  other pedals" button was considered (developer) and not built.
+- **The GP-200's port-name rule is narrower than the CLI's** (same
+  decision): "GP-200" (or "GP 200", "gp200") not followed by a letter or
+  digit, and without the word LT or JR, so a GP-200LT or GP-200JR isn't
+  taken for a GP-200 (`src/core/pedals.js`). The CLI's rule ("gp" and
+  "200" anywhere) stays in `findGp200Ports`, used by the test page.
 
 **Files on Restore and Template** (stage 4; journal 2026-12-07, "Stage 4
 draft, first comments" and "Stage 4 build, step 3"; `src/core/pedal-files.js`):
@@ -461,7 +472,8 @@ by the developer: "I don't recall any reason to change that").
   the switch).
 - The manual port picker shows for the pedal whose button was pressed, when
   its ports aren't clear by name and some port could be it; otherwise "No
-  GP-50 found".
+  GP-50 found". It says to pick only that pedal's own ports: the app works
+  with no other pedal (developer, 2026-12-08).
 - The saved log tells the browser's view of the ports ("as the browser sees
   them": plugged-in ports stay open) from the pedals connected in the app.
 

@@ -3,10 +3,12 @@
 // a time, the one whose Connect button was pressed (journal 2026-12-07,
 // "Two Connect buttons"). No DOM code.
 //
-// The rules are the ones already in use, each pedal's own: the GP-200's is
-// the CLI's auto-detect ("gp" and "200" in the name, findGp200Ports); the
-// GP-50's is isGp50Name ("GP-50" not followed by a digit). Real names seen:
-// "GP-200", "Valeton GP-200 Subdevice", "GP-50", "Valeton GP-50 Subdevice".
+// Each pedal's own rule. The GP-50's is isGp50Name ("GP-50" not followed by
+// a digit). The GP-200's is isGp200Name below: the CLI's auto-detect ("gp"
+// and "200" in the name, findGp200Ports) narrowed so another pedal of the
+// family isn't taken for a GP-200 (developer, 2026-12-08; journal "Only the
+// two pedals"). Real names seen: "GP-200", "Valeton GP-200 Subdevice",
+// "GP-50", "Valeton GP-50 Subdevice".
 //
 // The app's pedal interface, one module per pedal (gp200-pedal.js,
 // gp50-pedal.js), in two parts:
@@ -49,7 +51,16 @@ export function openPedal(kind, opts) {
   throw new Error(`no pedal called "${kind}"`);
 }
 
-const isGp200Name = (name) => findGp200Ports([{ name: name ?? "" }]).length === 1;
+/**
+ * A GP-200's port name: "GP-200" (or "GP 200", "gp200") not followed by a
+ * letter or digit, and without the word LT or JR, so a GP-200LT, GP-200JR or
+ * "GP-200 LT" isn't taken for a GP-200. Those pedals' real port names haven't
+ * been seen; a name the rule misses still has the port picker.
+ */
+const isGp200Name = (name) => {
+  const n = name ?? "";
+  return findGp200Ports([{ name: n }]).length === 1 && /gp[\s_-]?200(?![a-z0-9])/i.test(n) && !/\b(LT|JR)\b/i.test(n);
+};
 
 /** The pedal a port's name belongs to, or null (also when it fits both rules). */
 export function pedalOfPortName(name) {

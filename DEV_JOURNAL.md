@@ -1121,6 +1121,19 @@ entry of that date). The skill's source now lives in the private repo
    character + `6`. Check written notes for control characters after any
    scripted edit. Evidence: three journal folder names garbled this way,
    found only by reading (2026-12-07).
+   *2026-12-08:* a quoted heredoc into a Python script didn't protect it
+   either: a regex's `\b` came out as a backspace character in
+   `src/core/pedals.js` (seen with `od -c` at once, rewritten with the
+   editor). So: the editor for any text with backslashes, and a check for
+   control characters after any scripted edit.
+16. **After editing a page's ES modules, check with a hard reload.** A
+   normal reload of a page served by a plain local server kept the old
+   module in the browser's cache: the page's own code still took a
+   GP-200LT for a GP-200 after the rule was changed and served. A
+   cache-busting import showed the new rule. Evidence: 2026-12-08, journal
+   "Only the two pedals". Proposed: when checking an edit in a browser,
+   hard-reload (or confirm the served file changed) before trusting the
+   result.
 
 ## 2026-10-01: Status at end of day (start here next session)
 
@@ -8756,3 +8769,81 @@ renamed app is served from.
 Don't purge `GP-200-testing\2026-12-07_q25-reports` (until the developer
 has read the reports), `GP-200-testing\2026-12-07_port-events`, nor the
 folders listed in the 2026-12-07 step 4 status entry.
+
+## 2026-12-08: Help's browser line; only the two pedals; README; guide to adding a pedal
+
+Session start: reviewing step 5's text with the developer, one item at a
+time (status entry above, item 1).
+
+**Home:** "looks good" (developer). Step 5's Home text, with the three
+changes from the draft, is agreed.
+
+**Help, Quick start point 3** (developer: "too specific. Surely there are
+other browsers that support web midi"). Now: "You must use a browser that
+supports Web MIDI (for example, Chrome or Edge on a computer). If yours
+doesn't, the page says so as soon as it opens: "This browser can't reach
+the pedal: it has no Web MIDI."" The developer had suggested "when trying
+to connect"; the message shows on opening (`src/ui/app.js` checks at
+start-up; seen on the developer's iPhone, 2026-10-02, with no pedal), which
+Claude told the developer. "Will it work in my browser?" left as it is
+(developer). New test: Quick start quotes the app's own message, so the two
+can't drift; shown to fail with the quote changed.
+
+**Only the two pedals** (developer, 2026-12-08). Claude's first draft kept
+other GP-200 family pedals "at your own risk", noting that Connect GP-200
+already took any port named with "gp" and "200" (the CLI's rule), so a
+GP-200LT or JR would be connected as a GP-200, and that the port picker
+lets anyone pick any port. Developer: "I don't like it. Even if it sort of
+works", e.g. a GP-5 "will almost certainly not work" (fewer effects than
+the GP-50, a whole new mapping). If other pedals were to be encouraged it
+should be explicit (a "Scan for other pedals" button, a choice, a button
+with that pedal's name, "all kinds of disclaimers and warnings"). Claude
+recommended not building that (stage 4's scope: the developer's two
+pedals) and narrowing the app instead; developer: "Yes - go ahead", and
+"We should still say somewhere that it is very likely other pedals could
+be made to work and if you have a different member of the GP family, you
+are free to make a fork", with a README update and a guide to adding a
+pedal "useful to both a human reading it and another AI agent".
+
+Built:
+- `src/core/pedals.js`: the GP-200 port rule is "GP-200" ("GP 200",
+  "gp200") not followed by a letter or digit, and without the word LT or
+  JR. Real names still match ("GP-200", "Valeton GP-200 Subdevice",
+  "gp200 MIDI 1"); "GP-200LT", "Valeton GP-200JR Subdevice", "GP-200 LT",
+  "GP-2000" don't. Those pedals' real port names are unknown. The CLI's rule
+  stays in `findGp200Ports` (the test page). New test, shown to fail on the
+  old rule.
+- The port picker: "Pick only the GP-200's own ports: this app works with
+  no other pedal." (also for the GP-50).
+- Home: "other models and firmware at your own risk" -> "other firmware".
+  Help, "Which pedals and firmware?": other firmware at your own risk; the
+  app works with these two pedals only, don't pick another pedal's ports by
+  hand; other GP pedals could very likely be made to work, fork the source
+  (GitHub project link at the bottom of the page), the guide says how to
+  start. "Tell us it worked" now asks about other firmware (its example
+  body says "GP-200, firmware 1.9.0" instead of "GP-200LT").
+- `README.md` rewritten for the new name: not published yet (the GP-200
+  app's site named as staying where it is), both pedals, copying, two
+  pedals only and the guide, credits for the GP-50 sources (valeton-gp50,
+  VLTN Tone Studio, Valeton's installed files), contributor links.
+- `ADDING_A_PEDAL.md` (new): a short outline: before you start; learn the
+  messages, reads first, a fake pedal from real replies, patch writes
+  only, a round trip; the file; the pedal interface; converting (facts from
+  the maker's files, measure the overlap by class, closest match by kind
+  with a written reason, settings by name, modules, general rules, never
+  silent, listen); testing. A note at the top for AI assistants (read
+  first, ask before writes, rules are the person's).
+- Test: the README has the new title and no "other models"; every repo
+  path the README and guide name exists (25 checked; shown to fail on one
+  wrong path); Help mentions the guide.
+- DESIGN.md: "Only the two pedals" and the narrower port rule (stage 4
+  scope); the picker's warning.
+
+Suite 353, all pass. Checked in the built-in browser (`?dev&fake`): Help
+and Home read as above, no console errors. The browser had kept the old
+`pedals.js` through a normal reload (proposed skill addition 16); a fresh
+import gave GP-200LT -> none, "Valeton GP-200 Subdevice" -> GP-200.
+
+**Links still to the old repository** (GitHub project, LICENSE, README,
+"tell us it worked", Report a problem): unchanged, waiting for where the
+renamed app is served (open).

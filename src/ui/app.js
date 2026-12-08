@@ -732,9 +732,12 @@ function manualPick() {
 function showPicker(k, why) {
   state.pickerKind = k;
   if (why) log.warn(`The ${k}'s ports aren't clear: ${why}`);
-  $("port-picker-text").textContent = why
-    ? `More than one device could be the ${k}. Pick its ports, then press “Connect ${k}” again:`
-    : `Couldn't tell which device is the ${k}. Pick its ports, then press “Connect ${k}” again:`;
+  // Only the two pedals (developer, 2026-12-08): the picker is for a GP-200 or
+  // GP-50 whose ports are named oddly, never for another pedal.
+  $("port-picker-text").textContent = (why
+    ? `More than one device could be the ${k}. Pick its ports, then press “Connect ${k}” again.`
+    : `Couldn't tell which device is the ${k}. Pick its ports, then press “Connect ${k}” again.`) +
+    ` Pick only the ${k}'s own ports: this app works with no other pedal.`;
   fillPortPickers(k);
   $("port-picker").hidden = false;
   $("connect-msg").textContent = `Couldn't tell which device is the ${k}: pick its ports above, then press “Connect ${k}” again.`;

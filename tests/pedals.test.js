@@ -15,6 +15,16 @@ test("pedalOfPortName: each pedal's own rule, real names included", () => {
   assert.equal(pedalOfPortName("GP-50 and GP-200"), null, "a name that fits both rules is neither");
 });
 
+test("pedalOfPortName: another pedal of the GP-200 family isn't taken for a GP-200 (developer, 2026-12-08)", () => {
+  for (const n of ["GP 200", "Valeton GP-200 MIDI 2", "GP-200 Subdevice LTE"]) assert.equal(pedalOfPortName(n), "GP-200", n);
+  for (const n of ["GP-200LT", "Valeton GP-200JR Subdevice", "GP-200 LT", "GP-200 JR MIDI 1", "gp-200lt", "GP-2000", "GP-100 200"]) {
+    assert.equal(pedalOfPortName(n), null, n);
+  }
+  const { found, lines } = findPedals([port("i1", "GP-200LT")], [port("o1", "GP-200LT")]);
+  assert.deepEqual(found, {}, "a GP-200LT alone is no pedal this app knows");
+  assert.ok(lines.some((l) => l === 'MIDI input "GP-200LT": not a pedal this app knows'), "the log says so");
+});
+
 test("findPedals: both pedals plugged in give two pairs (ports as seen 2026-11-23)", () => {
   const ins = [port("i1", "GP-50"), port("i2", "Valeton GP-200 Subdevice")];
   const outs = [port("o0", ""), port("o1", "GP-50"), port("o2", "Valeton GP-200 Subdevice")];

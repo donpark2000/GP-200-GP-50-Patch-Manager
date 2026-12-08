@@ -187,13 +187,18 @@ test("index.html: Help explains choosing slots: drag, click, type, Restore's sta
 test("index.html: tested model and firmware stated on the welcome page and in Help, with a way to report success", () => {
   const html = readFileSync(join(REPO, "index.html"), "utf8");
   const section = (id) => html.slice(html.indexOf(`id="${id}"`), html.indexOf("</section>", html.indexOf(`id="${id}"`)));
-  assert.match(section("scr-connect"), /Tested with a GP-200 on firmware 1\.8\.0 and a GP-50 on firmware 1\.1\.0; other models and firmware\s+at your own risk/);
+  assert.match(section("scr-connect"), /Tested with a GP-200 on firmware 1\.8\.0 and a GP-50 on firmware 1\.1\.0; other firmware\s+at your own risk/);
+  assert.doesNotMatch(html, /other models|GP-200LT/, "no other pedal offered at the user's own risk (developer, 2026-12-08)");
   const help = section("scr-help");
   const i = help.indexOf("<h2>Which pedals and firmware?</h2>");
   assert.ok(i > 0);
   const t = help.slice(i, help.indexOf("<h2>", i + 1));
   assert.match(t, /a GP-200 on firmware 1\.8\.0 and a GP-50 on firmware\s+1\.1\.0/);
   assert.match(t, /at your own risk, and back up before writing anything/);
+  assert.match(t, /works with these two pedals only/);
+  assert.match(t, /could very likely be made to work[\s\S]*free to make a fork/);
+  const app = readFileSync(join(REPO, "src", "ui", "app.js"), "utf8");
+  assert.match(app, /Pick only the \$\{k\}'s own ports: this app works with no other pedal\./, "the port picker says so too");
   const link = t.match(/<a href="([^"]+)"[^>]*>tell us it worked<\/a>/);
   assert.ok(link, "a link to report that it worked");
   const u = new URL(link[1].replaceAll("&amp;", "&"));
@@ -321,4 +326,26 @@ test("index.html: the agreed stage 4 text on Home and in Help (developer, 2026-1
   assert.match(help, /The GP-50 has one PRE module where the GP-200 has PRE and WAH, so one of the two is left out\./);
   assert.match(help, /In every case the converter makes a copy rather than skip a patch, so a set keeps its order\./);
   assert.match(help, /open the zip, copy out the \.prst files you want, and choose those files on Restore\./);
+});
+
+test("README.md and ADDING_A_PEDAL.md: the new name, two pedals only, and every repo file they name exists", () => {
+  const readme = readFileSync(join(REPO, "README.md"), "utf8");
+  assert.match(readme, /^# GP-200 & GP-50 Patch Manager\n/);
+  assert.doesNotMatch(readme, /^# GP-200 Patch Manager Web/m, "the old title is gone");
+  assert.doesNotMatch(readme, /GP-200LT|other models/, "no other pedal offered at the user's own risk (developer, 2026-12-08)");
+  assert.match(readme, /\[`ADDING_A_PEDAL\.md`\]\(ADDING_A_PEDAL\.md\)/);
+  const guide = readFileSync(join(REPO, "ADDING_A_PEDAL.md"), "utf8");
+  let checked = 0;
+  for (const [name, text] of [["README.md", readme], ["ADDING_A_PEDAL.md", guide]]) {
+    const paths = new Set([...text.matchAll(/`((?:src|tests|tools|gp50)\/[\w./-]+\.\w+|[A-Z_]+\.md)`/g)].map((m) => m[1]));
+    for (const m of text.matchAll(/\]\(((?!https?:)[^)#]+)\)/g)) paths.add(m[1]);
+    for (const p of paths) {
+      if (["PROTOCOL.md", "PROTOCOL_NOTES.md"].includes(p)) continue; // in the CLI repo, and said so
+      assert.ok(existsSync(join(REPO, p)), `${name} names ${p}, which isn't in the repo`);
+      checked++;
+    }
+  }
+  assert.ok(checked >= 20, `${checked} paths checked`);
+  const help = readFileSync(join(REPO, "index.html"), "utf8");
+  assert.match(help, /guide to adding a pedal/, "Help points to the guide");
 });
