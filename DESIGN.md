@@ -735,7 +735,8 @@ needed (power cycles and listening are saved up).
   when opened for it. A slot is overwritten only if it still holds what the
   reference backup has (otherwise the runner asks, as above), and every
   written slot is read again at the end.
-  `gp200-backup` reads only. Rules in CLAUDE.md.
+  `gp200-backup` reads only (`--raw`: bytes as read, without the export's
+  zeroing; for the glitch test, journal 2026-12-09). Rules in CLAUDE.md.
 - Commit and push to the branch; never merge or publish without the
   developer's OK.
 - **Stop and report** if the pedal stops answering, or if any patch changes

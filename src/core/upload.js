@@ -3,7 +3,7 @@
 // (one .prst, several, or one .zip, filled into consecutive slots from a
 // starting slot). Nothing here runs without the user confirming the plan.
 
-import { findIrNamDependencies, isPrst, prstFileName, describeOffset, CONTENT_FILE_START } from "./prst.js";
+import { findIrNamDependencies, isPrst, prstFileName, describeOffset, CONTENT_FILE_START, resetBadStyle, styleResetNote } from "./prst.js";
 import { isFastTiming, plannedWriteMs, slowWriteWarning } from "./device.js";
 import { labelToSlot, slotToLabel, TOTAL_SLOTS } from "./slots.js";
 import { readZip } from "./unzip.js";
@@ -84,9 +84,11 @@ export function planUpload(orderedEntries, startSlot) {
       skipped.push({ fileName: e.name, label: slotToLabel(slot), reason: `${e.problem ?? "not a valid .prst file"}; this slot is left unchanged` });
       return;
     }
+    const { data, style } = resetBadStyle(e.data);
     items.push({
       fileName: e.name,
-      data: e.data,
+      data,
+      ...(style !== null ? { styleReset: style } : {}),
       slot,
       label: slotToLabel(slot),
       patchName: prstFileName(e.data),
@@ -104,6 +106,7 @@ export function planWarnings(plan) {
   if (plan.overflow.length) {
     out.push(`${plan.overflow.length} file(s) don't fit before 64D and won't be written: ${plan.overflow.join(", ")}.`);
   }
+  for (const it of plan.items) if (it.styleReset !== undefined) out.push(`${it.label}: ${styleResetNote(it.styleReset)}`);
   const deps = plan.items.filter((it) => it.irNam.length);
   if (deps.length) {
     out.push(`${deps.length} patch(es) use User-IR/SnapTone (NAM) slots: ` +

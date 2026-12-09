@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { FAST_WRITE_TIMING, GP200 } from "../src/core/device.js";
 import { readSlots } from "../src/core/export.js";
 import { Logger } from "../src/core/log.js";
-import { DEAD_BYTE_FILE_OFFSETS, diffPrstContent, exportPrst } from "../src/core/prst.js";
+import { CHECKSUM_OFF, DEAD_BYTE_FILE_OFFSETS, diffPrstContent, exportPrst, prstChecksum } from "../src/core/prst.js";
 import { skeletonBytes } from "../src/core/skeleton.js";
 import { buildPresetChange, buildUploadChunks, buildUploadImage, toHex } from "../src/core/sysex.js";
 import {
@@ -220,4 +220,21 @@ test("the CLI's pacing (fallback): 300 ms between patches, logged", async () => 
   await writeSlots(dev, plan.items, { skeleton: skeletonBytes(), log });
   assert.ok(performance.now() - t0 >= 290);
   assert.ok(log.lines.some((l) => l.includes("Restore pacing: the CLI's (") && l.includes("between patches 300 ms)")));
+});
+
+test("planUpload: a Style past Valeton's list (20+) is written as 0 and said; 19 and below kept; the file itself untouched", () => {
+  const withStyle = (n) => { const d = skeletonBytes(); d[0x3c] = n; return d; };
+  const bad = withStyle(20);
+  const edge = withStyle(19);
+  const plan = planUpload([{ name: "a.prst", data: bad }, { name: "b.prst", data: edge }], 0);
+  const [a, b] = plan.items;
+  assert.equal(a.data[0x3c], 0, "Style 20 written as 0");
+  assert.equal(a.styleReset, 20);
+  assert.equal((a.data[CHECKSUM_OFF] << 8) | a.data[CHECKSUM_OFF + 1], prstChecksum(a.data), "checksum recomputed");
+  assert.deepEqual([...a.data.keys()].filter((i) => a.data[i] !== bad[i]).filter((i) => i < CHECKSUM_OFF), [0x3c], "nothing else changed");
+  assert.equal(bad[0x3c], 20, "the user's file isn't changed");
+  assert.equal(b.data, edge, "Style 19 (07 User8) is written as it is");
+  assert.equal(b.styleReset, undefined);
+  const w = planWarnings(plan);
+  assert.deepEqual(w, ["1A: Style 20 isn't in Valeton's list (it crashes Valeton's editor); written as none."]);
 });

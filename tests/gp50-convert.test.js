@@ -612,7 +612,7 @@ test("fields the converter doesn't read can be odd; a record's tag still has to 
   const logged = [];
   const log = (m) => logged.push(m);
   const base = gp200ToGp50(gp200(() => {}, () => {}), map).prst;
-  // module index byte, on flag above 1, EXP id byte, 0x448 records, CTRL number: none are read
+  // module index byte, EXP id byte, 0x448 records, CTRL number: none are read
   const odd = (edit) => gp200ToGp50(gp200(() => {}, edit), map, { log }).prst;
   assert.deepEqual([...odd((o) => { o[0xa0 + 72 * 2 + 4] = 9; })], [...base], "module index byte");
   assert.deepEqual([...odd((o) => { o[0x3b8 + 4] = 0x77; })], [...base], "EXP id byte");
@@ -625,4 +625,15 @@ test("fields the converter doesn't read can be odd; a record's tag still has to 
   // tags still identify the records: a wrong one refuses
   assert.throws(() => gp200ToGp50(gp200(() => {}, (o) => { o[0x460 + 12] = 0x0e; }), map), /CTRL 2's record/);
   assert.throws(() => gp200ToGp50(gp200(() => {}, (o) => { o[0x3b8] = 0x0d; }), map), /EXP record 0/);
+});
+
+// Glitch test, 2026-12-09: the GP-200 stored an on flag of 2 as 1 and played
+// the module on. The reader goes by the pedal: any value but 0 is on.
+test("GP-200 on flag: 0 is off, 1 and any other value are on, as on the pedal", () => {
+  const DST = GP200_MODULES.indexOf("DST");
+  const flag = (v) => readGp200(gp200(() => {}, (o) => { o[0xa0 + 72 * DST + 5] = v; })).modules[DST].on;
+  assert.equal(flag(0), false);
+  assert.equal(flag(1), true);
+  assert.equal(flag(2), true, "2 plays as on");
+  assert.equal(flag(0xff), true);
 });

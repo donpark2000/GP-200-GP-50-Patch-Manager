@@ -97,6 +97,29 @@ test("gp200-backup: reads only, a zip with the CLI's entry names", async (t) => 
   assert.ok(!s.pedal.sent?.some?.((m) => m[8] === 0x12), "no write-kind message sent");
 });
 
+test("gp200-backup --raw: keeps the bytes a normal backup zeroes; normal backups unchanged; --raw elsewhere refused", async (t) => {
+  // Bytes the export zeroes (0x3E, CTRL 1 byte 5 at 0x465, mask byte 10 at
+  // 0x46A, dead byte 0x43) set to 1 in 63-A on the fake pedal.
+  const dump = dumpWithName("Odd One");
+  const offs = [0x3e, 0x465, 0x46a, 0x43];
+  for (const o of offs) dump[o - 0x28] = 1;
+  const s = setup(t, { dumps: new Map([[S63A, dump]]) });
+  assert.equal(await s.run("gp200-backup", "--from", "63-A", "--to", "63-A", "--raw"), 0, s.text());
+  assert.deepEqual(s.opened, ["gp200"], "opened without patch writes");
+  const [rawZip] = s.saved(/^gp200_raw_63A_to_63A_.*\.zip$/);
+  assert.ok(rawZip, `raw zip saved: ${readdirSync(s.dir)}`);
+  const [[rawName, raw]] = [...(await readZip(readFileSync(path.join(s.dir, rawZip))))];
+  assert.equal(rawName, "63A_Odd One.prst");
+  assert.deepEqual(offs.map((o) => raw[o]), [1, 1, 1, 1], "raw keeps them");
+  assert.equal(await s.run("gp200-backup", "--from", "63-A", "--to", "63-A"), 0, s.text());
+  const [normalZip] = s.saved(/^gp200_63A_to_63A_.*\.zip$/);
+  const [[, normal]] = [...(await readZip(readFileSync(path.join(s.dir, normalZip))))];
+  assert.deepEqual(offs.map((o) => normal[o]), [0, 0, 0, 0], "a normal backup still zeroes them");
+  assert.equal(s.pedal.writes.size, 0);
+  assert.equal(await s.run("gp200-restore", "x.zip", "--start", "63-A", "--raw", "--skip-reference-check", "--write"), 1);
+  assert.match(s.text(), /--raw is for gp200-backup only/);
+});
+
 test("gp200-restore: the planned slots written the app's way, verified, and read again at the end", async (t) => {
   const s = setup(t);
   assert.equal(await s.run("gp200-backup", "--from", "63-A", "--to", "63-B"), 0, s.text());

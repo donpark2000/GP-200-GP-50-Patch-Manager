@@ -3,7 +3,7 @@
 // names and its gap / User-IR-NAM warnings.
 
 import { ReadError } from "./device.js";
-import { exportFileName, exportPrst, extractNameField, findIrNamDependencies } from "./prst.js";
+import { buildPrstFromDump, exportFileName, exportPrst, extractNameField, findIrNamDependencies } from "./prst.js";
 import { chunkOffset, chunkPayload } from "./sysex.js";
 import { slotToLabel, TOTAL_SLOTS } from "./slots.js";
 import { createZip } from "./zip.js";
@@ -17,8 +17,10 @@ import { createZip } from "./zip.js";
  * @param {import("./log.js").Logger} opts.log
  * @param {(p: {done: number, total: number, label: string, name: string|null}) => void} [opts.onProgress]
  * @param {() => boolean} [opts.isCancelled]
+ * @param {boolean} [opts.raw] keep the bytes as read: no export zeroing
+ *   (a developer tool for studying unknown bytes, journal 2026-12-09)
  */
-export async function readSlots(device, slots, { skeleton, log, onProgress = () => {}, isCancelled = () => false }) {
+export async function readSlots(device, slots, { skeleton, log, onProgress = () => {}, isCancelled = () => false, raw = false }) {
   const entries = [];
   const skipped = [];
   const irNam = [];
@@ -61,7 +63,7 @@ export async function readSlots(device, slots, { skeleton, log, onProgress = () 
     const name = extractNameField(r.decoded);
     const deps = findIrNamDependencies(r.decoded);
     if (deps.length) irNam.push({ label, deps });
-    entries.push({ slot, label, name, fileName: exportFileName(slot, r.decoded), data: exportPrst(r.decoded, skeleton) });
+    entries.push({ slot, label, name, fileName: exportFileName(slot, r.decoded), data: raw ? buildPrstFromDump(r.decoded, skeleton) : exportPrst(r.decoded, skeleton) });
     onProgress({ done: i + 1, total: slots.length, label, name });
   }
 

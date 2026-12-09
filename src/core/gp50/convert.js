@@ -114,7 +114,9 @@ export function readGp200(prst) {
   const modules = GP200_MODULES.map((module, m) => {
     const o = GP200_BLOCK(m);
     if (!same(prst, o, [0x14, 0x00, 0x44, 0x00])) throw new Error(`GP-200 module ${module}'s block isn't laid out as expected`);
-    return { module, index: m, on: prst[o + 5] === 1, code: u32(prst, o + 8), values: Array.from({ length: GP200_VALUES }, (_, k) => f32(prst, o + 12 + 4 * k)) };
+    // On = any value but 0: the pedal stores 2 as 1 and plays it on (glitch
+    // test, journal 2026-12-09).
+    return { module, index: m, on: prst[o + 5] !== 0, code: u32(prst, o + 8), values: Array.from({ length: GP200_VALUES }, (_, k) => f32(prst, o + 12 + 4 * k)) };
   });
   const exp = EXP_IDS.map((id, i) => {
     const o = GP200_EXP(i);
