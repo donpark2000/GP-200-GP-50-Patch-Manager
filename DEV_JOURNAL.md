@@ -9346,3 +9346,20 @@ Not published yet.
 **Published 1.0.3** (developer: "Yes - publish"): pull request #6 merged (`2d8aae0`) after merging `main` into the branch (GitHub first called it conflicting; the local merge was clean). CI started by hand after the merge, test and deploy passed. Live `version.js`: RELEASE "1.0.3", BUILD "2d8aae0, 2026-12-09". GitHub Release `v1.0.3`. One CI run went to the old commit because the first merge was refused; harmless.
 
 **Developer's point** (2026-12-08): this patch suggests that real-world users' patches could surface things never seen with Valeton's own patches. Open for discussion: the converter's other strict layout checks in `readGp200` (module block header, EXP record, 0x448 records, chain order) could refuse a patch the same way.
+
+## 2026-12-08: Audit of the GP-200 reader's strict checks; Status (start here next session)
+
+**Why:** the Glasgow Kiss patch (made elsewhere) was refused for a byte the converter never reads. Developer, 2026-12-08: real-world patches will surface more; "do the audit".
+
+**Done (not published; branch `gp50-experiments`, suite 359 pass):** `readGp200` now refuses only when a field it reads can't be read.
+- Module block: the tag/size header must match; the index byte and an on flag above 1 no longer refuse (on = flag is 1).
+- EXP record: tag/size header only; the id byte (never read, taken from position) is not checked.
+- The three 0x448 records: not read, not checked.
+- CTRL record: tag/size header only; the number byte (position) is not checked; bytes 5-7 already logged.
+- Chain order that isn't each of the 11 modules once: repaired (first use kept, missing ones added in module order); the debug log says so. Not carried to the report (same reasoning as the CTRL byte: nothing the user can see in Valeton's editor decides it, but **unconfirmed**: how the GP-200 itself plays such an order is unknown).
+- Still refused: wrong length or file tag, wrong record tag/size (it means a different layout).
+- Tests: the old "chain order refuses" test became a repair test; new test covers each relaxed field and the tag refusals. `pedal-files.test.js` used the chain-order refusal as its failure case; it now uses a wrong EXP tag.
+
+**Idea from the developer (to think about, not started):** make patches with deliberate glitches in fields not understood, load them on the pedal, and see whether they fail, show an unknown control, or don't matter; maybe automate it overnight. Thoughts for tomorrow: value is real (it turns "unknown bytes" into known/don't-care, and settles Q-style questions like the CTRL bytes); the GP-200 is written only via `gp200-restore` (allowed for the runner, rules in CLAUDE.md) so a runner could write one glitched patch per slot, read it back, and compare what the pedal stored; but *seeing* a new control needs Valeton's editor or the pedal's screen, which can't be automated. So automate the write + read-back (does the pedal keep, zero or reject each byte?), and keep the "what did it show" step as a short manual pass over only the bytes the pedal kept. Needs a plan, usage-limit check (CLAUDE.md), and the developer's yes before any run.
+
+**Next session:** (1) developer's yes to publish this as 1.0.4 (behaviour change: more patches convert); (2) decide on the glitch-test idea; (3) the rules review (RULES.md) as one self-contained review file; (4) untested: the failed-write retry path in the browser; Template path only checked in `?dev&fake`. Q13-Q24 remain open.

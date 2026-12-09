@@ -535,7 +535,6 @@ test("refusals say why", () => {
   assert.throws(() => gp200ToGp50(gp50EmptyPrst(), map), /Not a GP-200 patch \(552 bytes\)/);
   assert.throws(() => gp50ToGp200(skeletonBytes(), map), /Not a GP-50 patch \(1224 bytes\)/);
   assert.throws(() => gp200ToGp50(gp200(() => {}, (out) => { out[0xa0 + 72 * 2] = 0x15; }), map), /module DST's block isn't laid out as expected/);
-  assert.throws(() => gp200ToGp50(gp200(() => {}, (out) => { out[0x94] = out[0x95]; }), map), /chain order .* isn't the 11 modules once each/);
   const broken = gp50EmptyPrst();
   broken[148] = 0x99;
   assert.throws(() => readGp50(broken), /record 3001 isn't where it is/);
@@ -604,6 +603,26 @@ test("a CTRL record with an unknown byte set still converts, with nothing in the
   assert.ok(logged.some((m) => m.includes("GP-200 CTRL 2: record bytes 5-7 are 0x1")), "the debug log has it");
   assert.equal(r.notes.some((t) => t.includes("setting the app")), false, "the report is silent about it");
   assert.equal(gp200ToGp50(gp200(() => {}, () => {}), map).notes.length > 0, true, "a normal patch still has its usual notes");
-  assert.throws(() => gp200ToGp50(gp200(() => {}, (out) => { out[GP200_CTRL_AT + 12 + 4] = 5; }), map), /CTRL 2's record isn't laid out as expected/);
   assert.throws(() => gp200ToGp50(gp200(() => {}, (out) => { out[GP200_CTRL_AT + 12] = 0x0e; }), map), /CTRL 2's record/);
+});
+
+// Developer, 2026-12-08: real-world patches will surface cases Valeton's never
+// did. The converter refuses only when a field it reads can't be read.
+test("fields the converter doesn't read can be odd; a record's tag still has to match", () => {
+  const logged = [];
+  const log = (m) => logged.push(m);
+  const base = gp200ToGp50(gp200(() => {}, () => {}), map).prst;
+  // module index byte, on flag above 1, EXP id byte, 0x448 records, CTRL number: none are read
+  const odd = (edit) => gp200ToGp50(gp200(() => {}, edit), map, { log }).prst;
+  assert.deepEqual([...odd((o) => { o[0xa0 + 72 * 2 + 4] = 9; })], [...base], "module index byte");
+  assert.deepEqual([...odd((o) => { o[0x3b8 + 4] = 0x77; })], [...base], "EXP id byte");
+  assert.deepEqual([...odd((o) => { o[0x448] = 0; o[0x449] = 0x33; o[0x448 + 8 + 4] = 9; })], [...base], "0x448 records");
+  assert.deepEqual([...odd((o) => { o[0x460 + 12 + 4] = 5; })], [...base], "CTRL number byte");
+  // a chain order that repeats a module is repaired, and the log says so
+  const fixed = gp200ToGp50(gp200(() => {}, (o) => { o[0x94] = o[0x95]; }), map, { log });
+  assert.ok(fixed.prst.length === 552);
+  assert.ok(logged.some((m) => m.includes("repaired")), "the debug log has the repair");
+  // tags still identify the records: a wrong one refuses
+  assert.throws(() => gp200ToGp50(gp200(() => {}, (o) => { o[0x460 + 12] = 0x0e; }), map), /CTRL 2's record/);
+  assert.throws(() => gp200ToGp50(gp200(() => {}, (o) => { o[0x3b8] = 0x0d; }), map), /EXP record 0/);
 });
