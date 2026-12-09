@@ -46,9 +46,6 @@ export const GP200_KIND = Object.freeze({
   backupFile: packageExport,
 });
 
-/** The GP-200JR's patches (its manual: 255, the first 99 factory). */
-export const JR_SLOT_COUNT = 255;
-
 /** A connected GP-200 (or a GP-200LT or GP-200JR taken for one). */
 export class Gp200Pedal {
   /**
@@ -62,13 +59,8 @@ export class Gp200Pedal {
     Object.assign(this, { input, output, log, kind: GP200_KIND });
     /** "LT", "JR" or null: taken as a GP-200, never tested (developer, 2026-12-09). */
     this.variant = gp200Variant(input?.name) ?? gp200Variant(output?.name);
-    /** Patches the pedal has: the JR has 255 (the manual), so 64-D isn't read or written. */
-    this.slotCount = this.variant === "JR" ? JR_SLOT_COUNT : TOTAL_SLOTS;
-    /** One line for the user when connected, or null. */
-    this.notice = this.variant
-      ? `The GP-200${this.variant} has never been tested with this app; use at your own risk.` +
-        (this.variant === "JR" ? " It has 255 patches, so 64-D is left out." : "")
-      : null;
+    /** One line for the user when connected, or null. Only if the port's name says LT or JR (the pedal can't be told otherwise). */
+    this.notice = this.variant ? `The GP-200${this.variant} has never been tested with this app; use at your own risk.` : null;
     this.device = new GP200({ input, output, log, ...deviceOptions });
     this.skeleton = skeletonBytes();
   }
@@ -95,29 +87,15 @@ export class Gp200Pedal {
 
   close() { this.device.close(); }
 
-  /** The slots this pedal has (a JR has no 64-D); the others are logged and left out. */
-  _inRange(slots) {
-    const kept = slots.filter((s) => s < this.slotCount);
-    if (kept.length < slots.length) this.log.warn(`The GP-200${this.variant} has ${this.slotCount} patches: ${slots.length - kept.length} slot(s) beyond them not read`);
-    return kept;
-  }
-
   /** Every patch's name (the list). @returns {{names: (string|null)[], skipped: string[]}} */
   async readNames({ onProgress, isCancelled } = {}) {
-    if (this.slotCount < TOTAL_SLOTS) {
-      const r = await readSlots(this.device, this._inRange(Array.from({ length: TOTAL_SLOTS }, (_, i) => i)),
-        { skeleton: this.skeleton, log: this.log, onProgress, isCancelled });
-      const names = new Array(TOTAL_SLOTS).fill(null);
-      for (const e of r.entries) names[e.slot] = e.name;
-      return { names, skipped: r.skipped };
-    }
     const { names, skipped } = await readPatchList(this.device, { skeleton: this.skeleton, log: this.log, onProgress, isCancelled });
     return { names, skipped };
   }
 
   /** The names of some patches, read now (Template's check before writing). */
   async readNamesOf(slots) {
-    const read = await readSlots(this.device, this._inRange(slots), { skeleton: this.skeleton, log: this.log });
+    const read = await readSlots(this.device, slots, { skeleton: this.skeleton, log: this.log });
     const names = new Map(slots.map((s) => [s, null]));
     for (const e of read.entries) names.set(e.slot, e.name);
     return names;
@@ -128,7 +106,7 @@ export class Gp200Pedal {
    * @returns {{entries: {slot, label, name, fileName, data}[], skipped: string[], warnings: string[], cancelled: boolean, elapsedMs: number}}
    */
   async readPatches(slots, { onProgress, isCancelled } = {}) {
-    const result = await readSlots(this.device, this._inRange(slots), { skeleton: this.skeleton, log: this.log, onProgress, isCancelled });
+    const result = await readSlots(this.device, slots, { skeleton: this.skeleton, log: this.log, onProgress, isCancelled });
     return { ...result, warnings: exportWarnings(result) };
   }
 
@@ -139,11 +117,6 @@ export class Gp200Pedal {
    */
   async write(items, { confirmed = false, onProgress, isCancelled, wasHidden } = {}) {
     if (confirmed !== true) throw new Error("Refused: the write wasn't confirmed");
-    const beyond = items.filter((it) => it.slot >= this.slotCount);
-    if (beyond.length) {
-      throw new Error(`Nothing was written: the GP-200${this.variant} has no ${beyond.map((it) => it.label).join(", ")}. ` +
-        `Restore only the first ${this.slotCount} patches.`);
-    }
     const out = await writeSlots(this.device, items, { skeleton: this.skeleton, log: this.log, onProgress, isCancelled, wasHidden });
     return { ...out, stopped: null };
   }

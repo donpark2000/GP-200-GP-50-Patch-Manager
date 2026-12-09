@@ -456,12 +456,14 @@ decided"):
   desktop editor for all three. The port rule also takes "GP-200LT" and
   "GP-200JR" (with or without a space); the pedal is still the kind
   "GP-200". `gp200Variant(name)` (`src/core/device.js`) says "LT" or "JR".
-  On connect a line says it has never been tested with this app, use at
-  your own risk (the connect message and the debug log); Home and Help say
-  so too. **The JR has 255 patches** (its manual; the first 99 factory), so
-  for a JR the app never reads or writes 64-D (a write that includes it is
-  refused whole, before anything is sent). Their real port names haven't been
-  seen; the port picker covers a name the rule misses. Out of scope still:
+  Home and Help say they have never been tested, use at your own risk, and
+  that the app may not be able to tell them from a GP-200. If the port's name
+  says LT or JR, a line says so again on connect (also in the debug log). The
+  model can't otherwise be told (the identity reply shows no model; journal
+  2026-10-05). **No special handling of the JR's 255 patches** (developer:
+  a write to a slot it lacks is expected to show an error; no guessing without
+  the pedals). Their real port names haven't been seen; the port picker covers
+  a name the rule misses. Out of scope still:
   GP-5, GP-100, GP-150, GP-180 (different file layouts, no pedal to test).
 
 **Files on Restore and Template** (stage 4; journal 2026-12-07, "Stage 4

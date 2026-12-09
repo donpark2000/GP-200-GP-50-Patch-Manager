@@ -231,38 +231,21 @@ function gp200Named(portName, opts = {}) {
   return { fake, log, ped };
 }
 
-test("GP-200: a plain GP-200 has 256 patches and no notice; an LT has the notice, a JR 255 patches", () => {
-  const plain = gp200Named("GP-200").ped;
-  assert.equal(plain.slotCount, 256);
-  assert.equal(plain.notice, null);
+test("GP-200: a plain GP-200 has no notice; an LT or a JR (when the port says so) has the same one-line notice", () => {
+  assert.equal(gp200Named("GP-200").ped.notice, null);
   const lt = gp200Named("Valeton GP-200LT Subdevice").ped;
   assert.equal(lt.variant, "LT");
-  assert.equal(lt.slotCount, 256);
-  assert.match(lt.notice, /GP-200LT has never been tested with this app; use at your own risk\.$/);
+  assert.equal(lt.notice, "The GP-200LT has never been tested with this app; use at your own risk.");
   const jr = gp200Named("GP-200 JR").ped;
   assert.equal(jr.variant, "JR");
-  assert.equal(jr.slotCount, 255);
-  assert.match(jr.notice, /GP-200JR has never been tested.*255 patches, so 64-D is left out/);
+  assert.equal(jr.notice, "The GP-200JR has never been tested with this app; use at your own risk.");
 });
 
-test("GP-200JR: the patch list and a backup never ask for 64-D", async () => {
+test("GP-200JR: no special handling of slots (developer, 2026-12-09): all 256 are read like a GP-200's", async () => {
   const { fake, ped } = gp200Named("GP-200JR");
   const { names } = await ped.readNames();
-  assert.equal(names.length, 256, "the list keeps its shape");
-  assert.equal(names[255], null, "64-D has no name");
-  assert.ok(names[254] !== null, "64-C was read");
-  assert.equal(fake.reads.get(255) ?? 0, 0, "64-D was never read");
-  const r = await ped.readPatches([254, 255]);
-  assert.deepEqual(r.entries.map((e) => e.slot), [254]);
-  assert.equal(fake.reads.get(255) ?? 0, 0);
-});
-
-test("GP-200JR: a write that includes 64-D is refused whole, before anything is sent", async () => {
-  const { fake, ped } = gp200Named("GP-200JR");
-  const items = [254, 255].map((slot) => ({ slot, label: slot === 254 ? "64C" : "64D", fileName: "x.prst", patchName: "X", data: gp200File("X").data }));
-  await assert.rejects(ped.write(items, { confirmed: true }), /Nothing was written: the GP-200JR has no 64D\. Restore only the first 255/);
-  assert.equal(fake.writes.size, 0, "nothing reached the pedal");
-  assert.equal(fake.sent.length, 0);
+  assert.ok(names[255] !== null);
+  assert.ok(fake.reads.get(255) >= 1);
 });
 
 test("GP-200LT: reads all 256 and writes any slot like a GP-200", async () => {

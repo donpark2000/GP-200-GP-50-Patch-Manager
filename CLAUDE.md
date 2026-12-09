@@ -100,8 +100,10 @@ this is the short version:
 - **GP-200LT and GP-200JR are accepted as GP-200s, reads and writes,
   never tested on those pedals** (developer, 2026-12-09: a user's forum
   report that GP-200 patches work on both; Valeton's one editor for all
-  three). The app says so on connect and in Help. The JR has 255 patches,
-  so the app leaves out 64-D for it. GP-5, GP-100, GP-150 and GP-180 stay
+  three). The app says so on Home and in Help, and again on connect when the
+  port's name says LT or JR (the model can't otherwise be told). No special
+  handling of the JR's slots: a write to a slot it lacks is expected to show
+  an error (developer, 2026-12-09: no guessing without the pedals). GP-5, GP-100, GP-150 and GP-180 stay
   out of scope: no pedal to test (developer, 2026-12-09).
 - **Every patch gets a copy** (developer, 2026-12-06, "for now"; may
   change with experience): when nothing on the other pedal is close, the

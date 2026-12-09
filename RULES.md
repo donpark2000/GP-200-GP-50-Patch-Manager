@@ -100,7 +100,7 @@ are mostly marked "developer" in DESIGN.md itself, and aren't repeated here.
 
 | Rule | Set by |
 |---|---|
-| The app accepts a GP-200LT or GP-200JR as a GP-200, reads and writes, untested, said so in the app (replaces "only the two pedals", 2026-12-08); the JR's 64-D is left out (255 patches) | Developer, 2026-12-09 ("Reads and writes", after "allow GP-200JR and GP-200LT" with a disclaimer). The JR handling (refuse 64-D whole) is Claude's, **not confirmed** |
+| The app accepts a GP-200LT or GP-200JR as a GP-200, reads and writes, untested, said so in the app (replaces "only the two pedals", 2026-12-08); no special handling of the JR's slots, no guessing without the pedals | Developer, 2026-12-09 ("Reads and writes"; "a home page warning is good enough"; a warning on connect if the port says LT or JR) |
 | GP-5, GP-100, GP-150, GP-180: out of scope, no pedal to test; no survey script | Developer, 2026-12-09 |
 | A monthly survey of what's new for the GP family (apps, firmware, tools, AI tools) | Developer, 2026-12-09 |
 
