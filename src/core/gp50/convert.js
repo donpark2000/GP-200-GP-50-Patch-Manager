@@ -608,7 +608,7 @@ export function gp200ToGp50(prst, map, { log = () => {} } = {}) {
   // each: the carried ones highest in the developer's ranking are kept.
   const ctrlMasks = [0, 0];
   p.ctrlMasks.forEach((raw, n) => {
-    if (p.ctrlExtra?.[n] && n < 2) last(`CTRL ${n + 1}: a setting the app doesn't know (0x${p.ctrlExtra[n].toString(16)}) isn't carried`);
+    if (p.ctrlExtra?.[n]) log(`GP-200 CTRL ${n + 1}: record bytes 5-7 are 0x${p.ctrlExtra[n].toString(16)}, no visible setting in Valeton's editor (developer, 2026-12-08), not carried`);
     if (raw >>> 11) log(`GP-200 CTRL ${n + 1}: bits above the modules set (0x${raw.toString(16)}), meaning unknown, not carried`);
     const mods = GP200_MODULES.map((_, i) => i).filter((i) => (raw >>> i) & 1).sort((a, b) => CTRL_RANK.indexOf(GP200_MODULES[a]) - CTRL_RANK.indexOf(GP200_MODULES[b]));
     if (!mods.length) return;
