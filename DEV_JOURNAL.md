@@ -9312,3 +9312,31 @@ result, button greyed "Choose files to restore", Save notes on) and Template
 when To changed to 82). Suite 357 pass. Not published (1.0.2 needs the
 developer's OK).
 
+
+**Published 1.0.2** (developer: "Yes, publish 1.0.2"): pull request #5 merged (`aa09a08`); CI started by hand after the merge, test and deploy passed. Live `version.js`: RELEASE "1.0.2", BUILD "aa09a08, 2026-12-08"; the live page has the "Show changes" fold. GitHub Release `v1.0.2`. This time the tests were checked before the commit and CI started after the merge. **Next:** the developer keeps testing on the live site; then the rules review.
+
+## 2026-12-08: A patch refused for one unknown CTRL byte (developer, live site)
+
+Uploading `GP-200\Patches\Glasgow_Kiss_JP_ESP_GP200.prst` to the GP-50 gave
+"can't be converted for the GP-50: GP-200 CTRL 2's record isn't laid out as
+expected; this patch is left unchanged." Found: `readGp200` required each CTRL
+record's three bytes after its number (offsets 5-7) to be 0, as in all 256
+patches of the backup; this file has `01` at CTRL 2's byte 5 (record
+`0f 00 08 00 01 01 00 00 80 00 00 00`; mask 0x80 as usual). The file differs
+from the skeleton also at the 0x448 records (modules 0 and 7 set, where the
+backup has ff), so it was probably saved by another tool or with CTRLs in a
+different state; what byte 5 means is **unknown** (a state? a flag?), the
+converter never used it. With that byte zeroed the patch converts, so nothing
+else in it was the cause. Checked: of the 10 `.prst` files in
+`GP-200\Patches`, only this one has any of those bytes set; the 256 of the
+backup have none.
+
+Fix (a "good enough, general" rule, developer 2026-11-26): a CTRL record is
+known by its first five bytes (tag, size, number); bytes 5-7 are read and
+not carried, and for CTRL 1 and 2 the report says "CTRL 2: a setting the app
+doesn't know (0x1) isn't carried". A wrong tag or number still refuses.
+Test added (shown against the real file by hand: all 10 files in the Patches
+folder convert). Suite 358 pass. **Open (Q25):** what those bytes mean; if
+byte 5 is "CTRL starts engaged", the GP-50 copy starts with it off. The
+developer could press CTRL 2 on this patch on the GP-200 and compare.
+Not published yet.
