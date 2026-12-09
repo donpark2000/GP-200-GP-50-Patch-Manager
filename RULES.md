@@ -93,5 +93,21 @@ are mostly marked "developer" in DESIGN.md itself, and aren't repeated here.
 | Model and effort | Suggest model and effort before new work | Developer, 2026-11-23 | Stands |
 | ai-dev-practices repo | Commit skill changes to that repo; say if the loaded skill differs | Not traced (2026-10-06) | Stands |
 | Web-Games sessions | Move a Web-Games session to its folder | Developer (2026-10-04) | Stands |
-| No precious patches | Writes anywhere, no backup first, usage check before writes | Developer, 2026-11-25 (85%: Claude, not confirmed) | New |
+| No precious patches | Writes anywhere, no backup first, usage check before writes | Developer, 2026-11-25 (the 85% was replaced by the agreed method, row 1) | New |
 | No inferred rules | Propose rules and wait for a yes; tag who set each | Developer, 2026-11-25 | New |
+
+## 5. Reviewed 2026-12-09 (developer: "All as recommended")
+
+Milestone: stage 4 published (version 1.0.4 live). Nothing changed; each
+rule was looked at again and kept.
+
+| Rule | Decision |
+|---|---|
+| Usage check before a write run (row 1) | **Kept.** Still on the "10 points left" setting: no run cost has been measured. |
+| Runner reference check asks, not refuses (row 2) | **Kept.** |
+| Every patch gets a copy ("for now") | **Kept**, still "for now". |
+| Write-timing test: scratch slots 64-A to 64-D | **Kept.** |
+| The rules with no recorded source (publish from `main` with the OK; reads up to 3; restore without automatic rewrites; CLI as reference; no screen code in `src/core/`; plain JS; file layout; `cd` in test instructions; purge rule; session start routine) | **Kept**, now confirmed by the developer. |
+
+Housekeeping: the "85%, Claude, not confirmed" note in section 4 corrected.
+Next review: at the next milestone.
