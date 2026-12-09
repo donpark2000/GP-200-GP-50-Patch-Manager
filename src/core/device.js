@@ -471,3 +471,9 @@ export class GP200 {
 export function findGp200Ports(ports) {
   return [...ports].filter((p) => /gp/i.test(p.name) && /200/.test(p.name));
 }
+
+/** Which GP-200 variant a port name says: "LT", "JR" or null (a GP-200 itself, or none). */
+export function gp200Variant(name) {
+  const m = /gp[\s_-]?200\s*(lt|jr)(?![a-z0-9])/i.exec(name ?? "");
+  return m ? m[1].toUpperCase() : null;
+}

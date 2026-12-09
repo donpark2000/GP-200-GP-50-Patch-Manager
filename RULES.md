@@ -96,6 +96,14 @@ are mostly marked "developer" in DESIGN.md itself, and aren't repeated here.
 | No precious patches | Writes anywhere, no backup first, usage check before writes | Developer, 2026-11-25 (the 85% was replaced by the agreed method, row 1) | New |
 | No inferred rules | Propose rules and wait for a yes; tag who set each | Developer, 2026-11-25 | New |
 
+## 6. Set 2026-12-09 (developer)
+
+| Rule | Set by |
+|---|---|
+| The app accepts a GP-200LT or GP-200JR as a GP-200, reads and writes, untested, said so in the app (replaces "only the two pedals", 2026-12-08); the JR's 64-D is left out (255 patches) | Developer, 2026-12-09 ("Reads and writes", after "allow GP-200JR and GP-200LT" with a disclaimer). The JR handling (refuse 64-D whole) is Claude's, **not confirmed** |
+| GP-5, GP-100, GP-150, GP-180: out of scope, no pedal to test; no survey script | Developer, 2026-12-09 |
+| A monthly survey of what's new for the GP family (apps, firmware, tools, AI tools) | Developer, 2026-12-09 |
+
 ## 5. Reviewed 2026-12-09 (developer: "All as recommended")
 
 Milestone: stage 4 published (version 1.0.4 live). Nothing changed; each

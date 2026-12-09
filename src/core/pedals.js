@@ -53,13 +53,15 @@ export function openPedal(kind, opts) {
 
 /**
  * A GP-200's port name: "GP-200" (or "GP 200", "gp200") not followed by a
- * letter or digit, and without the word LT or JR, so a GP-200LT, GP-200JR or
- * "GP-200 LT" isn't taken for a GP-200. Those pedals' real port names haven't
- * been seen; a name the rule misses still has the port picker.
+ * letter or digit, or followed by LT or JR ("GP-200LT", "GP-200 JR"): the
+ * GP-200LT and GP-200JR are taken as GP-200s (developer, 2026-12-09, reads
+ * and writes, never tested on those pedals; before that they were left out
+ * on purpose, 2026-12-08). Those pedals' real port names haven't been seen;
+ * a name the rule misses still has the port picker.
  */
 const isGp200Name = (name) => {
   const n = name ?? "";
-  return findGp200Ports([{ name: n }]).length === 1 && /gp[\s_-]?200(?![a-z0-9])/i.test(n) && !/\b(LT|JR)\b/i.test(n);
+  return findGp200Ports([{ name: n }]).length === 1 && /gp[\s_-]?200(?:\s*(?:lt|jr))?(?![a-z0-9])/i.test(n);
 };
 
 /** The pedal a port's name belongs to, or null (also when it fits both rules). */

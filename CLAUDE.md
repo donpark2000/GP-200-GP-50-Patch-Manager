@@ -97,6 +97,12 @@ this is the short version:
   patches made in future, not fix one patch. No patch-specific rules; a
   conversion is never expected to be perfect. Findings from listening
   are held as candidates until enough are in to see a general rule.
+- **GP-200LT and GP-200JR are accepted as GP-200s, reads and writes,
+  never tested on those pedals** (developer, 2026-12-09: a user's forum
+  report that GP-200 patches work on both; Valeton's one editor for all
+  three). The app says so on connect and in Help. The JR has 255 patches,
+  so the app leaves out 64-D for it. GP-5, GP-100, GP-150 and GP-180 stay
+  out of scope: no pedal to test (developer, 2026-12-09).
 - **Every patch gets a copy** (developer, 2026-12-06, "for now"; may
   change with experience): when nothing on the other pedal is close, the
   converter uses the closest effect and says so in the report; it never

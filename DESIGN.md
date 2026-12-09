@@ -440,16 +440,29 @@ decided"):
   simpler. This replaces the design note of 2026-11-25 (show the rules and
   let users change them, kept in the browser).
 - **Only the two pedals** (developer, 2026-12-08; journal "Only the two
-  pedals"). The app connects to a GP-200 or a GP-50 and nothing else; Help,
+  pedals"; widened 2026-12-09 to take the GP-200LT and JR as GP-200s, see
+  below). The app connects to a GP-200 or a GP-50 and nothing else; Help,
   Home and the README no longer offer other models "at your own risk".
   Help and the README say other GP pedals could very likely be made to
   work, and invite a fork; `ADDING_A_PEDAL.md` outlines how. A "scan for
   other pedals" button was considered (developer) and not built.
 - **The GP-200's port-name rule is narrower than the CLI's** (same
   decision): "GP-200" (or "GP 200", "gp200") not followed by a letter or
-  digit, and without the word LT or JR, so a GP-200LT or GP-200JR isn't
-  taken for a GP-200 (`src/core/pedals.js`). The CLI's rule ("gp" and
-  "200" anywhere) stays in `findGp200Ports`, used by the test page.
+  digit (`src/core/pedals.js`). The CLI's rule ("gp" and "200" anywhere)
+  stays in `findGp200Ports`, used by the test page.
+- **GP-200LT and GP-200JR accepted as GP-200s, reads and writes, untested**
+  (developer, 2026-12-09; replaces the exclusion of 2026-12-08). Reasons:
+  a user's forum report that GP-200 patches work on both, and Valeton's one
+  desktop editor for all three. The port rule also takes "GP-200LT" and
+  "GP-200JR" (with or without a space); the pedal is still the kind
+  "GP-200". `gp200Variant(name)` (`src/core/device.js`) says "LT" or "JR".
+  On connect a line says it has never been tested with this app, use at
+  your own risk (the connect message and the debug log); Home and Help say
+  so too. **The JR has 255 patches** (its manual; the first 99 factory), so
+  for a JR the app never reads or writes 64-D (a write that includes it is
+  refused whole, before anything is sent). Their real port names haven't been
+  seen; the port picker covers a name the rule misses. Out of scope still:
+  GP-5, GP-100, GP-150, GP-180 (different file layouts, no pedal to test).
 
 **Files on Restore and Template** (stage 4; journal 2026-12-07, "Stage 4
 draft, first comments" and "Stage 4 build, step 3"; `src/core/pedal-files.js`):

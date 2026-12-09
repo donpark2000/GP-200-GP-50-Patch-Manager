@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { gp200Variant } from "../src/core/device.js";
 import { findPedals, pedalOfPort, pedalOfPortName, pickPedal, PEDAL_KINDS } from "../src/core/pedals.js";
 
 const port = (id, name) => ({ id, name });
@@ -15,14 +16,18 @@ test("pedalOfPortName: each pedal's own rule, real names included", () => {
   assert.equal(pedalOfPortName("GP-50 and GP-200"), null, "a name that fits both rules is neither");
 });
 
-test("pedalOfPortName: another pedal of the GP-200 family isn't taken for a GP-200 (developer, 2026-12-08)", () => {
-  for (const n of ["GP 200", "Valeton GP-200 MIDI 2", "GP-200 Subdevice LTE"]) assert.equal(pedalOfPortName(n), "GP-200", n);
-  for (const n of ["GP-200LT", "Valeton GP-200JR Subdevice", "GP-200 LT", "GP-200 JR MIDI 1", "gp-200lt", "GP-2000", "GP-100 200"]) {
-    assert.equal(pedalOfPortName(n), null, n);
+test("pedalOfPortName: a GP-200LT or GP-200JR is taken for a GP-200 (developer, 2026-12-09; was left out 2026-12-08), other pedals aren't", () => {
+  for (const n of ["GP 200", "Valeton GP-200 MIDI 2", "GP-200 Subdevice LTE", "GP-200LT", "Valeton GP-200JR Subdevice", "GP-200 LT", "GP-200 JR MIDI 1", "gp-200lt"]) {
+    assert.equal(pedalOfPortName(n), "GP-200", n);
   }
+  for (const n of ["GP-2000", "GP-100 200", "GP-200LTX", "GP-150", "GP-5"]) assert.equal(pedalOfPortName(n), null, n);
+  assert.equal(gp200Variant("Valeton GP-200JR Subdevice"), "JR");
+  assert.equal(gp200Variant("GP-200 LT"), "LT");
+  assert.equal(gp200Variant("GP-200"), null);
+  assert.equal(gp200Variant("GP-200 Subdevice LTE"), null);
   const { found, lines } = findPedals([port("i1", "GP-200LT")], [port("o1", "GP-200LT")]);
-  assert.deepEqual(found, {}, "a GP-200LT alone is no pedal this app knows");
-  assert.ok(lines.some((l) => l === 'MIDI input "GP-200LT": not a pedal this app knows'), "the log says so");
+  assert.deepEqual(Object.keys(found), ["GP-200"], "a GP-200LT alone is found as the GP-200");
+  assert.ok(lines.some((l) => l === 'MIDI input "GP-200LT": GP-200'), "the log says so");
 });
 
 test("findPedals: both pedals plugged in give two pairs (ports as seen 2026-11-23)", () => {

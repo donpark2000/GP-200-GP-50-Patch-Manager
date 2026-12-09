@@ -188,14 +188,16 @@ test("index.html: tested model and firmware stated on the welcome page and in He
   const html = readFileSync(join(REPO, "index.html"), "utf8");
   const section = (id) => html.slice(html.indexOf(`id="${id}"`), html.indexOf("</section>", html.indexOf(`id="${id}"`)));
   assert.match(section("scr-connect"), /Tested with a GP-200 on firmware 1\.8\.0 and a GP-50 on firmware 1\.1\.0; other firmware\s+at your own risk/);
-  assert.doesNotMatch(html, /other models|GP-200LT/, "no other pedal offered at the user's own risk (developer, 2026-12-08)");
+  assert.match(section("scr-connect"), /A GP-200LT or GP-200JR is treated as a GP-200 but has never been tested/, "LT and JR offered at the user's own risk (developer, 2026-12-09)");
+  assert.doesNotMatch(html, /GP-150|GP-180|GP-100 /, "no other pedal offered (developer, 2026-12-09)");
   const help = section("scr-help");
   const i = help.indexOf("<h2>Which pedals and firmware?</h2>");
   assert.ok(i > 0);
   const t = help.slice(i, help.indexOf("<h2>", i + 1));
   assert.match(t, /a GP-200 on firmware 1\.8\.0 and a GP-50 on firmware\s+1\.1\.0/);
   assert.match(t, /at your own risk, and back up before writing anything/);
-  assert.match(t, /works with these two pedals only/);
+  assert.match(t, /also accepts a GP-200LT or GP-200JR as a GP-200[\s\S]*never been tested here: use them at your own risk[\s\S]*255 patches, so 64-D is left out/);
+  assert.match(t, /won't connect to any other pedal/);
   assert.match(t, /could very likely be made to work[\s\S]*free to make a fork/);
   const app = readFileSync(join(REPO, "src", "ui", "app.js"), "utf8");
   assert.match(app, /Pick only the \$\{k\}'s own ports: this app works with no other pedal\./, "the port picker says so too");
@@ -332,7 +334,8 @@ test("README.md and ADDING_A_PEDAL.md: the new name, two pedals only, and every 
   const readme = readFileSync(join(REPO, "README.md"), "utf8");
   assert.match(readme, /^# GP-200 & GP-50 Patch Manager\n/);
   assert.doesNotMatch(readme, /^# GP-200 Patch Manager Web/m, "the old title is gone");
-  assert.doesNotMatch(readme, /GP-200LT|other models/, "no other pedal offered at the user's own risk (developer, 2026-12-08)");
+  assert.match(readme, /a GP-200LT or GP-200JR is taken for a GP-200 but\s+has never been tested: use at your own risk/, "LT and JR offered at the user's own risk (developer, 2026-12-09)");
+  assert.doesNotMatch(readme, /GP-150|GP-180|other models/, "no other pedal offered (developer, 2026-12-09)");
   assert.match(readme, /\[`ADDING_A_PEDAL\.md`\]\(ADDING_A_PEDAL\.md\)/);
   const guide = readFileSync(join(REPO, "ADDING_A_PEDAL.md"), "utf8");
   let checked = 0;
