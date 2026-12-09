@@ -9340,3 +9340,9 @@ folder convert). Suite 358 pass. **Open (Q25):** what those bytes mean; if
 byte 5 is "CTRL starts engaged", the GP-50 copy starts with it off. The
 developer could press CTRL 2 on this patch on the GP-200 and compare.
 Not published yet.
+
+**Q25 closed** (developer, 2026-12-08): imported `Glasgow_Kiss_JP_ESP_GP200.prst` to the GP-200 and read it in Valeton's editor: CTRL 1 = DST (on), MOD (off), DLY (on); CTRL 2 = MOD (off); CTRL 3 = DLY (on); the modules on at selection as read from the file. No setting for CTRL 2's byte 5 shows (it isn't "starts engaged": MOD is off), so it matters to nothing visible. The report line was dropped; the debug log notes the bytes. The patch was downloaded, made by someone else, perhaps with another software version.
+
+**Published 1.0.3** (developer: "Yes - publish"): pull request #6 merged (`2d8aae0`) after merging `main` into the branch (GitHub first called it conflicting; the local merge was clean). CI started by hand after the merge, test and deploy passed. Live `version.js`: RELEASE "1.0.3", BUILD "2d8aae0, 2026-12-09". GitHub Release `v1.0.3`. One CI run went to the old commit because the first merge was refused; harmless.
+
+**Developer's point** (2026-12-08): this patch suggests that real-world users' patches could surface things never seen with Valeton's own patches. Open for discussion: the converter's other strict layout checks in `readGp200` (module block header, EXP record, 0x448 records, chain order) could refuse a patch the same way.
