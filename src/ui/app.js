@@ -680,6 +680,10 @@ async function onConnect(k) {
     await conn.connect();
     hidePicker();
     setPedals(k, conn);
+    if (conn.notice) {
+      $("connect-msg").textContent = conn.notice;
+      log.warn(conn.notice);
+    }
     stats.action("connect");
     await refreshList(k, `Reading the ${k}'s patches`);
   } catch (e) {

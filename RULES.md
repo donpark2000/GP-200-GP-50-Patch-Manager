@@ -93,5 +93,29 @@ are mostly marked "developer" in DESIGN.md itself, and aren't repeated here.
 | Model and effort | Suggest model and effort before new work | Developer, 2026-11-23 | Stands |
 | ai-dev-practices repo | Commit skill changes to that repo; say if the loaded skill differs | Not traced (2026-10-06) | Stands |
 | Web-Games sessions | Move a Web-Games session to its folder | Developer (2026-10-04) | Stands |
-| No precious patches | Writes anywhere, no backup first, usage check before writes | Developer, 2026-11-25 (85%: Claude, not confirmed) | New |
+| No precious patches | Writes anywhere, no backup first, usage check before writes | Developer, 2026-11-25 (the 85% was replaced by the agreed method, row 1) | New |
 | No inferred rules | Propose rules and wait for a yes; tag who set each | Developer, 2026-11-25 | New |
+
+## 6. Set 2026-12-09 (developer)
+
+| Rule | Set by |
+|---|---|
+| The app accepts a GP-200LT or GP-200JR as a GP-200, reads and writes, untested, said so in the app (replaces "only the two pedals", 2026-12-08); no special handling of the JR's slots, no guessing without the pedals | Developer, 2026-12-09 ("Reads and writes"; "a home page warning is good enough"; a warning on connect if the port says LT or JR) |
+| GP-5, GP-100, GP-150, GP-180: out of scope, no pedal to test; no survey script | Developer, 2026-12-09 |
+| A monthly survey of what's new for the GP family (apps, firmware, tools, AI tools) | Developer, 2026-12-09 |
+
+## 5. Reviewed 2026-12-09 (developer: "All as recommended")
+
+Milestone: stage 4 published (version 1.0.4 live). Nothing changed; each
+rule was looked at again and kept.
+
+| Rule | Decision |
+|---|---|
+| Usage check before a write run (row 1) | **Kept.** Still on the "10 points left" setting: no run cost has been measured. |
+| Runner reference check asks, not refuses (row 2) | **Kept.** |
+| Every patch gets a copy ("for now") | **Kept**, still "for now". |
+| Write-timing test: scratch slots 64-A to 64-D | **Kept.** |
+| The rules with no recorded source (publish from `main` with the OK; reads up to 3; restore without automatic rewrites; CLI as reference; no screen code in `src/core/`; plain JS; file layout; `cd` in test instructions; purge rule; session start routine) | **Kept**, now confirmed by the developer. |
+
+Housekeeping: the "85%, Claude, not confirmed" note in section 4 corrected.
+Next review: at the next milestone.

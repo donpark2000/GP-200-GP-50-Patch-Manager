@@ -15,8 +15,8 @@ is: <https://donpark2000.github.io/GP-200-Patch-Manager-Web/>.
 GP-50 on firmware 1.1.0.** Other firmware versions haven't been tested: use
 them at your own risk, and **back up before writing anything**.
 
-**These two pedals only.** The app connects to a GP-200 or a GP-50 and to no
-other pedal. Other pedals in the Valeton GP family could very likely be made
+**These two pedals only** (the GP-200LT and GP-200JR connect as a GP-200
+but have never been tested: use them at your own risk). The app connects to a GP-200 or a GP-50 and to no other pedal. Other pedals in the Valeton GP family could very likely be made
 to work, but each has its own patch layout, messages and effects. If you have
 one, you're welcome to fork this project and add it:
 [`ADDING_A_PEDAL.md`](ADDING_A_PEDAL.md) says how to approach it.

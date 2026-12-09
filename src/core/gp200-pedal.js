@@ -3,7 +3,7 @@
 // device.js for the MIDI, export.js / upload.js for backup and restore.
 // No DOM code.
 
-import { GP200, WRITE_TIMING } from "./device.js";
+import { GP200, gp200Variant, WRITE_TIMING } from "./device.js";
 import { packageExport, readPatchList, readSlots, exportWarnings, zipFileName } from "./export.js";
 import { CONTENT_FILE_START, findIrNamDependencies, isPrst, prstFileName, safeFilename } from "./prst.js";
 import { skeletonBytes } from "./skeleton.js";
@@ -46,7 +46,7 @@ export const GP200_KIND = Object.freeze({
   backupFile: packageExport,
 });
 
-/** A connected GP-200. */
+/** A connected GP-200 (or a GP-200LT or GP-200JR taken for one). */
 export class Gp200Pedal {
   /**
    * @param {object} opts
@@ -57,6 +57,10 @@ export class Gp200Pedal {
    */
   constructor({ input, output, log, deviceOptions = {} }) {
     Object.assign(this, { input, output, log, kind: GP200_KIND });
+    /** "LT", "JR" or null: taken as a GP-200, never tested (developer, 2026-12-09). */
+    this.variant = gp200Variant(input?.name) ?? gp200Variant(output?.name);
+    /** One line for the user when connected, or null. Only if the port's name says LT or JR (the pedal can't be told otherwise). */
+    this.notice = this.variant ? `The GP-200${this.variant} has never been tested with this app; use at your own risk.` : null;
     this.device = new GP200({ input, output, log, ...deviceOptions });
     this.skeleton = skeletonBytes();
   }

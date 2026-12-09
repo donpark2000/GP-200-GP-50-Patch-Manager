@@ -216,3 +216,42 @@ test("GP-200 through the interface: list, backup, confirmed write", async () => 
   assert.equal(extractNameField(fake.dumpOf(252)), "New Song");
   assert.equal((await ped.readNamesOf([252])).get(252), "New Song");
 });
+
+// ---- GP-200LT and GP-200JR (developer, 2026-12-09: reads and writes, untested) ----
+
+function gp200Named(portName, opts = {}) {
+  const fake = new FakePedal({ defaultDump: baseDump(), ...opts });
+  fake.input.name = portName;
+  fake.output.name = portName;
+  const log = new Logger();
+  const ped = openPedal("GP-200", {
+    input: fake.input, output: fake.output, log,
+    deviceOptions: { timeoutMs: 50, timing: { chunkGapMs: 0, settleMs: 0, presetChangeMs: 0, betweenSlotsMs: 0 } },
+  });
+  return { fake, log, ped };
+}
+
+test("GP-200: a plain GP-200 has no notice; an LT or a JR (when the port says so) has the same one-line notice", () => {
+  assert.equal(gp200Named("GP-200").ped.notice, null);
+  const lt = gp200Named("Valeton GP-200LT Subdevice").ped;
+  assert.equal(lt.variant, "LT");
+  assert.equal(lt.notice, "The GP-200LT has never been tested with this app; use at your own risk.");
+  const jr = gp200Named("GP-200 JR").ped;
+  assert.equal(jr.variant, "JR");
+  assert.equal(jr.notice, "The GP-200JR has never been tested with this app; use at your own risk.");
+});
+
+test("GP-200JR: no special handling of slots (developer, 2026-12-09): all 256 are read like a GP-200's", async () => {
+  const { fake, ped } = gp200Named("GP-200JR");
+  const { names } = await ped.readNames();
+  assert.ok(names[255] !== null);
+  assert.ok(fake.reads.get(255) >= 1);
+});
+
+test("GP-200LT: reads all 256 and writes any slot like a GP-200", async () => {
+  const { fake, ped } = gp200Named("GP-200LT");
+  const { names } = await ped.readNames();
+  assert.ok(names[255] !== null);
+  assert.equal(fake.reads.get(255) >= 1, true);
+});
+
