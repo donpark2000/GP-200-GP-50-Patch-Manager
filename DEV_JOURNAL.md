@@ -9444,3 +9444,18 @@ Files from the developer in `Documents\GP-200\Samples\` (manuals for GP-5, GP-10
 - `gp200-backup --raw` (runner): `readSlots(..., { raw: true })` keeps the dump as read (`buildPrstFromDump`, no `normalizeExport`); zip `gp200_raw_<range>_<time>.zip`; `--raw` with another command is refused. The web app never passes it. Test: 0x3E, CTRL 1 byte 5, mask byte 10 and a dead byte set on the fake pedal come back as 1 raw and 0 in a normal backup. **Shown to fail:** with `raw` ignored, "raw keeps them" failed.
 - Made for the run (session folder `GP-200-testing\2026-12-09_glitch-test`): `spec.json` and `glitch.zip`, 16 patches 60-A to 63-D from 1-A of the 2026-09-30 backup; 1-A's values at every changed offset checked against the plan first (all as planned). In 1-A, block 1 is WAH (off) and block 3 is AMP, so G10 sets AMP's index byte to 5 (CAB's), G11 WAH's on flag to 2, G12 AMP's +6 to 0x0E; PLAN.md updated with the module names.
 - **Next:** the run (usage check first, then a normal and a raw read of 60-A to 63-D, `gp200-restore glitch.zip --start 60-A --reference <normal read> --write`, a raw read, compare), then the developer's look in Valeton's editor.
+
+## 2026-12-09: Glitch test run 1, GP-200: what the pedal keeps (developer: "Start the run")
+
+**Usage before:** 5-hour 28% (reset 2 min away), weekly 4%. **After** (run plus reading its logs): 28%, 4%. **Cost: under 1 point on each**, the first measured run cost (RULES.md row 1).
+
+**Run** (session folder `GP-200-testing\2026-12-09_glitch-test`): a normal and a raw read of 60-A to 63-D (`gp200_60A_to_63D_2026-12-09T22-17-52.zip`, `gp200_raw_60A_to_63D_2026-12-09T22-17-52.zip`, 2 ms a patch, as usual); `gp200-restore glitch.zip --start 60-A --reference <normal read> --write`: reference check passed, 16 written in 19.1 s, 10 verified, 6 not (exit 1, as expected when the pedal changes a byte); raw read again (`gp200_raw_60A_to_63D_2026-12-09T22-18-37.zip`), compared per patch with its file (scratch script). Every not-verified difference was the same in all 90 reads ("stored in the pedal, not read noise"), except 61-B's, where one read in 63 also showed noise.
+
+**Kept:** 0x3A=1; 0x3C (Style)=10 and =20 (past the list); 0x92-0x93=3; 0x3E=1, 0x40=1; 0x3B=1, 0x42=1; CTRL 1 byte 5=1; first 0x448 record's module byte=FF; CTRL 1 mask byte 10=1.
+**Set back by the pedal:** 0x3D, 0x3F, 0x41 → 0 (high bytes beside Style, 0x3E and 0x40: those fields look like single bytes); third 0x448 record's v (0x45E) → 0; AMP block +6 0x0E → 0x0F; EXP 1 id 5 → 0 (taken from position); dead bytes 0x43, 0x9F → 0 (the method's check: as expected).
+**Changed in a way that shows:**
+- **Wrong block index (G10, AMP's set to CAB's 5): the pedal threw the block away.** It stored index 3 but AMP off, model code 0x57 → 0x01 and params 0, 2, 3, 4, 5 changed: a default block. The reader ignores this byte since 1.0.4 (takes the block's position), so for such a file the converter carries an amp the pedal itself would not have. Rare (all 256 backup patches have the right index); a candidate rule, not changed.
+- **On flag 2 (G11, WAH off → 2): stored as 1, WAH on.** The reader takes "on = flag is 1" (1.0.4), so it would call this module off while the pedal plays it on. A candidate rule ("on = flag not 0"), not changed; needs the developer's yes.
+- CTRL bytes 6-7 changed in all 16 patches, the control too: the known live tail bytes (verify ignores them), not a result.
+
+**Next:** the developer compares each patch with 63-D in Valeton's editor (checklist `RESULTS.md` in the session folder); then a third raw read, and 60-A to 63-D put back from the first raw read.
