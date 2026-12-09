@@ -9505,3 +9505,5 @@ Files from the developer in `Documents\GP-200\Samples\` (manuals for GP-5, GP-10
 - **Not covered:** a failed verify on the GP-50 (no byte known that it won't store); LT/JR.
 
 **Waiting on the developer:** a look at the plan; then Claude makes `fail.zip`, `good.zip`, `empty.prst`.
+
+**Test files made** (developer: "Yes, make them"), in `GP-200-testing\2026-12-09_real-pedal-checks`: `fail.zip` and `good.zip` (R1-R4 for 60-A to 60-D, copies of 1-A from the 2026-09-30 backup, by `make-glitch.js`; specs in `specs\`), `empty.prst` (1-A, "It's GP-200"). Checked: the two zips differ only in R2's 0x3D (1 vs 0) and its checksum. Next: the developer runs PLAN.md.
