@@ -15,7 +15,8 @@
 //               file for the other pedal, numbered from start
 //   Both save the source and converted patches and a listening sheet (CSV).
 //   The GP-200 (gp200.js; developer, 2026-11-24: the runner may write it):
-//     gp200-backup  [--from 1-A] [--to 64-D]   reads only; a .zip
+//     gp200-backup  [--from 1-A] [--to 64-D] [--raw]   reads only; a .zip
+//                   (--raw: bytes as read, without the export's zeroing)
 //     gp200-restore <files or one zip> --start 63-A (--reference <gp200 zip> | --skip-reference-check) --write
 //               the web app's restore; only slots that still hold what the
 //               reference has are overwritten
@@ -81,12 +82,13 @@ export const loadReference = async (file) => parseReference(await readZip(readFi
 
 /** Everything that can be wrong with the command is found before the port is opened. */
 async function parse(argv) {
-  const options = { ...OPTIONS, write: { type: "boolean" }, [SKIP_FLAG.slice(2)]: { type: "boolean" } };
+  const options = { ...OPTIONS, write: { type: "boolean" }, raw: { type: "boolean" }, [SKIP_FLAG.slice(2)]: { type: "boolean" } };
   const { values: v, positionals: [command, ...files] } = parseArgs({ args: argv, allowPositionals: true, options });
   if (!COMMANDS.includes(command)) throw new Error(`Commands: ${COMMANDS.join(", ")}`);
   if (!v.out || !statSync(v.out, { throwIfNoEntry: false })?.isDirectory()) throw new Error("--out must be an existing folder (the test session's)");
   const skipCheck = v[SKIP_FLAG.slice(2)] === true;
   if (skipCheck && !SKIPPABLE.includes(command)) throw new Error(`${SKIP_FLAG} is for ${SKIPPABLE.join(", ")} only`);
+  if (v.raw && command !== "gp200-backup") throw new Error("--raw is for gp200-backup only");
   if (skipCheck && v.reference) throw new Error(`Give --reference or ${SKIP_FLAG}, not both`);
   if (["check", "roundtrip"].includes(command) && !v.reference) throw new Error("--reference <zip> is needed");
   if ([...WRITES, "gp200-restore"].includes(command) && !v.write) throw new Error(`"${command}" writes to the pedal; add --write to say so`);
@@ -126,9 +128,10 @@ async function parse(argv) {
 async function parseGp200(command, v, files) {
   const out = { command, out: v.out };
   if (command === "gp200-backup") {
+    const raw = v.raw === true;
     const [from, to] = [labelToSlot(v.from ?? "1-A"), labelToSlot(v.to ?? "64-D")];
     if (to < from) throw new Error(`--to ${v.to} comes before --from ${v.from}`);
-    return { ...out, from, to };
+    return { ...out, from, to, raw };
   }
   if (!v.start) throw new Error("gp200-restore needs --start (a GP-200 label, e.g. 63-A)");
   if (!files.length) throw new Error("gp200-restore needs files");
@@ -148,12 +151,12 @@ async function runGp200(a, { open, log, isCancelled, timing }) {
     const opts = { log, isCancelled, timeoutMs: timing.gp200TimeoutMs, ...(timing.gp200Write ? { timing: timing.gp200Write } : {}) };
     if (writes) return (await gp200Restore(connection, a.files, a.start, a.reference, { ...opts, skipCheck: a.skipCheck })).ok;
     const slots = Array.from({ length: a.to - a.from + 1 }, (_, i) => a.from + i);
-    const r = await gp200Backup(connection, slots, opts);
+    const r = await gp200Backup(connection, slots, { ...opts, raw: a.raw });
     const all = slots.length === ALL_GP200_SLOTS.length;
     const complete = r.entries.length === slots.length && !r.cancelled;
     if (r.entries.length) {
       const what = all ? "all" : `${slotToLabel(a.from).replace("-", "")}_to_${slotToLabel(a.to).replace("-", "")}`;
-      const name = `gp200_${complete ? what : "INCOMPLETE"}_${stamp()}.zip`;
+      const name = `gp200_${a.raw ? "raw_" : ""}${complete ? what : "INCOMPLETE"}_${stamp()}.zip`;
       writeFileSync(path.join(a.out, name), createZip(r.entries.map((e) => ({ name: e.fileName, data: e.data }))));
       log.info(`Saved ${name} (${r.entries.length} patches)`);
     }

@@ -75,11 +75,12 @@ export function patchWriteGate(output, slots) {
   };
 }
 
-/** Back up GP-200 slots (numbers) with reads only, as the app's Back up does. */
-export async function gp200Backup(connection, slots, { log, isCancelled, timeoutMs }) {
+/** Back up GP-200 slots (numbers) with reads only, as the app's Back up does;
+ *  `raw` keeps the bytes the export would zero (journal 2026-12-09). */
+export async function gp200Backup(connection, slots, { log, isCancelled, timeoutMs, raw = false }) {
   const device = new GP200({ input: connection.input, output: patchWriteGate(connection.output, []), log, ...(timeoutMs ? { timeoutMs } : {}) });
   try {
-    return await readSlots(device, slots, { skeleton: skeletonBytes(), log, isCancelled });
+    return await readSlots(device, slots, { skeleton: skeletonBytes(), log, isCancelled, raw });
   } finally {
     device.close();
   }
