@@ -59,8 +59,8 @@ test("convertFiles GP-200 -> GP-50: in GP-200 label order, each with a report; t
   const map = await loadEffectMap();
   const log = logger();
   const broken = gp200File("9C_Broken.prst", "Broken");
-  broken.data[0x94] = broken.data[0x95]; // the chain order names a module twice
-  assert.throws(() => readGp200(broken.data), /chain order/);
+  broken.data[0x3b8] = 0x0d; // an EXP record with the wrong tag
+  assert.throws(() => readGp200(broken.data), /EXP record 0/);
   // Picked in no useful order; "10A" sorts before "9D" as text, after it as a label.
   const files = [gp200File("10A_Heavy Lead Tone.prst", "Heavy Lead Tone"), junk("9D_notes.prst"), gp200File("9B_Clean.prst", "Clean"), broken];
   const r = convertFiles(files, { from: "GP-200", to: "GP-50", map, log });
@@ -74,7 +74,7 @@ test("convertFiles GP-200 -> GP-50: in GP-200 label order, each with a report; t
   assert.equal(lead.report.table.length, 11, "the module table goes with the report: a row per GP-200 module");
   assert.match(lead.report.notes[0], /^Name shortened: "Heavy Lead Tone" -> "HeavyLDTon"/);
   assert.equal(pedalOfFile(bad.data), "GP-200", "a refused patch keeps its own data");
-  assert.match(bad.problem, /^can't be converted for the GP-50: GP-200 chain order/);
+  assert.match(bad.problem, /^can't be converted for the GP-50: GP-200 EXP record 0/);
   assert.equal(notes, files[1], "a file of neither pedal passed on as it is");
 
   // The GP-50's plan from patch 97: two written, the refused and the unknown left unchanged, nothing past 99.

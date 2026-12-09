@@ -90,6 +90,13 @@ export const CTRL_RANK = ["DST", "EQ", "DLY", "MOD", "RVB", "PRE", "CAB", "AMP",
 const EXP_IDS = [0x00, 0x01, 0x02, 0x10, 0x11, 0x12, 0x20, 0x21, 0x22];
 const NO_MODULE = 0xff;
 
+function repairOrder(list, n) {
+  const out = [];
+  for (const x of list) if (Number.isInteger(x) && x >= 0 && x < n && !out.includes(x)) out.push(x);
+  for (let x = 0; x < n; x++) if (!out.includes(x)) out.push(x);
+  return out;
+}
+
 function isPermutation(list, n) {
   return list.length === n && new Set(list).size === n && list.every((x) => Number.isInteger(x) && x >= 0 && x < n);
 }
@@ -97,21 +104,24 @@ function isPermutation(list, n) {
 /** The parts of a GP-200 .prst the converter uses; throws if the layout isn't the one known. */
 export function readGp200(prst) {
   if (prst.length !== GP200_LEN || !same(prst, 0, [0x54, 0x53, 0x52, 0x50])) throw new Error(`Not a GP-200 patch (${prst.length} bytes)`);
-  const order = [...prst.slice(GP200_ORDER, GP200_ORDER + 11)];
-  if (!isPermutation(order, 11)) throw new Error(`GP-200 chain order ${order.join(",")} isn't the 11 modules once each`);
+  // Only what the converter reads must be sound (developer, 2026-12-08: patches
+  // made elsewhere will surface cases Valeton's never did). A chain order that
+  // isn't each module once is repaired: first use of each module kept, the
+  // missing ones added in module order.
+  const rawOrder = [...prst.slice(GP200_ORDER, GP200_ORDER + 11)];
+  const order = repairOrder(rawOrder, 11);
+  const orderRepaired = isPermutation(rawOrder, 11) ? null : rawOrder.join(",");
   const modules = GP200_MODULES.map((module, m) => {
     const o = GP200_BLOCK(m);
-    if (!same(prst, o, [0x14, 0x00, 0x44, 0x00]) || prst[o + 4] !== m || prst[o + 5] > 1) throw new Error(`GP-200 module ${module}'s block isn't laid out as expected`);
+    if (!same(prst, o, [0x14, 0x00, 0x44, 0x00])) throw new Error(`GP-200 module ${module}'s block isn't laid out as expected`);
     return { module, index: m, on: prst[o + 5] === 1, code: u32(prst, o + 8), values: Array.from({ length: GP200_VALUES }, (_, k) => f32(prst, o + 12 + 4 * k)) };
   });
   const exp = EXP_IDS.map((id, i) => {
     const o = GP200_EXP(i);
-    if (!same(prst, o, [0x0c, 0x00, 0x0c, 0x00, id])) throw new Error(`GP-200 EXP record ${i} isn't laid out as expected`);
+    if (!same(prst, o, [0x0c, 0x00, 0x0c, 0x00])) throw new Error(`GP-200 EXP record ${i} isn't laid out as expected`);
     return { id, module: prst[o + 5], control: prst[o + 6], a: f32(prst, o + 8), b: f32(prst, o + 12) };
   });
-  for (let n = 0; n < 3; n++) {
-    if (!same(prst, GP200_REC448(n), [0x10, 0x00, 0x04, 0x00, n])) throw new Error(`GP-200 record ${n} at 0x448 isn't laid out as expected`);
-  }
+  // The three records at 0x448 aren't read, so they aren't checked.
   // A CTRL record is known by its first five bytes (tag, size, number). The
   // three after them were 0 in all 256 patches of the backup, but a patch
   // made elsewhere (Glasgow_Kiss_JP_ESP_GP200, CTRL 2: 01) has one set;
@@ -120,11 +130,11 @@ export function readGp200(prst) {
   const ctrlExtra = [];
   const ctrlMasks = Array.from({ length: GP200_CTRLS }, (_, n) => {
     const o = GP200_CTRL(n);
-    if (!same(prst, o, [0x0f, 0x00, 0x08, 0x00, n])) throw new Error(`GP-200 CTRL ${n + 1}'s record isn't laid out as expected`);
+    if (!same(prst, o, [0x0f, 0x00, 0x08, 0x00])) throw new Error(`GP-200 CTRL ${n + 1}'s record isn't laid out as expected`);
     ctrlExtra.push(prst[o + 5] | (prst[o + 6] << 8) | (prst[o + 7] << 16));
     return u32(prst, o + 8);
   });
-  return { name: text(prst, 0x44, 0x54), tempo: u16(prst, 0x36), volume: u16(prst, 0x38), order, modules, exp, ctrlMasks, ctrlExtra };
+  return { name: text(prst, 0x44, 0x54), tempo: u16(prst, 0x36), volume: u16(prst, 0x38), order, modules, exp, ctrlMasks, ctrlExtra, orderRepaired };
 }
 
 // What every GP-200 patch seen has (250 and 256 of 256): EXP 1 on the volume
@@ -547,6 +557,7 @@ function unknownWant(m, k, { pedal, modules, defaults, effects }) {
  */
 export function gp200ToGp50(prst, map, { log = () => {} } = {}) {
   const p = readGp200(prst);
+  if (p.orderRepaired) log(`GP-200 chain order ${p.orderRepaired} isn't the 11 modules once each; repaired (first use kept, missing ones added)`);
   const notes = noteList();
   const pos = (m) => p.order.indexOf(m.index);
   const name = shortenName(p.name);
