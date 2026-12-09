@@ -9365,3 +9365,5 @@ Not published yet.
 **Next session:** (1) developer's yes to publish this as 1.0.4 (behaviour change: more patches convert); (2) decide on the glitch-test idea; (3) the rules review (RULES.md) as one self-contained review file; (4) untested: the failed-write retry path in the browser; Template path only checked in `?dev&fake`. Q13-Q24 remain open.
 
 **Version 1.0.4 prepared** (developer: "Publish 1.0.4", 2026-12-09): `RELEASE` raised to 1.0.4; the GP-200 reader relaxations above are the change. Suite 359 pass. Merge/CI/Release results follow below.
+
+**Published 1.0.4** (developer: "Publish 1.0.4"): PR #7 merged (`561fff3`). The first CI run's deploy failed ("no artifact found"), the re-run sat queued: **GitHub Actions had been switched off on the repo** (developer found it and re-enabled it, 2026-12-09; cause unknown, earlier runs had worked). A fresh run then passed, test and deploy. Live: the site now serves files under `v/<commit>/`, and `v/561fff3/src/version.js` says RELEASE "1.0.4", BUILD "561fff3, 2026-12-09". GitHub Release `v1.0.4`. Lesson: when a CI run sits queued with no jobs, check Actions is enabled before re-running.
