@@ -71,6 +71,26 @@ export function validateSkeleton(bytes) {
   return bytes;
 }
 
+// Style (0x3C): an index into Valeton's 20-entry list (Metal ... Acoustic,
+// then User 1-8). The pedal keeps any byte, but a value past the list crashes
+// Valeton's GP-200 software whenever the patch is on the pedal (journal
+// 2026-12-09, glitch test). Style changes no sound and shows only there, so a
+// value past the list is written as 0 ("-") and the user is told (developer).
+export const STYLE_OFF = 0x3c;
+export const STYLE_COUNT = 20;
+export const styleResetNote = (n) => `Style ${n} isn't in Valeton's list (it crashes Valeton's editor); written as none.`;
+
+/** A GP-200 .prst with a Style past the list gets a copy with Style 0;
+ *  returns { data, style } where style is the old value, or null if kept. */
+export function resetBadStyle(data) {
+  const n = data[STYLE_OFF];
+  if (n < STYLE_COUNT) return { data, style: null };
+  const out = Uint8Array.from(data);
+  out[STYLE_OFF] = 0;
+  writeChecksum(out);
+  return { data: out, style: n };
+}
+
 /** Is this a plausible .prst file? (Same test the CLI's upload uses.) */
 export function isPrst(bytes) {
   return bytes.length === PRST_LEN && bytes[0] === 0x54 && bytes[1] === 0x53 && bytes[2] === 0x52 && bytes[3] === 0x50;

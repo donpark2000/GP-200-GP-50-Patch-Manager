@@ -176,3 +176,16 @@ test("template re-check in 'every slot' mode: a changed name stops it too", asyn
   assert.deepEqual(check.changed, [{ label: "64B", was: "Hard Rock", now: "Hard Rock v2" }]);
   assert.equal(slotToLabel(plan.items[1].slot), "64B");
 });
+
+test("template plan: a Style past Valeton's list is written as 0 and said once; a good Style says nothing", () => {
+  const data = Uint8Array.from(template.data);
+  data[0x3c] = 20;
+  const plan = planTemplate({ ...template, data }, range, (s) => current.get(s), "all");
+  assert.ok(plan.items.every((i) => i.data[0x3c] === 0), "every slot gets Style 0");
+  assert.equal(data[0x3c], 20, "the picked file isn't changed");
+  const w = templateWarnings(plan).filter((x) => /Style/.test(x));
+  assert.deepEqual(w, ["Style 20 isn't in Valeton's list (it crashes Valeton's editor); written as none."]);
+  const ok = planTemplate(template, range, (s) => current.get(s), "all");
+  assert.equal(ok.styleReset, null);
+  assert.ok(!templateWarnings(ok).some((x) => /Style/.test(x)));
+});

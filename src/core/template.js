@@ -16,6 +16,7 @@
 // (developer, 2026-12-07, queue item 5).
 
 import { GP200_KIND } from "./gp200-pedal.js";
+import { resetBadStyle, styleResetNote } from "./prst.js";
 
 /** The name a slot has when it holds no patch of the user's. Only this
  *  name counts as empty: no other name says a slot is free (developer). */
@@ -35,6 +36,8 @@ export const isEmptyPatchName = GP200_KIND.isEmpty;
 export function planTemplate(file, slots, nameOf, mode = "empty", kind = GP200_KIND) {
   if (mode !== "empty" && mode !== "all") throw new RangeError(`unknown template mode "${mode}"`);
   const { patchName, irNam } = kind.checkFile(file);
+  // GP-200 only: a Style past Valeton's list is written as 0 (prst.js).
+  const { data, style: styleReset } = kind === GP200_KIND ? resetBadStyle(file.data) : { data: file.data, style: null };
   const items = [];
   const kept = [];
   const unread = [];
@@ -47,11 +50,11 @@ export function planTemplate(file, slots, nameOf, mode = "empty", kind = GP200_K
     // A slot whose name couldn't be read isn't known to be empty, so the
     // default mode keeps it; "every slot" writes it, as the CLI does.
     const write = mode === "all" || kind.isEmpty(current);
-    if (write) items.push({ fileName: file.name, data: file.data, slot, label, patchName, irNam, replaces: current });
+    if (write) items.push({ fileName: file.name, data, slot, label, patchName, irNam, replaces: current });
     else kept.push({ slot, label, name: current });
   }
   return {
-    fileName: file.name, patchName, irNam, mode, slots: [...slots], items, kept, unread, kind,
+    fileName: file.name, patchName, irNam, styleReset, mode, slots: [...slots], items, kept, unread, kind,
     counts: { slots: slots.length, empty, users: slots.length - empty - unread.length, write: items.length, keep: kept.length },
   };
 }
@@ -75,6 +78,7 @@ export function templateWarnings(plan) {
     out.push(`${plan.unread.length} slot(s) couldn't be read, so it isn't known what they hold: ${plan.unread.join(", ")}. ` +
       (plan.mode === "all" ? "\"Every slot\" overwrites them anyway." : "They are kept."));
   }
+  if (plan.styleReset !== null && plan.items.length) out.push(styleResetNote(plan.styleReset));
   if (plan.irNam.length && plan.items.length) {
     out.push(`This patch uses User-IR/SnapTone (NAM) slots (${plan.irNam.join(", ")}). A patch only stores the slot ` +
       "NUMBER, so it will sound right only if the same IR/NAM is loaded in that same slot on this pedal.");
