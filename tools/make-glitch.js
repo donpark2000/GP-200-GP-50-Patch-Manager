@@ -14,7 +14,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { CHECKSUM_OFF, isPrst, prstChecksum, safeFilename } from "../src/core/prst.js";
+import { CHECKSUM_OFF, isPrst, PARM_HEADER, PARM_HEADER_OFF, prstChecksum, safeFilename } from "../src/core/prst.js";
 import { labelToSlot, slotToLabel, TOTAL_SLOTS } from "../src/core/slots.js";
 import { readZip } from "../src/core/unzip.js";
 import { createZip } from "../src/core/zip.js";
@@ -60,6 +60,7 @@ export function makeGlitches(base, spec) {
       out[off] = value;
       changed.push(off);
     }
+    out.set(PARM_HEADER, PARM_HEADER_OFF); // Valeton's header, so its editor can import the file too
     const c = prstChecksum(out);
     out[CHECKSUM_OFF] = c >> 8;
     out[CHECKSUM_OFF + 1] = c & 0xff;

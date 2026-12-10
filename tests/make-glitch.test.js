@@ -32,6 +32,14 @@ test("make-glitch: each patch differs from the base only in its listed bytes, na
   assert.equal(out[0].data[0x465], 7);
 });
 
+test("make-glitch: a base from an older backup (no PARM header) comes out with Valeton's header", () => {
+  const base = Uint8Array.from(skeletonBytes());
+  base.set([0, 0, 4, 0, 1, 0], 0x28);
+  const [e] = makeGlitches(base, { start: "63-C", patches: [{ name: "G00 control" }] });
+  assert.deepEqual([...e.data.subarray(0x28, 0x2e)], [0x4d, 0x52, 0x41, 0x50, 0x94, 0x04]);
+  assert.equal((e.data[CHECKSUM_OFF] << 8) | e.data[CHECKSUM_OFF + 1], prstChecksum(e.data), "checksum recomputed");
+});
+
 test("make-glitch refuses what an upload can't carry, the name field, bad values and names, and running past 64-D", () => {
   const base = skeletonBytes();
   const one = (p, start = "60-A") => () => makeGlitches(base, { start, patches: [p] });
