@@ -3,7 +3,7 @@
 // (one .prst, several, or one .zip, filled into consecutive slots from a
 // starting slot). Nothing here runs without the user confirming the plan.
 
-import { findIrNamDependencies, isPrst, prstFileName, describeOffset, CONTENT_FILE_START, resetBadStyle, styleResetNote } from "./prst.js";
+import { findIrNamDependencies, isPrst, prstFileName, describeOffset, CONTENT_FILE_START, hasParmHeader, resetBadStyle, styleResetNote } from "./prst.js";
 import { isFastTiming, plannedWriteMs, slowWriteWarning } from "./device.js";
 import { labelToSlot, slotToLabel, TOTAL_SLOTS } from "./slots.js";
 import { readZip } from "./unzip.js";
@@ -137,6 +137,11 @@ export async function writeSlots(device, items, {
   log.info(`Restore pacing: ${isFastTiming(t) ? "fast" : "the CLI's"} (chunk gap ${t.chunkGapMs} ms, settle ${t.settleMs} ms, ` +
     `after preset change ${t.presetChangeMs} ms, between patches ${betweenSlotsMs} ms` +
     (isFastTiming(t) ? `; read back until it matches, up to ${t.readBackLimitMs} ms, before the preset change)` : ")"));
+  const noHeader = items.filter((it) => !hasParmHeader(it.data)).map((it) => it.label);
+  if (noHeader.length) {
+    log.debug(`${noHeader.length} file(s) without Valeton's PARM header at 0x28 (${noHeader.join(", ")}): ` +
+      "restored the same (the upload never sends those bytes); Valeton's editor can't import such a file");
+  }
   let cancelled = false;
   const started = performance.now();
   for (let i = 0; i < items.length; i++) {

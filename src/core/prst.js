@@ -152,11 +152,29 @@ export function describeOffset(off) {
   return "other";
 }
 
-/** Overlay a device dump onto the skeleton's content region; recompute the checksum. */
+// Valeton's file header for the patch data: tag "PARM" (stored as "MRAP",
+// like "TSRP" at 0x00) and its length, 0x494, as in every file Valeton's
+// editor exports. The dump's first 6 bytes land here in the overlay and
+// overwrite it; without it Valeton's editor can't import the file (it crashes
+// or writes junk; journal 2026-12-10, "Confirmed: the missing PARM header").
+// The upload starts at 0x2E, so the pedal never sees these bytes. A recorded
+// exception to the CLI's format (DESIGN.md, "Parity with the CLI").
+export const PARM_HEADER_OFF = 0x28;
+export const PARM_HEADER = Uint8Array.of(0x4d, 0x52, 0x41, 0x50, 0x94, 0x04);
+
+/** True if the file has Valeton's PARM header at 0x28 (files from Valeton's
+ *  editor, and ours from 2026-12-10 on; older backups of ours don't). */
+export function hasParmHeader(fileBytes) {
+  return PARM_HEADER.every((b, i) => fileBytes[PARM_HEADER_OFF + i] === b);
+}
+
+/** Overlay a device dump onto the skeleton's content region, put Valeton's
+ *  PARM header back over the dump's first bytes, recompute the checksum. */
 export function buildPrstFromDump(decoded, skeleton) {
   const out = Uint8Array.from(skeleton);
   const end = Math.min(CONTENT_FILE_START + decoded.length, CHECKSUM_OFF);
   out.set(decoded.subarray(0, end - CONTENT_FILE_START), CONTENT_FILE_START);
+  out.set(PARM_HEADER, PARM_HEADER_OFF);
   writeChecksum(out);
   return out;
 }

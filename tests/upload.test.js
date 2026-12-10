@@ -188,6 +188,32 @@ test("round trip on the fake pedal: export -> write elsewhere -> export matches"
   }
 });
 
+test("an older backup without Valeton's PARM header restores the same, is logged, and backs up with it", async () => {
+  const { log, dev } = setup({ dumps: new Map([[0, dumpWithName("Old")]]) });
+  log.debugEnabled = true;
+  await dev.connect();
+  const skeleton = skeletonBytes();
+  const fresh = (await readSlots(dev, [0], { skeleton, log })).entries[0];
+  const old = Uint8Array.from(fresh.data);
+  old.set([0, 0, 4, 0, 1, 0], 0x28); // as our backups were saved before 2026-12-10
+  const w = await writeSlots(dev, planUpload([{ name: "00A_Old.prst", data: old }], 252).items, { skeleton, log, betweenSlotsMs: 0 });
+  assert.equal(w.failed.length, 0);
+  assert.ok(log.lines.some((l) => l.includes("1 file(s) without Valeton's PARM header at 0x28 (64A)")), "logged");
+  const after = (await readSlots(dev, [252], { skeleton, log })).entries[0].data;
+  assert.deepEqual([...after.subarray(0x28, 0x2e)], [0x4d, 0x52, 0x41, 0x50, 0x94, 0x04], "a new backup of it has the header");
+  assert.deepEqual(diffPrstContent(fresh.data, after), []);
+});
+
+test("a file with Valeton's PARM header logs nothing about it", async () => {
+  const { log, dev } = setup();
+  log.debugEnabled = true;
+  await dev.connect();
+  const skeleton = skeletonBytes();
+  const data = (await readSlots(dev, [0], { skeleton, log })).entries[0].data;
+  await writeSlots(dev, planUpload([{ name: "00A_x.prst", data }], 252).items, { skeleton, log, betweenSlotsMs: 0 });
+  assert.ok(!log.lines.some((l) => l.includes("PARM")));
+});
+
 // ---- Fast pacing in a restore (DEV_JOURNAL.md 2026-10-01) -----------------
 
 test("fast restore: no pause between patches, the pacing logged, managed-byte changes reported, not failed", async () => {
