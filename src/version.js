@@ -2,6 +2,6 @@
 // versioning from 1.0.0, raised by hand with each publish), and the build:
 // the commit and date, stamped by the GitHub Pages deploy workflow
 // (.github/workflows/ci.yml), so a saved log says exactly which build ran.
-export const RELEASE = "1.1.1";
+export const RELEASE = "1.1.2";
 export const BUILD = "dev, local, unstamped";
 export const VERSION = `${RELEASE} (${BUILD})`;
