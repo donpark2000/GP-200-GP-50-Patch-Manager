@@ -24,6 +24,8 @@ This journal records only what's new or different for the browser.
   matters to copying now (CTRL 3-8 aren't carried; bits 11-15 aren't either).
   Settle if it ever does: the developer looks at 3-B's CTRL 3 again and at
   the empty patch's CTRL 3 and 4 (masks DLY and RVB, with high bits).
+  *2026-12-11:* VLTN keeps 11 bits per mask and clears 11-15 when it edits
+  one: consistent with (b) meaning nothing (entry of 2026-12-11).
 - **Q15. Synced Time/Rate the target can't sync.** (2026-11-25.) Now set to
   the target's default ("was set by tempo"). The note length and the patch's
   tempo give the time in ms (a quarter note at 120 BPM is 500 ms), so it
@@ -47,11 +49,16 @@ This journal records only what's new or different for the browser.
   wah and volume could be carried. Needs the GP-50's EXP layout (one patch
   saved with an EXP change, as for CTRL); and the developer's view on
   whether it's wanted.
+  *2026-12-11:* layout from VLTN: on/off, knob min/max, volume position,
+  min/max, target module, target knob (entry of 2026-12-11).
 - **Q21. Back up and restore user IRs and SnapTones?** (developer,
   2026-11-25.) A patch holds only the number of the user IR or SnapTone
   place it uses, not the sound. Valeton's software has no way to back them
   up or restore them. The GP-50 has reads for their names (0x20 IR names,
-  0x24 SnapTone names, seen in Valeton Suite's code), not their contents.
+  0x24 SnapTone names, seen in the rvalladares.com GP-50 editor's page
+  source, journal 2026-11-22; *corrected 2026-12-11:* this first said
+  "Valeton Suite's code"; we have never read Valeton's program code), not
+  their contents.
   A restore (uploading the user's own files to the same places) is likely
   possible by recording what the editor sends; reading the sound back off
   the pedal is unknown, and finding out by trying unknown commands is
@@ -80,14 +87,9 @@ This journal records only what's new or different for the browser.
   included, and won't write again. The blog's author is the firmware author
   already contacted (no reply). The developer doesn't use IRs or SnapTones
   (the built-in sounds are enough), so Q21 waits on outside answers.
-- **Q22. The two bytes after the GP-50's CTRL masks.** (2026-11-25, round
-  trip.) One per CTRL, it seems: 5 or 6 in the factory patches (6 6 in 20,
-  6 5 in 26, 5 6 in 2, 5 5 in the rest and the empty patch). The converter
-  writes the empty patch's 5 5, so a GP-50 patch copied there and back
-  loses them. Meaning unknown: perhaps a CTRL setting such as toggle or
-  momentary. To settle: the developer compares CTRL 1 and 2's settings in
-  Valeton Suite on patch 00 (6 6) and patch 03 (6 5); then carry them, or
-  set them from the GP-200 if it has the same setting.
+  *2026-12-11:* VLTN Tone Studio uploads both to the GP-200 family and the
+  GP-5/50, and says in its own screens that neither can be read back; it
+  keeps a copy of each uploaded file instead (entry of 2026-12-11).
 - **Q23. Hyper EQ's bands on the GP-50.** (2026-11-26, sound tests.) The
   GP-200's 10-band Hyper EQ goes to the GP-50's Guitar EQ 1 (5 bands), but
   no band shares a name, so every band is dropped and the copy is flat.
@@ -98,6 +100,8 @@ This journal records only what's new or different for the browser.
   bit is which module (taken in module order; CTRL's are, and listening hasn't
   contradicted it), 2001 patch volume, 2002 tempo; and whether the two pedals'
   volume scales mean the same loudness. Small write tests settle the fields.
+  *2026-12-11:* VLTN agrees on 2001 (0-100), 2002 (40-260) and the 3001 bit
+  order (entry of 2026-12-11); loudness still open.
 - **Q25. Review a couple of conversion reports** (developer, 2026-12-07,
   put off to a later session). Including an unknown effect code (rule 2.6)
   and its CTRL assignment dropped. Claude makes examples from real patches
@@ -108,6 +112,24 @@ This journal records only what's new or different for the browser.
   the agreed text").
 ## Resolved
 
+- **Q22. The two bytes after the GP-50's CTRL masks. Closed 2026-12-11: a
+  state byte per CTRL, 6 when all its modules are on, else 5; computed by
+  the converter** (confirmed on all 55 of Valeton's patches). (2026-11-25, round
+  trip.) One per CTRL, it seems: 5 or 6 in the factory patches (6 6 in 20,
+  6 5 in 26, 5 6 in 2, 5 5 in the rest and the empty patch). The converter
+  writes the empty patch's 5 5, so a GP-50 patch copied there and back
+  loses them. Meaning unknown: perhaps a CTRL setting such as toggle or
+  momentary. To settle: the developer compares CTRL 1 and 2's settings in
+  Valeton Suite on patch 00 (6 6) and patch 03 (6 5); then carry them, or
+  set them from the GP-200 if it has the same setting.
+  *2026-12-11, candidate answer (VLTN, from Suite 2.1.0):* not a setting;
+  6 when that switch has modules and all are on, else 5. Untested on the
+  pedal (entry of 2026-12-11).
+  *2026-12-11:* the converter now computes them (developer: "Yes, compute
+  them"). **Confirmed on the pedal:** all 55 of Valeton's patches (0-54)
+  follow the rule, with all four combinations seen (6 6, 6 5, 5 6, 5 5);
+  the only exceptions are 8 patches our converter wrote before the change.
+  Closed (entry of 2026-12-11, "GP-50 cross-tests, step 5").
 - **Q11. Copy pedal to pedal, with no files in between? Closed 2026-12-06: not
   in the app** (developer: "completely unnecessary"; export from one pedal,
   import to the other, converted in plain view; journal 2026-12-06, "Stage 4:
@@ -1134,6 +1156,17 @@ entry of that date). The skill's source now lives in the private repo
    "Only the two pedals". Proposed: when checking an edit in a browser,
    hard-reload (or confirm the served file changed) before trusting the
    result.
+17. **When the only spec is a vendor's software, use two independent
+   sources: what the software does, and what the device keeps.** Reading
+   the vendor's editor or firmware (static analysis) shows which commands
+   and fields exist, without sending anything unknown to the device;
+   black-box tests on the device (change one thing, read back what it
+   keeps) show what is real. Where they agree, the fact is settled; where
+   they disagree, the device wins and the question stays open. Evidence:
+   another project's static analysis of Valeton's editors named 8 bytes our
+   write tests had found kept but not understood, and gave the GP-50 rule
+   for two bytes we'd guessed at; it also called one byte dead that the
+   pedal keeps (journal 2026-12-11).
 
 ## 2026-10-01: Status at end of day (start here next session)
 
@@ -9594,3 +9627,79 @@ Files from the developer in `Documents\GP-200\Samples\` (manuals for GP-5, GP-10
 **Status (start here next session), 2026-12-10:** topic: Valeton's PARM header; Style crash report. **Found today:** two bugs behind one symptom. (1) Ours: every GP-200 file saved by our app (1.0.0-1.1.1) or the CLI lacked Valeton's "PARM" header at 0x28 (the dump's first 6 bytes overwrote it), so Valeton's editor couldn't import them (crash, or junk in the slot). Patches on the pedal were never affected; our restore never sends those bytes. **Fixed in the code** (`193ce7f`, suite 378 pass), **not published**. (2) Valeton's: a Style past its 20-entry list crashes their editor, shown cleanly with the header present; the developer is sending `GP-200-testing\2026-12-10_valeton-cross-tests\style\64D_Style 20 hdr.prst` to Valeton support. **GP-200 cross-tests all pass** (both ways, our app and Valeton's editor; entries above). Pedal: 64-A "A Plate", 64-B "Style 0 hdr", 64-C "Style 19 hdr", 64-D "JImi" (all in range; Valeton's editor works, developer confirmed). **Decided:** fix the CLI and the original web app too; no automatic repair of older files and no Help note (Report a problem, release notes and the developer's Facebook post cover it). **Next:** (1) publish the fix (developer's OK; a fix, so 1.1.2 by the 1.1.1 precedent); (2) GP-50 cross-tests, PLAN.md steps 5-8 (connect the GP-50; usage check before step 8's write); (3) the same header fix in `donpark2000/GP-200-Patch-Manager` (Python CLI) and `donpark2000/GP-200-Patch-Manager-Web`, with tests, publish with OK; (4) Claude drafts the Facebook post from the impacts entry above, for the developer to edit; (5) still open from before: the real-pedal checks (`2026-12-09_real-pedal-checks\PLAN.md`), Q13-Q24, monthly survey about 2027-01-09; (6) purge `2026-12-10_valeton-style-report` and, once done, `2026-12-10_valeton-cross-tests` (ask first).
 
 **Version 1.1.2 prepared** (developer: "Yes - publish the header fix"): `RELEASE` 1.1.2 (a fix, no new feature, as 1.1.1). Suite 378 pass. Merge/CI/Release results follow below.
+
+**Published 1.1.2** (developer: "Yes - publish the header fix"): PR #10 merged (`c82f88a`). The merge's CI run started by itself; test and deploy passed (merged before the PR's own test run finished: deploy needs test on `main`, and the same suite had passed locally, 378). Live: page loads `v/c82f88a/`; `version.js` RELEASE "1.1.2", BUILD "c82f88a, 2026-12-10"; `prst.js` has `PARM_HEADER` and puts it back in `buildPrstFromDump`. GitHub Release `v1.1.2` (notes: older backups, restore and back up again to make them importable). The developer is sending `style\64D_Style 20 hdr.prst` to Valeton support.
+
+**Status (start here next session), 2026-12-10, after publishing:** the status entry above holds, except its step (1) is done: **1.1.2 is live** (the PARM header fix). **Next:** (1) GP-50 cross-tests, `GP-200-testing\2026-12-10_valeton-cross-tests\PLAN.md` steps 5-8 (connect the GP-50 first; usage check before step 8's write); (2) the same header fix in the CLI (`donpark2000/GP-200-Patch-Manager`, Python) and the original web app (`donpark2000/GP-200-Patch-Manager-Web`), with tests, publish with the developer's OK; (3) draft the Facebook post (impacts entry above; "fixed in 1.1.2"); (4) the older open items, as listed above. Suggested model for it: Sonnet, medium effort.
+
+**The file for Valeton, remade from Valeton's own export** (developer, 2026-12-10, before sending: is it a Valeton patch with only the Style changed? "I would not want to send them something they could dismiss ... as obviously not being made by them"). **No:** `style\64D_Style 20 hdr.prst` is 1-A "It's GP-200" from our 2026-09-30 backup (our export's normalized bytes), with the header added, the name changed to "Style 20 hdr", Style 1 → 20, and the checksum. New files in `for-valeton\`, made from `GP-200\Patches\34-A Hard Rock.prst` (exported by Valeton's editor, 2026-03-27) with **only 0x3C and the checksum changed** (scratch `onebyte.js`, compared over all bytes): `34-A Hard Rock - Style 20.prst` (Style 0 → 20) and `34-A Hard Rock - Style 19.prst` (0 → 19, the control). Not yet tried on the pedal.
+- **Remade again from a factory patch** (developer: patches from 32-A on are user patches, and 34-A "Hard Rock" is the developer's own; a factory patch with only Style changed is stronger proof). The developer exported factory **01-A "It's GP-200"** with Valeton's editor (`for-valeton\01-A It's GP-200.prst`, header present, Style 1). Made `01-A It's GP-200 - Style 20.prst` (Style 1 → 20) and `01-A It's GP-200 - Style 19.prst` (1 → 19, the control): each differs from Valeton's export in 0x3C and the checksum only (all bytes compared). The two Hard Rock files removed (Claude's own, minutes old). To try both on 64-D before sending.
+- **Tried before sending: as expected** (developer): `01-A It's GP-200 - Style 19.prst` imported fine into 64-D; `01-A It's GP-200 - Style 20.prst` crashed Valeton's editor. Read `reads5\gp200_64D_to_64D_2026-12-10T23-45-08.zip`: 64-D held the Style 20 file in every setting (differences only in the nonce, the slot mirrors, the tail block's live bytes, which our export zeroes, and the checksum). Side note: in Valeton's own export those tail bytes look like stray text ("me", "on", "=", ...), not settings. Then JImi written back to 64-D (usage 5-hour 29%, weekly 11%; verified, end check matched). **Files for Valeton:** `for-valeton\01-A It's GP-200 - Style 20.prst`, with `...Style 19.prst` and the untouched export `01-A It's GP-200.prst` to compare.
+
+- **Sent to Valeton** (developer, 2026-12-10: email sent with the suggested wording and the `for-valeton\` files).
+- **Does the checksum change weaken the Style finding?** (developer: we changed Style and the checksum; what if only Style had changed?) **No, for three reasons:** (1) the control, `...Style 19.prst`, also has a recomputed checksum and imports fine, so the checksum change alone doesn't crash the editor; (2) the 2026-12-09 glitch test crashed the editor with no file at all: our runner wrote Style 20 to 60-C over MIDI, and the editor crashed reading the patch from the pedal, on every restart while the pedal sat on 60-C; (3) on 2026-12-10 the import wrote Style 20 to 64-D, and the editor kept crashing while 64-D held it, again reading the pedal's own copy. A file with Style 20 and the old checksum would show only whether Valeton's import checks the checksum (it would reject the file, or import it and crash). That doesn't bear on Style; not run (developer's call).
+- **The developer's concern** (2026-12-10): a recomputed checksum makes it plain the file was edited by hand, which the email didn't say. Valeton could take that as a reason to set the bug aside, though their editor should handle a bad value without crashing. "Not a big deal. We'll see what they do with it." If they ask, answer openly: we found it while testing what the pedal keeps; any route to Style 20 crashes their editor, a file or the pedal's own stored patch.
+
+**Status (start here next session), 2026-12-10, end of day:** topic: GP-50 cross-tests. The email to Valeton is sent (entries above); waiting on their reply. Nothing unpublished: 1.1.2 is live, the branch matches GitHub. **Next:** (1) GP-50 cross-tests, `GP-200-testing\2026-12-10_valeton-cross-tests\PLAN.md` steps 5-8 (the developer connects the GP-50; usage check before step 8's write); (2) the header fix in the CLI and the original web app, publish with OK; (3) draft the Facebook post; (4) older items: `2026-12-09_real-pedal-checks\PLAN.md`, Q13-Q24, monthly survey about 2027-01-09; (5) purges once done, asking first: `2026-12-10_valeton-style-report`, `2026-12-10_valeton-cross-tests`. Suggested model: Sonnet, medium effort.
+
+## 2026-12-11: VLTN Tone Studio, looked at again (developer: "He claims to support all the GP pedals")
+
+**Why:** the developer asked whether survey 1 covered `grzmol/VLTN-Tone-Studio`. **It didn't.** We read it on 2026-11-20 (at `1eb3fac`) for the GP-50 protocol, and it's credited in the README and `src/core/gp50/protocol.js`, but survey 1 (2026-12-09) only looked for projects we didn't already know, so it never re-checked known ones. Lesson for the monthly survey: re-check every known project too, not only new ones. Read today through the GitHub API (README, `docs/DEVICES.md`, `docs/PRODUCT-PLAN.md`, `gp200/lib/prst.mjs`, issue #136); GPL-3.0, so facts only, nothing copied.
+
+**What it is now:** v1.0.0 (2026-11-21), 60 stars, pushed 2026-12-11. A desktop app (Electron; Windows, macOS, Linux), much wider than ours: a live editor, a library with backups, NAM captures from TONE3000 uploaded as SnapTones, songs split into stems, "Tone Match" (proposes a preset from a song's guitar track: the developer's reference-sound idea of 2026-12-09), and live-performance tools.
+
+**"All the GP pedals" means code for them, not proof on them.** The README lists the GP-5, GP-50, GP-150, GP-180, GP-200 (R, X), GP-200LT and GP-200JR. But its own `DEVICES.md` says a mark "means the feature exists in the app, not that it has been proven on every unit"; its product plan rates "proven on real hardware" as weak ("GP-5 full, the rest partial"), sets a recorded hardware run on the GP-5, GP-50 and GP-200 as the goal for 1.1, and asks "who owns pedals for verification". The GP-150/180 support comes from someone else's GP-180 USB captures; their checksum algorithm is unknown, so it clears the checksum on presets it changes. That puts it where our LT/JR support is (written, not tested), said less plainly up front.
+
+**Facts that bear on our work:**
+- **Copying between pedals:** GP-5 to GP-50 and back, yes; between the GP-5 family (GP-5, GP-50) and the GP-200 family, **no** ("Presets don't move between the GP-5 and GP-200 families"; listed in its plan as a later idea, for when enough users own both). So our GP-200 to GP-50 conversion is something it doesn't do.
+- **GP-200 files:** its writer puts the "MRAP" (PARM) chunk header at 0x28, from static analysis of Valeton's GP-200 editor 1.8.0. Its notes say the editor's import checks only the big-endian byte sum, and that the chunk's size covers the patch data plus a 4-byte word holding the data's own end position. That agrees with our 2026-12-10 finding and fix; nothing to change.
+- **A real GP-200JR** (issue #136, 2026-11-21, a user, firmware 1.8.0, USB ID `84EF:0180`): the JR answers the GP-200's messages. A SnapTone upload (45 frames) failed with 10 ms between frames and worked when the user replayed it with 50 ms; the author made the pacing per model (50 ms on the JR and LT). That issue is about SnapTone uploads, not patch writes. **Relevant to us, not yet a finding:** our fast restore sends a patch's 7 chunks with no pause. If the JR drops frames when they come fast, a restore to a JR would fail its read-back check: an error the user sees, not a silent bad write. Untested; no JR here. The user's settings reply also showed that bytes VLTN had been showing as "firmware 1.6.0" aren't a firmware version (the same on a GP-200 on 1.8.0); we never read a firmware version, so nothing to change.
+
+**The survey re-checks known projects** (developer, 2026-12-11: "It does not hurt to recheck. If there have been no updates, the check is fast. If there have been updates, its possible that bugs were fixed that could be useful for us to know"). RULES.md's survey row updated.
+
+**Q21, from VLTN: its upload code doesn't help with backing up** (developer asked whether code that loads NAM captures and IRs gives a clue to backing them up). **No.** VLTN uploads SnapTones and user IRs to every pedal it supports (GP-200: 10 SnapTone slots, 20 IRs of 1024 samples), but its own screens say neither can be read back: when an upload replaces one, the app warns that "an IR can't be read back from the pedal", and the same for a SnapTone, so keep the original file. Its only "backup" of them is a copy of each file it uploaded, kept on the computer. This agrees with the GP-50 firmware report of 2026-11-27 (Q21: restore over USB works on stock firmware, backup doesn't, since no stock message returns the data), now with a second, independent project reaching the same answer, for the GP-200 family as well. What it adds: the GP-200's upload messages are now worked out in a GPL project, so a restore (uploading the user's own files) would be possible from facts, if ever wanted; it would be a write that isn't a patch, which needs the developer's OK. Q21 stays open on outside answers (Valeton, the firmware author).
+
+**The open editors' code answers several of our unknowns** (developer, 2026-12-11: editors must know the effect codes and every patch setting, and read them from the pedal, so "some of our unknowns might be covered by the implementation of these editors"). Checked against VLTN's `develop` branch (`gp200/lib/prst.mjs`, `gp200/lib/protocol.mjs`, `gp5/lib/prst.mjs`, `gp5/lib/protocol.mjs`; GPL-3.0, facts only). VLTN reads the GP-200 patch as typed records (from static analysis of Valeton's GP-200 editor 1.8.0); the GP-50 layout is drewmerc302's (MIT, read 2026-11-20) plus VLTN's own reading of Valeton Suite 2.1.0. Mapped to our file offsets (patch data at 0x30; the GP-200's settings record's data at 0x34, the chain record's at 0x90):
+- **GP-200 bytes the glitch test found the pedal keeps, now named:** 0x34 slot (our mirror), 0x36 tempo, 0x38 volume (as ours), **0x3B pan** (signed), **0x3C Style** (a 20-entry list, as we found), **0x3E FX-loop send level, 0x40 return level, 0x42 FX-loop mode**, and **0x92-0x93 the FX loop's send and return places in the chain** (0x90 is the slot, our other mirror). VLTN reads Style, send and return as 16-bit; the pedal set their high bytes (0x3D, 0x3F, 0x41) back to 0, which fits small values either way.
+- **One disagreement:** VLTN counts 0x3A as a dead byte (like 0x43, which it also lists). Our glitch test saw the pedal keep 0x3A = 1, and three factory "(Wah)" patches have 1 there. Our hardware evidence stands; meaning still unknown.
+- **GP-200 CTRL (Q14 b):** VLTN keeps 11 bits of each mask (one per module) and clears bits 11-15 when it edits a mask; two of each CTRL record's bytes it treats as junk that varies. Consistent with bits 11-15 meaning nothing; not proof.
+- **GP-50 EXP (Q19):** 0x2003-0x200A are on/off, the target knob's min and max, the volume pedal's position, min and max, the target module (0 = volume, 1-10 the modules in the order VOL NR PRE DST NAM AMP CAB EQ MOD DLY RVB, which isn't the storage order) and the target knob (0-7).
+- **GP-50 fields (Q20):** 0x2001 patch volume 0-100 and 0x2002 tempo 40-260, as we took them; the 0x3001 on/off bits in storage order NR PRE DST AMP CAB EQ MOD DLY RVB NAM, the same order as our `GP50_MODULES`.
+- **GP-50 bytes after the CTRL masks (Q22):** not a setting. Each is worked out from the patch: **6 when that switch has modules and all of them are on, else 5** (VLTN, from Suite 2.1.0). It fits the factory patches (mostly 5 5). Our converter always writes 5 5, so a patch whose CTRL modules are all on gets 5 where Suite would write 6. Whether the pedal minds is untested; a fix would be one rule and a test.
+- **What this is worth:** a second, independent reading of the same bytes, by people who had the editors' code, not proof on a pedal (VLTN's own plan rates its hardware proof as weak). Where it agrees with our hardware results (Style, tempo, volume, slot mirrors, dead byte 0x43), that's two sources; where it adds names (pan, FX loop, EXP), they're strong candidates. Nothing changed in the code.
+- **What it means for copying (candidates, not rules):** the GP-50 has no FX loop and, as far as we know, no pan, so a GP-200 patch that uses the loop or pan loses it unsaid. The report could say so. Q22's 5/6 could be computed. Q19 has its layout now, if carrying EXP is ever wanted.
+
+**Q22 rule built** (developer, 2026-12-11: "Yes, compute them"): `writeGp50` (`src/core/gp50/convert.js`) writes each CTRL's state byte from the patch, `gp50CtrlState(onMask, ctrlMask)`: 6 when the CTRL has modules and all are on, else 5. Every converted GP-50 patch goes through it; the empty patch's 5 5 is what the rule gives for no CTRL, so a patch with no CTRL is byte-for-byte as before. `CONVERSION_RULES.md` 6.6; the round-trip tool's reason for a difference there now names the rule. **Test** (`tests/gp50-convert.test.js`, "GP-50 CTRL state bytes"): all on, one off, both, no CTRL with every module on, the top module bit (NAM), and through a GP-200 conversion with DST on and off; the old test's "the 2 bytes are kept" changed to 5 5. **Shown to fail:** with the bytes not written, and with "any module on" in place of "all on", the test failed both times. Suite **379 pass** (was 378). **Still to check:** the rule against the 100 patches on the developer's GP-50 (a read, no write), at the GP-50 cross-tests' step 5. Not published (the app's restore of converted patches uses it; a publish waits for the developer's OK).
+
+**How the other projects found their facts** (developer, 2026-12-11: any insight into how, and techniques worth keeping?). From VLTN's own docs (`docs/device-expansion-plan.md` "Tooling used" and its inputs, `ARCHITECTURE.md`, `CONTRIBUTING.md`) and the sources it cites:
+- **Static analysis of Valeton's own software:** the desktop GP-200 editor 1.8.0 and Valeton Suite 2.1.0, taken apart with Ghidra (a free disassembler) driven through REA (an AI-agent bridge to reverse-engineering tools), and blutter for the mobile Suite (a Flutter app, so its GP-50 facts come from the Bluetooth version). Their code comments cite the functions read (the GP-200 editor's export and import routines, by address). Also the GP-50 1.1.0 and GP-200 1.8.0 firmware images.
+- **USB captures:** other people's (a GP-180 project's, Preset Forge's catalogue), and a virtual MIDI port that lets Valeton's editor talk to their simulator, to capture what the editor sends.
+- **Every public project, for facts:** the 15 GitHub repositories under the "valeton" topic plus a dozen GP-200 projects; ours (`donpark2000`) is in its list of GPL sources, facts only.
+- **Users with pedals:** a JR owner replayed captured frames over raw MIDI at other pacings and reported back (issue #136); logs attached to issues.
+- **Simulators that fail like the pedals**, byte-exact test vectors from captures, replays of captured sessions; vendor data (effect lists, factory patches, firmware) read from the user's own installation at run time and never committed.
+- **Gating:** a write path stays experimental, or works only on the simulator, until it has passed a round trip on a real unit, by model (the LT and JR read-only there).
+
+**Ours, for comparison:** black-box from the pedal side: the CLI's protocol notes, captures of Valeton's editor (2026-11-22), Valeton's editor as an oracle (change one setting, read the difference), the glitch test (write a byte, see what the pedal keeps), the vendor's installed files for the effect map, fakes built from real replies. The two approaches answer different questions: theirs what the software does, ours what the pedal keeps; the 0x3A disagreement is one place they differ.
+
+**Techniques worth keeping** (Claude's suggestions, nothing adopted): (1) cross-check every unknown against static analysis where another project has it, before planning a write test; (2) for Q21-style questions (does a command exist?), static analysis answers without sending unknown commands, which fits the rule against them; doing it ourselves would mean installing Ghidra and reading Valeton's binaries: the developer's decision, and a licence-terms question for Valeton's software. Proposed as item 17 for the standards skill.
+
+**Reading Valeton's software, the developer's concern** (2026-12-11: "Its proprietary - not open source. I'm not sure if extracting knowledge and information is considered license infringement"). Claude's answer, not legal advice: facts (a file layout, a message format) aren't protected by copyright, code is; whether taking the program apart is allowed depends on the country's law and on Valeton's licence terms (a contract). **What this project has done so far:** never decompiled or disassembled Valeton's programs. It reads Valeton's installed data files (`algorithm.xml`, `description_en.xml`, Suite's `module50_data.json`) with `tools/make-effect-map.js`, keeps only facts from them in `effect-map.json` (DESIGN.md "Effect map"), records USB traffic between Valeton's editor and our own pedal, tests the pedals as black boxes, and uses facts other projects publish. Correction made today: Q21's note credited the GP-50's IR-name reads to "Valeton Suite's code"; they came from the rvalladares.com editor's page source.
+
+## 2026-12-11: GP-50 cross-tests, step 5; the Q22 rule confirmed on the pedal
+
+**Why:** the GP-200 cross-tests passed on 2026-12-10; this checks the same both ways on the GP-50 (our files into Valeton Suite, Suite's into our restore), so the developer's Facebook post can say it for both pedals. Plan: `GP-200-testing\2026-12-10_valeton-cross-tests\PLAN.md` steps 5-8.
+
+**Step 5, a full read** (developer: "GP-50 is connected"; reads only): `run.js backup --from 0 --to 99`, 100 of 100 in 10.5 s, 0 retries, `gp50-before\gp50_all_2026-12-11T22-36-09.zip`. 94-99 hold the empty patch "GP-50". Our files for step 6 (`gp50-ours\`, unchanged from the backup, three CTRL byte pairs to see): `00-GreatPedal` (6 6), `03-Power Lead` (6 5), `14-70 Britain` (5 6).
+
+**Q22 rule checked against all 100** (scratch `q22/check.mjs`, `split.mjs`, using `readGp50` and `gp50CtrlState`): **patches 0-54, Valeton's: 55 of 55 follow the rule**, every one with a CTRL, all four pairs seen (6 6 x20, 6 5 x26, 5 6 x2, 5 5 x7). Patches 55-99: 37 of 45 follow; the 8 that don't (57-63, 76) all have 5 5 where the rule gives a 6, and all hold GP-200 patches converted by our converter before today's change (GP-200 factory names, and 76 the Glasgow Kiss upload of 2026-12-08). So VLTN's rule matches Valeton's own patches without exception, and the old 5 5 was the converter's only error here. Q22 closed. The 8 patches play the same either way as far as known (the byte isn't a setting); left as they are.
+
+**Step 6, our GP-50 files into Valeton Suite: pass** (developer, 2026-12-11: imported `gp50-ours\` 00-GreatPedal, 03-Power Lead, 14-70 Britain into 97, 98, 99, saved, closed Suite). Read `gp50-reads6\gp50_97_to_99_2026-12-11T22-44-57.zip` (reads only, 0 retries), compared with each file over all 552 bytes (scratch `q22/cmp.mjs`): **0 bytes differ, all three**, the CTRL state bytes (6 6, 6 5, 5 6) included. A GP-50 file holds no slot number, so unlike the GP-200 there are no slot mirrors to differ. **Check shown able to fail:** the same compare of 97 against the wrong file (03-Power Lead) reported 57 differing bytes. So Suite imports our GP-50 files exactly; the GP-200's missing-header bug has no GP-50 counterpart, as expected from 2026-11-22.
+
+**Step 7, Suite's export of 97-99: identical to our files** (developer exported them to `gp50-valeton-exports\`, Suite's names `97-GreatPedal.prst` etc.): `cmp` over all 552 bytes, **0 differ** for all three (a wrong pair: 57). Unlike the GP-200's editor, Suite's export carries no per-export number, so our GP-50 files and Suite's are the same bytes.
+
+**Step 8, Suite's files through our restore: pass.** Usage before: 5-hour 21%, weekly 15%. `run.js restore` of the three exports to 94-96, reference `gp50-before\` (3 of 3 in it): 3 written and read back identical, 2.4 s, 0 started again (log `gp50-step8\`). Read again separately (`gp50-reads8\gp50_94_to_99_2026-12-11T22-48-38.zip`): 94-99 each identical to Suite's export, all 552 bytes. Usage after: unchanged (21%, 15%): **a 3-patch write run, its reads and compares cost under 1 point** on each limit.
+
+**GP-50 cross-tests: all pass.** Our GP-50 files import into Suite exactly, Suite's export is byte-identical to ours, and Suite's files restore exactly through our code. So the GP-200's header bug has no GP-50 counterpart; for the Facebook post: GP-50 files from our app were never affected. GP-50 now: 94-96 and 97-99 hold copies of factory 00 GreatPedal, 03 Power Lead, 14 70 Britain (were the empty "GP-50").
+
+**Status (start here next session), 2026-12-11:** topic: VLTN, editors' facts, Q22, GP-50 cross-tests. **Done today:** VLTN Tone Studio re-checked (survey 1 had missed it; the survey now re-checks known projects, RULES.md); its code named the GP-200 bytes the pedal keeps (pan 0x3B, FX loop 0x3E/0x40/0x42, loop places 0x92-0x93) and settled Q22, now computed by the converter and confirmed on all 55 of Valeton's GP-50 patches (Q22 closed; suite 379 pass); how other projects found their facts recorded, with the developer's decision not to take Valeton's software apart ourselves (goodwill first); GP-50 cross-tests steps 5-8 all pass. **Unpublished:** the Q22 converter change (`abef8a4`); a fix, so 1.1.3 by the 1.1.1/1.1.2 precedent, with the developer's OK. **Next:** (1) publish 1.1.3 (developer's OK); (2) the PARM header fix in the CLI (`donpark2000/GP-200-Patch-Manager`, Python) and the original web app (`donpark2000/GP-200-Patch-Manager-Web`), publish with OK; (3) draft the Facebook post (journal 2026-12-10 "Impacts", plus: GP-50 files never affected); (4) older items: `2026-12-09_real-pedal-checks\PLAN.md`, Q13-Q21, Q23, Q25, monthly survey about 2027-01-09 (re-check known projects too); candidates from today: report a GP-200 patch's FX loop and pan lost on the GP-50, Q19 EXP if ever wanted; (5) purges, asking first: `2026-12-10_valeton-style-report`, `2026-12-10_valeton-cross-tests` (both now recorded here); (6) waiting on Valeton's reply about the Style crash. Suggested model: Sonnet, medium effort (planned steps; the CLI fix is a small port with tests).
+**Version 1.1.3 prepared** (developer, 2026-12-11: "Yes to all (publish and clean up"): `RELEASE` 1.1.3 (a fix: the converter's GP-50 CTRL state bytes, Q22). Suite 379 pass.

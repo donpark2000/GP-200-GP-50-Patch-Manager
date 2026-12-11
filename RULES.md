@@ -102,7 +102,7 @@ are mostly marked "developer" in DESIGN.md itself, and aren't repeated here.
 |---|---|
 | The app accepts a GP-200LT or GP-200JR as a GP-200, reads and writes, untested, said so in the app (replaces "only the two pedals", 2026-12-08); no special handling of the JR's slots, no guessing without the pedals | Developer, 2026-12-09 ("Reads and writes"; "a home page warning is good enough"; a warning on connect if the port says LT or JR) |
 | GP-5, GP-100, GP-150, GP-180: out of scope, no pedal to test; no survey script | Developer, 2026-12-09 |
-| A monthly survey of what's new for the GP family (apps, firmware, tools, AI tools) | Developer, 2026-12-09 |
+| A monthly survey of what's new for the GP family (apps, firmware, tools, AI tools); it re-checks the projects already known as well as looking for new ones | Developer, 2026-12-09; re-checks added 2026-12-11 ("It does not hurt to recheck ... bugs were fixed that could be useful for us to know") |
 
 ## 5. Reviewed 2026-12-09 (developer: "All as recommended")
 
