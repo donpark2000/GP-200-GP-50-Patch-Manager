@@ -1148,6 +1148,17 @@ entry of that date). The skill's source now lives in the private repo
    "Only the two pedals". Proposed: when checking an edit in a browser,
    hard-reload (or confirm the served file changed) before trusting the
    result.
+17. **When the only spec is a vendor's software, use two independent
+   sources: what the software does, and what the device keeps.** Reading
+   the vendor's editor or firmware (static analysis) shows which commands
+   and fields exist, without sending anything unknown to the device;
+   black-box tests on the device (change one thing, read back what it
+   keeps) show what is real. Where they agree, the fact is settled; where
+   they disagree, the device wins and the question stays open. Evidence:
+   another project's static analysis of Valeton's editors named 8 bytes our
+   write tests had found kept but not understood, and gave the GP-50 rule
+   for two bytes we'd guessed at; it also called one byte dead that the
+   pedal keeps (journal 2026-12-11).
 
 ## 2026-10-01: Status at end of day (start here next session)
 
@@ -9651,3 +9662,15 @@ Files from the developer in `Documents\GP-200\Samples\` (manuals for GP-5, GP-10
 - **What it means for copying (candidates, not rules):** the GP-50 has no FX loop and, as far as we know, no pan, so a GP-200 patch that uses the loop or pan loses it unsaid. The report could say so. Q22's 5/6 could be computed. Q19 has its layout now, if carrying EXP is ever wanted.
 
 **Q22 rule built** (developer, 2026-12-11: "Yes, compute them"): `writeGp50` (`src/core/gp50/convert.js`) writes each CTRL's state byte from the patch, `gp50CtrlState(onMask, ctrlMask)`: 6 when the CTRL has modules and all are on, else 5. Every converted GP-50 patch goes through it; the empty patch's 5 5 is what the rule gives for no CTRL, so a patch with no CTRL is byte-for-byte as before. `CONVERSION_RULES.md` 6.6; the round-trip tool's reason for a difference there now names the rule. **Test** (`tests/gp50-convert.test.js`, "GP-50 CTRL state bytes"): all on, one off, both, no CTRL with every module on, the top module bit (NAM), and through a GP-200 conversion with DST on and off; the old test's "the 2 bytes are kept" changed to 5 5. **Shown to fail:** with the bytes not written, and with "any module on" in place of "all on", the test failed both times. Suite **379 pass** (was 378). **Still to check:** the rule against the 100 patches on the developer's GP-50 (a read, no write), at the GP-50 cross-tests' step 5. Not published (the app's restore of converted patches uses it; a publish waits for the developer's OK).
+
+**How the other projects found their facts** (developer, 2026-12-11: any insight into how, and techniques worth keeping?). From VLTN's own docs (`docs/device-expansion-plan.md` "Tooling used" and its inputs, `ARCHITECTURE.md`, `CONTRIBUTING.md`) and the sources it cites:
+- **Static analysis of Valeton's own software:** the desktop GP-200 editor 1.8.0 and Valeton Suite 2.1.0, taken apart with Ghidra (a free disassembler) driven through REA (an AI-agent bridge to reverse-engineering tools), and blutter for the mobile Suite (a Flutter app, so its GP-50 facts come from the Bluetooth version). Their code comments cite the functions read (the GP-200 editor's export and import routines, by address). Also the GP-50 1.1.0 and GP-200 1.8.0 firmware images.
+- **USB captures:** other people's (a GP-180 project's, Preset Forge's catalogue), and a virtual MIDI port that lets Valeton's editor talk to their simulator, to capture what the editor sends.
+- **Every public project, for facts:** the 15 GitHub repositories under the "valeton" topic plus a dozen GP-200 projects; ours (`donpark2000`) is in its list of GPL sources, facts only.
+- **Users with pedals:** a JR owner replayed captured frames over raw MIDI at other pacings and reported back (issue #136); logs attached to issues.
+- **Simulators that fail like the pedals**, byte-exact test vectors from captures, replays of captured sessions; vendor data (effect lists, factory patches, firmware) read from the user's own installation at run time and never committed.
+- **Gating:** a write path stays experimental, or works only on the simulator, until it has passed a round trip on a real unit, by model (the LT and JR read-only there).
+
+**Ours, for comparison:** black-box from the pedal side: the CLI's protocol notes, captures of Valeton's editor (2026-11-22), Valeton's editor as an oracle (change one setting, read the difference), the glitch test (write a byte, see what the pedal keeps), the vendor's installed files for the effect map, fakes built from real replies. The two approaches answer different questions: theirs what the software does, ours what the pedal keeps; the 0x3A disagreement is one place they differ.
+
+**Techniques worth keeping** (Claude's suggestions, nothing adopted): (1) cross-check every unknown against static analysis where another project has it, before planning a write test; (2) for Q21-style questions (does a command exist?), static analysis answers without sending unknown commands, which fits the rule against them; doing it ourselves would mean installing Ghidra and reading Valeton's binaries: the developer's decision, and a licence-terms question for Valeton's software. Proposed as item 17 for the standards skill.
