@@ -55,7 +55,10 @@ This journal records only what's new or different for the browser.
   2026-11-25.) A patch holds only the number of the user IR or SnapTone
   place it uses, not the sound. Valeton's software has no way to back them
   up or restore them. The GP-50 has reads for their names (0x20 IR names,
-  0x24 SnapTone names, seen in Valeton Suite's code), not their contents.
+  0x24 SnapTone names, seen in the rvalladares.com GP-50 editor's page
+  source, journal 2026-11-22; *corrected 2026-12-11:* this first said
+  "Valeton Suite's code"; we have never read Valeton's program code), not
+  their contents.
   A restore (uploading the user's own files to the same places) is likely
   possible by recording what the editor sends; reading the sound back off
   the pedal is unknown, and finding out by trying unknown commands is
@@ -9674,3 +9677,5 @@ Files from the developer in `Documents\GP-200\Samples\` (manuals for GP-5, GP-10
 **Ours, for comparison:** black-box from the pedal side: the CLI's protocol notes, captures of Valeton's editor (2026-11-22), Valeton's editor as an oracle (change one setting, read the difference), the glitch test (write a byte, see what the pedal keeps), the vendor's installed files for the effect map, fakes built from real replies. The two approaches answer different questions: theirs what the software does, ours what the pedal keeps; the 0x3A disagreement is one place they differ.
 
 **Techniques worth keeping** (Claude's suggestions, nothing adopted): (1) cross-check every unknown against static analysis where another project has it, before planning a write test; (2) for Q21-style questions (does a command exist?), static analysis answers without sending unknown commands, which fits the rule against them; doing it ourselves would mean installing Ghidra and reading Valeton's binaries: the developer's decision, and a licence-terms question for Valeton's software. Proposed as item 17 for the standards skill.
+
+**Reading Valeton's software, the developer's concern** (2026-12-11: "Its proprietary - not open source. I'm not sure if extracting knowledge and information is considered license infringement"). Claude's answer, not legal advice: facts (a file layout, a message format) aren't protected by copyright, code is; whether taking the program apart is allowed depends on the country's law and on Valeton's licence terms (a contract). **What this project has done so far:** never decompiled or disassembled Valeton's programs. It reads Valeton's installed data files (`algorithm.xml`, `description_en.xml`, Suite's `module50_data.json`) with `tools/make-effect-map.js`, keeps only facts from them in `effect-map.json` (DESIGN.md "Effect map"), records USB traffic between Valeton's editor and our own pedal, tests the pedals as black boxes, and uses facts other projects publish. Correction made today: Q21's note credited the GP-50's IR-name reads to "Valeton Suite's code"; they came from the rvalladares.com editor's page source.
