@@ -80,6 +80,9 @@ This journal records only what's new or different for the browser.
   included, and won't write again. The blog's author is the firmware author
   already contacted (no reply). The developer doesn't use IRs or SnapTones
   (the built-in sounds are enough), so Q21 waits on outside answers.
+  *2026-12-11:* VLTN Tone Studio uploads both to the GP-200 family and the
+  GP-5/50, and says in its own screens that neither can be read back; it
+  keeps a copy of each uploaded file instead (entry of 2026-12-11).
 - **Q22. The two bytes after the GP-50's CTRL masks.** (2026-11-25, round
   trip.) One per CTRL, it seems: 5 or 6 in the factory patches (6 6 in 20,
   6 5 in 26, 5 6 in 2, 5 5 in the rest and the empty patch). The converter
