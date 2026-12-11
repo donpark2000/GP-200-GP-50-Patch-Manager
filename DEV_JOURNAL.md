@@ -24,6 +24,8 @@ This journal records only what's new or different for the browser.
   matters to copying now (CTRL 3-8 aren't carried; bits 11-15 aren't either).
   Settle if it ever does: the developer looks at 3-B's CTRL 3 again and at
   the empty patch's CTRL 3 and 4 (masks DLY and RVB, with high bits).
+  *2026-12-11:* VLTN keeps 11 bits per mask and clears 11-15 when it edits
+  one: consistent with (b) meaning nothing (entry of 2026-12-11).
 - **Q15. Synced Time/Rate the target can't sync.** (2026-11-25.) Now set to
   the target's default ("was set by tempo"). The note length and the patch's
   tempo give the time in ms (a quarter note at 120 BPM is 500 ms), so it
@@ -47,6 +49,8 @@ This journal records only what's new or different for the browser.
   wah and volume could be carried. Needs the GP-50's EXP layout (one patch
   saved with an EXP change, as for CTRL); and the developer's view on
   whether it's wanted.
+  *2026-12-11:* layout from VLTN: on/off, knob min/max, volume position,
+  min/max, target module, target knob (entry of 2026-12-11).
 - **Q21. Back up and restore user IRs and SnapTones?** (developer,
   2026-11-25.) A patch holds only the number of the user IR or SnapTone
   place it uses, not the sound. Valeton's software has no way to back them
@@ -91,6 +95,9 @@ This journal records only what's new or different for the browser.
   momentary. To settle: the developer compares CTRL 1 and 2's settings in
   Valeton Suite on patch 00 (6 6) and patch 03 (6 5); then carry them, or
   set them from the GP-200 if it has the same setting.
+  *2026-12-11, candidate answer (VLTN, from Suite 2.1.0):* not a setting;
+  6 when that switch has modules and all are on, else 5. Untested on the
+  pedal (entry of 2026-12-11).
 - **Q23. Hyper EQ's bands on the GP-50.** (2026-11-26, sound tests.) The
   GP-200's 10-band Hyper EQ goes to the GP-50's Guitar EQ 1 (5 bands), but
   no band shares a name, so every band is dropped and the copy is flat.
@@ -101,6 +108,8 @@ This journal records only what's new or different for the browser.
   bit is which module (taken in module order; CTRL's are, and listening hasn't
   contradicted it), 2001 patch volume, 2002 tempo; and whether the two pedals'
   volume scales mean the same loudness. Small write tests settle the fields.
+  *2026-12-11:* VLTN agrees on 2001 (0-100), 2002 (40-260) and the 3001 bit
+  order (entry of 2026-12-11); loudness still open.
 - **Q25. Review a couple of conversion reports** (developer, 2026-12-07,
   put off to a later session). Including an unknown effect code (rule 2.6)
   and its CTRL assignment dropped. Claude makes examples from real patches
@@ -9628,3 +9637,13 @@ Files from the developer in `Documents\GP-200\Samples\` (manuals for GP-5, GP-10
 **The survey re-checks known projects** (developer, 2026-12-11: "It does not hurt to recheck. If there have been no updates, the check is fast. If there have been updates, its possible that bugs were fixed that could be useful for us to know"). RULES.md's survey row updated.
 
 **Q21, from VLTN: its upload code doesn't help with backing up** (developer asked whether code that loads NAM captures and IRs gives a clue to backing them up). **No.** VLTN uploads SnapTones and user IRs to every pedal it supports (GP-200: 10 SnapTone slots, 20 IRs of 1024 samples), but its own screens say neither can be read back: when an upload replaces one, the app warns that "an IR can't be read back from the pedal", and the same for a SnapTone, so keep the original file. Its only "backup" of them is a copy of each file it uploaded, kept on the computer. This agrees with the GP-50 firmware report of 2026-11-27 (Q21: restore over USB works on stock firmware, backup doesn't, since no stock message returns the data), now with a second, independent project reaching the same answer, for the GP-200 family as well. What it adds: the GP-200's upload messages are now worked out in a GPL project, so a restore (uploading the user's own files) would be possible from facts, if ever wanted; it would be a write that isn't a patch, which needs the developer's OK. Q21 stays open on outside answers (Valeton, the firmware author).
+
+**The open editors' code answers several of our unknowns** (developer, 2026-12-11: editors must know the effect codes and every patch setting, and read them from the pedal, so "some of our unknowns might be covered by the implementation of these editors"). Checked against VLTN's `develop` branch (`gp200/lib/prst.mjs`, `gp200/lib/protocol.mjs`, `gp5/lib/prst.mjs`, `gp5/lib/protocol.mjs`; GPL-3.0, facts only). VLTN reads the GP-200 patch as typed records (from static analysis of Valeton's GP-200 editor 1.8.0); the GP-50 layout is drewmerc302's (MIT, read 2026-11-20) plus VLTN's own reading of Valeton Suite 2.1.0. Mapped to our file offsets (patch data at 0x30; the GP-200's settings record's data at 0x34, the chain record's at 0x90):
+- **GP-200 bytes the glitch test found the pedal keeps, now named:** 0x34 slot (our mirror), 0x36 tempo, 0x38 volume (as ours), **0x3B pan** (signed), **0x3C Style** (a 20-entry list, as we found), **0x3E FX-loop send level, 0x40 return level, 0x42 FX-loop mode**, and **0x92-0x93 the FX loop's send and return places in the chain** (0x90 is the slot, our other mirror). VLTN reads Style, send and return as 16-bit; the pedal set their high bytes (0x3D, 0x3F, 0x41) back to 0, which fits small values either way.
+- **One disagreement:** VLTN counts 0x3A as a dead byte (like 0x43, which it also lists). Our glitch test saw the pedal keep 0x3A = 1, and three factory "(Wah)" patches have 1 there. Our hardware evidence stands; meaning still unknown.
+- **GP-200 CTRL (Q14 b):** VLTN keeps 11 bits of each mask (one per module) and clears bits 11-15 when it edits a mask; two of each CTRL record's bytes it treats as junk that varies. Consistent with bits 11-15 meaning nothing; not proof.
+- **GP-50 EXP (Q19):** 0x2003-0x200A are on/off, the target knob's min and max, the volume pedal's position, min and max, the target module (0 = volume, 1-10 the modules in the order VOL NR PRE DST NAM AMP CAB EQ MOD DLY RVB, which isn't the storage order) and the target knob (0-7).
+- **GP-50 fields (Q20):** 0x2001 patch volume 0-100 and 0x2002 tempo 40-260, as we took them; the 0x3001 on/off bits in storage order NR PRE DST AMP CAB EQ MOD DLY RVB NAM, the same order as our `GP50_MODULES`.
+- **GP-50 bytes after the CTRL masks (Q22):** not a setting. Each is worked out from the patch: **6 when that switch has modules and all of them are on, else 5** (VLTN, from Suite 2.1.0). It fits the factory patches (mostly 5 5). Our converter always writes 5 5, so a patch whose CTRL modules are all on gets 5 where Suite would write 6. Whether the pedal minds is untested; a fix would be one rule and a test.
+- **What this is worth:** a second, independent reading of the same bytes, by people who had the editors' code, not proof on a pedal (VLTN's own plan rates its hardware proof as weak). Where it agrees with our hardware results (Style, tempo, volume, slot mirrors, dead byte 0x43), that's two sources; where it adds names (pan, FX loop, EXP), they're strong candidates. Nothing changed in the code.
+- **What it means for copying (candidates, not rules):** the GP-50 has no FX loop and, as far as we know, no pan, so a GP-200 patch that uses the loop or pan loses it unsaid. The report could say so. Q22's 5/6 could be computed. Q19 has its layout now, if carrying EXP is ever wanted.
