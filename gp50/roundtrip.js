@@ -131,7 +131,7 @@ export function explain(d, { side, notes1, notes2, placed1, map, a }) {
     if (hit.length) return ok(hit.join(" | "));
     return rule(side === "GP-200" ? "GP-200 EXP isn't carried (the GP-50 has no built-in pedal); only extra assignments are reported" : "GP-50 EXP isn't carried (fields not confirmed)");
   }
-  if (d.area === "ctrl-bytes") return rule("the 2 bytes after the GP-50's CTRL masks (meaning unknown) are the empty patch's");
+  if (d.area === "ctrl-bytes") return rule("the 2 bytes after the GP-50's CTRL masks are worked out from the CTRL and on/off masks: 6 when all of a CTRL's modules are on, else 5 (Q22)");
   return no(`unknown area ${d.area}`);
 }
 

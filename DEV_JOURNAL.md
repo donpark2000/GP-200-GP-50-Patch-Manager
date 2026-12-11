@@ -98,6 +98,8 @@ This journal records only what's new or different for the browser.
   *2026-12-11, candidate answer (VLTN, from Suite 2.1.0):* not a setting;
   6 when that switch has modules and all are on, else 5. Untested on the
   pedal (entry of 2026-12-11).
+  *2026-12-11:* the converter now computes them (developer: "Yes, compute
+  them"); still to check against the GP-50's 100 patches (a read).
 - **Q23. Hyper EQ's bands on the GP-50.** (2026-11-26, sound tests.) The
   GP-200's 10-band Hyper EQ goes to the GP-50's Guitar EQ 1 (5 bands), but
   no band shares a name, so every band is dropped and the copy is flat.
@@ -9647,3 +9649,5 @@ Files from the developer in `Documents\GP-200\Samples\` (manuals for GP-5, GP-10
 - **GP-50 bytes after the CTRL masks (Q22):** not a setting. Each is worked out from the patch: **6 when that switch has modules and all of them are on, else 5** (VLTN, from Suite 2.1.0). It fits the factory patches (mostly 5 5). Our converter always writes 5 5, so a patch whose CTRL modules are all on gets 5 where Suite would write 6. Whether the pedal minds is untested; a fix would be one rule and a test.
 - **What this is worth:** a second, independent reading of the same bytes, by people who had the editors' code, not proof on a pedal (VLTN's own plan rates its hardware proof as weak). Where it agrees with our hardware results (Style, tempo, volume, slot mirrors, dead byte 0x43), that's two sources; where it adds names (pan, FX loop, EXP), they're strong candidates. Nothing changed in the code.
 - **What it means for copying (candidates, not rules):** the GP-50 has no FX loop and, as far as we know, no pan, so a GP-200 patch that uses the loop or pan loses it unsaid. The report could say so. Q22's 5/6 could be computed. Q19 has its layout now, if carrying EXP is ever wanted.
+
+**Q22 rule built** (developer, 2026-12-11: "Yes, compute them"): `writeGp50` (`src/core/gp50/convert.js`) writes each CTRL's state byte from the patch, `gp50CtrlState(onMask, ctrlMask)`: 6 when the CTRL has modules and all are on, else 5. Every converted GP-50 patch goes through it; the empty patch's 5 5 is what the rule gives for no CTRL, so a patch with no CTRL is byte-for-byte as before. `CONVERSION_RULES.md` 6.6; the round-trip tool's reason for a difference there now names the rule. **Test** (`tests/gp50-convert.test.js`, "GP-50 CTRL state bytes"): all on, one off, both, no CTRL with every module on, the top module bit (NAM), and through a GP-200 conversion with DST on and off; the old test's "the 2 bytes are kept" changed to 5 5. **Shown to fail:** with the bytes not written, and with "any module on" in place of "all on", the test failed both times. Suite **379 pass** (was 378). **Still to check:** the rule against the 100 patches on the developer's GP-50 (a read, no write), at the GP-50 cross-tests' step 5. Not published (the app's restore of converted patches uses it; a publish waits for the developer's OK).

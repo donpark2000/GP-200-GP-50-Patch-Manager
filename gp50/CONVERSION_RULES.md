@@ -286,6 +286,14 @@ the GP-50. GP-50 to GP-200, CTRL 3-8 are none.
 **6.5 Unknown bits aren't carried.** Bits 11-15 of a GP-200 CTRL mask (set in
 73 masks) are logged, not carried, until their meaning is known (Q14).
 
+**6.6 The GP-50's CTRL state bytes are worked out** (developer, 2026-12-11;
+Q22). After the two CTRL masks the GP-50 keeps a byte per CTRL: 6 when that
+CTRL switches modules and all of them are on, else 5 (VLTN Tone Studio, from
+Valeton Suite 2.1.0; journal 2026-12-11). A converted GP-50 patch gets them
+from its own CTRL and on/off settings, as Suite would write them (until
+2026-12-11, always the empty patch's 5 5). Not yet checked against the
+GP-50's own 100 patches.
+
 ## 7. Name, tempo, volume
 
 **7.1 Names, GP-200 to GP-50: Valeton style, 10 characters** (developer,

@@ -22,7 +22,10 @@
 //   same: thought to be EXP) }, tag 2 { 3001 u32 on/off, a bit per module;
 //   3002 10 bytes chain order; 3003 10 x u32 codes; 3004 10 x 8 float32 },
 //   tag 3 { CTRL 1 u32, CTRL 2 u32: a bit per module switched, bit m for
-//   module m (NR, PRE, DST, ...); 2 bytes, not known, kept as they are }.
+//   module m (NR, PRE, DST, ...); then a state byte per CTRL, worked out from
+//   the patch: 6 when that CTRL has modules and all of them are on, else 5
+//   (VLTN Tone Studio, from Valeton Suite 2.1.0; DEV_JOURNAL.md 2026-12-11,
+//   Q22; written so by the converter, developer 2026-12-11) }.
 // CTRL on the GP-50 confirmed 2026-11-24 (DEV_JOURNAL.md, "CTRL confirmed"):
 // the developer changed patch 99 from PRE/DST (2/4) to NR/EQ (1/32), nothing
 // else changed. GP-200 CTRL confirmed 2026-11-24 (journal, "GP-200 CTRL: eight
@@ -180,6 +183,9 @@ function gp50Layout(prst) {
 }
 const val = (tag) => GP50_AT[tag] + 4;
 
+/** A GP-50 CTRL's state byte (Q22): 6 when it switches modules and all of them are on, else 5. */
+export const gp50CtrlState = (onMask, ctrlMask) => (ctrlMask !== 0 && ((onMask & ctrlMask) >>> 0) === ctrlMask >>> 0 ? 6 : 5);
+
 /** The parts of a GP-50 .prst the converter uses; throws if the layout isn't the one known. */
 export function readGp50(prst) {
   if (prst.length !== GP50_LEN || !same(prst, 0, [0x47, 0x50, 0x2d, 0x35, 0x30, 0])) throw new Error(`Not a GP-50 patch (${prst.length} bytes)`);
@@ -221,13 +227,16 @@ export function writeGp50(p) {
   gp50Layout(out);
   out[val(0x2001)] = p.volume;
   put32(out, val(0x2002), p.tempo);
-  put32(out, val(0x3001), p.modules.reduce((mask, m) => (m.on ? mask | (1 << m.index) : mask), 0) >>> 0);
+  const onMask = p.modules.reduce((mask, m) => (m.on ? mask | (1 << m.index) : mask), 0) >>> 0;
+  put32(out, val(0x3001), onMask);
   out.set(p.order, val(0x3002));
   for (const m of p.modules) {
     put32(out, val(0x3003) + 4 * m.index, m.code);
     m.values.forEach((v, k) => putF32(out, val(0x3004) + 32 * m.index + 4 * k, v));
   }
   if (p.ctrlMasks) p.ctrlMasks.forEach((mask, n) => put32(out, val(3) + 4 * n, mask));
+  // Each CTRL's state byte from its mask and the on/off mask, as Suite writes it.
+  for (let n = 0; n < 2; n++) out[val(3) + 8 + n] = gp50CtrlState(onMask, u32(out, val(3) + 4 * n));
   // Header, CRC and name are rebuilt around the body.
   return buildPrst(p.name, out.slice(0x29));
 }

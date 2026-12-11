@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { CTRL_RANK, GP200_CTRLS, GP50_CTRL_MAX, gp200ToGp50, gp50EmptyPrst, gp50ToGp200, readGp200, readGp50, shortenName, writeGp200, writeGp50 } from "../src/core/gp50/convert.js";
+import { CTRL_RANK, GP200_CTRLS, GP50_CTRL_MAX, gp200ToGp50, gp50CtrlState, gp50EmptyPrst, gp50ToGp200, readGp200, readGp50, shortenName, writeGp200, writeGp50 } from "../src/core/gp50/convert.js";
 import { GP200_MODULES, GP50_MODULES, hex } from "../src/core/gp50/effect-map.js";
 import { fileProblem } from "../src/core/gp50/restore.js";
 import { CHECKSUM_OFF, prstChecksum, prstFileName } from "../src/core/prst.js";
@@ -447,7 +447,32 @@ test("GP-50 CTRL: read where the pedal keeps it, a bit per module", () => {
   raw.set([2, 0, 0, 0, 4, 0, 0, 0], GP50_CTRL_AT);
   assert.deepEqual(ctrlOf(raw), [["PRE"], ["DST"]]);
   const written = writeGp50({ ...readGp50(gp50EmptyPrst()), ctrlMasks: [0x180, 0x42] });
-  assert.deepEqual([...written.slice(GP50_CTRL_AT, GP50_CTRL_AT + 10)], [0x80, 1, 0, 0, 0x42, 0, 0, 0, ...gp50EmptyPrst().slice(GP50_CTRL_AT + 8, GP50_CTRL_AT + 10)], "the 2 bytes after the masks are kept");
+  assert.deepEqual([...written.slice(GP50_CTRL_AT, GP50_CTRL_AT + 10)], [0x80, 1, 0, 0, 0x42, 0, 0, 0, 5, 5], "masks written; state bytes 5 5, as every module is off");
+});
+
+// The byte after each GP-50 CTRL mask (Q22): 6 when that CTRL switches modules
+// and all of them are on, else 5 (VLTN Tone Studio, from Valeton Suite 2.1.0;
+// journal 2026-12-11). Computed by the converter (developer, 2026-12-11).
+test("GP-50 CTRL state bytes: 6 when a CTRL has modules and all are on, else 5", () => {
+  const state = (prst) => [...prst.slice(GP50_CTRL_AT + 8, GP50_CTRL_AT + 10)];
+  const bits = (...names) => names.reduce((m, x) => m | (1 << GP50_MODULES.indexOf(x)), 0);
+  const patch = (on, masks) => gp50((p) => { for (const m of p.modules) m.on = on.includes(m.module); p.ctrlMasks = masks; });
+  assert.deepEqual(state(gp50EmptyPrst()), [5, 5], "the empty patch as Valeton made it: no CTRL, 5 5");
+  assert.deepEqual(state(patch(["DST", "MOD"], [bits("DST", "MOD"), bits("DLY")])), [6, 5], "CTRL 1's modules all on; CTRL 2's off");
+  assert.deepEqual(state(patch(["DST"], [bits("DST", "MOD"), bits("DLY")])), [5, 5], "CTRL 1 with one of its two modules off");
+  assert.deepEqual(state(patch(["DST", "MOD", "DLY"], [bits("DST", "MOD"), bits("DLY")])), [6, 6], "both all on");
+  assert.deepEqual(state(patch(GP50_MODULES, [0, 0])), [5, 5], "every module on but no CTRL: 5");
+  assert.deepEqual(state(patch(["NAM"], [bits("NAM"), 0])), [6, 5], "the top module bit counts too");
+  assert.equal(gp50CtrlState(0xffffffff, 0), 5);
+  assert.equal(gp50CtrlState(0x3ff, 0x200), 6);
+  assert.equal(gp50CtrlState(0x1ff, 0x201), 5);
+  // Through a conversion: the GP-200's CTRL 1 on DST, with DST on and off.
+  const dst = (on) => gp200((p) => { p.ctrlMasks = [bit("DST"), ...Array(GP200_CTRLS - 1).fill(0)]; p.modules[GP200_MODULES.indexOf("DST")].on = on; });
+  const onCopy = gp200ToGp50(dst(true), map).prst;
+  assert.deepEqual(ctrlOf(onCopy), [["DST"], []], "the CTRL went over");
+  assert.ok(readGp50(onCopy).modules[GP50_MODULES.indexOf("DST")].on, "DST on in the copy");
+  assert.deepEqual(state(onCopy), [6, 5], "converted with DST on");
+  assert.deepEqual(state(gp200ToGp50(dst(false), map).prst), [5, 5], "converted with DST off");
 });
 
 // The GP-200's CTRL, from the pedal (journal 2026-11-24, "GP-200 CTRL: eight
