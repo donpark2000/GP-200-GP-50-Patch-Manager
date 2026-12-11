@@ -291,8 +291,8 @@ Q22). After the two CTRL masks the GP-50 keeps a byte per CTRL: 6 when that
 CTRL switches modules and all of them are on, else 5 (VLTN Tone Studio, from
 Valeton Suite 2.1.0; journal 2026-12-11). A converted GP-50 patch gets them
 from its own CTRL and on/off settings, as Suite would write them (until
-2026-12-11, always the empty patch's 5 5). Not yet checked against the
-GP-50's own 100 patches.
+2026-12-11, always the empty patch's 5 5). Checked on the pedal: all 55 of
+Valeton's own patches follow it (journal 2026-12-11).
 
 ## 7. Name, tempo, volume
 

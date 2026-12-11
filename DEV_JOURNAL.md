@@ -90,19 +90,6 @@ This journal records only what's new or different for the browser.
   *2026-12-11:* VLTN Tone Studio uploads both to the GP-200 family and the
   GP-5/50, and says in its own screens that neither can be read back; it
   keeps a copy of each uploaded file instead (entry of 2026-12-11).
-- **Q22. The two bytes after the GP-50's CTRL masks.** (2026-11-25, round
-  trip.) One per CTRL, it seems: 5 or 6 in the factory patches (6 6 in 20,
-  6 5 in 26, 5 6 in 2, 5 5 in the rest and the empty patch). The converter
-  writes the empty patch's 5 5, so a GP-50 patch copied there and back
-  loses them. Meaning unknown: perhaps a CTRL setting such as toggle or
-  momentary. To settle: the developer compares CTRL 1 and 2's settings in
-  Valeton Suite on patch 00 (6 6) and patch 03 (6 5); then carry them, or
-  set them from the GP-200 if it has the same setting.
-  *2026-12-11, candidate answer (VLTN, from Suite 2.1.0):* not a setting;
-  6 when that switch has modules and all are on, else 5. Untested on the
-  pedal (entry of 2026-12-11).
-  *2026-12-11:* the converter now computes them (developer: "Yes, compute
-  them"); still to check against the GP-50's 100 patches (a read).
 - **Q23. Hyper EQ's bands on the GP-50.** (2026-11-26, sound tests.) The
   GP-200's 10-band Hyper EQ goes to the GP-50's Guitar EQ 1 (5 bands), but
   no band shares a name, so every band is dropped and the copy is flat.
@@ -125,6 +112,24 @@ This journal records only what's new or different for the browser.
   the agreed text").
 ## Resolved
 
+- **Q22. The two bytes after the GP-50's CTRL masks. Closed 2026-12-11: a
+  state byte per CTRL, 6 when all its modules are on, else 5; computed by
+  the converter** (confirmed on all 55 of Valeton's patches). (2026-11-25, round
+  trip.) One per CTRL, it seems: 5 or 6 in the factory patches (6 6 in 20,
+  6 5 in 26, 5 6 in 2, 5 5 in the rest and the empty patch). The converter
+  writes the empty patch's 5 5, so a GP-50 patch copied there and back
+  loses them. Meaning unknown: perhaps a CTRL setting such as toggle or
+  momentary. To settle: the developer compares CTRL 1 and 2's settings in
+  Valeton Suite on patch 00 (6 6) and patch 03 (6 5); then carry them, or
+  set them from the GP-200 if it has the same setting.
+  *2026-12-11, candidate answer (VLTN, from Suite 2.1.0):* not a setting;
+  6 when that switch has modules and all are on, else 5. Untested on the
+  pedal (entry of 2026-12-11).
+  *2026-12-11:* the converter now computes them (developer: "Yes, compute
+  them"). **Confirmed on the pedal:** all 55 of Valeton's patches (0-54)
+  follow the rule, with all four combinations seen (6 6, 6 5, 5 6, 5 5);
+  the only exceptions are 8 patches our converter wrote before the change.
+  Closed (entry of 2026-12-11, "GP-50 cross-tests, step 5").
 - **Q11. Copy pedal to pedal, with no files in between? Closed 2026-12-06: not
   in the app** (developer: "completely unnecessary"; export from one pedal,
   import to the other, converted in plain view; journal 2026-12-06, "Stage 4:
@@ -9679,3 +9684,11 @@ Files from the developer in `Documents\GP-200\Samples\` (manuals for GP-5, GP-10
 **Techniques worth keeping** (Claude's suggestions, nothing adopted): (1) cross-check every unknown against static analysis where another project has it, before planning a write test; (2) for Q21-style questions (does a command exist?), static analysis answers without sending unknown commands, which fits the rule against them; doing it ourselves would mean installing Ghidra and reading Valeton's binaries: the developer's decision, and a licence-terms question for Valeton's software. Proposed as item 17 for the standards skill.
 
 **Reading Valeton's software, the developer's concern** (2026-12-11: "Its proprietary - not open source. I'm not sure if extracting knowledge and information is considered license infringement"). Claude's answer, not legal advice: facts (a file layout, a message format) aren't protected by copyright, code is; whether taking the program apart is allowed depends on the country's law and on Valeton's licence terms (a contract). **What this project has done so far:** never decompiled or disassembled Valeton's programs. It reads Valeton's installed data files (`algorithm.xml`, `description_en.xml`, Suite's `module50_data.json`) with `tools/make-effect-map.js`, keeps only facts from them in `effect-map.json` (DESIGN.md "Effect map"), records USB traffic between Valeton's editor and our own pedal, tests the pedals as black boxes, and uses facts other projects publish. Correction made today: Q21's note credited the GP-50's IR-name reads to "Valeton Suite's code"; they came from the rvalladares.com editor's page source.
+
+## 2026-12-11: GP-50 cross-tests, step 5; the Q22 rule confirmed on the pedal
+
+**Why:** the GP-200 cross-tests passed on 2026-12-10; this checks the same both ways on the GP-50 (our files into Valeton Suite, Suite's into our restore), so the developer's Facebook post can say it for both pedals. Plan: `GP-200-testing\2026-12-10_valeton-cross-tests\PLAN.md` steps 5-8.
+
+**Step 5, a full read** (developer: "GP-50 is connected"; reads only): `run.js backup --from 0 --to 99`, 100 of 100 in 10.5 s, 0 retries, `gp50-before\gp50_all_2026-12-11T22-36-09.zip`. 94-99 hold the empty patch "GP-50". Our files for step 6 (`gp50-ours\`, unchanged from the backup, three CTRL byte pairs to see): `00-GreatPedal` (6 6), `03-Power Lead` (6 5), `14-70 Britain` (5 6).
+
+**Q22 rule checked against all 100** (scratch `q22/check.mjs`, `split.mjs`, using `readGp50` and `gp50CtrlState`): **patches 0-54, Valeton's: 55 of 55 follow the rule**, every one with a CTRL, all four pairs seen (6 6 x20, 6 5 x26, 5 6 x2, 5 5 x7). Patches 55-99: 37 of 45 follow; the 8 that don't (57-63, 76) all have 5 5 where the rule gives a 6, and all hold GP-200 patches converted by our converter before today's change (GP-200 factory names, and 76 the Glasgow Kiss upload of 2026-12-08). So VLTN's rule matches Valeton's own patches without exception, and the old 5 5 was the converter's only error here. Q22 closed. The 8 patches play the same either way as far as known (the byte isn't a setting); left as they are.
