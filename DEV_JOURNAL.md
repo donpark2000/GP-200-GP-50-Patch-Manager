@@ -9735,3 +9735,8 @@ Files from the developer in `Documents\GP-200\Samples\` (manuals for GP-5, GP-10
 Not coded yet: GP-50 step 3 first, so one write-up covers both pedals.
 
 **Developer, 2026-12-11:** decisions 1-4 apply to both pedals alike: a write to the GP-50 with the GP-200 connected that is cut stops, never moves to the other pedal, and keeps the chosen file and start patch. Step 3 (GP-50 unplug) checks this on the real pedal.
+
+**Real-pedal checks, steps 3-6 (2026-12-12), developer at the pedals:**
+- **Step 3 (GP-50 unplug mid-restore), log `gp200_web_2026-12-12T19-00-14.log`:** the write stopped inside patch 88 (frame 29 of 29, "the connection was closed"), 8 verified, 89-99 "not reached" in the notes (true); no GP-200 traffic after the drop; the app switched to the GP-200 and cleared the file and start patch (fails decision 4); a 3.5 s gap before the result line, cause not yet known; a second Restore of the same file: all 20 verified. So the GP-50's stop and notes are right; the GP-200's aren't (above).
+- **Steps 4-6 (Template on the GP-200): all as expected** (Every slot 62-A to 63-D; Empty slots only 61-C to 63-D keeping two patches; the pedal changed after the plan: nothing written).
+- **Template given a zip (developer, step 7):** Template takes one .prst; a zip (even one holding a single patch) fails the patch check and greys out Write, with "x.zip is not a valid .prst file." (GP-50: "x.zip: not a GP-50 patch file."), which never mentions zips. **Decided (developer): a better message is good enough**, e.g. "That's a zip. Template needs one .prst file; unzip it and choose one." with a test. Not accepting zips.
