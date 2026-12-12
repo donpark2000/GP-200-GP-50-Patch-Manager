@@ -9804,3 +9804,39 @@ developer retests at the pedals on localhost (`GP-200-testing\2026-12-09_real-pe
 first; (3) the same header fix in the CLI and the original web app; (4)
 Facebook post draft; (5) open: Q14, Q15-Q21, Q23, Q25; (6) waiting on
 Valeton's reply.
+
+## 2026-12-12: Retest of the fixes on the real pedals (developer)
+
+Branch code (`d9d2132`) on localhost in Edge, both pedals, the sheet
+`RETEST.md` in `GP-200-testing\2026-12-09_real-pedal-checks\`. Log:
+`gp200_web_2026-12-12T23-35-18.log` there; its only ERROR lines are the
+two cut writes.
+
+- **A, GP-200 unplugged mid-restore (CLI pacing):** reported 0.73 s after
+  the drop; 4 of 16 verified, 61A not confirmed. After reconnecting, the
+  file and start slot were back; the retry verified 16 of 16.
+- **B, GP-50 unplugged mid-restore:** reported 70 ms after the drop (3.5 s
+  before the fix); 1 of 20 verified, 81 not confirmed. No GP-200 write
+  followed. Retry: 20 of 20. 81 is called not confirmed although the log
+  shows its first frame was refused, so nothing was sent to it: errs on
+  the safe side, left as is.
+- **C, unplugged with the question open:** "Restore cancelled at the
+  confirmation; nothing written", 15 ms after the drop. The file and start
+  slot were cleared (the developer asked whether that is meant): it is the
+  change-of-pedal rule; keeping is only for a cut write. Developer: "I
+  think this is OK".
+- **D:** the zip message showed. The file dialog offers `.prst` only; the
+  developer picked "All files" to choose the zip. The converted Template
+  write was confirmed rather than cancelled (range 90-95, Empty slots
+  only): GP-50 90-93 now hold "Slap Bass", all four empty before; 94 and
+  95 kept. The dialog's wording is not in the log; the developer reported
+  nothing wrong with it.
+- **Clearing after a success** (A and B, asked by the developer): meant
+  (2026-12-08, nothing left ready to repeat).
+
+**Status (start here next session), 2026-12-12, retest done:** topic:
+fixes from the real-pedal checks. **Why:** unplug faults found before
+this release, one able to write one pedal's patches to the other, and
+that one is in the live 1.1.3. The fixes passed on the real pedals.
+**Next:** publish as 1.1.4 with the developer's OK; then ask to purge
+`2026-12-09_real-pedal-checks`.

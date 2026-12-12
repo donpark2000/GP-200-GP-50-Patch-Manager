@@ -328,7 +328,10 @@ to be designed.
   which isn't called written; nothing is ever written to the other pedal (a
   confirmation left open is cancelled, and each pedal refuses the other's
   patches); the chosen file and start slot (or Template's range and mode) are
-  kept for when that pedal is worked on again.
+  kept for when that pedal is worked on again. An unplug while the
+  confirmation is still open, with nothing written, clears them as any
+  change of pedal does (developer on the retest, 2026-12-12: "I think
+  this is OK"). After a fully verified write Restore clears them too.
 - **A converted write says so before writing** (developer, 2026-12-12; both
   screens, both directions): the confirmation opens "This patch is from the
   GP-200 and will be converted for the GP-50. The copy is close, not exact.";
