@@ -12,11 +12,6 @@ This journal records only what's new or different for the browser.
 
 ## Open questions
 
-- **Q13. Tell users about the driver?** (2026-11-24.) Windows (an update) can
-  switch the pedals to a driver under which Web MIDI reads slowly and writes
-  aren't stored, in Valeton's editor too; switching it back in Device Manager
-  fixes it. Help's troubleshooting could say so, with the symptoms; for the
-  developer to decide (stage 4, or sooner for the live GP-200 app).
 - **Q14. GP-200 CTRL: two loose ends.** (2026-11-24; the layout itself is
   settled: entry "GP-200 CTRL: eight masks".) (a) 3-B Vintage OD's CTRL 3
   mask has DLY's bit, but the developer saw nothing on CTRL 3; (b) bits 11-15
@@ -26,6 +21,16 @@ This journal records only what's new or different for the browser.
   the empty patch's CTRL 3 and 4 (masks DLY and RVB, with high bits).
   *2026-12-11:* VLTN keeps 11 bits per mask and clears 11-15 when it edits
   one: consistent with (b) meaning nothing (entry of 2026-12-11).
+  *2026-12-11, developer:* (a) look at 3-B's CTRL 3 again (may have misread
+  it). For (b) and the GP-50: it has 2 CTRLs on the pedal and up to 2 more
+  through the jack (external expression pedal or dual footswitch), 4 in all;
+  how many CTRL masks a GP-50 patch holds is unknown (DESIGN says CTRL 3+
+  are "none" from the GP-50, perhaps only because never looked at). Test
+  proposed: two GP-50 patches made in Valeton's software, CTRL 3 and 4 each
+  switching a different module (different modules in the second patch), saved
+  to `GP-200-testing\2026-12-11_ctrl-3-4`; Claude compares them with an
+  ordinary patch to find where CTRL 3/4 land. If they exist, decide whether
+  to carry them. Order: real-pedal checks first, then this.
 - **Q15. Synced Time/Rate the target can't sync.** (2026-11-25.) Now set to
   the target's default ("was set by tempo"). The note length and the patch's
   tempo give the time in ms (a quarter note at 120 BPM is 500 ms), so it
@@ -111,6 +116,12 @@ This journal records only what's new or different for the browser.
   developer: `GP-200-testing\2026-12-07_q25-reports` (journal entry "Step 5,
   the agreed text").
 ## Resolved
+
+- **Q13. Tell users about the driver? Closed 2026-12-11: no (developer).**
+  (2026-11-24.) Windows (an update) can switch the pedals to a driver under
+  which Web MIDI reads slowly and writes aren't stored; switching it back in
+  Device Manager fixes it. Developer: well known in user forums, will
+  probably be fixed someday, not needed in the app. Help says nothing.
 
 - **Q22. The two bytes after the GP-50's CTRL masks. Closed 2026-12-11: a
   state byte per CTRL, 6 when all its modules are on, else 5; computed by
@@ -1022,6 +1033,12 @@ with the developer: test output lives outside the repo, in
   recorded above; those numbers are now the record.
 
 ## Proposed additions to the standards skill
+
+- **Test what changes while a question is open.** After an "are you sure?"
+  or any other wait, act on the thing the user was asked about, not on
+  whatever is current now, and test it by changing the world during the
+  wait. *Evidence:* unplugging a pedal with the write confirmation open sent
+  its patches to the other pedal; every test had answered at once.
 
 For the developer to add to `software-project-standards` (CLAUDE.md
 working standard 5). Project-specific details stay in `CLAUDE.md`.
@@ -9703,3 +9720,126 @@ Files from the developer in `Documents\GP-200\Samples\` (manuals for GP-5, GP-10
 
 **Status (start here next session), 2026-12-11:** topic: VLTN, editors' facts, Q22, GP-50 cross-tests. **Done today:** VLTN Tone Studio re-checked (survey 1 had missed it; the survey now re-checks known projects, RULES.md); its code named the GP-200 bytes the pedal keeps (pan 0x3B, FX loop 0x3E/0x40/0x42, loop places 0x92-0x93) and settled Q22, now computed by the converter and confirmed on all 55 of Valeton's GP-50 patches (Q22 closed; suite 379 pass); how other projects found their facts recorded, with the developer's decision not to take Valeton's software apart ourselves (goodwill first); GP-50 cross-tests steps 5-8 all pass. **Unpublished:** the Q22 converter change (`abef8a4`); a fix, so 1.1.3 by the 1.1.1/1.1.2 precedent, with the developer's OK. **Next:** (1) publish 1.1.3 (developer's OK); (2) the PARM header fix in the CLI (`donpark2000/GP-200-Patch-Manager`, Python) and the original web app (`donpark2000/GP-200-Patch-Manager-Web`), publish with OK; (3) draft the Facebook post (journal 2026-12-10 "Impacts", plus: GP-50 files never affected); (4) older items: `2026-12-09_real-pedal-checks\PLAN.md`, Q13-Q21, Q23, Q25, monthly survey about 2027-01-09 (re-check known projects too); candidates from today: report a GP-200 patch's FX loop and pan lost on the GP-50, Q19 EXP if ever wanted; (5) purges, asking first: `2026-12-10_valeton-style-report`, `2026-12-10_valeton-cross-tests` (both now recorded here); (6) waiting on Valeton's reply about the Style crash. Suggested model: Sonnet, medium effort (planned steps; the CLI fix is a small port with tests).
 **Version 1.1.3 prepared** (developer, 2026-12-11: "Yes to all (publish and clean up"): `RELEASE` 1.1.3 (a fix: the converter's GP-50 CTRL state bytes, Q22). Suite 379 pass.
+
+**Published 1.1.3** (developer, 2026-12-11: "Yes to all (publish and clean up"): PR #11 merged (`ddd15f0`). The merge's CI run: test passed, deploy failed with "No artifacts named github-pages" 0.6 s after the upload succeeded (githubstatus.com: all operational). Claude then re-ran the failed job, which found two artifacts and failed again: **the journal already said not to** (1.1.1, "start a fresh run instead"); Claude didn't check it first. A fresh run (`gh workflow run CI --ref main`) passed, test and deploy. **Lesson, kept:** this deploy failure has now happened on three publishes in a row (1.0.4, 1.1.1, 1.1.3); when deploy says no artifact, go straight to `gh workflow run CI --ref main`. Live: page loads `v/ddd15f0/`; `version.js` RELEASE "1.1.3", BUILD "ddd15f0, 2026-12-11"; `convert.js` has `gp50CtrlState`. GitHub Release `v1.1.3` (notes say only what was shown: converted GP-50 patches match Suite's CTRL state bytes; a first line claiming patches "play the same" was taken out, as untested).
+
+**Cleanup** (developer: "clean up"): `GP-200-testing\2026-12-10_valeton-style-report` (294 files, 3.8 MB) and `GP-200-testing\2026-12-10_valeton-cross-tests` (65 files, 1.6 MB) sent to the Recycle Bin; their results are in this journal (2026-12-10 and 2026-12-11 entries). They held the files sent to Valeton (`for-valeton\`; also in the developer's sent email) and today's full GP-50 read (`gp50-before\`); both recoverable from the Recycle Bin until it's emptied.
+
+**Status (start here next session), 2026-12-11, end of day:** topic for next: the PARM header fix in the CLI and the original web app. **Nothing unpublished:** 1.1.3 is live, the branch matches GitHub. Pedals: GP-200 64-A "A Plate", 64-B "Style 0 hdr", 64-C "Style 19 hdr", 64-D "JImi"; GP-50 94-99 copies of factory 00, 03, 14 (Styles and all in range; Valeton's software works with both). **Why next:** Valeton's editor can't import GP-200 files saved without the "PARM" header (journal 2026-12-10); this app was fixed in 1.1.2, but the CLI and the original web app still save such files, and the developer decided on 2026-12-10 to fix them too. **Next:** (1) the header fix in `donpark2000/GP-200-Patch-Manager` (Python CLI) and `donpark2000/GP-200-Patch-Manager-Web` (the original GP-200 site, the developer's own exception to leaving it alone), with tests shown to fail, publish each with the developer's OK; (2) draft the Facebook post (journal 2026-12-10 "Impacts", plus: GP-50 files never affected, 2026-12-11); (3) older items: `GP-200-testing\2026-12-09_real-pedal-checks\PLAN.md`, Q13-Q21, Q23, Q25, monthly survey about 2027-01-09 (re-check known projects too); candidates: report a GP-200 patch's FX loop and pan lost on the GP-50, Q19 EXP if ever wanted; (4) waiting on Valeton's reply about the Style crash. Suggested model: Sonnet, medium effort; say "start".
+
+## 2026-12-11: Real-pedal checks, steps 0-2 (GP-200); findings (developer at the pedals)
+
+**Run:** `GP-200-testing\2026-12-09_real-pedal-checks` (live app 1.1.3, `?dev`). Step 0 backups saved (`gp200_60A_to_63D.zip` 16 patches, `gp50_80_to_99.zip` 20; no more backups needed while all pedal data is test data, developer). Step 1 (failed verify, retry, good file) passed as expected. Step 2 (GP-200 unplugged mid-restore, CLI pacing): the unplug didn't behave as planned. Files: `gp200_web_2026-12-12T01-07-57.log`, `gp200_restore_notes_from_gp200_60A_to_63D.txt`.
+
+**Evidence (log):** 60-A to 60-C verified; the GP-200 dropped at +547.99 s during 60-D; the app switched to the GP-50 and cleared the chosen file and start slot at once (both pedals were connected; the plan hadn't allowed for that); the write did not stop: 13 more patches, each 3 read timeouts and "WRITE NOT VERIFIED" (7.7 s each), 103 s in all, the app busy throughout (no reconnect until +651 s); "unplugged" reported only at the end. The notes say "16 of 16 written" though nothing after 60-C could have been. The port came back at +566.7 s (replugged), but the write kept using its old connection. No traffic went to the GP-50 (log, and `runWrite` keeps the connection it started with, `app.js:1112`); no test covers it.
+
+**Decided (developer, 2026-12-11: "I agree with all proposed changes"):**
+1. A write stops as soon as its own pedal's connection drops (GP-200 write too), not patch by patch.
+2. It reports how many were verified and which patch wasn't confirmed; the rest aren't called "written" (notes included).
+3. A write on one pedal must never continue on the other: test with two fake pedals, one drops mid-write, the write stops within a patch and the other's log shows no writes; both directions; shown to fail on the current code first.
+4. The chosen file and start slot are kept after a write is cut, for a retry.
+Not coded yet: GP-50 step 3 first, so one write-up covers both pedals.
+
+**Developer, 2026-12-11:** decisions 1-4 apply to both pedals alike: a write to the GP-50 with the GP-200 connected that is cut stops, never moves to the other pedal, and keeps the chosen file and start patch. Step 3 (GP-50 unplug) checks this on the real pedal.
+
+**Real-pedal checks, steps 3-6 (2026-12-12), developer at the pedals:**
+- **Step 3 (GP-50 unplug mid-restore), log `gp200_web_2026-12-12T19-00-14.log`:** the write stopped inside patch 88 (frame 29 of 29, "the connection was closed"), 8 verified, 89-99 "not reached" in the notes (true); no GP-200 traffic after the drop; the app switched to the GP-200 and cleared the file and start patch (fails decision 4); a 3.5 s gap before the result line, cause not yet known; a second Restore of the same file: all 20 verified. So the GP-50's stop and notes are right; the GP-200's aren't (above).
+- **Steps 4-6 (Template on the GP-200): all as expected** (Every slot 62-A to 63-D; Empty slots only 61-C to 63-D keeping two patches; the pedal changed after the plan: nothing written).
+- **Template given a zip (developer, step 7):** Template takes one .prst; a zip (even one holding a single patch) fails the patch check and greys out Write, with "x.zip is not a valid .prst file." (GP-50: "x.zip: not a GP-50 patch file."), which never mentions zips. **Decided (developer): a better message is good enough**, e.g. "That's a zip. Template needs one .prst file; unzip it and choose one." with a test. Not accepting zips.
+
+**Step 7 (Template, one GP-200 patch, 61-D Slap Bass, to the GP-50), 2026-12-12:** it worked and the summary said "converted", but nothing before the write said the file would be converted (developer). Code: the file is converted silently on choosing (2026-12-08 decision, "Conversion flow cleaned up"); the confirmation reads only "<range>: writes N. The copy is close, not exact." plus Show changes; Template's button says "Write to N slots" (Restore's says "Restore N converted patches"). So the plan's "names the conversion" was not what was built. **Decided (developer, "Yes, all four"), both screens, both directions:** (1) the confirmation opens with a plain sentence, e.g. "This patch is from the GP-200 and will be converted for the GP-50. The copy is close, not exact."; (2) Template's button reads "Write 1 converted patch to N slots" (as Restore's does); (3) the file line keeps "converted from the <pedal>"; (4) the same wording whichever way the conversion goes. No question before converting (the 2026-12-08 decision stands).
+
+**Fix list so far (nothing coded yet; tests shown to fail first):** (a) both pedals' writes stop when their own pedal drops, never continue on the other, notes say only what was written; (b) file and start slot kept after a cut write; (c) the zip message on Template; (d) the conversion notice above; (e) look at the 3.5 s gap after a GP-50 stop.
+
+**Step 8 (2026-12-12): MATCH on both pedals.** After all the writes (failed verify and retry, the cut restores, Template on both, the converted Template write), GP-200 60-A to 63-D restored from the step 0 backup and backed up again: `compare-zips` 16 slots identical, 19,584 bytes. GP-50 80 to 99 likewise: 20 identical, 11,040 bytes. (A first attempt restored the GP-200 file to 61-A by mistake, so it wasn't a match; redone from 60-A. It overwrote 64-A to 64-D, the cross-test patches, test data.) **Real-pedal checks complete:** steps 1, 4, 5, 6, 7, 8 pass as expected; steps 2 and 3 found the fault list above; the folder `GP-200-testing\2026-12-09_real-pedal-checks` stays until the fixes are retested (the same unplug steps, expecting: stop at once, nothing to the other pedal, file and start slot kept).
+
+**Status (start here next session), 2026-12-12:** topic: fixes from the real-pedal checks. **Nothing unpublished; no code changed yet.** **Why:** the checks (journal above) showed: a cut GP-200 write kept going for 103 s and reported "16 of 16 written"; on both pedals the chosen file and start slot were cleared when the active pedal switched; Template's zip message doesn't say what to do; a converted file isn't announced before the write. **Next:** (1) the fix list above, (a) to (e), tests shown to fail first, a two-fake-pedal test in both directions (one drops, the other receives nothing), then retest the unplug steps on the real pedals (2 and 3 of PLAN.md) and publish with the developer's OK (a fix: 1.1.4); (2) the same header fix in the CLI and the original web app; (3) Facebook post draft; (4) open: Q14 (look at 3-B's CTRL 3 again; two GP-50 patches with CTRL 3 and 4 to `GP-200-testing\2026-12-11_ctrl-3-4`), Q15-Q21, Q23, Q25; (5) waiting on Valeton's reply; (6) purge the checks folder after the retest, asking first.
+
+## 2026-12-12: Real-pedal check fixes (developer: "finish all the fixes while I am away")
+
+The fix list (a)-(e) is done on `gp50-experiments`. **Not published, not yet
+tried on the real pedals.** 395 tests pass (379 before); each new one was run first on the
+old code and failed there (the Template-screen texts by a missing export, the
+rest by behaviour). `app.js`'s own part (the confirmation, keeping the files)
+has no automated test: checked in the browser only.
+
+**Found while fixing, worse than the list: a write could go to the other
+pedal.** With both pedals connected, unplugging the GP-50 while its Restore
+confirmation was open, then pressing OK, wrote the GP-50's patch data to
+GP-200 slot 21-A (shown in the browser with both fake pedals, on the old
+code). The other direction was stopped only by chance (slot 236 has no GP-50
+label). Cause: `runWrite` picked up the pedal worked on after the dialog
+closed. **In the published app (1.1.3).** Fixed three ways: the dialog is
+cancelled when its pedal drops; the write is bound to the connection the
+confirmation was for; each pedal refuses the other's patches.
+
+**Causes of the listed faults:**
+- (a) GP-200: `close()` ended only the request in flight; later sends went to
+  the dead port and each patch waited out its read timeouts. Now a closed
+  connection fails every request at once (the CLI pacing still finishes its
+  current pause, up to 1 s).
+- (e) The 3.5 s GP-50 gap: after the stop, the 1 s quiet wait and a read of
+  the selected patch (2.5 s timeout) ran on the unplugged port. Now 46 ms in
+  the browser check.
+
+**What the app says after a cut** (Claude's wording, for the developer's
+review): "Stopped after 2 of 5, all verified: the connection was closed. 60-C
+wasn't confirmed; the rest were not written." Save notes lists only verified
+patches as written, and the unconfirmed one under "Not confirmed (the write
+stopped during it; check it on the pedal)".
+
+**Checked in the browser** (`?dev&fake`): confirmation cancelled on unplug,
+nothing written; GP-50 and GP-200 writes cut mid-way, the other pedal's
+screens empty, file and start slot back on the cut pedal, retry verified;
+Template cut, its file, range and mode back; the zip message; the converted
+confirmation and button.
+
+The version isn't raised: 1.1.4 with the developer's OK at publish.
+
+**Status (start here next session), 2026-12-12, later:** topic: fixes from
+the real-pedal checks. **Why:** a cut write kept going, reported too much,
+lost the chosen file, and could reach the other pedal. **Next:** (1) the
+developer retests at the pedals on localhost (`GP-200-testing\2026-12-09_real-pedal-checks\RETEST.md`);
+(2) publish as 1.1.4 with the developer's OK; then purge that folder, asking
+first; (3) the same header fix in the CLI and the original web app; (4)
+Facebook post draft; (5) open: Q14, Q15-Q21, Q23, Q25; (6) waiting on
+Valeton's reply.
+
+## 2026-12-12: Retest of the fixes on the real pedals (developer)
+
+Branch code (`d9d2132`) on localhost in Edge, both pedals, the sheet
+`RETEST.md` in `GP-200-testing\2026-12-09_real-pedal-checks\`. Log:
+`gp200_web_2026-12-12T23-35-18.log` there; its only ERROR lines are the
+two cut writes.
+
+- **A, GP-200 unplugged mid-restore (CLI pacing):** reported 0.73 s after
+  the drop; 4 of 16 verified, 61A not confirmed. After reconnecting, the
+  file and start slot were back; the retry verified 16 of 16.
+- **B, GP-50 unplugged mid-restore:** reported 70 ms after the drop (3.5 s
+  before the fix); 1 of 20 verified, 81 not confirmed. No GP-200 write
+  followed. Retry: 20 of 20. 81 is called not confirmed although the log
+  shows its first frame was refused, so nothing was sent to it: errs on
+  the safe side, left as is.
+- **C, unplugged with the question open:** "Restore cancelled at the
+  confirmation; nothing written", 15 ms after the drop. The file and start
+  slot were cleared (the developer asked whether that is meant): it is the
+  change-of-pedal rule; keeping is only for a cut write. Developer: "I
+  think this is OK".
+- **D:** the zip message showed. The file dialog offers `.prst` only; the
+  developer picked "All files" to choose the zip. The converted Template
+  write was confirmed rather than cancelled (range 90-95, Empty slots
+  only): GP-50 90-93 now hold "Slap Bass", all four empty before; 94 and
+  95 kept. The dialog's wording is not in the log; the developer reported
+  nothing wrong with it.
+- **Clearing after a success** (A and B, asked by the developer): meant
+  (2026-12-08, nothing left ready to repeat).
+
+**Status (start here next session), 2026-12-12, retest done:** topic:
+fixes from the real-pedal checks. **Why:** unplug faults found before
+this release, one able to write one pedal's patches to the other, and
+that one is in the live 1.1.3. The fixes passed on the real pedals.
+**Next:** publish as 1.1.4 with the developer's OK; then ask to purge
+`2026-12-09_real-pedal-checks`.
+
+**Version 1.1.4 prepared** (developer: "Yes, publish 1.1.4", 2026-12-12):
+`RELEASE` 1.1.4 (fixes from the real-pedal checks). Suite 395 pass.

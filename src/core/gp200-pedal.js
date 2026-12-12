@@ -113,11 +113,12 @@ export class Gp200Pedal {
   /**
    * Write planned items (kind.planRestore's, or Template's) and read each
    * back. Refuses unless the user confirmed in the app.
-   * @returns {{results: object[], failed: object[], cancelled: boolean, stopped: string|null}}
+   * @returns {{results: object[], failed: object[], cancelled: boolean, stopped: string|null, unconfirmed: object|null}}
    */
   async write(items, { confirmed = false, onProgress, isCancelled, wasHidden } = {}) {
     if (confirmed !== true) throw new Error("Refused: the write wasn't confirmed");
-    const out = await writeSlots(this.device, items, { skeleton: this.skeleton, log: this.log, onProgress, isCancelled, wasHidden });
-    return { ...out, stopped: null };
+    // A second guard behind the app's: the other pedal's patch is never uploaded.
+    if (!items.every((it) => isPrst(it.data))) throw new Error("Refused: not every patch is a GP-200 patch");
+    return writeSlots(this.device, items, { skeleton: this.skeleton, log: this.log, onProgress, isCancelled, wasHidden });
   }
 }

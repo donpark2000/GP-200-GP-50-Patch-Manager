@@ -322,6 +322,23 @@ to be designed.
   installed); nothing is loaded from other sites (the stats counter sends
   a count but loads nothing). The mockup's IBM Plex
   from Google Fonts was dropped so the app has no outside dependency.
+- **A write cut off by its pedal going** (developer, 2026-12-11; both pedals
+  alike; journal "Real-pedal check fixes"): it stops at once; the result and
+  notes count what was verified and name the patch that wasn't confirmed,
+  which isn't called written; nothing is ever written to the other pedal (a
+  confirmation left open is cancelled, and each pedal refuses the other's
+  patches); the chosen file and start slot (or Template's range and mode) are
+  kept for when that pedal is worked on again. An unplug while the
+  confirmation is still open, with nothing written, clears them as any
+  change of pedal does (developer on the retest, 2026-12-12: "I think
+  this is OK"). After a fully verified write Restore clears them too.
+- **A converted write says so before writing** (developer, 2026-12-12; both
+  screens, both directions): the confirmation opens "This patch is from the
+  GP-200 and will be converted for the GP-50. The copy is close, not exact.";
+  Template's button reads "Write 1 converted patch to N slots"; the file line
+  says "converted from the GP-200". No question before converting.
+- **Template takes one .prst.** A zip says: "That's a zip. Template needs one
+  .prst file; unzip it and choose one." (developer, 2026-12-12).
 - **Progress** for anything that takes time: a restore shows a progress
   bar, the slot and patch being written, and the elapsed time; a backup
   (under a second) gets a short status line. **No Stop button**
@@ -532,7 +549,8 @@ by the developer: "I don't recall any reason to change that").
 - **A pedal counts as connected only once it answers**: the GP-50 its
   settings read (as before), the GP-200 its identity reply or, failing
   that, a read of 1-A (it used to go ahead with neither).
-- A change of the pedal worked on clears both screens' files and boxes
+- A change of the pedal worked on clears both screens' files and boxes (but
+  see "A write cut off by its pedal going")
   (developer, 2026-12-07, "Yes, clear them"; the pedals label patches
   differently, and a file chosen for one pedal would be the other's after
   the switch).

@@ -36,6 +36,7 @@ export async function readAllSlots(reader, { log, onProgress = () => {}, isCance
           retries++;
         }
       } catch (err) {
+        if (reader.closed) throw err; // unplugged: stop, don't try every slot
         log.warn(`Slot ${slot}, attempt ${attempt} of ${ATTEMPTS}: ${err.message}`);
         if (attempt < ATTEMPTS) retries++;
       }

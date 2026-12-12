@@ -114,8 +114,15 @@ export function restoreConfirmText(plan, nameOf, kind = GP200_KIND) {
   const slots = plan.items.map((it) => it.slot);
   const counts = replaceCounts(slots, nameOf, kind);
   const converted = plan.items.some((it) => it.report);
-  return `This replaces ${replacingText(counts)}.` +
-    (converted ? ` ${slots.length === 1 ? "The copy is" : "The copies are"} close, not exact.` : "");
+  return (converted ? `${conversionNotice(slots.length, kind)} ` : "") + `This replaces ${replacingText(counts)}.`;
+}
+
+/** A converted write's confirmation opens with this (developer, 2026-12-12).
+ *  `to` is the pedal written; the patches came from the other one. */
+function conversionNotice(patches, to) {
+  const from = to.kind === "GP-50" ? "GP-200" : "GP-50";
+  const [these, copies] = patches === 1 ? ["This patch is", "The copy is"] : ["These patches are", "The copies are"];
+  return `${these} from the ${from} and will be converted for the ${to.kind}. ${copies} close, not exact.`;
 }
 
 /**
@@ -160,10 +167,16 @@ export function templateConfirmText(plan, converted = false) {
   const { yoursWritten } = templateScreenSummary(plan);
   const kind = plan.kind;
   const text = slotsText(plan.slots, kind);
-  return `${text[0].toUpperCase()}${text.slice(1)}: writes ${plan.items.length}` +
+  return (converted ? `${conversionNotice(1, kind)} ` : "") + // one file, so one patch
+    `${text[0].toUpperCase()}${text.slice(1)}: writes ${plan.items.length}` +
     (yoursWritten ? `, ${yoursWritten} of them your own patches` : "") +
-    (plan.counts.keep ? `, keeps ${plan.counts.keep}` : "") + "." +
-    (converted ? " The copy is close, not exact." : "");
+    (plan.counts.keep ? `, keeps ${plan.counts.keep}` : "") + ".";
+}
+
+/** Template's button: a converted file says so, as Restore's button does. */
+export function templateButtonText(plan, converted) {
+  const n = plan?.items.length ?? 0;
+  return converted && n ? `Write 1 converted patch to ${plural(n, "slot")}` : "Write to range";
 }
 
 /** slot -> name each written slot will have afterwards ("After" view). */
@@ -308,6 +321,38 @@ function sourceStem(source, from) {
   return m ? `${from.filePrefix}_${m[1]}_files` : safeFilename(stem(source));
 }
 
+/** A write that didn't finish: where it stopped. `verified` patches passed;
+ *  the one being written has no verdict (developer, 2026-12-11). */
+function stoppedText({ out, total, labelOf }) {
+  const done = out.results.length;
+  const rest = done + (out.unconfirmed ? 1 : 0) < total;
+  const why = out.stopped ? `: ${out.stopped}` : "";
+  const head = done ? `Stopped after ${done} of ${total}, all verified${why}.` : `Stopped${why}.`;
+  if (out.unconfirmed) return `${head} ${labelOf(out.unconfirmed.slot)} wasn't confirmed${rest ? "; the rest were not written" : ""}.`;
+  return `${head} ${done ? "The rest were not written." : "Nothing was written."}`;
+}
+
+/**
+ * The progress line's result of a restore or Template write.
+ * @returns {{text: string, kind: "done"|"failed"}}
+ */
+export function writeResultText({ job, out, total, labelOf, doneText, secs }) {
+  const done = out.results.length;
+  if (out.failed.length) {
+    const early = out.unconfirmed
+      ? ` Stopped early: ${out.stopped}. ${labelOf(out.unconfirmed.slot)} wasn't confirmed` +
+        `${done + 1 < total ? "; the rest were not written" : ""}.`
+      : out.stopped ? ` Stopped early: ${out.stopped}; the rest were not written.` : "";
+    return {
+      kind: "failed",
+      text: `${job === "restore" ? "Restored" : "Wrote"} ${done} of ${total}: ${done - out.failed.length} verified, ` +
+        `${out.failed.length} NOT verified (${out.failed.map((r) => labelOf(r.slot)).join(", ")}; marked in red, see Help).` + early,
+    };
+  }
+  if (out.stopped || out.unconfirmed) return { kind: "failed", text: stoppedText({ out, total, labelOf }) };
+  return { kind: "done", text: `${doneText}, all verified, in ${secs} s.` };
+}
+
 /**
  * Notes on a finished restore or Template write (Save notes; developer,
  * 2026-12-07): the result, every patch written and what it replaced, a
@@ -319,7 +364,7 @@ function sourceStem(source, from) {
  * @param {string} o.source the chosen file(s), as the screen names them
  * @param {object} o.plan restore plan {items, skipped, overflow} or Template plan {items, kept, unread}
  * @param {(slot: number) => string|null} o.replaced each patch's name before the write
- * @param {{results: object[], failed: object[], cancelled?: boolean, stopped?: string}|null} o.out
+ * @param {{results: object[], failed: object[], cancelled?: boolean, stopped?: string, unconfirmed?: object}|null} o.out
  *   the write's result; null when the write threw (`error`)
  * @param {string} [o.error]
  * @param {object} [o.templateReport] a converted template's report (the same in every copy)
@@ -332,15 +377,16 @@ export function writeNotesText({ job, to, from = null, source, plan, replaced, o
   const results = out?.results ?? [];
   const failed = new Set((out?.failed ?? []).map((r) => r.slot));
   const done = results.length;
+  const unconfirmed = out?.unconfirmed ?? null;
   let result;
   if (!out) {
     result = `Stopped: ${error}. Which patches were written isn't known; back up the range to see what the pedal holds.`;
   } else if (failed.size) {
     result = `${done} of ${n} written: ${done - failed.size} verified, ${failed.size} NOT verified ` +
       `(${results.filter((r) => failed.has(r.slot)).map((r) => lab(r.slot)).join(", ")}).` +
-      (done < n ? " Stopped early; the rest were not written." : "");
+      (unconfirmed ? ` Stopped early; ${lab(unconfirmed.slot)} wasn't confirmed.` : done < n ? " Stopped early; the rest were not written." : "");
   } else if (done < n) {
-    result = `Stopped after ${done} of ${n}, all verified${out.stopped ? `: ${out.stopped}` : ""}. The rest were not written.`;
+    result = stoppedText({ out: { ...out, results }, total: n, labelOf: lab });
   } else {
     result = `${n} of ${n} written, all verified.`;
   }
@@ -376,10 +422,14 @@ export function writeNotesText({ job, to, from = null, source, plan, replaced, o
     if (job === "restore" && it.report) for (const l of lines(it.report)) text.push(`  - ${l}`);
   }
   if (!written.length && out) text.push("  none");
+  if (unconfirmed) {
+    text.push("", "Not confirmed (the write stopped during it; check it on the pedal):",
+      job === "template" ? `- ${lab(unconfirmed.slot)}` : `- ${unconfirmed.fileName} -> ${lab(unconfirmed.slot)}`);
+  }
   const notWritten = [];
   for (const s of plan.skipped ?? []) notWritten.push(`${s.fileName} -> ${s.label}: ${s.reason}.`);
   if (out) {
-    for (const it of plan.items.slice(done)) {
+    for (const it of plan.items.slice(done + (unconfirmed ? 1 : 0))) {
       notWritten.push(job === "template"
         ? `${lab(it.slot)}: not reached (the write stopped); still holds "${replaced(it.slot) ?? "unread"}".`
         : `${it.fileName} -> ${lab(it.slot)}: not reached (the write stopped).`);
@@ -444,4 +494,24 @@ export function templateMarks(slots, plan) {
   const marks = new Map((slots ?? []).map((s) => [s, "sel"]));
   for (const it of plan?.items ?? []) marks.set(it.slot, "over");
   return marks;
+}
+
+/**
+ * The files and boxes of a write that was cut off, held for its own pedal
+ * until that pedal is worked on again, so the write can be retried
+ * (developer, 2026-12-11). Never offered to the other pedal: its labels
+ * differ, and the files may have been converted for the first one.
+ */
+export function keptChoices() {
+  const held = new Map();
+  return {
+    hold(kind, choices) { held.set(kind, choices); },
+    /** The choices held for `kind`, once; or null. */
+    take(kind) {
+      const choices = held.get(kind) ?? null;
+      held.delete(kind);
+      return choices;
+    },
+    drop(kind) { held.delete(kind); },
+  };
 }

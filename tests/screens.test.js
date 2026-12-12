@@ -30,6 +30,9 @@ import {
   templateConfirmText,
   templateMarks,
   templateScreenSummary,
+  keptChoices,
+  templateButtonText,
+  writeResultText,
 } from "../src/core/screens.js";
 import { skeletonBytes } from "../src/core/skeleton.js";
 import { EMPTY_PATCH_NAME, planTemplate } from "../src/core/template.js";
@@ -197,7 +200,11 @@ test("GP-50 restore: counts by its empty name, overflow after 99, the title name
   // Converted patches carry a report: the title and text say so.
   const conv = { ...plan, items: plan.items.map((it) => ({ ...it, report: { source: "x", name: it.patchName, notes: [] } })) };
   assert.equal(restoreConfirmTitle(conv, GP50), "Restore 4 converted patches to slots 10 to 13 on the GP-50?");
-  assert.match(restoreConfirmText(conv, nameOf50, GP50), /^This replaces .*\. The copies are close, not exact.$/);
+  // A converted write's confirmation opens with where the patches are from (developer, 2026-12-12).
+  assert.match(restoreConfirmText(conv, nameOf50, GP50),
+    /^These patches are from the GP-200 and will be converted for the GP-50\. The copies are close, not exact\. This replaces [^.]*\.$/);
+  assert.match(restoreConfirmText({ ...conv, items: conv.items.slice(0, 1) }, nameOf50, GP50),
+    /^This patch is from the GP-200 and will be converted for the GP-50\. The copy is close, not exact\. This replaces /);
   assert.doesNotMatch(restoreConfirmText(plan, nameOf50, GP50), /close, not exact/);
 });
 
@@ -208,7 +215,18 @@ test("GP-50 template: empty means \"GP-50\", its labels, the title names the ped
   assert.match(templateConfirmText(plan), /^Slots 10 to 13: writes 2, keeps 2\./);
   assert.equal(templateConfirmText({ ...plan, slots: [12], items: plan.items.slice(0, 1), counts: { ...plan.counts, keep: 0 } }), "Slot 12: writes 1.", "one slot");
   assert.equal(templateConfirmTitle(plan), "Write Base.prst to 2 slots on the GP-50?");
-  assert.match(templateConfirmText(plan, true), /keeps 2\. The copy is close, not exact.$/);
+  assert.equal(templateConfirmText(plan, true),
+    "This patch is from the GP-200 and will be converted for the GP-50. The copy is close, not exact. Slots 10 to 13: writes 2, keeps 2.",
+    "one file, so one patch, however many slots");
+  const to200 = planTemplate({ name: "Base.prst", data: prstNamed("Base") }, [44, 45], () => EMPTY_PATCH_NAME, "empty");
+  assert.match(templateConfirmText(to200, true), /^This patch is from the GP-50 and will be converted for the GP-200\. /,
+    "the same wording the other way");
+  // Template's button says the file is converted, as Restore's does.
+  assert.equal(templateButtonText(plan, true), "Write 1 converted patch to 2 slots");
+  assert.equal(templateButtonText({ ...plan, items: plan.items.slice(0, 1) }, true), "Write 1 converted patch to 1 slot");
+  assert.equal(templateButtonText(plan, false), "Write to range", "not converted: as before");
+  assert.equal(templateButtonText(undefined, true), "Write to range", "no range yet");
+  assert.equal(templateButtonText({ ...plan, items: [] }, true), "Write to range", "nothing to write");
 });
 
 test("home view: which pedal is worked on, each with its own Connect / Disconnect", () => {
@@ -336,4 +354,67 @@ test("notes file name and time", () => {
   assert.equal(notesFileName("template", "Base.prst", GP50), "gp50_template_notes_from_Base.txt");
   assert.equal(notesFileName("restore", "12 files", GP200), "gp200_restore_notes_from_gp200_12_files.txt");
   assert.equal(notesTime(new Date(2026, 11, 7, 9, 5)), "2026-12-07 09:05");
+});
+
+// ---- A write cut off (developer, 2026-12-11): what was verified, what wasn't confirmed
+
+test("result line: done, not verified, and stopped early, as before", () => {
+  const items = [80, 81, 82].map((slot) => ({ slot }));
+  const line = (out, job = "restore") => writeResultText({ job, out, total: 3, labelOf: GP50.displayLabel, doneText: "Restored 3 patches", secs: "1.2" });
+  const ok = items.map((it) => ({ ...it, ok: true }));
+  assert.deepEqual(line({ results: ok, failed: [], stopped: null, unconfirmed: null }),
+    { text: "Restored 3 patches, all verified, in 1.2 s.", kind: "done" });
+  const bad = line({ results: ok, failed: [{ slot: 81 }], stopped: null, unconfirmed: null });
+  assert.deepEqual(bad, { text: "Restored 3 of 3: 2 verified, 1 NOT verified (81; marked in red, see Help).", kind: "failed" });
+  assert.equal(line({ results: ok.slice(0, 2), failed: [], stopped: "no reply", unconfirmed: null }, "template").text,
+    "Stopped after 2 of 3, all verified: no reply. The rest were not written.");
+});
+
+test("result line: a cut write names the patch not confirmed and doesn't call it written", () => {
+  const stopped = "the connection was closed";
+  const line = (results, unconfirmed, failed = []) => writeResultText({
+    job: "restore", out: { results, failed, stopped, unconfirmed }, total: 4, labelOf: GP50.displayLabel, doneText: "", secs: "1",
+  }).text;
+  const ok = [80, 81].map((slot) => ({ slot, ok: true }));
+  assert.equal(line(ok, { slot: 82 }),
+    "Stopped after 2 of 4, all verified: the connection was closed. 82 wasn't confirmed; the rest were not written.");
+  assert.equal(line([], { slot: 80 }), "Stopped: the connection was closed. 80 wasn't confirmed; the rest were not written.");
+  assert.equal(line([...ok, { slot: 82, ok: true }], { slot: 83 }),
+    "Stopped after 3 of 4, all verified: the connection was closed. 83 wasn't confirmed.", "the last one: no rest");
+  assert.equal(line(ok, { slot: 82 }, [{ slot: 81 }]),
+    "Restored 2 of 4: 1 verified, 1 NOT verified (81; marked in red, see Help). " +
+    "Stopped early: the connection was closed. 82 wasn't confirmed; the rest were not written.");
+  assert.equal(writeResultText({ job: "restore", out: { results: [], failed: [], stopped, unconfirmed: null }, total: 4, labelOf: GP50.displayLabel }).text,
+    "Stopped: the connection was closed. Nothing was written.", "cut before the first patch");
+});
+
+test("notes: a cut write lists only verified patches as written, the one not confirmed apart", () => {
+  const items = [80, 81, 82].map((slot, i) => ({ fileName: `${slot}_P${i}.prst`, slot, patchName: `P${i}` }));
+  const base = { job: "restore", to: GP50, source: "a.zip", plan: { items, skipped: [], overflow: [] }, replaced: () => "Old", when: "now" };
+  const out = { results: [{ ...items[0], ok: true }], failed: [], stopped: "the connection was closed", unconfirmed: items[1] };
+  const text = writeNotesText({ ...base, out });
+  assert.match(text, /\nResult: Stopped after 1 of 3, all verified: the connection was closed\. 81 wasn't confirmed; the rest were not written\.\n/);
+  assert.match(text, /\nWritten \(1\):\n80_P0\.prst -> 80 P0, replacing "Old"\n\n/);
+  assert.match(text, /\nNot confirmed \(the write stopped during it; check it on the pedal\):\n- 81_P1\.prst -> 81\n/);
+  assert.match(text, /\nNot written:\n- 82_P2\.prst -> 82: not reached \(the write stopped\)\.\n$/);
+  assert.doesNotMatch(text, /81_P1\.prst -> 81: not reached/);
+
+  const template = writeNotesText({ ...base, job: "template", source: "Base.prst", out });
+  assert.match(template, /\nNot confirmed \(the write stopped during it; check it on the pedal\):\n- 81\n/);
+  assert.match(template, /\n- 82: not reached \(the write stopped\); still holds "Old"\./);
+
+  const first = writeNotesText({ ...base, out: { ...out, results: [], unconfirmed: items[0] } });
+  assert.match(first, /\nResult: Stopped: the connection was closed\. 80 wasn't confirmed; the rest were not written\.\n/);
+  assert.match(first, /\nWritten \(0\):\n  none\n/);
+});
+
+test("kept choices: a cut write's files are for its own pedal only, and given back once", () => {
+  const kept = keptChoices();
+  kept.hold("GP-50", { start: "80" });
+  assert.equal(kept.take("GP-200"), null, "never offered to the other pedal");
+  assert.deepEqual(kept.take("GP-50"), { start: "80" });
+  assert.equal(kept.take("GP-50"), null, "once");
+  kept.hold("GP-200", { start: "60-A" });
+  kept.drop("GP-200"); // the write finished after all: nothing to retry
+  assert.equal(kept.take("GP-200"), null);
 });

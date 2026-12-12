@@ -87,6 +87,9 @@ export const isFastTiming = (timing) => timing.readBackLimitMs !== undefined;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Why anything asked of a closed connection fails (its pedal was unplugged or disconnected). */
+export const CLOSED = "the connection was closed";
+
 /** The fixed pauses in one write with `timing` (the read-back comes on top). */
 export function plannedWriteMs({ chunkGapMs, settleMs, presetChangeMs }) {
   return 7 * chunkGapMs + settleMs + presetChangeMs;
@@ -147,12 +150,20 @@ export class GP200 {
     this.attempts = attempts;
     this.timing = timing;
     this._waiter = null;
+    this.closed = false;
     this.input.onmidimessage = (e) => this._onMessage(e.data);
   }
 
+  /** Once closed, the request in progress and every later one fails at once,
+   *  so a write or a read stops instead of timing out patch by patch. */
   close() {
+    this.closed = true;
     this.input.onmidimessage = null;
-    if (this._waiter) this._finish(this._waiter);
+    const w = this._waiter;
+    if (!w) return;
+    clearTimeout(w.timer);
+    this._waiter = null;
+    w.reject(new Error(CLOSED));
   }
 
   /**
@@ -231,7 +242,12 @@ export class GP200 {
     let v;
     if (isFastTiming(this.timing)) {
       v = await this.verifyUntilMatch(slot, fileBytes, skeleton);
-      await this.selectSlot(slot);
+      // Unplugged after the patch was verified: it still counts as written.
+      try {
+        await this.selectSlot(slot);
+      } catch (e) {
+        if (!this.closed || !v.ok) throw e;
+      }
     } else {
       await this.selectSlot(slot);
       v = await this.verifyWrite(slot, fileBytes, skeleton);
@@ -401,6 +417,7 @@ export class GP200 {
   }
 
   _send(msg) {
+    if (this.closed) throw new Error(CLOSED);
     this.log.debug(`-> ${describeMessage(msg)}`);
     this.output.send(msg);
   }
@@ -410,7 +427,7 @@ export class GP200 {
   _request(msg, sub, want, timeoutMs = this.timeoutMs) {
     if (this._waiter) throw new Error("another request is already in progress");
     return new Promise((resolve, reject) => {
-      const w = { sub, want, chunks: [], offsets: new Set(), other: 0, resolve, started: performance.now() };
+      const w = { sub, want, chunks: [], offsets: new Set(), other: 0, resolve, reject, started: performance.now() };
       w.timer = setTimeout(() => {
         this.log.debug(`(timed out after ${timeoutMs} ms: ${w.chunks.length}/${want} matched, ${w.other} other message(s))`);
         this._finish(w);

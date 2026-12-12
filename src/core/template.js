@@ -25,6 +25,16 @@ export const EMPTY_PATCH_NAME = GP200_KIND.emptyName;
 export const isEmptyPatchName = GP200_KIND.isEmpty;
 
 /**
+ * A zip was chosen (even one holding a single patch): say what Template needs
+ * instead of "not a valid .prst file" (developer, 2026-12-12). By content.
+ * @returns {string|null}
+ */
+export function templateFileProblem(data) {
+  const zip = data[0] === 0x50 && data[1] === 0x4b && (data[2] === 0x03 || data[2] === 0x05);
+  return zip ? "That's a zip. Template needs one .prst file; unzip it and choose one." : null;
+}
+
+/**
  * Which slots of `slots` get the template, and which are kept.
  * @param {{name: string, data: Uint8Array}} file the picked .prst
  * @param {number[]} slots the range, in order

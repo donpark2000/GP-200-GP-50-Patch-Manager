@@ -4,7 +4,7 @@
 // starting slot). Nothing here runs without the user confirming the plan.
 
 import { findIrNamDependencies, isPrst, prstFileName, describeOffset, CONTENT_FILE_START, hasParmHeader, resetBadStyle, styleResetNote } from "./prst.js";
-import { isFastTiming, plannedWriteMs, slowWriteWarning } from "./device.js";
+import { CLOSED, isFastTiming, plannedWriteMs, slowWriteWarning } from "./device.js";
 import { labelToSlot, slotToLabel, TOTAL_SLOTS } from "./slots.js";
 import { readZip } from "./unzip.js";
 
@@ -122,7 +122,9 @@ export function planWarnings(plan) {
  * between patches as the device's pacing says (the CLI's: 300 ms; fast: 0).
  * Pedal-managed byte changes (prst.js) don't fail a write but are logged
  * per slot and counted. Stops between patches (never mid-patch) if
- * cancelled.
+ * cancelled. If the connection closes or a patch's write throws, it stops
+ * there: that patch is `unconfirmed` (not in `results`), `stopped` says why,
+ * and the rest aren't written (developer, 2026-12-11).
  * @param {import("./device.js").GP200} device
  * @param {object} opts
  * @param {(sinceMs: number) => boolean} [opts.wasHidden] true if the page was
@@ -143,6 +145,8 @@ export async function writeSlots(device, items, {
       "restored the same (the upload never sends those bytes); Valeton's editor can't import such a file");
   }
   let cancelled = false;
+  let stopped = null;
+  let unconfirmed = null;
   const started = performance.now();
   for (let i = 0; i < items.length; i++) {
     if (isCancelled()) {
@@ -150,10 +154,23 @@ export async function writeSlots(device, items, {
       log.warn(`Stopped after ${i} of ${items.length} patches; the rest were not written`);
       break;
     }
+    if (device.closed) {
+      stopped = CLOSED;
+      log.error(`Stopped after ${i} of ${items.length} patches: ${stopped}; the rest were not written`);
+      break;
+    }
     const it = items[i];
     log.info(`${it.fileName} -> ${it.label}: writing "${it.patchName}"`);
     const writeStarted = performance.now();
-    const v = await device.writeSlot(it.slot, it.data, skeleton);
+    let v;
+    try {
+      v = await device.writeSlot(it.slot, it.data, skeleton);
+    } catch (e) {
+      stopped = device.closed ? CLOSED : (e?.message ?? String(e));
+      unconfirmed = it;
+      log.error(`${it.label}: the write stopped before this patch was confirmed: ${stopped}; the rest were not written`);
+      break;
+    }
     const slow = slowWriteWarning(it.label, { totalMs: v.totalMs, plannedMs: plannedWriteMs(device.timing) }, wasHidden(writeStarted));
     if (slow) log.warn(slow);
     else log.debug(`${it.label}: written and read back in ${v.totalMs.toFixed(0)} ms`);
@@ -180,10 +197,11 @@ export async function writeSlots(device, items, {
   log.info(`Wrote ${results.length} of ${items.length} patch(es) in ${secs} s: ` +
     `${results.length - failed.length} verified, ${failed.length} not verified` +
     (failed.length ? ` (${failed.map((r) => r.label).join(", ")})` : "") +
+    (unconfirmed ? `; ${unconfirmed.label} not confirmed` : "") +
     (reread.length ? `; ${reread.length} verified only after a confirming re-read (${reread.map((r) => r.label).join(", ")})` : "") +
     (managedRows.length ? `; ${managedRows.length} read back with pedal-managed byte(s) changed, not a setting ` +
       `(${managedRows.map((r) => r.label).join(", ")})` : ""));
-  return { results, failed, cancelled };
+  return { results, failed, cancelled, stopped, unconfirmed };
 }
 
 const formatManaged = (ms) => ms.map((m) => `0x${m.off.toString(16)} ${m.expected}->${m.actual}`).join(", ");
