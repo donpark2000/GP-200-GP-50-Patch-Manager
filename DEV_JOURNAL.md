@@ -9843,3 +9843,26 @@ that one is in the live 1.1.3. The fixes passed on the real pedals.
 
 **Version 1.1.4 prepared** (developer: "Yes, publish 1.1.4", 2026-12-12):
 `RELEASE` 1.1.4 (fixes from the real-pedal checks). Suite 395 pass.
+
+**Published 1.1.4** (developer: "Yes, publish 1.1.4", 2026-12-12): PR #12
+merged (`3210ff1`); the merge's CI run passed, test and deploy (no
+"No artifacts" failure this time). Live: the page loads `v/3210ff1/`;
+`version.js` RELEASE "1.1.4", BUILD "3210ff1, 2026-12-12". GitHub Release
+`v1.1.4`.
+
+**Status (start here next session), 2026-12-12, end of day:** topic for
+next: the PARM header fix in the CLI and the original web app. **Nothing
+unpublished here:** 1.1.4 is live. Pedals (test data): GP-200 60-A to 63-D
+and GP-50 80-99 restored from the day's backups, except GP-50 90-93 now
+"Slap Bass". **Why next:** Valeton's editor can't import GP-200 files saved
+without the "PARM" header (journal 2026-12-10); this app was fixed in
+1.1.2, the CLI and the original web app were not, and the developer decided
+on 2026-12-10 to fix them too. **Next:** (1) that header fix in
+`donpark2000/GP-200-Patch-Manager` and `donpark2000/GP-200-Patch-Manager-Web`,
+with tests shown to fail, publish each with the developer's OK; (2) draft
+the Facebook post (journal 2026-12-10 "Impacts"; GP-50 files never
+affected); (3) older items: Q14, Q15-Q21, Q23, Q25, monthly survey about
+2027-01-09; candidates: report a GP-200 patch's FX loop and pan lost on the
+GP-50, Q19 EXP if ever wanted; (4) waiting on Valeton's reply about the
+Style crash; (5) purge `2026-12-09_real-pedal-checks`, asking first.
+Suggested model: Sonnet, medium effort; say "start".
