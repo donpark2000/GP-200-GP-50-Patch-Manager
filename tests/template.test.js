@@ -15,10 +15,12 @@ import {
   isEmptyPatchName,
   planTemplate,
   recheckTemplate,
+  templateFileProblem,
   templateSummary,
   templateWarnings,
 } from "../src/core/template.js";
 import { writeSlots } from "../src/core/upload.js";
+import { createZip } from "../src/core/zip.js";
 import { baseDump, dumpWithName, fixtureBytes } from "./helpers/fixtures.js";
 import { FakePedal } from "./helpers/fake-pedal.js";
 
@@ -188,4 +190,12 @@ test("template plan: a Style past Valeton's list is written as 0 and said once; 
   const ok = planTemplate(template, range, (s) => current.get(s), "all");
   assert.equal(ok.styleReset, null);
   assert.ok(!templateWarnings(ok).some((x) => /Style/.test(x)));
+});
+
+test("Template takes one .prst: a zip is told apart by its content and the message says what to do", () => {
+  const zip = createZip([{ name: "a.prst", data: new Uint8Array(4) }]);
+  assert.equal(templateFileProblem(zip), "That's a zip. Template needs one .prst file; unzip it and choose one.");
+  assert.equal(templateFileProblem(createZip([])), templateFileProblem(zip), "an empty zip too");
+  assert.equal(templateFileProblem(exportPrst(dumpWithName("A"), skeletonBytes())), null);
+  assert.equal(templateFileProblem(new Uint8Array(3)), null, "other bad files keep the pedal's own message");
 });

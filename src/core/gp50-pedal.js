@@ -7,6 +7,7 @@
 // patches 00-99; one patch "14_70 Britain.prst" (the patch number first, as
 // Restore reads it); several "gp50_10_to_19.zip"; all "gp50_all_patches.zip".
 
+import { CLOSED } from "./device.js";
 import { readAllSlots } from "./gp50/backup.js";
 import { NAME_COUNT } from "./gp50/protocol.js";
 import { fileKind, fileProblem, leadingNumber, orderPatches, writePatches } from "./gp50/restore.js";
@@ -194,22 +195,30 @@ export class Gp50Pedal {
   /**
    * Write planned items and read each back; the first problem stops the run
    * (DESIGN.md, "GP-50 writes"). Refuses unless the user confirmed in the app.
-   * @returns {{results: object[], failed: object[], cancelled: boolean, stopped: string|null}}
+   * A patch cut off by the connection closing is `unconfirmed`, not in `results`.
+   * @returns {{results: object[], failed: object[], cancelled: boolean, stopped: string|null, unconfirmed: object|null}}
    */
   async write(items, { confirmed = false, onProgress = () => {}, isCancelled } = {}) {
     if (confirmed !== true) throw new Error("Refused: the write wasn't confirmed");
+    if (!items.every((it) => GP50_KIND.isPatchFile(it.data))) throw new Error("Refused: not every patch is a GP-50 patch");
     for (const it of items) this.log.info(`${it.fileName} -> ${it.label}: writing "${it.patchName}"`);
     const out = await writePatches(this.device, items.map((it) => ({ slot: it.slot, prst: it.data })), {
       log: this.log, confirmed, isCancelled, selectedEach: false,
       onProgress: (done, total) => onProgress({ done, total, label: items[done - 1].label, ok: true }),
     });
     const verified = new Set(out.verified);
-    const results = items.filter((it) => out.written.includes(it.slot))
+    // Closed (unplugged) mid-patch: that patch isn't a failed check, it has no verdict.
+    const cut = this.device.closed && out.problem !== null;
+    const cutSlot = cut ? out.written.find((s) => !verified.has(s)) : undefined;
+    const unconfirmed = items.find((it) => it.slot === cutSlot) ?? null;
+    const stopped = cut ? CLOSED : out.problem;
+    const results = items.filter((it) => out.written.includes(it.slot) && it.slot !== cutSlot)
       .map((it) => (verified.has(it.slot) ? { ...it, ok: true } : { ...it, ok: false, reason: out.problem ?? "not verified" }));
     const failed = results.filter((r) => !r.ok);
     this.log.info(`Wrote ${results.length} of ${items.length} GP-50 patch(es): ${out.verified.length} verified` +
       (out.restarted.length ? `; started again: ${out.restarted.map(label).join(", ")}` : "") +
+      (unconfirmed ? `; ${unconfirmed.label} not confirmed` : "") +
       (out.problem ? `; stopped: ${out.problem}` : ""));
-    return { results, failed, cancelled: out.cancelled, stopped: out.problem };
+    return { results, failed, cancelled: out.cancelled, stopped, unconfirmed };
   }
 }

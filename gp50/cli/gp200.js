@@ -147,7 +147,7 @@ export async function gp200Restore(connection, files, start, reference, { log, i
     }
     await device.connect();
     const out = await writeSlots(device, plan.items, { skeleton: skeletonBytes(), log, isCancelled });
-    if (out.failed.length || out.cancelled) return { ok: false, results: out.results };
+    if (out.failed.length || out.cancelled || out.stopped) return { ok: false, results: out.results };
     // End state: read every written slot again; each must still match its file.
     const after = await readSlots(device, slots, { skeleton: skeletonBytes(), log, isCancelled });
     const got = new Map(after.entries.map((e) => [e.slot, e.data]));

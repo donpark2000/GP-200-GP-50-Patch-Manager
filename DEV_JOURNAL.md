@@ -1034,6 +1034,12 @@ with the developer: test output lives outside the repo, in
 
 ## Proposed additions to the standards skill
 
+- **Test what changes while a question is open.** After an "are you sure?"
+  or any other wait, act on the thing the user was asked about, not on
+  whatever is current now, and test it by changing the world during the
+  wait. *Evidence:* unplugging a pedal with the write confirmation open sent
+  its patches to the other pedal; every test had answered at once.
+
 For the developer to add to `software-project-standards` (CLAUDE.md
 working standard 5). Project-specific details stay in `CLAUDE.md`.
 
@@ -9748,3 +9754,53 @@ Not coded yet: GP-50 step 3 first, so one write-up covers both pedals.
 **Step 8 (2026-12-12): MATCH on both pedals.** After all the writes (failed verify and retry, the cut restores, Template on both, the converted Template write), GP-200 60-A to 63-D restored from the step 0 backup and backed up again: `compare-zips` 16 slots identical, 19,584 bytes. GP-50 80 to 99 likewise: 20 identical, 11,040 bytes. (A first attempt restored the GP-200 file to 61-A by mistake, so it wasn't a match; redone from 60-A. It overwrote 64-A to 64-D, the cross-test patches, test data.) **Real-pedal checks complete:** steps 1, 4, 5, 6, 7, 8 pass as expected; steps 2 and 3 found the fault list above; the folder `GP-200-testing\2026-12-09_real-pedal-checks` stays until the fixes are retested (the same unplug steps, expecting: stop at once, nothing to the other pedal, file and start slot kept).
 
 **Status (start here next session), 2026-12-12:** topic: fixes from the real-pedal checks. **Nothing unpublished; no code changed yet.** **Why:** the checks (journal above) showed: a cut GP-200 write kept going for 103 s and reported "16 of 16 written"; on both pedals the chosen file and start slot were cleared when the active pedal switched; Template's zip message doesn't say what to do; a converted file isn't announced before the write. **Next:** (1) the fix list above, (a) to (e), tests shown to fail first, a two-fake-pedal test in both directions (one drops, the other receives nothing), then retest the unplug steps on the real pedals (2 and 3 of PLAN.md) and publish with the developer's OK (a fix: 1.1.4); (2) the same header fix in the CLI and the original web app; (3) Facebook post draft; (4) open: Q14 (look at 3-B's CTRL 3 again; two GP-50 patches with CTRL 3 and 4 to `GP-200-testing\2026-12-11_ctrl-3-4`), Q15-Q21, Q23, Q25; (5) waiting on Valeton's reply; (6) purge the checks folder after the retest, asking first.
+
+## 2026-12-12: Real-pedal check fixes (developer: "finish all the fixes while I am away")
+
+The fix list (a)-(e) is done on `gp50-experiments`. **Not published, not yet
+tried on the real pedals.** 395 tests pass (379 before); each new one was run first on the
+old code and failed there (the Template-screen texts by a missing export, the
+rest by behaviour). `app.js`'s own part (the confirmation, keeping the files)
+has no automated test: checked in the browser only.
+
+**Found while fixing, worse than the list: a write could go to the other
+pedal.** With both pedals connected, unplugging the GP-50 while its Restore
+confirmation was open, then pressing OK, wrote the GP-50's patch data to
+GP-200 slot 21-A (shown in the browser with both fake pedals, on the old
+code). The other direction was stopped only by chance (slot 236 has no GP-50
+label). Cause: `runWrite` picked up the pedal worked on after the dialog
+closed. **In the published app (1.1.3).** Fixed three ways: the dialog is
+cancelled when its pedal drops; the write is bound to the connection the
+confirmation was for; each pedal refuses the other's patches.
+
+**Causes of the listed faults:**
+- (a) GP-200: `close()` ended only the request in flight; later sends went to
+  the dead port and each patch waited out its read timeouts. Now a closed
+  connection fails every request at once (the CLI pacing still finishes its
+  current pause, up to 1 s).
+- (e) The 3.5 s GP-50 gap: after the stop, the 1 s quiet wait and a read of
+  the selected patch (2.5 s timeout) ran on the unplugged port. Now 46 ms in
+  the browser check.
+
+**What the app says after a cut** (Claude's wording, for the developer's
+review): "Stopped after 2 of 5, all verified: the connection was closed. 60-C
+wasn't confirmed; the rest were not written." Save notes lists only verified
+patches as written, and the unconfirmed one under "Not confirmed (the write
+stopped during it; check it on the pedal)".
+
+**Checked in the browser** (`?dev&fake`): confirmation cancelled on unplug,
+nothing written; GP-50 and GP-200 writes cut mid-way, the other pedal's
+screens empty, file and start slot back on the cut pedal, retry verified;
+Template cut, its file, range and mode back; the zip message; the converted
+confirmation and button.
+
+The version isn't raised: 1.1.4 with the developer's OK at publish.
+
+**Status (start here next session), 2026-12-12, later:** topic: fixes from
+the real-pedal checks. **Why:** a cut write kept going, reported too much,
+lost the chosen file, and could reach the other pedal. **Next:** (1) the
+developer retests at the pedals on localhost (`GP-200-testing\2026-12-09_real-pedal-checks\RETEST.md`);
+(2) publish as 1.1.4 with the developer's OK; then purge that folder, asking
+first; (3) the same header fix in the CLI and the original web app; (4)
+Facebook post draft; (5) open: Q14, Q15-Q21, Q23, Q25; (6) waiting on
+Valeton's reply.

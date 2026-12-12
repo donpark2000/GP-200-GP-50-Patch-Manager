@@ -34,14 +34,13 @@ export class Gp50Writer extends Gp50Reader {
     super(input, output, log, rest);
     Object.assign(this, { ackTimeoutMs, range, frameGapMs, writeSettleMs });
     this.halted = null; // why writing stopped, once it has
-    this.closed = false;
     this.writing = false;
     this.acks = 0; // since the write began
     this.onAck = null; // the frame waiting for its acknowledgement: {resolve, reject}
   }
 
   close() {
-    this.closed = true;
+    this.closed = true; // before the frame waiting is rejected: nothing is started again
     this.onAck?.reject(new Error("the connection was closed"));
     super.close();
   }

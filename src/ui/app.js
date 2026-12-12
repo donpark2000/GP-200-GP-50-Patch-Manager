@@ -22,11 +22,12 @@ import { findPedals, KINDS, openPedal, PEDAL_KINDS, pedalOfFile, pedalOfPort, pe
 import { Logger } from "../core/log.js";
 import { browserSummary, issueUrl } from "../core/report.js";
 import {
-  afterNames, backupSummary, clickRange, dragRange, headerPedals, homeView, parseRange, parseStart,
+  afterNames, backupSummary, clickRange, dragRange, headerPedals, homeView, keptChoices, parseRange, parseStart,
   notesFileName, notesTime, writeNotesText, reportHeading, reportRows, restoreConfirmText, restoreConfirmTitle, restoreSummary,
-  screenAfterConnect, SCREENS, templateConfirmText, templateConfirmTitle, templateMarks, templateScreenSummary,
+  screenAfterConnect, SCREENS, templateButtonText, templateConfirmText, templateConfirmTitle, templateMarks,
+  templateScreenSummary, writeResultText,
 } from "../core/screens.js";
-import { planTemplate, recheckTemplate, templateSummary, templateWarnings } from "../core/template.js";
+import { planTemplate, recheckTemplate, templateFileProblem, templateSummary, templateWarnings } from "../core/template.js";
 import { expandSources } from "../core/upload.js";
 import { createZip } from "../core/zip.js";
 import { makeStats } from "./stats.js";
@@ -46,6 +47,8 @@ const stats = makeStats(log, { dev: DEV }); // usage counts, live site only (DES
 
 const freshRestore = () => ({ picked: null, error: null, source: "", converted: null, token: 0 });
 const freshTemplate = () => ({ file: null, error: null, converted: null, written: null, token: 0 });
+/** The files and boxes of a write cut off by its pedal going, per pedal. */
+const kept = keptChoices();
 
 const state = {
   screen: "home",
@@ -212,7 +215,9 @@ function setShowAfter(which, after) {
  * 2026-12-07), else the one left. When it changes, boxes, files and
  * list start afresh: the pedals label patches differently, and a file
  * chosen for one pedal would be the other's for the next (developer,
- * 2026-12-07: nothing carries over).
+ * 2026-12-07: nothing carries over). But a write cut off by its pedal going
+ * keeps its file and start slot for when that pedal is worked on again
+ * (developer, 2026-12-11).
  * @param {string} k a pedal
  * @param {object|null|undefined} conn its new connection (pedals.js
  *   openPedal); null: it's no longer connected (closed here); undefined: unchanged
@@ -230,6 +235,7 @@ function setPedals(k, conn, work = false) {
   const prev = state.kind;
   state.kind = pickPedal(prev, connectedKinds(), work ? k : null);
   if (state.kind !== prev) {
+    if (conn === null && k === prev && writing()) kept.hold(k, choicesNow(state.busy));
     log.info(state.kind ? `Working on the ${state.kind}` + (prev ? ` (was the ${prev})` : "") : "No pedal to work on");
     clearFiles("restore");
     clearFiles("template");
@@ -239,8 +245,33 @@ function setPedals(k, conn, work = false) {
     setPedalInputs();
     buildList();
     setProgress("Ready."); // the last result was the other pedal's
+    const held = state.kind ? kept.take(state.kind) : null;
+    if (held) putBack(held);
   }
   show(state.screen);
+}
+
+/** What the Restore or Template screen has chosen, to give back after a cut write. */
+function choicesNow(job) {
+  return job === "restore"
+    ? { job, restore: { ...state.restore }, text: $("files-text").textContent, start: $("start").value }
+    : { job, template: { ...state.template }, text: $("tfile-text").textContent, from: $("tfrom").value, to: $("tto").value, all: $("tmode-all").checked };
+}
+
+function putBack(c) {
+  log.info(`The ${state.kind}'s ${c.job} was cut off: its file and boxes are chosen again, to retry`);
+  if (c.job === "restore") {
+    state.restore = { ...c.restore, token: ++state.tokens, showAfter: state.restore.showAfter };
+    $("files-text").textContent = c.text;
+    $("start").value = c.start;
+  } else {
+    state.template = { ...c.template, token: ++state.tokens, showAfter: state.template.showAfter };
+    $("tfile-text").textContent = c.text;
+    $("tfrom").value = c.from;
+    $("tto").value = c.to;
+    $("tmode-all").checked = c.all;
+    $("tmode-empty").checked = !c.all;
+  }
 }
 
 /** Pick a connected pedal to work on (its drawing or its name in the header). */
@@ -617,6 +648,7 @@ function paintTemplate() {
   const { slots, plan, error } = templatePlan();
   const why = blocker(error);
   $("go-template").disabled = Boolean(why);
+  $("go-template").textContent = templateButtonText(plan, Boolean(state.template.converted));
   $("why-template").textContent = why;
   $("tshow-after").disabled = !plan?.items.length;
   $("sum-template").textContent = plan ? templateScreenSummary(plan).text : "";
@@ -808,6 +840,8 @@ function dropPedal(k, msg) {
   const wasWorking = k === state.kind;
   setPedals(k, null);
   if (wasWorking) {
+    // A confirmation still open was for this pedal: Cancel, so it can't go to the other.
+    if ($("confirm").open) $("confirm").close();
     if (location.hash.slice(1) !== "home") location.hash = "home";
     show("home");
   }
@@ -846,10 +880,11 @@ async function refreshList(k, what, keepMessage = false) {
       if (skipped.length) appendProgress(` The list couldn't re-read ${skipped.length} patch(es): ${skipped.join(", ")}.`);
     }
   } catch (e) {
+    if (state.conns[k] !== conn) return; // unplugged meanwhile: dropPedal has said so
     if (keepMessage) throw e;
     log.error(`Couldn't read the ${k}'s patches: ${e?.stack ?? e}`);
     setProgress(`Couldn't read the ${k}'s patches: ${e?.message ?? e}`, "failed");
-    if (state.conns[k] === conn) dropPedal(k, `The ${k} stopped answering while its patches were read. Check the USB cable.`);
+    dropPedal(k, `The ${k} stopped answering while its patches were read. Check the USB cable.`);
   } finally {
     if (!wasBusy) setBusy(false);
   }
@@ -987,11 +1022,12 @@ async function onRestore() {
     log.info("Restore cancelled at the confirmation; nothing written");
     return;
   }
+  if (pedal() !== conn) return log.warn("The pedal changed while the question was open; nothing written");
   for (const w of kind().restoreWarnings(plan)) log.warn(w);
   if (state.restore.converted) {
     for (const it of plan.items) log.info(`${it.label} "${it.patchName}" converted from the ${state.restore.converted.from}: ${it.report.notes.length} change(s)`);
   }
-  const ok = await runWrite("restore", plan.items, `Restoring ${n} patch(es) to the ${kind().kind}, ${lab(plan.items[0].slot)}-${lab(plan.items.at(-1).slot)}`,
+  const ok = await runWrite(conn, "restore", plan.items, `Restoring ${n} patch(es) to the ${kind().kind}, ${lab(plan.items[0].slot)}-${lab(plan.items.at(-1).slot)}`,
     `Restored ${n} patch${n === 1 ? "" : "es"}${changes ? ", converted" : ""}`, {
       confirmed: true,
       notes: { plan, source: state.restore.source, from: state.restore.converted ? KINDS[state.restore.converted.from] : null },
@@ -1028,6 +1064,8 @@ async function onTemplateFile() {
   let file = { name: f.name, data };
   state.template.source = f.name;
   try {
+    const zip = templateFileProblem(data);
+    if (zip) throw new Error(zip);
     const from = pedalOfFile(data);
     if (from && from !== k.kind) {
       log.info(`Template file ${f.name} is a ${from} patch: converting it for the ${k.kind}`);
@@ -1058,8 +1096,10 @@ async function onTemplate() {
   const conn = pedal();
   if (!plan?.items.length || !conn) return;
   const n = plan.items.length;
+  const k = state.kind;
   const changes = state.template.converted ? { conv: state.template.converted, start: undefined } : null;
-  if (!await confirmDialog(templateConfirmTitle(plan), templateConfirmText(plan, Boolean(state.template.converted)), `Write to ${n} slot${n === 1 ? "" : "s"}`, changes)) {
+  const okLabel = changes ? templateButtonText(plan, true) : `Write to ${n} slot${n === 1 ? "" : "s"}`;
+  if (!await confirmDialog(templateConfirmTitle(plan), templateConfirmText(plan, Boolean(changes)), okLabel, changes)) {
     log.info("Template cancelled at the confirmation; nothing written");
     return;
   }
@@ -1068,24 +1108,27 @@ async function onTemplate() {
   setBusy("template");
   let check;
   try {
+    if (pedal() !== conn) return log.warn("The pedal changed while the question was open; nothing written");
     setProgress("Checking the range on the pedal before writing");
     check = await recheckTemplate(conn, plan, { log });
     if (pedal() === conn) for (const [s, name] of check.names) names()[s] = name; // the list shows what was just read
   } catch (e) {
     log.error(`Template stopped: ${e?.stack ?? e}`);
-    setProgress(`Template stopped before writing: ${e?.message ?? e}`, "failed");
+    // Unplugged: Home already says so, and this isn't the other pedal's result.
+    if (state.conns[k] === conn) setProgress(`Template stopped before writing: ${e?.message ?? e}`, "failed");
     setBusy(false);
     return;
   }
+  if (pedal() !== conn) return setBusy(false); // unplugged during the check
   if (!check.ok) {
     setBusy(false);
     const changes = check.changed.map((c) => `${lab(parseStart(c.label, kind()).slot)} "${c.was ?? "not read"}" is now "${c.now ?? "unreadable"}"`);
     setProgress(`The pedal changed since its patches were read (${changes.join("; ")}). Nothing written. ` +
-      "The plan below is updated; check it and press Write to range again.", "failed");
+      "The plan below is updated; check it and write again.", "failed");
     paint();
     return;
   }
-  const ok = await runWrite("template", plan.items, `Writing ${plan.fileName} to ${n} ${kind().kind} slot(s)`,
+  const ok = await runWrite(conn, "template", plan.items, `Writing ${plan.fileName} to ${n} ${kind().kind} slot(s)`,
     `Wrote ${plan.fileName} to ${n} slot${n === 1 ? "" : "s"}${changes ? ", converted" : ""}`, {
       confirmed: true,
       notes: {
@@ -1103,14 +1146,15 @@ async function onTemplate() {
 // ---- Writing (restore and template) -----------------------------------------
 
 /**
+ * @param {object} conn the connection the user confirmed the write for; it is
+ *   the one worked on (the callers check), and no other is ever written
  * @param {object} notes Save notes' input from the screen: {plan, source, from, templateReport}
+ * @returns {Promise<boolean>} true if every patch was written and verified
  */
-/** @returns {Promise<boolean>} true if every patch was written and verified */
-async function runWrite(job, items, what, doneText, { confirmed, notes }) {
+async function runWrite(conn, job, items, what, doneText, { confirmed, notes }) {
   const n = items.length;
   const before = new Map(items.map((it) => [it.slot, nameOf(it.slot)])); // what each write replaces, for the notes
   const k = state.kind; // the pedal can't be picked while a job runs, but it can be unplugged
-  const conn = pedal();
   const wl = KINDS[k].displayLabel; // labels stay the written pedal's, even if it's unplugged meanwhile
   state.failedSlots.clear();
   state.failedReadbacks = [];
@@ -1146,17 +1190,8 @@ async function runWrite(job, items, what, doneText, { confirmed, notes }) {
   if (out) {
     for (const r of out.failed) state.failedSlots.add(r.slot);
     state.failedReadbacks = out.failed.filter((r) => r.roundtrip);
-    const ok = out.results.length - out.failed.length;
-    const noun = job === "restore" ? "Restored" : "Wrote";
-    if (out.failed.length) {
-      setProgress(`${noun} ${out.results.length} of ${n}: ${ok} verified, ${out.failed.length} NOT verified ` +
-        `(${out.failed.map((r) => wl(r.slot)).join(", ")}; marked in red, see Help).` +
-        (out.stopped ? ` Stopped early: ${out.stopped}; the rest were not written.` : ""), "failed");
-    } else if (out.stopped) {
-      setProgress(`Stopped after ${out.results.length} of ${n}, all verified: ${out.stopped}. The rest were not written.`, "failed");
-    } else {
-      setProgress(`${doneText}, all verified, in ${secs} s.`, "done");
-    }
+    const result = writeResultText({ job, out, total: n, labelOf: wl, doneText, secs });
+    setProgress(result.text, result.kind);
   }
   const full = Boolean(out) && !out.failed.length && !out.stopped && out.results.length === n;
   state.notes = { ...notes, job, to: KINDS[k], replaced: (s) => before.get(s), out, error, version: VERSION,
@@ -1167,6 +1202,8 @@ async function runWrite(job, items, what, doneText, { confirmed, notes }) {
     // Unplugged during the write: the home page is showing; say there what was written.
     $("connect-msg").textContent = `${$("prog-label").textContent} The ${k} was unplugged during the write, so its list couldn't be read again.`;
     log.warn(`The ${k} was unplugged during the ${job}`);
+    if (state.kind) setProgress("Ready."); // the other pedal's screens don't show this result
+    if (full) kept.drop(k); // nothing to retry
     setBusy(false);
     return full;
   }
@@ -1180,6 +1217,7 @@ async function runWrite(job, items, what, doneText, { confirmed, notes }) {
       "couldn't be read again. Check the USB cable.");
   }
   setBusy(false);
+  if (full) kept.drop(k); // written before the pedal stopped answering: nothing to retry
   return full;
 }
 

@@ -24,11 +24,15 @@ export class Gp50Reader {
     this.lastRx = 0;
     this.pending = null; // the read in progress: {fn, frame(parsedFrame)}
     this.queue = Promise.resolve();
+    this.closed = false;
     input.onmidimessage = (e) => this._onMessage(Array.from(e.data));
   }
 
+  /** Once closed, the read in progress and every later one fails at once. */
   close() {
+    this.closed = true;
     this.input.onmidimessage = null;
+    this.pending?.fail(new Error("the connection was closed"));
   }
 
   async readSettings() { return decodeSettings(await this._read("settings")); }
@@ -61,7 +65,7 @@ export class Gp50Reader {
   // reply came in late it could pass for the next slot's, so let it finish.
   async _untilQuiet() {
     const since = performance.now();
-    for (;;) {
+    while (!this.closed) {
       const wait = Math.max(this.lastRx, since) + this.quietMs - performance.now();
       if (wait <= 0) return;
       await sleep(wait);
@@ -85,6 +89,7 @@ export class Gp50Reader {
       }, this.timeoutMs);
       this.pending = {
         fn,
+        fail: (err) => done(reject, err),
         frame: (f) => {
           try {
             const data = asm.push(f);
@@ -98,6 +103,7 @@ export class Gp50Reader {
       };
       try {
         this.log.debug(`TX ${toHex(msg)}`);
+        if (this.closed) throw new Error("the connection was closed");
         assertReadOnly(msg);
         this.output.send(msg);
       } catch (err) {
