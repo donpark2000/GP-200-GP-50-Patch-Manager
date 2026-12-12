@@ -12,11 +12,6 @@ This journal records only what's new or different for the browser.
 
 ## Open questions
 
-- **Q13. Tell users about the driver?** (2026-11-24.) Windows (an update) can
-  switch the pedals to a driver under which Web MIDI reads slowly and writes
-  aren't stored, in Valeton's editor too; switching it back in Device Manager
-  fixes it. Help's troubleshooting could say so, with the symptoms; for the
-  developer to decide (stage 4, or sooner for the live GP-200 app).
 - **Q14. GP-200 CTRL: two loose ends.** (2026-11-24; the layout itself is
   settled: entry "GP-200 CTRL: eight masks".) (a) 3-B Vintage OD's CTRL 3
   mask has DLY's bit, but the developer saw nothing on CTRL 3; (b) bits 11-15
@@ -111,6 +106,12 @@ This journal records only what's new or different for the browser.
   developer: `GP-200-testing\2026-12-07_q25-reports` (journal entry "Step 5,
   the agreed text").
 ## Resolved
+
+- **Q13. Tell users about the driver? Closed 2026-12-11: no (developer).**
+  (2026-11-24.) Windows (an update) can switch the pedals to a driver under
+  which Web MIDI reads slowly and writes aren't stored; switching it back in
+  Device Manager fixes it. Developer: well known in user forums, will
+  probably be fixed someday, not needed in the app. Help says nothing.
 
 - **Q22. The two bytes after the GP-50's CTRL masks. Closed 2026-12-11: a
   state byte per CTRL, 6 when all its modules are on, else 5; computed by
