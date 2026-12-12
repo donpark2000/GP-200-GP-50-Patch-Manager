@@ -9840,3 +9840,6 @@ this release, one able to write one pedal's patches to the other, and
 that one is in the live 1.1.3. The fixes passed on the real pedals.
 **Next:** publish as 1.1.4 with the developer's OK; then ask to purge
 `2026-12-09_real-pedal-checks`.
+
+**Version 1.1.4 prepared** (developer: "Yes, publish 1.1.4", 2026-12-12):
+`RELEASE` 1.1.4 (fixes from the real-pedal checks). Suite 395 pass.
