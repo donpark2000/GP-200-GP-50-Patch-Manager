@@ -9864,5 +9864,10 @@ the Facebook post (journal 2026-12-10 "Impacts"; GP-50 files never
 affected); (3) older items: Q14, Q15-Q21, Q23, Q25, monthly survey about
 2027-01-09; candidates: report a GP-200 patch's FX loop and pan lost on the
 GP-50, Q19 EXP if ever wanted; (4) waiting on Valeton's reply about the
-Style crash; (5) purge `2026-12-09_real-pedal-checks`, asking first.
+Style crash.
 Suggested model: Sonnet, medium effort; say "start".
+
+**Purged** (developer: "Yes, recycle it", 2026-12-12):
+`GP-200-testing\2026-12-09_real-pedal-checks` (18 files: plans, specs, test
+files, the day's backups, logs and notes) sent to the Recycle Bin; results
+are in this journal (2026-12-11 and 2026-12-12 entries).
