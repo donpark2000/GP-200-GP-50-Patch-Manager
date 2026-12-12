@@ -21,6 +21,16 @@ This journal records only what's new or different for the browser.
   the empty patch's CTRL 3 and 4 (masks DLY and RVB, with high bits).
   *2026-12-11:* VLTN keeps 11 bits per mask and clears 11-15 when it edits
   one: consistent with (b) meaning nothing (entry of 2026-12-11).
+  *2026-12-11, developer:* (a) look at 3-B's CTRL 3 again (may have misread
+  it). For (b) and the GP-50: it has 2 CTRLs on the pedal and up to 2 more
+  through the jack (external expression pedal or dual footswitch), 4 in all;
+  how many CTRL masks a GP-50 patch holds is unknown (DESIGN says CTRL 3+
+  are "none" from the GP-50, perhaps only because never looked at). Test
+  proposed: two GP-50 patches made in Valeton's software, CTRL 3 and 4 each
+  switching a different module (different modules in the second patch), saved
+  to `GP-200-testing\2026-12-11_ctrl-3-4`; Claude compares them with an
+  ordinary patch to find where CTRL 3/4 land. If they exist, decide whether
+  to carry them. Order: real-pedal checks first, then this.
 - **Q15. Synced Time/Rate the target can't sync.** (2026-11-25.) Now set to
   the target's default ("was set by tempo"). The note length and the patch's
   tempo give the time in ms (a quarter note at 120 BPM is 500 ms), so it
