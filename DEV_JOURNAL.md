@@ -9733,3 +9733,5 @@ Files from the developer in `Documents\GP-200\Samples\` (manuals for GP-5, GP-10
 3. A write on one pedal must never continue on the other: test with two fake pedals, one drops mid-write, the write stops within a patch and the other's log shows no writes; both directions; shown to fail on the current code first.
 4. The chosen file and start slot are kept after a write is cut, for a retry.
 Not coded yet: GP-50 step 3 first, so one write-up covers both pedals.
+
+**Developer, 2026-12-11:** decisions 1-4 apply to both pedals alike: a write to the GP-50 with the GP-200 connected that is cut stops, never moves to the other pedal, and keeps the chosen file and start patch. Step 3 (GP-50 unplug) checks this on the real pedal.
