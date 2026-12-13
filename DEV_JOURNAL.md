@@ -10139,3 +10139,21 @@ reported, none from the GP-50), so no code changes.
 - **Q19 is now EXP only:** CTRL switches to external footswitches have
   nothing more to carry. Still needed: one GP-50 patch made in Valeton Suite
   with an EXP target and min/max changed.
+
+**Checked against the factory patches** (developer: "verify none of the
+GP-50 factory patches have anything but CTRL 1 or 2"; factory reset done
+first; `GP-200-testing\2026-12-13_gp50-factory-ctrl`, runner `backup` 0-99,
+read only, PASSED, 0 retries).
+- A patch's CTRL record is a fixed 10 bytes: two module masks and a state
+  byte each. No room in it for a CTRL 3 or 4.
+- 0-54: only CTRL 1 and 2 (at most 2 modules each; CTRL 2 empty in 20); no
+  mask bit beyond the 10 modules; all 110 state bytes follow the Q22 rule.
+- Across 0-54 the only byte that differs outside the known values (name,
+  volume, tempo, on/off, order, codes, settings, CTRL record) is byte 20 of
+  the header (50 values in 55 patches; probably a checksum, not checked).
+  So nowhere in these files could hold a further switch setting. The EXP
+  fields are the same in all of them, so Q19 still needs its patch.
+- 55-99 also differ only there, but still hold copies we wrote (55 is
+  "It'sGP-200"), so the reset didn't replace them; 9 state-rule breaks
+  there, expected from copies written before the converter computed the
+  state bytes. Not factory evidence.
