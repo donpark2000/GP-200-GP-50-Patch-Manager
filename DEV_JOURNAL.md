@@ -10093,3 +10093,13 @@ Recorded in RULES.md (section 7) and CLAUDE.md.
   deploy passed; `main` at `d766877`. GitHub's README says the earlier app
   has no further development planned; the live site loads `v/d766877/`
   (the same app, 1.1.4, restamped).
+
+## 2026-12-13: Project folders moved to Documents\SW-Projects (developer)
+
+Folders moved (developer, 2026-12-13): the software projects now live under `C:\Users\dpark\Documents\SW-Projects\`: the three GP-200 repos and `GP-200-testing` in `Valeton-Pedal-Support\`, `Web-Games`, `Web-Games-testing` and `ai-dev-practices` directly under it. `Documents\GP-200` (backups, patches, reference) stays where it is. Paths in older entries are as they were then; CLAUDE.md has the current ones. Moved by `Documents\SW-Projects\move-projects.ps1` (run with the Claude app closed), which also copied Claude's memory for each project to its new folder's name. Nothing else names the old paths: git, GitHub, the live sites and
+`.claude/launch.json` (relative paths, the two repos stay side by side)
+are unaffected; CLAUDE.md in this repo, the original web app and Web-Games,
+and the memory files, were updated before the move. The move script was
+dry-run first (7 folders, 3 memory copies). **First thing in the next
+session:** check the memory loaded, `git status` in each repo, and every
+repo's test suite from the new place.
