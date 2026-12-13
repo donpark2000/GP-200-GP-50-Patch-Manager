@@ -10124,3 +10124,18 @@ files pass with `py -3.12 run_tests.py`. Plain `python` is 3.14 without
 mido and fails every CLI test file at import; that is the machine's default
 Python, not the move (the CLI README already says to use 3.12). Each suite
 left its repo unchanged. Web-Games is checked in its own sessions.
+
+## 2026-12-13: GP-50 has only CTRL 1 and 2 (developer, from the manual)
+
+**Developer, 2026-12-13:** re-reading the GP-50 manual, an external dual
+footswitch doesn't act as CTRL 3 and 4; "I think the GP-50 only has 2 CTRL
+switches". Claude hasn't seen the manual (no copy in `Documents\GP-200`).
+This matches DESIGN.md and the converter as they are (GP-200 CTRL 3-8
+reported, none from the GP-50), so no code changes.
+- **Q14 (b) closed:** no test patches for CTRL 3/4. The 2026-12-10 and
+  2026-12-12 notes that the GP-50 takes up to 4 CTRLs were the assumption
+  now corrected. Q14 (a), a second look at GP-200 3-B's CTRL 3, is still
+  open and concerns the GP-200 only.
+- **Q19 is now EXP only:** CTRL switches to external footswitches have
+  nothing more to carry. Still needed: one GP-50 patch made in Valeton Suite
+  with an EXP target and min/max changed.
