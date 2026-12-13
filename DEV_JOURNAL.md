@@ -10174,3 +10174,10 @@ confirmed), **2009: 0 -> 3** (the target module; 3 is AMP in module order,
 not yet confirmed), the header byte 20, and DST Fuzz's first setting (5 ->
 100). 200A stays 0 (perhaps the knob's number), 2003 stays 0, volume min/max
 stay 0/100. Waiting on which effect and knob the developer picked.
+**Developer:** patch 57's target was DST (Face Fuzz, its Fuzz knob). So
+2009 = 3 is DST: apparently the module's number in module order counted
+from 1 (NR 1, PRE 2, DST 3), 0 when the target is volume; 200A = 0 the
+first knob. Both readings rest on this one patch; a target in a later
+module and not on its first knob would settle them. Fuzz 5 -> 100: the
+developer's guess is that the pedal assumes a position with no expression
+pedal plugged in (not checked; 100 is outside the 30-70 range).
