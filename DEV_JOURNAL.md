@@ -10460,3 +10460,30 @@ real pedal; (3) purge `2026-12-13_gp200-pedal-range` and
 `2026-12-13_gp50-factory-ctrl` (results recorded; ask first); (4) older items:
 PR #15 on the original web app (not merged), Q14(a), Q20, monthly survey about
 2027-01-09.
+
+## 2026-12-13: why Valeton Suite stopped the GP-50 writes (from the logs)
+
+Developer asked why Suite gets in the way when the GP-200's editor never has.
+From `2026-12-13_expression-pedal\now2` (Suite open) and `now4` (closed):
+
+- With Suite open, 8 ms after the write's last acknowledgement a **106-frame
+  name-list reply** (`12 40`) arrives that we never asked for; with Suite closed,
+  nothing. So Suite asks for the names when the pedal reports a change. Replies
+  go to every program with the port open: a MIDI reply isn't addressed.
+- We asked for slot 60 while that list was still streaming. **Our reader is at
+  fault for the stop:** it checks the kind of a reply only on frame 0, so the
+  tail of Suite's list (continuation frames) went into our reply, and our own
+  frame 0 then failed on the total (29 against 106). The pedal had answered us
+  correctly (29 frames from 1.584 s).
+- **Fix, not done:** `gp50/device.js` should ignore continuation frames until its
+  own frame 0, and frames with another total. **Still to test with Suite open:**
+  a several-patch restore, since a request of Suite's landing during the next
+  write may make the pedal drop it (the writer retries). Then revisit the Help
+  line.
+- **GP-200:** restores with its editor open have never failed; evidently it asks
+  for nothing on its own when we write (not established why). Our GP-200 reader
+  also doesn't check which patch a dump is for (`device.js` `_onMessage`), so it
+  relies on that.
+
+**Purged (developer: "Yes - recycle both"):** `2026-12-13_gp200-pedal-range` and
+`2026-12-13_gp50-factory-ctrl`, to the Recycle Bin.
