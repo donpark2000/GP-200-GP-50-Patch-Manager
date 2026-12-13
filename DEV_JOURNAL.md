@@ -9966,3 +9966,17 @@ at the pedal; a CLI `upload` on the real GP-200 (a write outside
 `GP-200-testing\2026-12-12_older-apps` once recorded (asking first); (4)
 the Facebook post draft; (5) the older open items (Q14-Q25, survey about
 2027-01-09, Valeton's reply).
+
+**Published both** (developer: "Yes, publish both", 2026-12-12):
+- **CLI:** PR #1 merged (`3286767`); the PR's checks (suite on Ubuntu, macOS,
+  Windows) and the merge's run passed: suite, the three executables, and
+  the rolling "latest" release, whose three files were replaced at 01:06
+  UTC from that run. Side note, not from today: the release's `latest` tag
+  still points at `56f1734` (September; the publish step replaces the files
+  but doesn't move an existing tag), so only its "Source code" downloads are
+  old.
+- **Original web app:** PR #12 merged (`8502468`); test and deploy passed.
+  Live: the page loads `v/8502468/`, `version.js` "8502468 (2026-12-13)"
+  (UTC), and the live `prst.js`, `template.js`, `device.js` and `app.js` have
+  the fixes.
+- Both local checkouts are back on `main`, up to date.
