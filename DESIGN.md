@@ -861,17 +861,20 @@ requires the JavaScript port to reproduce them byte-for-byte: `.prst`
 contents, file names, displayed names, and User-IR/NAM detection. Re-run the
 generator whenever the CLI's export logic changes.
 
-**One exception: Valeton's "PARM" header at 0x28** (developer, 2026-12-10:
-"Yes for sure"). Every GP-200 file the app saves has Valeton's 6 bytes at
-0x28-0x2D (`MRAP 94 04`: the patch data's tag and length, as in every file
-Valeton's editor exports). The CLI's overlay puts the dump's first 6 bytes
-there (`00 00 04 00 01 00`, the pedal's message header), and Valeton's
-editor can't import such a file: it crashes or writes junk (journal
-2026-12-10, "Confirmed: the missing PARM header"). The upload starts at
-0x2E, so a restore is the same with or without them, and older backups
-without the header still restore. The golden tests still pass because the
-CLI's test dumps were cut from `.prst` files and already hold the header;
-the fake pedal now sends a real dump's first bytes.
+**Valeton's "PARM" header at 0x28** (developer, 2026-12-10: "Yes for
+sure"). Every GP-200 file has Valeton's 6 bytes at 0x28-0x2D (`MRAP 94 04`:
+the patch data's tag and length, as in every file Valeton's editor
+exports). The CLI's overlay, and so this app's, used to put the dump's
+first 6 bytes there (`00 00 04 00 01 00`, the pedal's message header), and
+Valeton's editor can't import such a file: it crashes or writes junk
+(journal 2026-12-10, "Confirmed: the missing PARM header"). Fixed here in
+1.1.2, and in the CLI and the original web app on 2026-12-12 (journal "The
+older apps brought up to date"), so the formats match again. The upload
+starts at 0x2E, so a restore is the same with or without them, and older
+backups without the header still restore. The golden tests passed
+throughout because the CLI's test dumps were cut from `.prst` files and
+already hold the header; the fake pedal now sends a real dump's first
+bytes.
 
 ## Process
 

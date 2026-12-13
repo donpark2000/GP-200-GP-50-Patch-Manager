@@ -31,23 +31,6 @@ This journal records only what's new or different for the browser.
   to `GP-200-testing\2026-12-11_ctrl-3-4`; Claude compares them with an
   ordinary patch to find where CTRL 3/4 land. If they exist, decide whether
   to carry them. Order: real-pedal checks first, then this.
-- **Q15. Synced Time/Rate the target can't sync.** (2026-11-25.) Now set to
-  the target's default ("was set by tempo"). The note length and the patch's
-  tempo give the time in ms (a quarter note at 120 BPM is 500 ms), so it
-  could be carried as that, then limited. A rule and a test; no pedal needed.
-- **Q16. Tone controls lost in a close match.** (2026-11-25.) Many close amp
-  matches drop Bass/Middle/Treble or Presence; Hyper EQ's bands are set flat.
-  Where the target's EQ module is free (off, or not in the source), the lost
-  tone could be rebuilt there, approximately. Worth it? Needs a rule and
-  listening.
-- **Q17. The loser of a two-for-one module.** (2026-11-25.) GP-200 PRE and WAH
-  both want the GP-50's PRE; the loser is left out (6-D lost its PRE to the
-  wah). A boost or overdrive that loses could go to DST if DST is free. Count
-  how often first.
-- **Q18. GP-200 Volume module at a fixed level.** (2026-11-25.) Left out
-  (a volume pedal, no GP-50 module). Where it isn't worked by EXP and sits
-  below full, its level could be folded into patch volume. Check how the
-  level adds up, then listen.
 - **Q19. EXP both ways.** (2026-11-25.) GP-200 EXP isn't carried (no built-in
   pedal on the GP-50), GP-50 EXP isn't carried (fields 2003-200A not
   confirmed). For someone with an external pedal on the GP-50's jack, the
@@ -56,6 +39,12 @@ This journal records only what's new or different for the browser.
   whether it's wanted.
   *2026-12-11:* layout from VLTN: on/off, knob min/max, volume position,
   min/max, target module, target knob (entry of 2026-12-11).
+  *2026-12-12, developer: wanted.* "valuable to preserve settings that could
+  be mapped to an external expression pedal. Or CTRL switch that could be
+  mapped to external foot switches. The GP-50 can take either in the same
+  jack (but not both at once)." Needs Q14 (b) (does a GP-50 patch hold CTRL
+  3 and 4?) and one GP-50 patch with an EXP assignment to confirm VLTN's
+  layout; see the entry of 2026-12-12, "Q19 wanted".
 - **Q21. Back up and restore user IRs and SnapTones?** (developer,
   2026-11-25.) A patch holds only the number of the user IR or SnapTone
   place it uses, not the sound. Valeton's software has no way to back them
@@ -95,27 +84,49 @@ This journal records only what's new or different for the browser.
   *2026-12-11:* VLTN Tone Studio uploads both to the GP-200 family and the
   GP-5/50, and says in its own screens that neither can be read back; it
   keeps a copy of each uploaded file instead (entry of 2026-12-11).
-- **Q23. Hyper EQ's bands on the GP-50.** (2026-11-26, sound tests.) The
-  GP-200's 10-band Hyper EQ goes to the GP-50's Guitar EQ 1 (5 bands), but
-  no band shares a name, so every band is dropped and the copy is flat.
-  Carrying each band to the nearest of the target's (and EQs the other way)
-  would need a rule; not a pick by ear (flat at the defaults, all EQs sound
-  alike). For the developer: worth a rule? Related to Q16.
+  *2026-12-12, developer:* not raised again; the developer shares any news
+  ("otherwise it is just a distraction").
 - **Q20. GP-50 fields taken, not confirmed.** (2026-11-25.) Which 3001 on/off
   bit is which module (taken in module order; CTRL's are, and listening hasn't
   contradicted it), 2001 patch volume, 2002 tempo; and whether the two pedals'
   volume scales mean the same loudness. Small write tests settle the fields.
   *2026-12-11:* VLTN agrees on 2001 (0-100), 2002 (40-260) and the 3001 bit
   order (entry of 2026-12-11); loudness still open.
-- **Q25. Review a couple of conversion reports** (developer, 2026-12-07,
-  put off to a later session). Including an unknown effect code (rule 2.6)
-  and its CTRL assignment dropped. Claude makes examples from real patches
-  with one code changed, converted both ways; see the 2026-12-07 status
-  entry.
-  *2026-12-07, overnight:* the examples are made, waiting for the
-  developer: `GP-200-testing\2026-12-07_q25-reports` (journal entry "Step 5,
-  the agreed text").
 ## Resolved
+
+- **Q15, Q16, Q17, Q18, Q23: conversion refinements, closed without a
+  change** (developer, 2026-12-12: "ignore. Unless I get complaints or
+  suggestions it seems to fit well within our guidance that our conversions
+  are close but not exact and should be considered a starting point to
+  assist in manually adjusting them to get the desired sound"). Reopen only
+  on a user's report. The questions as they stood:
+  - **Q15. Synced Time/Rate the target can't sync.** (2026-11-25.) Now set to
+    the target's default ("was set by tempo"). The note length and the patch's
+    tempo give the time in ms (a quarter note at 120 BPM is 500 ms), so it
+    could be carried as that, then limited. A rule and a test; no pedal needed.
+  - **Q16. Tone controls lost in a close match.** (2026-11-25.) Many close amp
+    matches drop Bass/Middle/Treble or Presence; Hyper EQ's bands are set flat.
+    Where the target's EQ module is free (off, or not in the source), the lost
+    tone could be rebuilt there, approximately. Worth it? Needs a rule and
+    listening.
+  - **Q17. The loser of a two-for-one module.** (2026-11-25.) GP-200 PRE and WAH
+    both want the GP-50's PRE; the loser is left out (6-D lost its PRE to the
+    wah). A boost or overdrive that loses could go to DST if DST is free. Count
+    how often first.
+  - **Q18. GP-200 Volume module at a fixed level.** (2026-11-25.) Left out
+    (a volume pedal, no GP-50 module). Where it isn't worked by EXP and sits
+    below full, its level could be folded into patch volume. Check how the
+    level adds up, then listen.
+  - **Q23. Hyper EQ's bands on the GP-50.** (2026-11-26, sound tests.) The
+    GP-200's 10-band Hyper EQ goes to the GP-50's Guitar EQ 1 (5 bands), but
+    no band shares a name, so every band is dropped and the copy is flat.
+    Carrying each band to the nearest of the target's (and EQs the other way)
+    would need a rule; not a pick by ear (flat at the defaults, all EQs sound
+    alike). For the developer: worth a rule? Related to Q16.
+- **Q25. Review a couple of conversion reports: done** (developer,
+  2026-12-12: "The conversion reports I reviewed in the new tabular format
+  are fine"). The review was of the reports in the table layout of 1.1.x;
+  the 2026-12-07 examples' folder no longer exists.
 
 - **Q13. Tell users about the driver? Closed 2026-12-11: no (developer).**
   (2026-11-24.) Windows (an update) can switch the pedals to a driver under
@@ -9843,3 +9854,237 @@ that one is in the live 1.1.3. The fixes passed on the real pedals.
 
 **Version 1.1.4 prepared** (developer: "Yes, publish 1.1.4", 2026-12-12):
 `RELEASE` 1.1.4 (fixes from the real-pedal checks). Suite 395 pass.
+
+**Published 1.1.4** (developer: "Yes, publish 1.1.4", 2026-12-12): PR #12
+merged (`3210ff1`); the merge's CI run passed, test and deploy (no
+"No artifacts" failure this time). Live: the page loads `v/3210ff1/`;
+`version.js` RELEASE "1.1.4", BUILD "3210ff1, 2026-12-12". GitHub Release
+`v1.1.4`.
+
+**Status (start here next session), 2026-12-12, end of day:** topic for
+next: the PARM header fix in the CLI and the original web app. **Nothing
+unpublished here:** 1.1.4 is live. Pedals (test data): GP-200 60-A to 63-D
+and GP-50 80-99 restored from the day's backups, except GP-50 90-93 now
+"Slap Bass". **Why next:** Valeton's editor can't import GP-200 files saved
+without the "PARM" header (journal 2026-12-10); this app was fixed in
+1.1.2, the CLI and the original web app were not, and the developer decided
+on 2026-12-10 to fix them too. **Next:** (1) that header fix in
+`donpark2000/GP-200-Patch-Manager` and `donpark2000/GP-200-Patch-Manager-Web`,
+with tests shown to fail, publish each with the developer's OK; (2) draft
+the Facebook post (journal 2026-12-10 "Impacts"; GP-50 files never
+affected); (3) older items: Q14, Q15-Q21, Q23, Q25, monthly survey about
+2027-01-09; candidates: report a GP-200 patch's FX loop and pan lost on the
+GP-50, Q19 EXP if ever wanted; (4) waiting on Valeton's reply about the
+Style crash.
+Suggested model: Sonnet, medium effort; say "start".
+
+**Purged** (developer: "Yes, recycle it", 2026-12-12):
+`GP-200-testing\2026-12-09_real-pedal-checks` (18 files: plans, specs, test
+files, the day's backups, logs and notes) sent to the Recycle Bin; results
+are in this journal (2026-12-11 and 2026-12-12 entries).
+
+**For the next session** (developer, 2026-12-12: "I want to fix that Parm
+bug in the older tools and re publish"): checked the same day, neither old
+repo has the fix (no "PARM" in any `.py` or `.js` on either `origin/main`);
+only this app got it (1.1.2). The old web repo's local checkout is on
+`gp50-experiments`: start the fix from its `main`.
+
+## 2026-12-12: The older apps brought up to date (developer: "Yes start fixes")
+
+**Why** (developer): bring the CLI and the original web app up to date
+"without leaving bugs or limitations we already know need to be fixed",
+testing as much as possible without the developer's time at the pedals
+("I'm feeling more confident about replicating the fixes"). They may be
+retired later; for now this app hasn't been advertised and they're in use.
+
+**What the older apps lacked** (found by diffing the GP-200 core since the
+old web app's `main`, 2026-10-10, `58c0117`, and reading the release notes
+1.0.1-1.1.4). Applies to both: the PARM header (1.1.2); Style 20+ written
+as 0 (1.1.1). Old web app only: a cut write stops at once and reports only
+what was verified, and an unplug with the confirmation open cancels it
+(1.1.4; there, OK after the unplug crashed `runWrite` on a null device and
+left the app busy); connected only once the pedal answers (2026-12-07);
+Template's zip message (1.1.4). CLI only: an unplug made every remaining
+slot retry 10 times (about 60 s a slot), or end in a traceback if the send
+raised. Not ported: conversion, both pedals, LT/JR warnings (the old
+port rule already takes them), the on-flag and CTRL-byte rules (converter
+only). **Pan:** no fix was ever made; 0x3B was only named (VLTN, 2026-12-11),
+and "pan lost on the GP-50" is a candidate report line for conversion,
+which the older apps don't have.
+
+**CLI** (`donpark2000/GP-200-Patch-Manager`, branch `backport-fixes`,
+`c5d17cc`, pushed, not merged): `build_prst_from_dump` puts the header
+back; `upload` and `apply-template` reset Style 20+ and say so; they stop
+when the pedal's ports leave the system's port list (checked after a send
+that raises or a read-back with no answer; a pedal still listed is retried
+as before). `PROTOCOL.md` / `PROTOCOL_NOTES.md`: 0x28-0x2D is the PARM
+header, not a "stamp" (and the notes' "export leaves the skeleton's bytes"
+was wrong); 0x3C is Style. New `tests/test_backported_fixes.py`, 30
+checks, run on the old code first: 11 failed and the unplug case ended in
+the traceback. Suite 28/28 files pass.
+- **On the real GP-200, read-only:** `gp200.py export --start 60-A --end
+  64-D` and this app's `gp200-backup` of the same slots
+  (`GP-200-testing\2026-12-12_older-apps`): `compare-zips` MATCH, and every
+  one of the 20 files byte-identical, names included, all with the header.
+  So the CLI now saves exactly what this app saves, which Valeton's editor
+  imports (2026-12-10).
+- **Not tried on the pedal:** that Windows drops an unplugged pedal from
+  mido's port list during a run (the fake says so; the real one needs an
+  unplug).
+
+**Original web app** (`donpark2000/GP-200-Patch-Manager-Web`, branch
+`backport-fixes` from `main`, `c3f8250`, pushed, not merged; its local
+checkout is now on that branch): `prst.js` taken whole (now byte-identical
+to ours), `device.js` and `upload.js` the same changes less the LT/JR
+helper, the raw read and the converter's fields; `template.js` the Style
+reset and the zip message (said by `planTemplate` itself, so `app.js` shows
+it unchanged); `screens.js` `writeResultText`; `app.js`: a write bound to
+the pedal its confirmation was for, the confirmation cancelled by an
+unplug, the cut result on the welcome panel, `connectAnswering`. Its
+DESIGN.md and journal have a short section each. New
+`tests/backported-fixes.test.js`, 15; its suite 180 pass (165 before).
+- **Shown to fail:** each fix taken out alone, its tests failed. The cut
+  write has three layers (a closed connection refuses sends; `close()`
+  fails the request in flight; `writeSlots` checks between patches), any
+  one of which stops it, so none failed alone; all three out, the unplug
+  tests timed out at 5 s (a first try without a time cap hung over 8
+  minutes on the 1-minute fake timeouts, and was stopped).
+- **In the browser** (`.claude/launch.json` "old-web-app", port 8002,
+  `?dev&fake`; `fakeUnplug()` added for it): the Style note shows on Restore
+  before writing; unplugged with the confirmation open: closed, "Restore
+  cancelled at the confirmation; nothing written", 0 writes; unplugged in
+  the third of five (CLI pacing): stopped 1.06 s later, the welcome panel
+  says "Stopped after 2 of 5, all verified: the connection was closed. 60-C
+  wasn't confirmed; the rest were not written. The pedal was unplugged
+  during the write, ...", file and start slot kept, the retry verified 5 of
+  5; Template given a zip shows the message by the greyed button; no
+  console errors. An unplug during the list read on connect says "Couldn't
+  connect: the connection was closed" (seen by accident; reasonable).
+- **Not tried on the real pedals:** an unplug in either older app (the fakes
+  above; the same fix passed on the real pedals in this app, 2026-12-12).
+
+**Status (start here next session), 2026-12-12, older apps:** topic: the
+older apps brought up to date. **Why:** they lacked the fixes this app got
+from the real-pedal tests (header, Style, cut write and more, above); the
+developer wants no known bugs left in them while they're in use. **Done,
+not published:** both branches `backport-fixes`, pushed, suites pass, CLI's
+export checked on the real GP-200. **Next:** (1) publish both with the
+developer's OK: each a PR to `main` (the CLI's CI then builds its
+executables; the web app's deploys its site), then check CI and the live
+site; (2) optional, the developer's call: an unplug test of either older app
+at the pedal; a CLI `upload` on the real GP-200 (a write outside
+`gp200-restore`, so it needs the developer's OK); (3) purge
+`GP-200-testing\2026-12-12_older-apps` once recorded (asking first); (4)
+the Facebook post draft; (5) the older open items (Q14-Q25, survey about
+2027-01-09, Valeton's reply).
+
+**Published both** (developer: "Yes, publish both", 2026-12-12):
+- **CLI:** PR #1 merged (`3286767`); the PR's checks (suite on Ubuntu, macOS,
+  Windows) and the merge's run passed: suite, the three executables, and
+  the rolling "latest" release, whose three files were replaced at 01:06
+  UTC from that run. Side note, not from today: the release's `latest` tag
+  still points at `56f1734` (September; the publish step replaces the files
+  but doesn't move an existing tag), so only its "Source code" downloads are
+  old.
+- **Original web app:** PR #12 merged (`8502468`); test and deploy passed.
+  Live: the page loads `v/8502468/`, `version.js` "8502468 (2026-12-13)"
+  (UTC), and the live `prst.js`, `template.js`, `device.js` and `app.js` have
+  the fixes.
+- Both local checkouts are back on `main`, up to date.
+
+**Purged** (developer: "Yes - recycle it", 2026-12-12):
+`GP-200-testing\2026-12-12_older-apps` (3 files: the two read-only exports
+and the backup log) sent to the Recycle Bin; results are above.
+
+## 2026-12-12: The older repos marked superseded; docs in step with the code (developer)
+
+**Developer, 2026-12-12:** "The docs should be in sync with the code";
+and each older repo gets a section saying no further development or bug
+fixing is planned, superseded by this project; "The old stuff is there and
+anyone can use it if they want and even log bug reports or requests".
+Recorded in RULES.md (section 7) and CLAUDE.md.
+- **Both older READMEs:** a "No further development" section near the
+  top, linking this repo and its site, saying they stay usable and open to
+  issues. CLI README also: Status says exports before 2026-12-12 lack the
+  header (upload and export again to fix one); Roadmap and Contributing
+  point to the new section (the old "actively evolving" line and roadmap
+  items removed; the macOS build still noted as never tried on a Mac).
+- **CLI `PROTOCOL_NOTES.md`:** a correction where a 2026-09-27 finding
+  called 0x28-0x2D "the Valeton-only stamp", one of the "unavoidable"
+  differences from Valeton's exports. That was the missing header, seen
+  and set aside in September; a lesson already in the standards skill
+  ("Build fakes from the real thing") and, here, a case of "check whether
+  it matters" answered too early, without trying an import.
+- **Original web app DESIGN.md:** "Lost connection" says a cut write stops
+  at once and an open confirmation is cancelled.
+- **This repo:** DESIGN.md "Parity with the CLI": the PARM header is no
+  longer an exception (the CLI writes it since today); README: the
+  earlier app has no further development planned.
+- Searched all three repos' docs and pages for the fixed behaviour
+  (header, stamp, Style, unplug, zip, retries): nothing else out of step.
+  The older app's Help says nothing on these, and this app's Help leaves
+  them out too (decided 2026-12-10: no Help note).
+- **Published:** CLI PR #2 (`519391d`) and web app PR #13 (`d8ef8eb`),
+  merged after their checks passed; both READMEs on GitHub show "No further
+  development". This repo's README and DESIGN.md changes are on
+  `gp50-experiments` and reach `main` with this app's next publish. Not
+  changed: the old site's own pages (Home, Help) say nothing about being
+  superseded, and the repos' GitHub descriptions are as they were.
+- **The old site's Home says so too** (developer: "Yes, add it",
+  2026-12-12): its first line, "No longer developed: use the GP-200 & GP-50
+  Patch Manager, which does all this for the GP-200 and the GP-50.", with
+  the link (new tab). A site test checks it (failed without the line); its
+  suite 181 pass; seen in the browser at the top of Home; DESIGN.md notes
+  it. PR #14 merged (`516aacc`), check and deploy passed; live page loads
+  `v/516aacc/` and has the line. The repos' GitHub descriptions are
+  unchanged.
+
+## 2026-12-12: No bug post; what's left (developer)
+
+- **No Facebook post about the PARM header** (developer, 2026-12-12):
+  "being quiet is OK. If anyone logs a ticket I can respond"; no reports in
+  the weeks since; "software projects do not discuss every bug in detail in
+  public. They fix them in new releases, and deal with user questions as
+  they come in. Advertising every bug fix would be intimidating, not useful
+  to a lot of users, and foster undue concerns." Replaces the 2026-12-10
+  plan for a post on impacts and mitigations; the release notes (1.1.2) and
+  this journal carry the detail.
+- **Survey and Valeton's reply** stay in the status entries for the record,
+  but aren't repeated to the developer: the survey is raised when due
+  (about 2027-01-09), and the developer shares Valeton's reply if one comes.
+- **The CLI's "latest" release, in sync** (developer: "If we updated the
+  CLI tool and released it, I expect everything to be in sync"): its tag
+  and date had stayed at September 2026 while the executables were replaced
+  on every push (the release step creates a tag once and only edits an
+  existing release). CI now moves the tag to the commit and remakes the
+  release on each publish (CLI PR #3).
+- **Published** (developer allowed the merge): CLI PR #3 merged
+  (`cfe99cf`); the main run passed; the "latest" release now points at
+  `cfe99cf`, published 2026-12-13 02:37 UTC, with all three executables.
+  Download counts restarted from zero (release remade).
+
+## 2026-12-12: Open questions trimmed; Q19 wanted (developer)
+
+- **Closed without a change:** Q15, Q16, Q17, Q18, Q23 (conversions are a
+  starting point; reopen on a user's report). **Q25 done** (the developer
+  reviewed the table-format reports: "fine"). **Q21** stays open but isn't
+  raised again. Moved to Resolved with the developer's words.
+- **Q19 wanted** (developer, 2026-12-12): keep what can go to an external
+  expression pedal or external footswitches on the GP-50's jack (either one
+  at a time, the pedal's own setting; a patch can hold both). What is known:
+  - GP-200: 9 EXP records at 0x3B8 (ids 00-02, 10-12, 20-22: module,
+    control and two floats each); every patch seen has EXP 1 on the volume
+    module and EXP 2 on the wah, the built-in pedal's two modes. CTRL 3-8
+    masks at 0x460 (layout confirmed 2026-11-24).
+  - GP-50: EXP fields 0x2003-0x200A from VLTN only (on/off, the knob's
+    min/max, the volume position and its min/max, one target module and
+    knob); not yet confirmed on the pedal. Whether a patch holds CTRL 3
+    and 4 at all: unknown (Q14 b).
+  - **A choice for the developer:** a GP-200 patch's pedal drives two things
+    (volume, and the wah by toe switch), the GP-50's one target. Which to
+    carry, and whether a wah on the pedal then stays on (today it's
+    switched off so it doesn't sit at one setting).
+  - **Needed from the pedals** (one session, reads only on my side): two
+    GP-50 patches made in Valeton Suite, CTRL 3 and 4 on different modules
+    (the Q14 b test), and one with an EXP target and min/max changed; Q14 (a),
+    a second look at GP-200 3-B's CTRL 3; Q20's loudness can ride along.

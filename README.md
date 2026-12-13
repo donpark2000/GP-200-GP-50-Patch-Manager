@@ -9,7 +9,8 @@ and the command-line
 
 **Use it here:** <https://donpark2000.github.io/GP-200-GP-50-Patch-Manager/>
 (Chrome or Edge on a computer). The earlier GP-200-only app stays where it
-is: <https://donpark2000.github.io/GP-200-Patch-Manager-Web/>.
+is, with no further development planned:
+<https://donpark2000.github.io/GP-200-Patch-Manager-Web/>.
 
 **Tested with the developer's own pedals: a GP-200 on firmware 1.8.0 and a
 GP-50 on firmware 1.1.0.** Other firmware versions haven't been tested: use
