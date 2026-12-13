@@ -10166,3 +10166,11 @@ are the EXP volume min and max, confirmed on the pedal, as VLTN's layout
 says. 2003-2006, 2009 and 200A unchanged (2004 = 0, 2005 = 100, the rest
 0): the target module and knob are still unconfirmed; they need a patch with
 EXP on a module's knob.
+
+**Q19, second EXP patch** (developer: "Saved patch 57", EXP moved from
+volume to an effect's knob, range 30-70 asked for; compared as before).
+Changed: **2004: 0 -> 30** and **2005: 100 -> 70** (the knob's min and max,
+confirmed), **2009: 0 -> 3** (the target module; 3 is AMP in module order,
+not yet confirmed), the header byte 20, and DST Fuzz's first setting (5 ->
+100). 200A stays 0 (perhaps the knob's number), 2003 stays 0, volume min/max
+stay 0/100. Waiting on which effect and knob the developer picked.
