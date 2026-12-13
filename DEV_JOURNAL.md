@@ -10114,3 +10114,13 @@ repo's test suite from the new place.
   packages, git, `gh` signed in). Pedal work stays on the computer the
   pedals are plugged into. The move script is unchanged (local only).
   Original web app PR #15 (CLAUDE.md paths) is open, not merged.
+
+**Checked after the move** (2026-12-13, next session): memory loaded from
+the new folder's name; all three repos clean and in step with GitHub (this
+one on `gp50-experiments`, the CLI on `main`, the original web app on
+`folders-moved` for its open PR #15, checks passed); suites from the new
+place: this app 395 pass, the original web app 181 pass, the CLI 28/28
+files pass with `py -3.12 run_tests.py`. Plain `python` is 3.14 without
+mido and fails every CLI test file at import; that is the machine's default
+Python, not the move (the CLI README already says to use 3.12). Each suite
+left its repo unchanged. Web-Games is checked in its own sessions.
