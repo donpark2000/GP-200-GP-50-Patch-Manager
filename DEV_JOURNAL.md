@@ -9877,3 +9877,92 @@ bug in the older tools and re publish"): checked the same day, neither old
 repo has the fix (no "PARM" in any `.py` or `.js` on either `origin/main`);
 only this app got it (1.1.2). The old web repo's local checkout is on
 `gp50-experiments`: start the fix from its `main`.
+
+## 2026-12-12: The older apps brought up to date (developer: "Yes start fixes")
+
+**Why** (developer): bring the CLI and the original web app up to date
+"without leaving bugs or limitations we already know need to be fixed",
+testing as much as possible without the developer's time at the pedals
+("I'm feeling more confident about replicating the fixes"). They may be
+retired later; for now this app hasn't been advertised and they're in use.
+
+**What the older apps lacked** (found by diffing the GP-200 core since the
+old web app's `main`, 2026-10-10, `58c0117`, and reading the release notes
+1.0.1-1.1.4). Applies to both: the PARM header (1.1.2); Style 20+ written
+as 0 (1.1.1). Old web app only: a cut write stops at once and reports only
+what was verified, and an unplug with the confirmation open cancels it
+(1.1.4; there, OK after the unplug crashed `runWrite` on a null device and
+left the app busy); connected only once the pedal answers (2026-12-07);
+Template's zip message (1.1.4). CLI only: an unplug made every remaining
+slot retry 10 times (about 60 s a slot), or end in a traceback if the send
+raised. Not ported: conversion, both pedals, LT/JR warnings (the old
+port rule already takes them), the on-flag and CTRL-byte rules (converter
+only). **Pan:** no fix was ever made; 0x3B was only named (VLTN, 2026-12-11),
+and "pan lost on the GP-50" is a candidate report line for conversion,
+which the older apps don't have.
+
+**CLI** (`donpark2000/GP-200-Patch-Manager`, branch `backport-fixes`,
+`c5d17cc`, pushed, not merged): `build_prst_from_dump` puts the header
+back; `upload` and `apply-template` reset Style 20+ and say so; they stop
+when the pedal's ports leave the system's port list (checked after a send
+that raises or a read-back with no answer; a pedal still listed is retried
+as before). `PROTOCOL.md` / `PROTOCOL_NOTES.md`: 0x28-0x2D is the PARM
+header, not a "stamp" (and the notes' "export leaves the skeleton's bytes"
+was wrong); 0x3C is Style. New `tests/test_backported_fixes.py`, 30
+checks, run on the old code first: 11 failed and the unplug case ended in
+the traceback. Suite 28/28 files pass.
+- **On the real GP-200, read-only:** `gp200.py export --start 60-A --end
+  64-D` and this app's `gp200-backup` of the same slots
+  (`GP-200-testing\2026-12-12_older-apps`): `compare-zips` MATCH, and every
+  one of the 20 files byte-identical, names included, all with the header.
+  So the CLI now saves exactly what this app saves, which Valeton's editor
+  imports (2026-12-10).
+- **Not tried on the pedal:** that Windows drops an unplugged pedal from
+  mido's port list during a run (the fake says so; the real one needs an
+  unplug).
+
+**Original web app** (`donpark2000/GP-200-Patch-Manager-Web`, branch
+`backport-fixes` from `main`, `c3f8250`, pushed, not merged; its local
+checkout is now on that branch): `prst.js` taken whole (now byte-identical
+to ours), `device.js` and `upload.js` the same changes less the LT/JR
+helper, the raw read and the converter's fields; `template.js` the Style
+reset and the zip message (said by `planTemplate` itself, so `app.js` shows
+it unchanged); `screens.js` `writeResultText`; `app.js`: a write bound to
+the pedal its confirmation was for, the confirmation cancelled by an
+unplug, the cut result on the welcome panel, `connectAnswering`. Its
+DESIGN.md and journal have a short section each. New
+`tests/backported-fixes.test.js`, 15; its suite 180 pass (165 before).
+- **Shown to fail:** each fix taken out alone, its tests failed. The cut
+  write has three layers (a closed connection refuses sends; `close()`
+  fails the request in flight; `writeSlots` checks between patches), any
+  one of which stops it, so none failed alone; all three out, the unplug
+  tests timed out at 5 s (a first try without a time cap hung over 8
+  minutes on the 1-minute fake timeouts, and was stopped).
+- **In the browser** (`.claude/launch.json` "old-web-app", port 8002,
+  `?dev&fake`; `fakeUnplug()` added for it): the Style note shows on Restore
+  before writing; unplugged with the confirmation open: closed, "Restore
+  cancelled at the confirmation; nothing written", 0 writes; unplugged in
+  the third of five (CLI pacing): stopped 1.06 s later, the welcome panel
+  says "Stopped after 2 of 5, all verified: the connection was closed. 60-C
+  wasn't confirmed; the rest were not written. The pedal was unplugged
+  during the write, ...", file and start slot kept, the retry verified 5 of
+  5; Template given a zip shows the message by the greyed button; no
+  console errors. An unplug during the list read on connect says "Couldn't
+  connect: the connection was closed" (seen by accident; reasonable).
+- **Not tried on the real pedals:** an unplug in either older app (the fakes
+  above; the same fix passed on the real pedals in this app, 2026-12-12).
+
+**Status (start here next session), 2026-12-12, older apps:** topic: the
+older apps brought up to date. **Why:** they lacked the fixes this app got
+from the real-pedal tests (header, Style, cut write and more, above); the
+developer wants no known bugs left in them while they're in use. **Done,
+not published:** both branches `backport-fixes`, pushed, suites pass, CLI's
+export checked on the real GP-200. **Next:** (1) publish both with the
+developer's OK: each a PR to `main` (the CLI's CI then builds its
+executables; the web app's deploys its site), then check CI and the live
+site; (2) optional, the developer's call: an unplug test of either older app
+at the pedal; a CLI `upload` on the real GP-200 (a write outside
+`gp200-restore`, so it needs the developer's OK); (3) purge
+`GP-200-testing\2026-12-12_older-apps` once recorded (asking first); (4)
+the Facebook post draft; (5) the older open items (Q14-Q25, survey about
+2027-01-09, Valeton's reply).
