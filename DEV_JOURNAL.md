@@ -10181,3 +10181,11 @@ first knob. Both readings rest on this one patch; a target in a later
 module and not on its first knob would settle them. Fuzz 5 -> 100: the
 developer's guess is that the pedal assumes a position with no expression
 pedal plugged in (not checked; 100 is outside the 30-70 range).
+**Q19, third EXP patch** (patch 58, developer: "Delay, Feedback, range 40 to
+50"). **2004 = 40, 2005 = 50** (range), **2009 = 9, 200A = 2** (Feedback is
+the Delay's setting number 2 in the effect map, so 200A is the setting's
+number). The stored Feedback went 15 -> 100, as Fuzz did on 57. But 2009 is
+not the module's number plus 1 (that gives 8 for delay): with 3 for DST it
+fits either the 1-based **place in the chain** (order 0,1,2,9,3,...: DST
+3rd, DLY 9th) or a fixed list with one more entry between DST and DLY (NAM
+in its usual place). A patch with the chain reordered would tell them apart.
