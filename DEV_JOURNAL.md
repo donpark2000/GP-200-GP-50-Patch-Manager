@@ -10103,3 +10103,14 @@ and the memory files, were updated before the move. The move script was
 dry-run first (7 folders, 3 memory copies). **First thing in the next
 session:** check the memory loaded, `git status` in each repo, and every
 repo's test suite from the new place.
+- **Working from the laptop too: put off** (developer, 2026-12-13: "Not
+  now"). Advised: repos not in OneDrive (OneDrive syncs `.git` file by
+  file; half-synced or doubly edited repos corrupt); code moves by GitHub
+  (push here, pull there), the repos cloned to the same path on the laptop.
+  Not carried by git: Claude's memory per project (option: the real folders
+  in OneDrive, a junction from `.claude` on each computer, one computer at
+  a time), the standards skill (copy from `ai-dev-practices`), each repo's
+  `.claude/settings.local.json`, the tools (Node, Python with the MIDI
+  packages, git, `gh` signed in). Pedal work stays on the computer the
+  pedals are plugged into. The move script is unchanged (local only).
+  Original web app PR #15 (CLAUDE.md paths) is open, not merged.
