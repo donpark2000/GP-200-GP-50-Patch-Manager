@@ -60,12 +60,14 @@ test("round trip: Plate L comes back as the GP-50's Plate, explained by both rep
   assert.deepEqual(mapAsymmetries(map).filter((a) => a.side === "GP-50").map((a) => `${a.from} -> ${a.via} -> ${a.back}`), ["Plate L -> Plate -> Plate"]);
 });
 
-test("round trip: a wah on the expression pedal counts as off (decision 3), so an off COMP keeps the PRE at once, and it settles", () => {
+test("round trip: a switched-on wah on the expression pedal takes the PRE from an off COMP, so it comes back as the GP-50's wah, explained", () => {
   const prst = gp200((p) => { on(p, "WAH", "gp200", "P-Wah"); setFx(mod(p, "PRE"), "gp200", "COMP"); on(p, "AMP", "gp200", "UK 800"); });
   const r = roundTrip(prst, "GP-200", map);
   assert.ok(r.diffs.every((d) => d.verdict !== "unexplained"), JSON.stringify(r.diffs.filter((d) => d.verdict === "unexplained")));
-  assert.ok(r.diffs.some((d) => d.area === "effect" && d.module === "WAH" && d.from === "P-Wah" && /left out \(on, but would be off on the GP-50/.test(d.why)), JSON.stringify(r.diffs));
-  assert.equal(r.settles, true, JSON.stringify(r.again));
+  assert.ok(r.diffs.some((d) => d.area === "effect" && d.module === "WAH" && d.from === "P-Wah" && d.to === "C-Wah" && /switched off: the expression pedal/.test(d.why)), JSON.stringify(r.diffs));
+  // The one known exception to "a second trip changes nothing": the wah is off
+  // now, so it gives the GP-50's PRE back to an off effect (DESIGN.md).
+  assert.deepEqual(r.again.map((d) => [d.module, d.from]), [["WAH", "C-Wah"]], JSON.stringify(r.again));
 });
 
 test("compare finds each kind of change, and says how much; explain sorts them, and an unreported change stays unexplained", () => {

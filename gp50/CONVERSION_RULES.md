@@ -224,7 +224,8 @@ AMP, CAB, EQ, MOD, DLY, RVB and NAM, with no WAH or VOL (its wah sits in PRE).
 
 **4.2 Two effects for one module** (Claude, 2026-11-23; usually the GP-200's
 PRE and WAH both wanting the GP-50's PRE). The winner is, in order: one that's
-on over one that's off; then the effect from the module of the same name;
+on over one that's off; then a wah that was on and that the pedal will work
+(5.1); then the effect from the module of the same name;
 then the earlier in the chain. The other is left out and reported. GP-50 to
 GP-200, an effect whose own module is taken may go to another module that can
 hold it.
@@ -241,18 +242,30 @@ empty-patch effect, switched off.
 
 ## 5. Expression pedal (EXP)
 
-**5.1 GP-200 to GP-50: EXP assignments aren't carried** (developer,
-2026-11-23). The GP-50 has a jack for an external pedal but no built-in one;
-its EXP is left at its defaults, off. Only assignments other than the GP-200's
-defaults (EXP 1 on the volume module, EXP 2 on the wah) are reported.
+**5.1 The GP-50's external pedal works one thing per patch.** GP-200 to GP-50:
+**the wah if the patch has it switched on, otherwise the volume** (developer,
+2026-12-13), with that assignment's min and max. A patch whose pedal works
+neither keeps its first knob that can go over. Other assignments are reported,
+except the two every GP-200 patch has (EXP 1 volume, EXP 2 wah). The wah can
+take the pedal only if it's in the GP-50 patch: it takes the PRE module from
+an off effect (4.2), not from an on one.
 
 **5.2 A wah worked by the expression pedal is switched off** (developer,
-2026-11-23), so it doesn't sit at one fixed setting. A CTRL that switched it
-is dropped too.
+2026-11-23; kept 2026-12-13), so with no pedal plugged in it doesn't sit at
+one fixed setting. A CTRL that switched it is dropped too.
 
-**5.3 GP-50 to GP-200: EXP not carried**, because where the GP-50 keeps its
-EXP settings isn't confirmed (fields 2003-200A are thought to be EXP). Reported
-when they differ from the GP-50's empty patch.
+**5.3 GP-50 to GP-200:** target volume: its min and max go to EXP 1. A wah's
+knob goes to EXP 2 (the toe switch's; EXP 1 keeps the volume). Any other knob
+takes EXP 1 in place of the volume. Not carried, and reported: a module that
+isn't in the GP-200 patch, or a knob that isn't 0-100 on both effects.
+
+**5.4 Only 0-100 knobs** are carried, either way: the one kind whose stored
+range is confirmed on the GP-50. A Time or Rate holding a note length isn't.
+
+**5.5 Where the GP-50 keeps it** (read off the pedal 2026-12-13): 2004/2005
+knob min/max, 2007/2008 volume min/max, 2009 what it works (0 volume; 1-10 NR,
+PRE, DST, NAM, AMP, CAB, EQ, MOD, DLY, RVB), 200A the knob's number. The
+GP-200's EXP records hold max, then min.
 
 ## 6. CTRL switches
 
@@ -334,5 +347,4 @@ Recorded in the journal's open questions (Q14-Q20); the short form:
 | Q16 | Tone controls lost in a close match (an amp's Bass/Middle/Treble, Hyper EQ's bands): rebuild them in a free EQ module? | A rule, then listening |
 | Q17 | The module that loses a two-for-one fight: put it in another free module if one can hold it? | A count of how often, then a rule |
 | Q18 | The GP-200 Volume module at a fixed level (not pedal-driven): fold it into patch volume? | Check how the level adds up, then listening |
-| Q19 | EXP: carry it to the GP-50's jack for users with an external pedal, and GP-50 EXP to the GP-200 | Confirm the GP-50's EXP fields (a patch saved with a change) |
 | Q20 | GP-50 fields taken but not confirmed: which on/off bit is which module, tempo, volume; do the pedals' volume scales match? | Small write tests on both pedals |

@@ -10232,3 +10232,36 @@ survey about 2027-01-09. (3) Keep
 56-59 with EXP) until Q19 is built, then ask to purge. On the GP-50 now:
 56-59 hold the EXP test edits; 55-99 otherwise old copies of ours.
 Suggested model: Sonnet, high effort.
+
+## 2026-12-13: Q19 built, the expression pedal carried both ways
+
+Built in `src/core/gp50/convert.js`; rules in DESIGN.md "Converter rules" and
+`gp50/CONVERSION_RULES.md` 5. Not published.
+
+**GP-200 EXP values are max, then min** (2026-09-30 backup): 100, 0 in every
+default record; 22-B's Super OD Gain 50, 32. Three Hammy patches hold 0, 40 (a
+reversed pedal). Not checked on the pedal.
+
+**Found while building:** in all 7 wah-on patches of the backup an off PRE
+effect (COMP, AC Boost, 14 Boost, Hold) took the GP-50's one PRE module, so
+"the wah if on" would have carried nothing. A switched-on wah that the pedal
+will work now beats an off effect. 2-B, 4-A, 6-D, 29-C keep their wah; 15-A
+doesn't (Timmy OD is on); 34-C and 49-C don't (Hammy's pedal knob has no
+counterpart after its rule), and get the volume.
+
+**Claude's calls, for the developer's review:** that priority; GP-50 knob to
+GP-200 EXP 1 (a wah to EXP 2); the first knob when the GP-200 pedal works no
+volume; 0-100 knobs only; the wah's CTRL still dropped; the Help line.
+
+**Tests:** 401 pass (6 new, both directions, refusals). Two older tests
+changed for the new priority. **Round trips, old code vs new, same backups:**
+GP-200 256 patches: 0 unexplained both; second trip settles 256 -> **252**
+(2-B, 4-A, 6-D, 29-C: the copy's wah is off, so on the second trip the off
+PRE effect takes the module back). GP-50 100 factory patches: the same before
+and after. Nothing tried on a pedal yet.
+
+**Status (start here next session), 2026-12-13:** Q19 built on
+`gp50-experiments`, waiting for the developer's review of the calls above,
+then a check on the pedals (a converted wah patch on the GP-50) and publishing
+as 1.2.0 with their OK. Then ask to purge
+`GP-200-testing\2026-12-13_gp50-factory-ctrl`.

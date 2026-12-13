@@ -11,15 +11,20 @@
 //   0xA0 + 72*m: module m's block: 14 00 44 00, m, on (0/1), 0F 00, u32 code,
 //                15 float32 values
 //   0x3B8 + 16*i: 9 EXP records 0C 00 0C 00, id, module (FF none), control, 00,
-//                f32, f32 (ids 00-02, 10-12, 20-22)
+//                f32 max, f32 min (ids 00-02: EXP 1; 10-12: EXP 2, the toe
+//                switch's; 20-22)
 //   0x448 + 8*i: 3 records 10 00 04 00, n, module (FF none), v, 00: not CTRL
 //                (read as CTRL until 2026-11-24); meaning unknown, kept as is
 //   0x460 + 12*i: 8 CTRL records 0F 00 08 00, n, 00 00 00, u32: CTRL n+1,
 //                bit m = module m switched (bits 0-10); bits 11-15 unknown
 // GP-50 .prst (552 bytes): records [u16 tag, u16 length, value] from 0x29, at
 // the same offsets in every patch seen:
-//   tag 1 { 2001 u8 patch volume, 2002 u32 tempo, 2003-200A (all patches the
-//   same: thought to be EXP) }, tag 2 { 3001 u32 on/off, a bit per module;
+//   tag 1 { 2001 u8 patch volume, 2002 u32 tempo, then the external
+//   expression pedal (DEV_JOURNAL.md 2026-12-13, Q19): 2004, 2005 u32 the
+//   knob's min and max; 2007, 2008 u8 the volume's min and max; 2009 u8 what
+//   it works (0 volume; 1-10 NR, PRE, DST, NAM, AMP, CAB, EQ, MOD, DLY, RVB,
+//   whatever the chain order); 200A u8 the knob's number, as in the effect
+//   map; 2003 and 2006 not known }, tag 2 { 3001 u32 on/off, a bit per module;
 //   3002 10 bytes chain order; 3003 10 x u32 codes; 3004 10 x 8 float32 },
 //   tag 3 { CTRL 1 u32, CTRL 2 u32: a bit per module switched, bit m for
 //   module m (NR, PRE, DST, ...); then a state byte per CTRL, worked out from
@@ -163,6 +168,13 @@ export function writeGp200(p) {
   }
   // CTRL 1-8: the whole u32 as given (the 0x448 records stay the skeleton's).
   if (p.ctrlMasks) p.ctrlMasks.forEach((mask, n) => put32(out, GP200_CTRL(n) + 8, mask));
+  if (p.exp) p.exp.forEach((e, i) => {
+    const o = GP200_EXP(i);
+    out[o + 5] = e.module;
+    out[o + 6] = e.control;
+    putF32(out, o + 8, e.a);
+    putF32(out, o + 12, e.b);
+  });
   const c = prstChecksum(out);
   out[CHECKSUM_OFF] = c >> 8;
   out[CHECKSUM_OFF + 1] = c & 0xff;
@@ -200,7 +212,12 @@ export function readGp50(prst) {
   const ctrl = [...prst.slice(val(3), val(3) + 10)];
   const ctrlMasks = [u32(prst, val(3)), u32(prst, val(3) + 4)];
   const exp = EXP_TAGS.map((t) => [...prst.slice(val(t), val(t) + GP50_LEN_OF[t])]);
-  return { name: text(prst, 0x19, 0x29), volume: prst[val(0x2001)], tempo: u32(prst, val(0x2002)), order, modules, ctrl, ctrlMasks, exp };
+  const pedal = {
+    target: prst[val(0x2009)], knob: prst[val(0x200a)],
+    min: u32(prst, val(0x2004)), max: u32(prst, val(0x2005)),
+    volMin: prst[val(0x2007)], volMax: prst[val(0x2008)],
+  };
+  return { name: text(prst, 0x19, 0x29), volume: prst[val(0x2001)], tempo: u32(prst, val(0x2002)), order, modules, ctrl, ctrlMasks, exp, pedal };
 }
 
 // The GP-50's empty patch ("GP-50", patches 55-99 as they came), from 0x29
@@ -227,6 +244,14 @@ export function writeGp50(p) {
   gp50Layout(out);
   out[val(0x2001)] = p.volume;
   put32(out, val(0x2002), p.tempo);
+  if (p.pedal) {
+    out[val(0x2009)] = p.pedal.target;
+    out[val(0x200a)] = p.pedal.knob;
+    put32(out, val(0x2004), p.pedal.min);
+    put32(out, val(0x2005), p.pedal.max);
+    out[val(0x2007)] = p.pedal.volMin;
+    out[val(0x2008)] = p.pedal.volMax;
+  }
   const onMask = p.modules.reduce((mask, m) => (m.on ? mask | (1 << m.index) : mask), 0) >>> 0;
   put32(out, val(0x3001), onMask);
   out.set(p.order, val(0x3002));
@@ -462,13 +487,15 @@ const atOffEnd = (c, v) => !!c && CUT.test(c.name) && v === (/^low/i.test(c.name
  * Who gets a target module when several want it: one that will be on on the
  * target pedal before one that won't (developer, 2026-11-25, decision 3: a
  * stand-in, or a wah the expression pedal worked going to the GP-50, is off
- * there whatever it was), then one coming from the module of the same name,
- * then the earlier in the chain. `onThere`: on, on the target.
+ * there whatever it was), then a wah that was on and that the pedal can work
+ * on the target (developer, 2026-12-13: it takes the pedal), then one coming
+ * from the module of the same name, then the earlier in the chain. `onThere`:
+ * on, on the target. `pedalWah`: that wah.
  */
 function place(wants, chainPos) {
   const won = new Map(), lost = [];
-  const rank = (w) => [w.onThere ? 0 : 1, w.natural ? 0 : 1, chainPos(w.src)];
-  const sorted = [...wants].sort((a, b) => { const x = rank(a), y = rank(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; });
+  const rank = (w) => [w.onThere ? 0 : 1, w.pedalWah ? 0 : 1, w.natural ? 0 : 1, chainPos(w.src)];
+  const sorted = [...wants].sort((a, b) => { const x = rank(a), y = rank(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; });
   for (const w of sorted) {
     const free = w.places.find((p) => !won.has(p));
     if (free === undefined) lost.push(w); else won.set(free, { ...w, at: free });
@@ -490,6 +517,26 @@ function chainOrder(srcOrder, placed, defaultOrder) {
     out.splice(before === undefined ? 0 : out.indexOf(before) + 1, 0, t);
   }
   return out;
+}
+
+// ---------------------------------------------------------------- expression pedal
+
+/** A pedal range's end: a whole number, 0-100. */
+const pedalEnd = (v) => Math.round(Math.min(100, Math.max(0, v))) || 0;
+const rangeText = (min, max) => (min === 0 && max === 100 ? "" : ` (${min}-${max})`);
+
+/**
+ * The target's knob for a source knob the pedal works, or null. Only a 0-100
+ * knob on both effects (the one kind whose stored range is confirmed on the
+ * GP-50), and not one holding a note length (a synced Time or Rate).
+ */
+function movedKnob(w, from) {
+  const mv = w.entry.moves.find((x) => x.from === from);
+  if (!mv) return null;
+  const plain = (fx, pos) => { const c = fx.controls.find((x) => x.pos === pos); return c && c.min === 0 && c.max === 100 ? c : null; };
+  const synced = w.fx.controls.some((c) => SYNC.test(c.name) && c.max === 1 && w.src.values[c.pos] === 1);
+  const to = plain(w.target, mv.to);
+  return to && plain(w.fx, mv.from) && !(synced && SYNCED.test(mv.name)) ? { to: mv.to, name: to.name } : null;
 }
 
 // ---------------------------------------------------------------- GP-200 -> GP-50
@@ -602,6 +649,7 @@ export function gp200ToGp50(prst, map, { log = () => {} } = {}) {
     const offByRule = expWah ? undefined : ruleOff(entry, fx, m, target);
     wants.push({ src: m, entry, to, target, fx, on: m.on, expWah, offByRule, onThere: m.on && entry.match !== "stand-in" && !expWah && !offByRule, natural: target.module === m.module, places: [GP50_MODULES.indexOf(target.module)] });
   }
+  for (const w of wants) w.pedalWah = w.expWah && w.on && p.exp.some((e) => e.module === w.src.index && movedKnob(w, e.control));
   const { won, lost } = place(wants, pos);
   for (const w of lost) {
     const holder = won.get(w.places[0]);
@@ -619,13 +667,34 @@ export function gp200ToGp50(prst, map, { log = () => {} } = {}) {
     // DESIGN.md: a wah worked by the expression pedal is switched off.
     if (out.on && onExp.has(w.src.index) && w.fx.modules.includes("WAH")) {
       out.on = false;
-      note(`${w.src.module}: ${w.target.name} switched off: the expression pedal worked it, and the GP-50 has none`);
+      note(`${w.src.module}: ${w.target.name} switched off: the expression pedal worked it (with no pedal in the GP-50's jack it would sit at one setting)`);
     }
   }
   const order = chainOrder(p.order, won, GP50_DEFAULT_ORDER);
   const last = notes.at(LAST);
-  const extraExp = p.exp.filter((e) => e.module !== NO_MODULE && !(GP200_DEFAULT_EXP[e.id]?.[0] === e.module && GP200_DEFAULT_EXP[e.id]?.[1] === e.control));
-  for (const e of extraExp) last(`EXP: its assignment to ${GP200_MODULES[e.module] ?? `module ${e.module}`} not carried (the GP-50 has no expression pedal)`);
+  // The GP-50's external pedal works one thing (developer, 2026-12-13): the
+  // wah if the patch has it switched on, otherwise the volume. A patch whose
+  // pedal works neither keeps the first knob that can go over.
+  const assigned = p.exp.filter((e) => e.module !== NO_MODULE);
+  const knobs = assigned.map((e) => {
+    const [at, w] = [...won].find(([, x]) => x.src.index === e.module) ?? [];
+    const knob = w && movedKnob(w, e.control);
+    return knob && { e, at, w, ...knob };
+  }).filter(Boolean);
+  const volumeOn = assigned.find((e) => e.module === GP200_MODULES.indexOf("VOL"));
+  const worked = knobs.find((k) => k.w.on && k.w.fx.modules.includes("WAH")) ?? (volumeOn ? undefined : knobs[0]);
+  let pedal;
+  if (worked) {
+    const min = pedalEnd(worked.e.b), max = pedalEnd(worked.e.a);
+    pedal = { target: GP50_DEFAULT_ORDER.indexOf(worked.at) + 1, knob: worked.to, min, max, volMin: 0, volMax: 100 };
+    last(`EXP: the GP-50's pedal works ${worked.w.target.name} ${worked.name}${rangeText(min, max)}${volumeOn ? ", not the volume (it drives one thing)" : ""}`);
+  } else if (volumeOn) {
+    pedal = { target: 0, knob: 0, min: 0, max: 100, volMin: pedalEnd(volumeOn.b), volMax: pedalEnd(volumeOn.a) };
+  }
+  // Every GP-200 patch's two assignments (volume, wah) go unsaid when not carried.
+  const usual = (e) => GP200_DEFAULT_EXP[e.id]?.[0] === e.module && GP200_DEFAULT_EXP[e.id]?.[1] === e.control;
+  const unsaid = assigned.filter((e) => e !== worked?.e && !(!worked && e === volumeOn) && !usual(e));
+  for (const m of new Set(unsaid.map((e) => GP200_MODULES[e.module] ?? `module ${e.module}`))) last(`EXP: its assignment to ${m} not carried (the GP-50's pedal drives one thing)`);
   // CTRL (DESIGN.md): 1 and 2 only (the GP-50 has two), at most 3 modules
   // each: the carried ones highest in the developer's ranking are kept.
   const ctrlMasks = [0, 0];
@@ -658,7 +727,7 @@ export function gp200ToGp50(prst, map, { log = () => {} } = {}) {
   if (volume !== p.volume) last(`Patch volume limited ${p.volume} -> ${volume}`);
   const list = notes.sorted();
   log(`Convert GP-200 "${p.name}" -> GP-50 "${name}": ${list.length} note(s); order ${order.map((i) => GP50_MODULES[i]).join(" ")}; on ${modules.filter((m) => m.on).map((m) => m.module).join(" ") || "none"}`);
-  return { prst: writeGp50({ name, volume, tempo: p.tempo, order, modules, ctrlMasks }), name, source: p.name.trim(), notes: list, placed: placedModules(won, GP50_MODULES), table: moduleTable(p, won, modules, GP50_MODULES, map.gp200) };
+  return { prst: writeGp50({ name, volume, tempo: p.tempo, order, modules, ctrlMasks, pedal }), name, source: p.name.trim(), notes: list, placed: placedModules(won, GP50_MODULES), table: moduleTable(p, won, modules, GP50_MODULES, map.gp200) };
 }
 
 // ---------------------------------------------------------------- GP-50 -> GP-200
@@ -704,7 +773,6 @@ export function gp50ToGp200(prst, map, { log = () => {} } = {}) {
     if (GP200_MODULES[at] !== w.src.module) note(`${w.src.module}: ${w.target.name} goes in the GP-200's ${GP200_MODULES[at]} module`);
   }
   const order = chainOrder(p.order, won, GP200_DEFAULT_ORDER);
-  const empty = readGp50(gp50EmptyPrst());
   const last = notes.at(LAST);
   // CTRL 1 and 2 to the GP-200's CTRL 1 and 2, every module (a GP-200 CTRL
   // holds them all); CTRL 3-8 stay the skeleton's (none).
@@ -721,9 +789,28 @@ export function gp50ToGp200(prst, map, { log = () => {} } = {}) {
       if (GP200_MODULES[at] !== m.module) last(`${what} switches the GP-200's ${GP200_MODULES[at]} module`);
     }
   });
-  if (p.exp.some((b, i) => b.join() !== empty.exp[i].join())) last("EXP: settings not carried (where the GP-50 keeps them isn't confirmed yet)");
+  // The pedal: the skeleton's EXP 1 is the volume and EXP 2 the wah, as on
+  // every GP-200 patch seen. A wah goes on EXP 2; any other knob takes EXP 1,
+  // so the pedal does what it did.
+  const exp = base.exp.map((e) => ({ ...e }));
+  const { target, knob, min, max, volMin, volMax } = p.pedal;
+  if (!target) Object.assign(exp[0], { a: volMax, b: volMin });
+  else {
+    const index = GP50_DEFAULT_ORDER[target - 1];
+    const what = GP50_MODULES[index] ?? `target ${target}`;
+    const [at, w] = [...won].find(([, x]) => x.src.index === index) ?? [];
+    const moved = w && movedKnob(w, knob);
+    if (!w) last(`EXP: the pedal's ${what} setting not carried: that module isn't in the GP-200 patch`);
+    else if (!moved) last(`EXP: the pedal's ${what} setting not carried (only a 0-100 knob both effects have can be)`);
+    else {
+      const wah = GP200_MODULES[at] === "WAH";
+      const lo = pedalEnd(min), hi = pedalEnd(max);
+      Object.assign(exp[wah ? EXP_IDS.indexOf(0x10) : 0], { module: at, control: moved.to, a: hi, b: lo });
+      last(`EXP: the pedal works ${w.target.name} ${moved.name}${rangeText(lo, hi)} ${wah ? "as EXP 2 (toe switch); EXP 1 keeps the volume" : "as EXP 1, in place of the volume"}`);
+    }
+  }
   const name = p.name.trim();
   const list = notes.sorted();
   log(`Convert GP-50 "${p.name}" -> GP-200 "${name}": ${list.length} note(s); order ${order.map((i) => GP200_MODULES[i]).join(" ")}; on ${modules.filter((m) => m.on).map((m) => m.module).join(" ") || "none"}`);
-  return { prst: writeGp200({ name, tempo: p.tempo, volume: p.volume, order, modules, ctrlMasks }), name, source: p.name.trim(), notes: list, placed: placedModules(won, GP200_MODULES), table: moduleTable(p, won, modules, GP200_MODULES, map.gp50) };
+  return { prst: writeGp200({ name, tempo: p.tempo, volume: p.volume, order, modules, ctrlMasks, exp }), name, source: p.name.trim(), notes: list, placed: placedModules(won, GP200_MODULES), table: moduleTable(p, won, modules, GP200_MODULES, map.gp50) };
 }

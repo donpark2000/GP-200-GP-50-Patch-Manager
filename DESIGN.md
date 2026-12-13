@@ -648,11 +648,23 @@ unmappables still open: `gp50/CONVERSION_RULES.md`.
   said plainly, is worth having.
 
 **Converter rules** (stage 3; developer, 2026-11-23):
-- **Expression pedal: off on the GP-50.** It has only a jack for an external
-  pedal, no built-in one, so a GP-200 patch's EXP assignments aren't carried;
-  the GP-50's are left at their defaults, off.
-- **A wah driven by the expression pedal is switched off** when that
-  assignment is dropped, so it doesn't sit at one fixed setting.
+- **Expression pedal: carried both ways** (developer, 2026-12-13; replaces
+  "off on the GP-50"), for an external pedal in the GP-50's jack. That pedal
+  works **one thing** per patch. GP-200 to GP-50: **the wah if the patch has
+  it switched on, otherwise the volume** (developer), with its range; other
+  assignments are reported. GP-50 to GP-200: the volume's range goes to EXP 1;
+  a wah knob goes to EXP 2 (the toe switch's, so EXP 1 keeps the volume); any
+  other knob takes EXP 1 in place of the volume (Claude, for review). Only
+  0-100 knobs, the one kind whose stored range is confirmed; a patch whose
+  GP-200 pedal works neither wah nor volume keeps its first such knob
+  (Claude, for review).
+- **A wah driven by the expression pedal is still switched off** on the GP-50,
+  so with no pedal plugged in it doesn't sit at one fixed setting.
+- **That wah takes the GP-50's PRE from an effect that's off** (Claude, for
+  review; without it none of the developer's 7 wah patches kept theirs). An
+  effect that's on still wins. Because the copy is off, a second round trip
+  loses it again: the one known exception to "a second trip changes nothing"
+  (4 patches of the 2026-09-30 backup).
 - **A stand-in stays off:** a CTRL or footswitch assignment that would switch
   it on is dropped too.
 - **Patch names, GP-200 to GP-50: Valeton style** (developer, 2026-11-23).
