@@ -10396,3 +10396,19 @@ closes Valeton Suite; write `PedalTest.prst` to GP-50 patch 60 with the runner
 warning; (2) publish with the developer's OK; (3) consider a Help line or fix
 for Suite being open during a GP-50 restore; (4) developer sends the Valeton
 report; (5) purge factory-ctrl folder (ask first).
+
+## 2026-12-13: hardware check of the write passed, with Valeton Suite closed
+
+Suite closed (developer): `PedalTest.prst` to GP-50 patch 60 with the runner
+**PASSED**: 1 of 1 written, the pedal warning, selected patch unchanged. The
+same write failed twice with Suite open, so Suite was the cause (its requests
+evidently put other replies among ours). Run cost, the two failed ones included:
+5-hour 2% to 4%, weekly 29% unchanged.
+
+**Status (start here next session), 2026-12-13:** all on `gp50-experiments`,
+not published. The entry above's step (1) is done. Before publishing, proposed:
+a check on the GP-200 of a converted patch's expression settings, since the
+range order (max first) is inferred from data and was never seen on the pedal.
+Then publish with the developer's OK. Later: whether to handle or mention Suite
+being open during a restore (not tried in the web app); developer sends the
+Valeton report; purge the factory-ctrl folder (ask first).
