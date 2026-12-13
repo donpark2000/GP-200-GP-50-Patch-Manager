@@ -10426,3 +10426,14 @@ look at 64-A's Mode A on the pedal: Min 20, Max 50 confirms the order; reversed
 means swap it in `gp50ToGp200` and `gp200ToGp50`. Then publish with the
 developer's OK (`gp50-experiments`). Later items as in the entry above, plus
 purge of `2026-12-13_gp200-pedal-range` once recorded.
+
+## 2026-12-13: GP-200 pedal range order confirmed (developer, on the pedal)
+
+64-A's Mode A shows **Min 20, Max 50** for the written 50/20, so the GP-200
+record is max first, then min, as the converter assumes. No change.
+
+**Status (start here next session), 2026-12-13:** Q19 and the GP-50
+pedal-setting fix are on `gp50-experiments`, checked on both pedals, **not
+published: waiting for the developer's OK**. Later: Valeton Suite open during a
+GP-50 restore (app not tried); developer sends the Valeton report; purge
+`2026-12-13_gp200-pedal-range` and `2026-12-13_gp50-factory-ctrl` (ask first).
