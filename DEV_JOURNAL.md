@@ -10437,3 +10437,9 @@ pedal-setting fix are on `gp50-experiments`, checked on both pedals, **not
 published: waiting for the developer's OK**. Later: Valeton Suite open during a
 GP-50 restore (app not tried); developer sends the Valeton report; purge
 `2026-12-13_gp200-pedal-range` and `2026-12-13_gp50-factory-ctrl` (ask first).
+
+**Help corrected before publishing (2026-12-13):** Quick start said Valeton's
+editor or another tool can stay open. For Valeton Suite with a GP-50 that isn't
+so (two runner writes stopped with it open, one passed with it closed), so Help
+now says to close it before writing to a GP-50. Not tried in the web app itself;
+the wording says "can". The GP-200 sentence is unchanged.
