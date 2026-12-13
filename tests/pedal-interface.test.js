@@ -5,6 +5,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FakeGp50 } from "../gp50/fake-gp50.js";
 import { buildPrst, BODY_LEN, READS } from "../src/core/gp50/protocol.js";
+import { gp50EmptyPrst, readGp50, writeGp50 } from "../src/core/gp50/convert.js";
+import { writeNotesText, writeResultText } from "../src/core/screens.js";
 import { GP50_KIND, gp50FileName, gp50PrstName, gp50ZipName } from "../src/core/gp50-pedal.js";
 import { GP200_KIND } from "../src/core/gp200-pedal.js";
 import { Logger } from "../src/core/log.js";
@@ -255,3 +257,56 @@ test("GP-200LT: reads all 256 and writes any slot like a GP-200", async () => {
   assert.equal(fake.reads.get(255) >= 1, true);
 });
 
+
+// ---- The GP-50 keeps no expression pedal setting from a write (hardware, 2026-12-13) ----
+
+/** A GP-50 patch whose pedal works the volume 20-50, or the DLY's knob 2. */
+function pedalFile(fileName, pedal) {
+  const p = readGp50(gp50EmptyPrst());
+  p.name = "Pedal";
+  p.pedal = { target: 0, knob: 0, min: 0, max: 100, volMin: 0, volMax: 100, ...pedal };
+  return { name: fileName, data: writeGp50(p) };
+}
+const writePlan = async (ped, files) => {
+  await ped.connect();
+  const plan = ped.kind.planRestore(files.map((f) => ({ name: f.name, data: f.data })), 55);
+  return { plan, out: await ped.write(plan.items, { confirmed: true }) };
+};
+const notesFor = (ped, plan, out) => writeNotesText({ job: "restore", to: ped.kind, source: "a.zip", plan, replaced: () => "Old", out, version: "t", when: "now" });
+
+test("GP-50: a write whose pedal setting the pedal drops finishes, and says what to set by hand", async () => {
+  const { fake, ped, log } = gp50();
+  const { plan, out } = await writePlan(ped, [
+    pedalFile("55_a.prst", { volMin: 20, volMax: 50 }),
+    pedalFile("56_b.prst", { target: 9, knob: 2, min: 40, max: 50 }),
+    pedalFile("57_c.prst", {}),
+  ]);
+  assert.deepEqual([out.results.length, out.failed.length, out.stopped], [3, 0, null]);
+  assert.deepEqual(fake.stored, [55, 56, 57], "it didn't stop at the first");
+  assert.equal(out.results[0].pedalByHand, "volume, 20 to 50");
+  assert.match(out.results[1].pedalByHand, /^DLY .+, .+, 40 to 50$/);
+  assert.equal(out.results[2].pedalByHand, undefined, "the default setting is what the pedal holds anyway");
+  const line = writeResultText({ job: "restore", out, total: 3, labelOf: ped.kind.displayLabel, doneText: "Restored 3 patches", secs: "1.0" });
+  assert.equal(line.kind, "done");
+  assert.match(line.text, /^Restored 3 patches, all verified but the expression pedal, in 1\.0 s\. Set the expression pedal by hand on .+, .+ \(the GP-50 doesn't take it from a file; Save notes says what\)\.$/);
+  const notes = notesFor(ped, plan, out);
+  assert.match(notes, /3 of 3 written, all verified\. The GP-50 didn't take the expression pedal setting of 2 patches: set it by hand, as below\./);
+  assert.match(notes, /  - Set the expression pedal on the GP-50: volume, 20 to 50/);
+  assert.equal(notes.match(/Set the expression pedal on the GP-50/g).length, 2);
+  assert.ok(log.lines.join("\n").includes("didn't take the expression pedal setting"));
+});
+
+test("GP-50: a pedal that keeps the setting says nothing; any other difference still stops the write", async () => {
+  const kept = gp50({ keepsPedal: true });
+  const a = await writePlan(kept.ped, [pedalFile("55_a.prst", { volMin: 20, volMax: 50 })]);
+  assert.deepEqual([a.out.results[0].ok, a.out.results[0].pedalByHand], [true, undefined]);
+  // A pedal byte that is neither what was written nor the default.
+  const odd = gp50({ keepsPedal: true, storeFault: (_, data) => data.with(0x80 + 4 - 0x19, 7) });
+  const b = await writePlan(odd.ped, [pedalFile("55_a.prst", { volMin: 20, volMax: 50 }), pedalFile("56_b.prst", {})]);
+  assert.match(b.out.stopped, /read back different/);
+  assert.deepEqual(odd.fake.stored, [55], "nothing after it is written");
+  // Dropped pedal settings and a changed byte elsewhere: also a failure.
+  const both = gp50({ storeFault: (_, data) => data.with(40, data[40] ^ 1) });
+  const c = await writePlan(both.ped, [pedalFile("55_a.prst", { volMin: 20, volMax: 50 })]);
+  assert.match(c.out.stopped, /read back different/);
+});

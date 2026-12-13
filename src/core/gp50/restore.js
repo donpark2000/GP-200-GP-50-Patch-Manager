@@ -5,7 +5,7 @@
 // position and that slot is left unchanged.
 
 import { expandSources } from "../upload.js";
-import { diffOffsets, NAME_COUNT } from "./protocol.js";
+import { diffOffsets, NAME_COUNT, withoutPedalSettings } from "./protocol.js";
 import { assertPrst } from "./write-protocol.js";
 
 /** Which pedal a .prst is for, by its first bytes, never its name. */
@@ -85,7 +85,7 @@ export const describeDiff = (offsets) =>
  *   use it, and writing the selected patch is safe; journal 2026-11-22).
  */
 export async function writePatches(writer, items, { log, confirmed = false, guard = () => {}, touched = new Set(), onProgress = () => {}, isCancelled = () => false, selectedEach = true } = {}) {
-  const out = { total: items.length, written: [], verified: [], restarted: [], cancelled: false, problem: null, selectedBefore: null, selectedAfter: null };
+  const out = { total: items.length, written: [], verified: [], restarted: [], pedalDropped: [], cancelled: false, problem: null, selectedBefore: null, selectedAfter: null };
   try {
     if (confirmed !== true) throw new Error("Refused: the write wasn't confirmed");
     for (const { slot, prst } of items) {
@@ -102,8 +102,9 @@ export async function writePatches(writer, items, { log, confirmed = false, guar
       touched.add(slot);
       const { attempts } = await writer.writeSlotPatch(slot, prst, { confirmed });
       if (attempts > 1) out.restarted.push(slot);
-      const problem = await verify(writer, slot, prst, log);
+      const { problem, pedalDropped } = await verify(writer, slot, prst, log);
       if (problem) throw new Error(problem);
+      if (pedalDropped) out.pedalDropped.push(slot);
       out.verified.push(slot);
       onProgress(out.verified.length, items.length);
     }
@@ -115,11 +116,18 @@ export async function writePatches(writer, items, { log, confirmed = false, guar
   return out;
 }
 
-// A difference stops the run either way; reading it three more times tells
-// a stored difference from a read that changes.
+// The pedal settings coming back at their defaults, with all else as written,
+// is what the pedal does (withoutPedalSettings): the run goes on and says so.
+// Any other difference stops it; reading it three more times tells a stored
+// difference from a read that changes.
 async function verify(reader, slot, want, log) {
-  const first = diffOffsets((await reader.readSlotPatch(slot)).prst, want);
-  if (!first.length) return null;
+  const got = (await reader.readSlotPatch(slot)).prst;
+  const first = diffOffsets(got, want);
+  if (!first.length) return {};
+  if (!diffOffsets(got, withoutPedalSettings(want)).length) {
+    log.warn(`Slot ${slot}: the pedal didn't take the expression pedal setting; the rest reads back as written`);
+    return { pedalDropped: true };
+  }
   log.warn(`Slot ${slot} read back different: ${describeDiff(first)}`);
   const seen = new Set([first.join()]);
   for (let i = 0; i < 3; i++) {
@@ -127,5 +135,5 @@ async function verify(reader, slot, want, log) {
     log.warn(`Slot ${slot} read again: ${again.length ? describeDiff(again) : "as written"}`);
     seen.add(again.join());
   }
-  return `Slot ${slot} read back different from what was written (${describeDiff(first)}); ${seen.size === 1 ? "the same in 4 reads" : "it changed between reads"}`;
+  return { problem: `Slot ${slot} read back different from what was written (${describeDiff(first)}); ${seen.size === 1 ? "the same in 4 reads" : "it changed between reads"}` };
 }

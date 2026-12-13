@@ -704,7 +704,7 @@ test("expression pedal, GP-200 to GP-50: a patch starting in Mode B gives the pe
   // 2 = PRE in the pedal's list of targets, 3 = Position.
   assert.deepEqual(g.pedal, { target: 2, knob: 3, min: 0, max: 100, volMin: 0, volMax: 100 });
   assert.equal(g.modules[PRE50].on, false);
-  assert.deepEqual(expNotes(r), [`EXP: the GP-50's pedal works ${name} Position, not the volume (it drives one thing)`]);
+  assert.deepEqual(expNotes(r), [`EXP: the GP-50's pedal setting is ${name} Position, not the volume (it drives one thing)`]);
   assert.ok(r.notes.includes(`CTRL 1: WAH not carried: ${name} stays off (the expression pedal worked it)`), r.notes.join("\n"));
 });
 
@@ -719,7 +719,7 @@ test("expression pedal, GP-200 to GP-50: a Mode B someone set up is used; its ef
     const r = gp200ToGp50(gp200((p) => { drive(p); p.modules[DST200].on = on; expOn(p, 3, DST200, 0, 32, 50); }), map);
     assert.deepEqual(pedalOf(r), { target: 3, knob: 0, min: 32, max: 50, volMin: 0, volMax: 100 });
     assert.equal(readGp50(r.prst).modules[GP50_MODULES.indexOf("DST")].on, on, "a drive keeps its state");
-    assert.match(expNotes(r).join(), /^EXP: the GP-50's pedal works .* \(32-50\), not the volume \(it drives one thing\)$/);
+    assert.match(expNotes(r).join(), /^EXP: the GP-50's pedal setting is .* \(32-50\), not the volume \(it drives one thing\)$/);
   }
   // Mode B's volume: used too (22-B of the backup), and Mode A's knob is reported.
   const vol = gp200ToGp50(gp200((p) => { drive(p); expOn(p, 0, DST200, 0); expOn(p, 3, VOL200, 0, 10, 90); }), map);

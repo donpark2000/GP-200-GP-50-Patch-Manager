@@ -225,6 +225,19 @@ export function readGp50(prst) {
   return { name: text(prst, 0x19, 0x29), volume: prst[val(0x2001)], tempo: u32(prst, val(0x2002)), order, modules, ctrl, ctrlMasks, exp, pedal };
 }
 
+/**
+ * A GP-50 patch's pedal setting in words, to set on the pedal by hand. `map`:
+ * the effect map, for the effect's and knob's names; without it, numbers.
+ */
+export function pedalSettingText(prst, map) {
+  const { pedal: { target, knob, min, max, volMin, volMax }, modules } = readGp50(prst);
+  if (!target) return `volume, ${volMin} to ${volMax}`;
+  const m = modules[GP50_DEFAULT_ORDER[target - 1]];
+  if (!m) return `target ${target}, knob ${knob}, ${min} to ${max}`;
+  const fx = map?.gp50[hex(m.code)];
+  return `${m.module}${fx ? ` ${fx.name}` : ""}, ${fx?.controls.find((x) => x.pos === knob)?.name ?? `knob ${knob}`}, ${min} to ${max}`;
+}
+
 // The GP-50's empty patch ("GP-50", patches 55-99 as they came), from 0x29
 // on: every module off. A converted patch starts from it.
 const GP50_EMPTY_BODY_B64 =
@@ -718,7 +731,7 @@ export function gp200ToGp50(prst, map, { log = () => {} } = {}) {
     if (!worked.w) pedal = { target: 0, knob: 0, min: 0, max: 100, volMin: min, volMax: max };
     else {
       pedal = { target: GP50_DEFAULT_ORDER.indexOf(worked.at) + 1, knob: worked.to, min, max, volMin: 0, volMax: 100 };
-      last(`EXP: the GP-50's pedal works ${worked.w.target.name} ${worked.name}${rangeText(min, max)}${volumeOn ? ", not the volume (it drives one thing)" : ""}`);
+      last(`EXP: the GP-50's pedal setting is ${worked.w.target.name} ${worked.name}${rangeText(min, max)}${volumeOn ? ", not the volume (it drives one thing)" : ""}`);
     }
   }
   // Every GP-200 patch's two assignments (volume, wah) go unsaid when not

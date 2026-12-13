@@ -332,6 +332,15 @@ function stoppedText({ out, total, labelOf }) {
   return `${head} ${done ? "The rest were not written." : "Nothing was written."}`;
 }
 
+/** Patches written but for the expression pedal setting (GP-50). */
+const byHand = (results) => results.filter((r) => r.ok && r.pedalByHand);
+function byHandText(results, labelOf) {
+  const list = byHand(results);
+  if (!list.length) return "";
+  const where = list.length > 8 ? `${list.length} patches` : list.map((r) => labelOf(r.slot)).join(", ");
+  return ` Set the expression pedal by hand on ${where} (the GP-50 doesn't take it from a file; Save notes says what).`;
+}
+
 /**
  * The progress line's result of a restore or Template write.
  * @returns {{text: string, kind: "done"|"failed"}}
@@ -346,11 +355,13 @@ export function writeResultText({ job, out, total, labelOf, doneText, secs }) {
     return {
       kind: "failed",
       text: `${job === "restore" ? "Restored" : "Wrote"} ${done} of ${total}: ${done - out.failed.length} verified, ` +
-        `${out.failed.length} NOT verified (${out.failed.map((r) => labelOf(r.slot)).join(", ")}; marked in red, see Help).` + early,
+        `${out.failed.length} NOT verified (${out.failed.map((r) => labelOf(r.slot)).join(", ")}; marked in red, see Help).` + early +
+        byHandText(out.results, labelOf),
     };
   }
-  if (out.stopped || out.unconfirmed) return { kind: "failed", text: stoppedText({ out, total, labelOf }) };
-  return { kind: "done", text: `${doneText}, all verified, in ${secs} s.` };
+  const pedal = byHandText(out.results, labelOf);
+  if (out.stopped || out.unconfirmed) return { kind: "failed", text: stoppedText({ out, total, labelOf }) + pedal };
+  return { kind: "done", text: `${doneText}, all verified${pedal ? " but the expression pedal" : ""}, in ${secs} s.${pedal}` };
 }
 
 /**
@@ -390,6 +401,8 @@ export function writeNotesText({ job, to, from = null, source, plan, replaced, o
   } else {
     result = `${n} of ${n} written, all verified.`;
   }
+  const pedals = byHand(results).length;
+  if (pedals) result += ` The GP-50 didn't take the expression pedal setting of ${plural(pedals, "patch", "patches")}: set it by hand, as below.`;
   const text = [
     `GP-200 & GP-50 Patch Manager: ${job} notes`,
     `Date: ${when}`,
@@ -420,6 +433,7 @@ export function writeNotesText({ job, to, from = null, source, plan, replaced, o
       : `${it.report ? convertedSource(it.fileName, it.report, from) : it.fileName} -> ${lab(it.slot)} ${it.patchName}`;
     text.push(`${what}, ${was(it.slot)}` + (failed.has(it.slot) ? " (NOT verified: see the log)" : ""));
     if (job === "restore" && it.report) for (const l of lines(it.report)) text.push(`  - ${l}`);
+    if (it.pedalByHand && !failed.has(it.slot)) text.push(`  - Set the expression pedal on the GP-50: ${it.pedalByHand}`);
   }
   if (!written.length && out) text.push("  none");
   if (unconfirmed) {

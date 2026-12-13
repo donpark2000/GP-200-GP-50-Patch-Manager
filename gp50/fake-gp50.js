@@ -7,13 +7,13 @@
 // unacknowledged frame makes it drop the whole write. As our pedal did, a read
 // during a write makes it answer the last frame 14 08 01 and store nothing.
 
-import { BODY_LEN, frameToWire, KIND_READ, NAME_COUNT, parseFrame, READ_SLOT_PATCH, READS } from "../src/core/gp50/protocol.js";
+import { BODY_LEN, buildPrst, frameToWire, KIND_READ, NAME_COUNT, parseFrame, READ_SLOT_PATCH, READS, withoutPedalSettings } from "../src/core/gp50/protocol.js";
 
 export class FakeGp50 {
-  constructor({ slot = 2, firmware = [1, 1, 0], faults = (frames) => frames, writable = false, ackFaults = (acks) => acks, storeFault = (_, data) => data, later = (fn) => setTimeout(fn, 1) } = {}) {
+  constructor({ slot = 2, firmware = [1, 1, 0], faults = (frames) => frames, writable = false, ackFaults = (acks) => acks, storeFault = (_, data) => data, later = (fn) => setTimeout(fn, 1), keepsPedal = false } = {}) {
     this.slot = slot;
     this.firmware = firmware;
-    Object.assign(this, { faults, writable, ackFaults, storeFault, later });
+    Object.assign(this, { faults, writable, ackFaults, storeFault, later, keepsPedal });
     this.stored = []; // slots written, in order
     this.incoming = []; // the write in progress: payload so far
     this.nextFrame = 0;
@@ -73,7 +73,8 @@ export class FakeGp50 {
 
   _store(slot, data) {
     this.names[slot] = String.fromCharCode(...data.slice(0, 16)).split(String.fromCharCode(0))[0];
-    this.bodies[slot] = data.slice(16);
+    // As the real pedal: no expression pedal setting is kept from a write.
+    this.bodies[slot] = this.keepsPedal ? data.slice(16) : Array.from(withoutPedalSettings(buildPrst("", data.slice(16))).slice(0x29));
     this.stored.push(slot);
   }
 
