@@ -10204,3 +10204,31 @@ target: from a GP-200 patch, **the wah if the patch has it switched on,
 otherwise the volume**. The wah stays switched off on the GP-50 (today's
 rule, restated with the question: without a pedal plugged in the target may
 sit at 100). Not built yet.
+
+**Status (start here next session), 2026-12-13:** topic for next: build Q19,
+carry the expression pedal between the pedals (developer: "In a fresh
+session"). **Why:** wanted 2026-12-12, so settings for an external
+expression pedal on the GP-50's jack survive a copy. **Nothing unpublished
+in code;** 1.1.4 is live; today's commits are journal only, on
+`gp50-experiments`, not on `main`.
+**Known** (entries above, patches 56-59 read from the pedal): GP-50 EXP
+fields 2004/2005 = target knob min/max, 2007/2008 = volume min/max, 2009 =
+target (0 volume; 1-10 = NR, PRE, DST, NAM, AMP, CAB, EQ, MOD, DLY, RVB),
+200A = the knob's number as in the effect map; 2003 and 2006 stayed 0 (2006
+is "volume position" by VLTN, unconfirmed). GP-200: EXP records at 0x3B8
+(two floats; in the two patches looked at, 100 then 0, so max first;
+check). CTRL: the GP-50 has 1 and 2 only.
+**Decided:** option A: the wah if the GP-200 patch has it switched on,
+otherwise the volume; the wah stays switched off on the GP-50. In the
+2026-09-30 backup 7 of 194 named patches have the wah on.
+**Next:** (1) design and build the carry in both directions, report lines
+and tests both ways (GP-50 to GP-200: decide what 0 / a knob target maps
+to; ask if not obvious); update DESIGN.md "Converter rules" ("Expression
+pedal: off on the GP-50" changes) and `gp50/CONVERSION_RULES.md`; publish
+with the developer's OK (a new feature). (2) Open: PR #15 on the original
+web app (CLAUDE.md paths), not merged; Q14 (a) 3-B's CTRL 3; Q20; monthly
+survey about 2027-01-09. (3) Keep
+`GP-200-testing\2026-12-13_gp50-factory-ctrl` (factory GP-50 patches and
+56-59 with EXP) until Q19 is built, then ask to purge. On the GP-50 now:
+56-59 hold the EXP test edits; 55-99 otherwise old copies of ours.
+Suggested model: Sonnet, high effort.
