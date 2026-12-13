@@ -61,6 +61,8 @@ export function compare(a, b, side, map) {
     if (side === "GP-200" && (m >>> 11) !== (o >>> 11)) add({ area: "ctrl-high", n: n + 1, from: `0x${(m >>> 11).toString(16)}`, to: `0x${(o >>> 11).toString(16)}` });
   });
   if (side === "GP-200") {
+    const mode = (x) => `starts in Mode ${x.startB ? "B" : "A"}`;
+    if (a.startB !== b.startB) add({ area: "exp", from: mode(a), to: mode(b) });
     a.exp.forEach((e, i) => {
       const f = b.exp[i];
       const show = (r) => (r.module === 0xff ? "none" : `${GP200_MODULES[r.module] ?? r.module}/${r.control} ${round(r.a)}-${round(r.b)}`);
@@ -129,7 +131,7 @@ export function explain(d, { side, notes1, notes2, placed1, map, a }) {
   if (d.area === "exp") {
     const hit = all.filter((t) => t.startsWith("EXP:"));
     if (hit.length) return ok(hit.join(" | "));
-    if (side === "GP-200") return rule("the GP-50's pedal drives one thing (the wah if on, otherwise the volume); the GP-200's usual two assignments aren't reported (DESIGN.md, converter rules)");
+    if (side === "GP-200") return rule("the GP-50's pedal drives one thing and has no modes; the GP-200's usual two assignments aren't reported, and a copy starts in Mode A (DESIGN.md, converter rules)");
     return no("no note about EXP");
   }
   if (d.area === "ctrl-bytes") return rule("the 2 bytes after the GP-50's CTRL masks are worked out from the CTRL and on/off masks: 6 when all of a CTRL's modules are on, else 5 (Q22)");

@@ -224,8 +224,8 @@ AMP, CAB, EQ, MOD, DLY, RVB and NAM, with no WAH or VOL (its wah sits in PRE).
 
 **4.2 Two effects for one module** (Claude, 2026-11-23; usually the GP-200's
 PRE and WAH both wanting the GP-50's PRE). The winner is, in order: one that's
-on over one that's off; then a wah that was on and that the pedal will work
-(5.1); then the effect from the module of the same name;
+on over one that's off; then the one the target's pedal is to work (5.1);
+then the effect from the module of the same name;
 then the earlier in the chain. The other is left out and reported. GP-50 to
 GP-200, an effect whose own module is taken may go to another module that can
 hold it.
@@ -237,35 +237,41 @@ would cut the repeats short (developer, 2026-11-23). No patch seen breaks that.
 
 **4.4 On/off** is carried for every module, except a stand-in (always off), a
 copy a rule switches off (3.9) and
-an expression-pedal wah (rule 5.2). Modules with no source keep the target's
+a wah or pitch effect the pedal worked (rule 5.2). Modules with no source keep the target's
 empty-patch effect, switched off.
 
 ## 5. Expression pedal (EXP)
 
-**5.1 The GP-50's external pedal works one thing per patch.** GP-200 to GP-50:
-**the wah if the patch has it switched on, otherwise the volume** (developer,
-2026-12-13), with that assignment's min and max. A patch whose pedal works
-neither keeps its first knob that can go over. Other assignments are reported,
-except the two every GP-200 patch has (EXP 1 volume, EXP 2 wah). The wah can
-take the pedal only if it's in the GP-50 patch: it takes the PRE module from
-an off effect (4.2), not from an on one.
+**5.1 GP-200 to GP-50** (developer, 2026-12-13). The GP-50's external pedal
+works one thing per patch; the GP-200's has Mode A and Mode B, up to three
+settings each, and the patch says which it starts in. Mode B's setting is
+copied if the patch starts in Mode B or Mode B was changed from the default
+(the wah's Position, 0-100), otherwise Mode A's; of a mode's settings the first
+that can be copied, and Mode A's if Mode B has none. Its min and max go with
+it. Other assignments are reported, except the two every new patch has (Mode A
+volume, Mode B wah). What the pedal is to work takes a shared module from an
+off effect (4.2), not from an on one.
 
-**5.2 A wah worked by the expression pedal is switched off** (developer,
-2026-11-23; kept 2026-12-13), so with no pedal plugged in it doesn't sit at
-one fixed setting. A CTRL that switched it is dropped too.
+**5.2 A wah or pitch effect the pedal worked is switched off** (developer,
+2026-11-23 for the wah, 2026-12-13), so with no pedal plugged in it doesn't sit
+at one setting. A CTRL that switched it is dropped too. Other effects keep the
+on/off they had. Pitch effects: Pitch, P-Bend, Harmonizer (Claude; Hammy is a
+wah).
 
-**5.3 GP-50 to GP-200:** target volume: its min and max go to EXP 1. A wah's
-knob goes to EXP 2 (the toe switch's; EXP 1 keeps the volume). Any other knob
-takes EXP 1 in place of the volume. Not carried, and reported: a module that
-isn't in the GP-200 patch, or a knob that isn't 0-100 on both effects.
+**5.3 GP-50 to GP-200** (developer, 2026-12-13): a volume pedal's min and max
+go to Mode A, Mode B left as the default wah; any other setting goes to Mode B,
+Mode A left as the volume. The patch starts in Mode A. Not carried, and
+reported: a module that isn't in the GP-200 patch, or a knob that isn't 0-100
+on both effects.
 
 **5.4 Only 0-100 knobs** are carried, either way: the one kind whose stored
 range is confirmed on the GP-50. A Time or Rate holding a note length isn't.
 
-**5.5 Where the GP-50 keeps it** (read off the pedal 2026-12-13): 2004/2005
-knob min/max, 2007/2008 volume min/max, 2009 what it works (0 volume; 1-10 NR,
-PRE, DST, NAM, AMP, CAB, EQ, MOD, DLY, RVB), 200A the knob's number. The
-GP-200's EXP records hold max, then min.
+**5.5 Where it's kept.** GP-50 (read off the pedal 2026-12-13): 2004/2005 knob
+min/max, 2007/2008 volume min/max, 2009 what it works (0 volume; 1-10 NR, PRE,
+DST, NAM, AMP, CAB, EQ, MOD, DLY, RVB), 200A the knob's number. GP-200: the
+records at 0x3B8 (ids 00-02 Mode A, 10-12 Mode B; max, then min) and byte 0x3A,
+the starting mode (1 = B; confirmed on 4-A).
 
 ## 6. CTRL switches
 
@@ -286,12 +292,12 @@ needed in the developer's backup (at most 3); it's for other people's
 patches.
 
 **6.3 A module that can't go over takes no place in the ranking.** That means
-VOL, a stand-in, a module whose effect wasn't carried, or an expression-pedal
-wah. The next one in the ranking moves up. Two GP-200 modules that land on one
+VOL, a stand-in, a module whose effect wasn't carried, or a wah or pitch effect the pedal
+worked. The next one in the ranking moves up. Two GP-200 modules that land on one
 GP-50 module count once.
 
 **6.4 Left out, and reported:** a CTRL on a module that didn't go over, on a
-stand-in, on an expression-pedal wah, on a copy a rule switched off (3.9), or
+stand-in, on a wah or pitch effect the pedal worked, on a copy a rule switched off (3.9), or
 on a module whose effect code isn't known (2.6).
 GP-200 CTRL 3-8 have nowhere to go on
 the GP-50. GP-50 to GP-200, CTRL 3-8 are none.

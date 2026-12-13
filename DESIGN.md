@@ -650,21 +650,24 @@ unmappables still open: `gp50/CONVERSION_RULES.md`.
 **Converter rules** (stage 3; developer, 2026-11-23):
 - **Expression pedal: carried both ways** (developer, 2026-12-13; replaces
   "off on the GP-50"), for an external pedal in the GP-50's jack. That pedal
-  works **one thing** per patch. GP-200 to GP-50: **the wah if the patch has
-  it switched on, otherwise the volume** (developer), with its range; other
-  assignments are reported. GP-50 to GP-200: the volume's range goes to EXP 1;
-  a wah knob goes to EXP 2 (the toe switch's, so EXP 1 keeps the volume); any
-  other knob takes EXP 1 in place of the volume (Claude, for review). Only
-  0-100 knobs, the one kind whose stored range is confirmed; a patch whose
-  GP-200 pedal works neither wah nor volume keeps its first such knob
-  (Claude, for review).
-- **A wah driven by the expression pedal is still switched off** on the GP-50,
-  so with no pedal plugged in it doesn't sit at one fixed setting.
-- **That wah takes the GP-50's PRE from an effect that's off** (Claude, for
-  review; without it none of the developer's 7 wah patches kept theirs). An
-  effect that's on still wins. Because the copy is off, a second round trip
-  loses it again: the one known exception to "a second trip changes nothing"
-  (4 patches of the 2026-09-30 backup).
+  works **one thing** per patch. The GP-200's has two settings, Mode A and
+  Mode B (the switch under the toe), and a patch says which it starts in.
+  - **GP-50 to GP-200:** volume, with its range, to Mode A, Mode B left as the
+    default wah; anything else to Mode B, Mode A left as the volume. The patch
+    starts in Mode A.
+  - **GP-200 to GP-50:** Mode B's setting if the patch starts in Mode B or Mode
+    B was changed from the default (the wah's Position, 0-100), otherwise Mode
+    A's. Of a mode's up to three settings, the first that can be copied; if
+    Mode B has none, Mode A's.
+  - Only 0-100 knobs are copied, the one kind whose stored range is confirmed
+    (Claude, for review).
+- **A wah or pitch effect the pedal worked is switched off** on the GP-50
+  (developer), so with no pedal plugged in it doesn't sit at one setting; other
+  effects keep the on/off they had. Pitch effects: Pitch, P-Bend, Harmonizer
+  (Claude, for review; Hammy counts as a wah). What the GP-50 plays on an
+  assigned setting with no pedal is **not known**: to be listened to.
+- **What the pedal is to work takes a shared module from an effect that's off**
+  (developer, 2026-12-13); an effect that's on keeps it.
 - **A stand-in stays off:** a CTRL or footswitch assignment that would switch
   it on is dropped too.
 - **Patch names, GP-200 to GP-50: Valeton style** (developer, 2026-11-23).
@@ -682,8 +685,8 @@ unmappables still open: `gp50/CONVERSION_RULES.md`.
   over one that won't, then the module's own effect, then the earlier in the
   chain; the other is left out and reported. "On, on the target" (developer,
   2026-11-25, decision 3: keep an effect the pedal can use, in its state):
-  a stand-in, and a wah the expression pedal worked going to the GP-50, are
-  off there whatever they were, so they rank as off; the report says one was
+  a stand-in, and a wah or pitch effect the expression pedal worked going to
+  the GP-50, are off there whatever they were, so they rank as off; the report says one was
   on but would be off.
 - **A cab's Low Cut and High Cut** (the GP-50 has neither) at their off ends
   (19 / 20001 Hz) cut nothing: dropped, or set there, without a note; one
@@ -702,7 +705,8 @@ unmappables still open: `gp50/CONVERSION_RULES.md`.
   CTRL switches by default; the developer's own patches use CTRL 1 for DST,
   CTRL 2 for MOD). Each module on a CTRL goes to the module its effect went
   to; it's left out, and reported, when that module's effect didn't go over,
-  is a stand-in, or is a wah switched off for the expression pedal. A CTRL
+  is a stand-in, or is a wah or pitch effect switched off for the expression
+  pedal. A CTRL
   switches several modules on both pedals (developer, 2026-11-24): any of the
   11 on the GP-200, up to 3 on the GP-50. GP-200 to GP-50: of the modules that
   can go over, the 3 highest in the developer's ranking are kept and the rest

@@ -10285,3 +10285,31 @@ A's; volume keeps its state, anything else starts off.
 22-B, 29-C). **Byte 0x3A is 1 in exactly 6 patches, all with the wah stored
 on** (2-B, 4-A, 6-D, 15-A, 34-C, 49-C): probably the starting mode (1 = B);
 not confirmed on the pedal.
+
+## 2026-12-13: Q19 rebuilt with the Mode A/B rules (developer: "Yes, both")
+
+**Agreed changes to the proposal above:** an untouched default Mode B doesn't
+count as assigned; only a wah or pitch effect is forced off. **Confirmed on the
+pedal (developer):** 4-A starts in Mode B, so byte 0x3A = starting mode (1 = B).
+This replaces the rules of the first build entry above.
+
+**Claude's calls:** fall back to Mode A when Mode B has nothing copyable; the
+first *copyable* setting; pitch = Pitch, P-Bend, Harmonizer (not OCTA or
+Detune); 0-100 knobs only.
+
+**Tests:** 403 pass. Three deliberate breakages of the converter (untouched
+Mode B counted; no module claim; pitch not forced off) each failed tests.
+**Backup 2026-09-30, pedal gets:** volume 248; wah 3 (2-B, 4-A, 6-D); reverb
+Decay 2 (7-D, 14-C); V-Roto Depth 1 (14-D); 8-C wah Range; 29-C 14 Boost Gain.
+Round trips: GP-200 0 unexplained, 253 of 256 settle (2-B, 4-A, 6-D: the copy
+starts in Mode A, so the off wah loses the PRE on a second trip); GP-50 100 of
+100.
+
+**Not known:** what the GP-50 plays on an assigned setting with no pedal
+plugged in (saved patches showed 100).
+
+**Status (start here next session), 2026-12-13:** Q19 rebuilt on
+`gp50-experiments`, not published. Next: the developer listens to a GP-50 patch
+with the pedal on delay Feedback and nothing plugged in (Claude writes it);
+then publish as 1.2.0 with their OK; then ask to purge
+`GP-200-testing\2026-12-13_gp50-factory-ctrl`.
