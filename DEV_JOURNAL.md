@@ -10443,3 +10443,20 @@ editor or another tool can stay open. For Valeton Suite with a GP-50 that isn't
 so (two runner writes stopped with it open, one passed with it closed), so Help
 now says to close it before writing to a GP-50. Not tried in the web app itself;
 the wording says "can". The GP-200 sentence is unchanged.
+
+## 2026-12-13: published 1.2.0
+
+**Published 1.2.0** (developer: "Yes, publish 1.2.0"): PR #14 merged
+(`a8a6b7f`); CI's test and deploy passed on the first try. Live: the page loads
+`v/a8a6b7f/`, `version.js` RELEASE "1.2.0", BUILD "a8a6b7f, 2026-12-13", Help
+has the Valeton Suite line. GitHub Release `v1.2.0`. Holds Q19 (the expression
+pedal) and the GP-50 write no longer stopping over pedal settings.
+
+**Status (start here next session), 2026-12-13, after publishing:** nothing
+unpublished but this entry. **Open:** (1) developer sends the Valeton report
+(`2026-12-13_expression-pedal`: the .md and `57-Clean FUZZ.prst`); keep that
+folder until sent; (2) the web app's new pedal messages were never seen on a
+real pedal; (3) purge `2026-12-13_gp200-pedal-range` and
+`2026-12-13_gp50-factory-ctrl` (results recorded; ask first); (4) older items:
+PR #15 on the original web app (not merged), Q14(a), Q20, monthly survey about
+2027-01-09.
