@@ -10313,3 +10313,37 @@ plugged in (saved patches showed 100).
 with the pedal on delay Feedback and nothing plugged in (Claude writes it);
 then publish as 1.2.0 with their OK; then ask to purge
 `GP-200-testing\2026-12-13_gp50-factory-ctrl`.
+
+## 2026-12-13: The GP-50 drops pedal settings when a patch is written (hardware)
+
+**Found** writing a test patch to the GP-50 (firmware 1.1.0) with the runner
+(`GP-200-testing\2026-12-13_expression-pedal`): every write was acknowledged and
+the name and the rest were stored, but **all eight pedal records 2003-200A came
+back at their defaults** (0, 0, 100, 0, 0, 100, 0, 0), whatever was sent. Three
+writes: slot 60 (target 9 knob 2; then all eight non-default) and slot 58 (which
+held target 9 knob 2, range 40-50, saved on the pedal: **reset to defaults**, not
+kept). The runner sends the whole file, so the pedal drops them. Reading is
+fine: settings saved on the pedal read back (56-59 earlier).
+
+**What it breaks**
+- **Published 1.1.4:** a GP-50 restore of a patch with any pedal setting loses
+  it, and the read-back compare (`src/core/gp50/restore.js`) stops the run at
+  that patch. Factory patches all hold the defaults, so never seen.
+- **Unpublished Q19 build:** GP-200 to GP-50 puts pedal settings in the file
+  that never reach the pedal, and a restore stops on them. **Do not publish as
+  is.** GP-50 to GP-200 is unaffected (built from a read or a file).
+
+**Not tried:** whether Valeton Suite's import of a .prst keeps them.
+
+**Write cost:** 5-hour limit 27% -> 29% over the three writes and the turns
+reading them; weekly unchanged at 28%. Slot 60 now holds a probe patch; slot
+58's pedal test edit is reset (its file is in the factory-ctrl folder).
+
+**Status (start here next session), 2026-12-13:** Q19 built with the agreed
+Mode A/B rules on `gp50-experiments`, not published. Next: (1) developer imports
+`PedalTest.prst` into a GP-50 patch with Valeton Suite, Claude reads it back;
+(2) then decide: if Suite can't either, GP-200 to GP-50 leaves the pedal at
+default and the report says what to set by hand; (3) fix the GP-50 restore
+(don't stop on the pedal records; say they aren't restored) as a 1.1.5 fix, with
+the developer's OK. The "no pedal plugged in" listening test is moot while we
+can't write pedal settings. Purge of the factory-ctrl folder still waits.
