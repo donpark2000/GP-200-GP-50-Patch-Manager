@@ -10088,3 +10088,8 @@ Recorded in RULES.md (section 7) and CLAUDE.md.
     GP-50 patches made in Valeton Suite, CTRL 3 and 4 on different modules
     (the Q14 b test), and one with an EXP target and min/max changed; Q14 (a),
     a second look at GP-200 3-B's CTRL 3; Q20's loudness can ride along.
+- **Published** (developer: "Yes, publish", 2026-12-12): PR #13, docs only
+  (README, DESIGN, RULES, CLAUDE.md, journal); suite 395 pass; check and
+  deploy passed; `main` at `d766877`. GitHub's README says the earlier app
+  has no further development planned; the live site loads `v/d766877/`
+  (the same app, 1.1.4, restamped).
