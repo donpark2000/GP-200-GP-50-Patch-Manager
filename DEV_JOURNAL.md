@@ -10019,3 +10019,11 @@ Recorded in RULES.md (section 7) and CLAUDE.md.
   `gp50-experiments` and reach `main` with this app's next publish. Not
   changed: the old site's own pages (Home, Help) say nothing about being
   superseded, and the repos' GitHub descriptions are as they were.
+- **The old site's Home says so too** (developer: "Yes, add it",
+  2026-12-12): its first line, "No longer developed: use the GP-200 & GP-50
+  Patch Manager, which does all this for the GP-200 and the GP-50.", with
+  the link (new tab). A site test checks it (failed without the line); its
+  suite 181 pass; seen in the browser at the top of Home; DESIGN.md notes
+  it. PR #14 merged (`516aacc`), check and deploy passed; live page loads
+  `v/516aacc/` and has the line. The repos' GitHub descriptions are
+  unchanged.
