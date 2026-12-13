@@ -10047,3 +10047,7 @@ Recorded in RULES.md (section 7) and CLAUDE.md.
   on every push (the release step creates a tag once and only edits an
   existing release). CI now moves the tag to the commit and remakes the
   release on each publish (CLI PR #3).
+- **Published** (developer allowed the merge): CLI PR #3 merged
+  (`cfe99cf`); the main run passed; the "latest" release now points at
+  `cfe99cf`, published 2026-12-13 02:37 UTC, with all three executables.
+  Download counts restarted from zero (release remade).
