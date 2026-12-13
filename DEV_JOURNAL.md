@@ -10412,3 +10412,17 @@ range order (max first) is inferred from data and was never seen on the pedal.
 Then publish with the developer's OK. Later: whether to handle or mention Suite
 being open during a restore (not tried in the web app); developer sends the
 Valeton report; purge the factory-ctrl folder (ask first).
+
+## 2026-12-13: GP-200 pedal range check, patch written (developer: "Yes, write it")
+
+`56-50s Plexi` (GP-50 volume pedal 20-50) converted with `gp50ToGp200`, written
+with the runner to GP-200 64-A as "Vol20-50": verified; read back with Mode A =
+VOL 50/20 (max first), Mode B = WAH 100/0, starts in A. 64-A's earlier patch is
+in `2026-12-13_gp200-pedal-range\before`. Cost: under 1 point of the 5-hour
+limit (5%, weekly 29%).
+
+**Status (start here next session), 2026-12-13:** waiting for the developer to
+look at 64-A's Mode A on the pedal: Min 20, Max 50 confirms the order; reversed
+means swap it in `gp50ToGp200` and `gp200ToGp50`. Then publish with the
+developer's OK (`gp50-experiments`). Later items as in the entry above, plus
+purge of `2026-12-13_gp200-pedal-range` once recorded.
