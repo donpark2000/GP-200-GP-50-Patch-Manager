@@ -10521,3 +10521,18 @@ Valeton Suite" Help line is removed.
 `gp50-experiments`, not published: **waiting for the developer's OK to publish
 1.2.1**. Not tried in the web app with Suite open (same reading and writing
 code). Older open items as in the "after publishing" status above.
+
+## 2026-12-13: published 1.2.1
+
+**Published 1.2.1** (developer: "Yes, publish 1.2.1"): PR #15 merged
+(`54ed03e`). Live: the page loads `v/54ed03e/`, `version.js` RELEASE "1.2.1",
+BUILD "54ed03e, 2026-12-13"; the reader fix is served and the "close Valeton
+Suite" line is gone. GitHub Release `v1.2.1`.
+
+**Status (start here next session), 2026-12-13, after publishing 1.2.1:**
+nothing unpublished but this entry. **Open:** (1) developer sends the Valeton
+report (`2026-12-13_expression-pedal`: the .md and `57-Clean FUZZ.prst`); keep
+that folder until sent, then ask to purge; (2) the web app's new pedal messages
+and a restore with Suite open were never seen in the web app on a real pedal;
+(3) older items: PR #15 on the original web app (not merged), Q14(a), Q20,
+monthly survey about 2027-01-09.
