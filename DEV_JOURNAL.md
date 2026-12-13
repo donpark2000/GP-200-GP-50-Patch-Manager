@@ -10354,3 +10354,24 @@ Suite, import the file into patch 62, and read 62 back. Lost there too: a bug
 to report to Valeton (developer). Kept: our write method is incomplete, not a
 pedal bug. All 100 patches in the 2026-12-13 factory-reset backup hold the
 pedal defaults (volume 0-100).
+
+## 2026-12-13: Valeton Suite loses the pedal setting too (hardware)
+
+**Tested (developer exports and imports, Claude reads):** GP-50 firmware 1.1.0,
+Valeton Suite 2.1.0. The exported file of patch 57 holds the pedal setting
+(DST knob 0, 30-70) and is byte for byte patch 57 as read from the pedal. After
+Suite imported it into patch 62, 62 has the same name and effects but the
+default pedal setting (bytes 0x6b, 0x73, 0x8a, and the checksum). **So it isn't
+our write method alone: Valeton's own export and import loses it.** Whether
+Suite never sends it or the pedal drops it can't be told from here. Report for
+Valeton drafted
+(`2026-12-13_expression-pedal\Valeton-report-GP-50-pedal-import.md`) for the
+developer to send.
+
+**Status (start here next session), 2026-12-13:** Q19 built (Mode A/B rules) on
+`gp50-experiments`, not published. **Proposed, awaiting the developer's yes:**
+keep the pedal settings in GP-50 files; the GP-50 write doesn't stop on the
+pedal records but says which patches need the pedal set by hand, and to what.
+That fixes the published restore stopping (1.1.4) and works unchanged if
+Valeton fixes it. GP-50 to GP-200 is unaffected. Purge of the factory-ctrl
+folder still waits.
