@@ -588,6 +588,11 @@ going to get without sound tests").
   quiet for 1 s. The pedal drops a half-sent patch, whatever the cut, and
   takes the next write whole; a read during a write makes it answer the
   last frame `14 08 01` and store nothing.
+- **Expression pedal settings aren't kept by the pedal from a write**
+  (hardware 2026-12-13; Valeton Suite's import too). A read-back differing only
+  in those records being at their defaults passes (developer, 2026-12-13), and
+  the result line and Save notes say which patches to set by hand, and to what.
+  The files keep the settings, so they work if Valeton fixes it.
 - Every patch is still read back and compared, and any other problem (an
   unknown answer, one acknowledgement too many, a read-back difference)
   stops the run.

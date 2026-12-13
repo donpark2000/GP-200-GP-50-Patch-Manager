@@ -10375,3 +10375,24 @@ pedal records but says which patches need the pedal set by hand, and to what.
 That fixes the published restore stopping (1.1.4) and works unchanged if
 Valeton fixes it. GP-50 to GP-200 is unaffected. Purge of the factory-ctrl
 folder still waits.
+
+## 2026-12-13: GP-50 writes finish over dropped pedal settings (developer: "Yes, build it")
+
+`withoutPedalSettings` (protocol.js); `restore.js` verify accepts exactly that
+difference; results carry `pedalByHand` to the result line and notes; the fake
+GP-50 now drops the settings like the real one. 405 tests pass; disabling the
+acceptance fails one.
+
+**Hardware check not finished:** with **Valeton Suite running**, the read-back
+right after a write failed twice ("a frame says 29 in all, earlier ones 106":
+Suite apparently asks for the name list when the pedal reports a change, and
+the replies reach us). The writes themselves were acknowledged. This can also
+stop a restore in the web app while Suite is open (not tried there).
+
+**Status (start here next session), 2026-12-13:** all on `gp50-experiments`,
+not published (would be 1.2.0, pedal carry plus this fix). Next: (1) developer
+closes Valeton Suite; write `PedalTest.prst` to GP-50 patch 60 with the runner
+(session folder `2026-12-13_expression-pedal`), expect PASSED with the pedal
+warning; (2) publish with the developer's OK; (3) consider a Help line or fix
+for Suite being open during a GP-50 restore; (4) developer sends the Valeton
+report; (5) purge factory-ctrl folder (ask first).
