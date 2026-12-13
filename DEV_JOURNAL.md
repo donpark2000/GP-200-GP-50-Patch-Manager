@@ -10027,3 +10027,23 @@ Recorded in RULES.md (section 7) and CLAUDE.md.
   it. PR #14 merged (`516aacc`), check and deploy passed; live page loads
   `v/516aacc/` and has the line. The repos' GitHub descriptions are
   unchanged.
+
+## 2026-12-12: No bug post; what's left (developer)
+
+- **No Facebook post about the PARM header** (developer, 2026-12-12):
+  "being quiet is OK. If anyone logs a ticket I can respond"; no reports in
+  the weeks since; "software projects do not discuss every bug in detail in
+  public. They fix them in new releases, and deal with user questions as
+  they come in. Advertising every bug fix would be intimidating, not useful
+  to a lot of users, and foster undue concerns." Replaces the 2026-12-10
+  plan for a post on impacts and mitigations; the release notes (1.1.2) and
+  this journal carry the detail.
+- **Survey and Valeton's reply** stay in the status entries for the record,
+  but aren't repeated to the developer: the survey is raised when due
+  (about 2027-01-09), and the developer shares Valeton's reply if one comes.
+- **The CLI's "latest" release, in sync** (developer: "If we updated the
+  CLI tool and released it, I expect everything to be in sync"): its tag
+  and date had stayed at September 2026 while the executables were replaced
+  on every push (the release step creates a tag once and only edits an
+  existing release). CI now moves the tag to the commit and remakes the
+  release on each publish (CLI PR #3).
