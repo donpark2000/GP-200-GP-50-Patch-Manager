@@ -10347,3 +10347,10 @@ default and the report says what to set by hand; (3) fix the GP-50 restore
 (don't stop on the pedal records; say they aren't restored) as a 1.1.5 fix, with
 the developer's OK. The "no pedal plugged in" listening test is moot while we
 can't write pedal settings. Purge of the factory-ctrl folder still waits.
+
+**Next test (developer's idea, 2026-12-13; replaces the PedalTest.prst import
+above):** export GP-50 patch 57 (pedal on Face Fuzz's Fuzz, 30-70) with Valeton
+Suite, import the file into patch 62, and read 62 back. Lost there too: a bug
+to report to Valeton (developer). Kept: our write method is incomplete, not a
+pedal bug. All 100 patches in the 2026-12-13 factory-reset backup hold the
+pedal defaults (volume 0-100).
