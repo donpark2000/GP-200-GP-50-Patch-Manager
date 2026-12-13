@@ -130,7 +130,9 @@ export class Gp50Writer extends Gp50Reader {
 
   _onMessage(msg) {
     const f = this.writing ? parseFrame(msg) : null;
-    if (!f?.ok || f.payload[0] !== ACK[0]) {
+    // An acknowledgement is one frame; a later frame of another program's
+    // reply can start with the same byte.
+    if (!f?.ok || f.total !== 1 || f.payload[0] !== ACK[0]) {
       super._onMessage(msg);
       return;
     }

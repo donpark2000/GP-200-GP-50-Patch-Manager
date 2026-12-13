@@ -324,3 +324,25 @@ test("gp50 ports: GP-50 only", () => {
   for (const n of ["GP-50", "GP-50 MIDI 1"]) assert.equal(isGp50Name(n), true, n);
   for (const n of ["GP-5", "GP-500", "GP-200", "", undefined]) assert.equal(isGp50Name(n), false, String(n));
 });
+
+// ---- Another program's replies (Valeton Suite open; hardware, 2026-12-13) --------
+
+// The name list as another program's request makes the pedal send it: 106 frames.
+const otherList = Array.from({ length: 106 }, (_, i) => frameToWire(106, i, i ? new Array(19).fill(i % 16) : [0x12, 0x40, ...new Array(17).fill(0)]));
+
+test("gp50 reading: another program's reply, still arriving, doesn't get into ours", async () => {
+  let mix = (f) => f;
+  const { pedal, reader } = setup({ faults: (f) => mix(f) });
+  const want = [...pedal.bodies[60]];
+  const check = async () => assert.deepEqual([...(await reader.readSlotPatch(60)).prst.slice(0x29)], want);
+  mix = (f) => [...otherList.slice(40), ...f]; // its tail ahead of our reply (what stopped the writes)
+  await check();
+  mix = (f) => [...otherList, ...f]; // the whole of it, first frame too
+  await check();
+  mix = (f) => [...f.slice(0, 10), ...otherList.slice(1), ...f.slice(10)]; // in the middle of ours
+  await check();
+  mix = (f) => [...otherList.slice(1), ...f.filter((_, i) => i !== 5)]; // and ours incomplete still fails
+  await assert.rejects(reader.readSlotPatch(60), /got 28 of 29 frames, missing 5/);
+  mix = () => otherList.slice(1); // only the other's: no reply of ours
+  await assert.rejects(reader.readSlotPatch(60), /no reply at all/);
+});

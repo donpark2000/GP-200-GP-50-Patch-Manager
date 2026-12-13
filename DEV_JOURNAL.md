@@ -10443,3 +10443,81 @@ editor or another tool can stay open. For Valeton Suite with a GP-50 that isn't
 so (two runner writes stopped with it open, one passed with it closed), so Help
 now says to close it before writing to a GP-50. Not tried in the web app itself;
 the wording says "can". The GP-200 sentence is unchanged.
+
+## 2026-12-13: published 1.2.0
+
+**Published 1.2.0** (developer: "Yes, publish 1.2.0"): PR #14 merged
+(`a8a6b7f`); CI's test and deploy passed on the first try. Live: the page loads
+`v/a8a6b7f/`, `version.js` RELEASE "1.2.0", BUILD "a8a6b7f, 2026-12-13", Help
+has the Valeton Suite line. GitHub Release `v1.2.0`. Holds Q19 (the expression
+pedal) and the GP-50 write no longer stopping over pedal settings.
+
+**Status (start here next session), 2026-12-13, after publishing:** nothing
+unpublished but this entry. **Open:** (1) developer sends the Valeton report
+(`2026-12-13_expression-pedal`: the .md and `57-Clean FUZZ.prst`); keep that
+folder until sent; (2) the web app's new pedal messages were never seen on a
+real pedal; (3) purge `2026-12-13_gp200-pedal-range` and
+`2026-12-13_gp50-factory-ctrl` (results recorded; ask first); (4) older items:
+PR #15 on the original web app (not merged), Q14(a), Q20, monthly survey about
+2027-01-09.
+
+## 2026-12-13: why Valeton Suite stopped the GP-50 writes (from the logs)
+
+Developer asked why Suite gets in the way when the GP-200's editor never has.
+From `2026-12-13_expression-pedal\now2` (Suite open) and `now4` (closed):
+
+- With Suite open, 8 ms after the write's last acknowledgement a **106-frame
+  name-list reply** (`12 40`) arrives that we never asked for; with Suite closed,
+  nothing. So Suite asks for the names when the pedal reports a change. Replies
+  go to every program with the port open: a MIDI reply isn't addressed.
+- We asked for slot 60 while that list was still streaming. **Our reader is at
+  fault for the stop:** it checks the kind of a reply only on frame 0, so the
+  tail of Suite's list (continuation frames) went into our reply, and our own
+  frame 0 then failed on the total (29 against 106). The pedal had answered us
+  correctly (29 frames from 1.584 s).
+- **Fix, not done:** `gp50/device.js` should ignore continuation frames until its
+  own frame 0, and frames with another total. **Still to test with Suite open:**
+  a several-patch restore, since a request of Suite's landing during the next
+  write may make the pedal drop it (the writer retries). Then revisit the Help
+  line.
+- **GP-200:** restores with its editor open have never failed; evidently it asks
+  for nothing on its own when we write (not established why). Our GP-200 reader
+  also doesn't check which patch a dump is for (`device.js` `_onMessage`), so it
+  relies on that.
+
+**Purged (developer: "Yes - recycle both"):** `2026-12-13_gp200-pedal-range` and
+`2026-12-13_gp50-factory-ctrl`, to the Recycle Bin.
+
+## 2026-12-13: GP-50 reader ignores other programs' replies (developer: "Yes - fix it")
+
+`device.js`: a later frame counts only after our reply's frame 0 and with its
+total. `writer.js`: only a one-frame message is an acknowledgement (a later
+frame of a longer reply can start with 0x14). Two tests, each shown to fail with
+its fix removed; suite 407 pass. On the branch, not published.
+
+**The phone app isn't the source** (developer: the GP-50's Bluetooth link to
+the phone app was connected all along): the write that passed, with Suite
+closed, saw no unasked name list.
+
+**Status (start here next session), 2026-12-13:** waiting for the developer to
+open Valeton Suite; then restore GP-50 patches 61-80 onto themselves with the
+runner (they hold no pedal settings; 56-59 are left alone, the developer's
+test settings are on 56, 57 and 59). If it passes: ask to publish 1.2.1 without
+the "close Valeton Suite" Help line.
+
+## 2026-12-13: restore with Valeton Suite open passes (hardware)
+
+Suite open, phone app's Bluetooth link also connected: GP-50 patches 61-80
+rewritten with their own content, **20 of 20 written and read back identical**,
+then all 100 identical to the backup taken just before. Suite asked for the name
+list after every write (20 times); 1,118 of its frames arrived during our reads
+and were ignored. One patch (62) needed a second attempt: frame 6 of 29 not
+acknowledged, with nothing else arriving then; the late acknowledgement came
+later, the pedal's known held acknowledgement, so not shown to be Suite's doing.
+Run cost: under 1 point of either limit (5-hour 10%, weekly 30%). The "close
+Valeton Suite" Help line is removed.
+
+**Status (start here next session), 2026-12-13:** the reader fix is on
+`gp50-experiments`, not published: **waiting for the developer's OK to publish
+1.2.1**. Not tried in the web app with Suite open (same reading and writing
+code). Older open items as in the "after publishing" status above.

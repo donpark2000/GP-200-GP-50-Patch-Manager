@@ -89,6 +89,7 @@ export class Gp50Reader {
       }, this.timeoutMs);
       this.pending = {
         fn,
+        total: () => asm.total, // null until its first frame
         fail: (err) => done(reject, err),
         frame: (f) => {
           try {
@@ -128,6 +129,15 @@ export class Gp50Reader {
     // and keep waiting.
     if (f.index === 0 && (f.payload[0] !== KIND_READ || f.payload[1] !== this.pending.fn)) {
       this.log.info(`The pedal sent this during a read: ${toHex(f.payload)}`);
+      return;
+    }
+    // Replies aren't addressed: every program with the port open gets them, and
+    // another's can still be arriving when ours starts (Valeton Suite asks for
+    // the name list after a write; DEV_JOURNAL.md 2026-12-13). Only a first
+    // frame says what it answers, so a later one counts only after ours, with
+    // the same total.
+    if (f.index > 0 && f.total !== this.pending.total()) {
+      this.log.debug("A frame of another reply, ignored");
       return;
     }
     this.pending.frame(f);
