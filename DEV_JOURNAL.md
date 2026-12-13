@@ -10265,3 +10265,23 @@ and after. Nothing tried on a pedal yet.
 then a check on the pedals (a converted wah patch on the GP-50) and publishing
 as 1.2.0 with their OK. Then ask to purge
 `GP-200-testing\2026-12-13_gp50-factory-ctrl`.
+
+## 2026-12-13: GP-200 pedal Modes A and B (developer); copy rules under discussion
+
+**Developer:** the GP-200's pedal has a switch under it; pressing hard changes
+between Mode A and Mode B, two separate settings. A patch sets what each does
+(up to 3 parameters) and which mode it starts in; usual: A volume, B wah,
+start A. **So the "EXP 2" in the entry above, the rules and a report line is
+Mode B** (ids 10-12); ids 20-22, unused in all 256 patches, are not known
+(perhaps an external pedal).
+
+**Developer's proposed rules (not yet agreed or built):** GP-50 to GP-200:
+volume to Mode A, B left as the default wah; anything else to Mode B, A left
+as volume. GP-200 to GP-50: Mode B's first parameter if B is assigned, else
+A's; volume keeps its state, anything else starts off.
+
+**Measured (2026-09-30 backup, 256 patches):** Mode B is assigned in all 256;
+250 hold the default (wah Position), 6 something else (7-D, 8-C, 14-C, 14-D,
+22-B, 29-C). **Byte 0x3A is 1 in exactly 6 patches, all with the wah stored
+on** (2-B, 4-A, 6-D, 15-A, 34-C, 49-C): probably the starting mode (1 = B);
+not confirmed on the pedal.
