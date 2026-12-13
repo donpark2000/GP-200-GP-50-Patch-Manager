@@ -2,9 +2,12 @@
 
 This repository is the **GP-200 & GP-50 Patch Manager**, started on
 2026-12-06 from `donpark2000/GP-200-Patch-Manager-Web` with its full
-history (developer's decision; journal, "Stage 4: name"). The old
-repository and its live site are left alone: the working GP-200 app, and a
-clean base for others. All GP-50, copying and stage 4 work happens here.
+history (developer's decision; journal, "Stage 4: name"). All GP-50,
+copying and stage 4 work happens here. The older repos (the CLI and
+`GP-200-Patch-Manager-Web`) got the known fixes on 2026-12-12 and are
+marked superseded by this one: no further development or bug fixing
+planned; anyone may still use them and open issues (developer,
+2026-12-12).
 
 ## Starting a session
 

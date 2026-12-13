@@ -96,6 +96,13 @@ are mostly marked "developer" in DESIGN.md itself, and aren't repeated here.
 | No precious patches | Writes anywhere, no backup first, usage check before writes | Developer, 2026-11-25 (the 85% was replaced by the agreed method, row 1) | New |
 | No inferred rules | Propose rules and wait for a yes; tag who set each | Developer, 2026-11-25 | New |
 
+## 7. Set 2026-12-12 (developer)
+
+| Rule | Set by |
+|---|---|
+| The CLI and `GP-200-Patch-Manager-Web` are superseded by this app: no further development or bug fixing planned, said in each README; they stay usable and open to issues | Developer, 2026-12-12 ("making it clear there are no future plans for their evolution is appropriate") |
+| Docs are kept in sync with the code (READMEs, design notes) | Developer, 2026-12-12 ("The docs should be in sync with the code") |
+
 ## 6. Set 2026-12-09 (developer)
 
 | Rule | Set by |

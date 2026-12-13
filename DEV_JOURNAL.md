@@ -9980,3 +9980,36 @@ the Facebook post draft; (5) the older open items (Q14-Q25, survey about
   (UTC), and the live `prst.js`, `template.js`, `device.js` and `app.js` have
   the fixes.
 - Both local checkouts are back on `main`, up to date.
+
+**Purged** (developer: "Yes - recycle it", 2026-12-12):
+`GP-200-testing\2026-12-12_older-apps` (3 files: the two read-only exports
+and the backup log) sent to the Recycle Bin; results are above.
+
+## 2026-12-12: The older repos marked superseded; docs in step with the code (developer)
+
+**Developer, 2026-12-12:** "The docs should be in sync with the code";
+and each older repo gets a section saying no further development or bug
+fixing is planned, superseded by this project; "The old stuff is there and
+anyone can use it if they want and even log bug reports or requests".
+Recorded in RULES.md (section 7) and CLAUDE.md.
+- **Both older READMEs:** a "No further development" section near the
+  top, linking this repo and its site, saying they stay usable and open to
+  issues. CLI README also: Status says exports before 2026-12-12 lack the
+  header (upload and export again to fix one); Roadmap and Contributing
+  point to the new section (the old "actively evolving" line and roadmap
+  items removed; the macOS build still noted as never tried on a Mac).
+- **CLI `PROTOCOL_NOTES.md`:** a correction where a 2026-09-27 finding
+  called 0x28-0x2D "the Valeton-only stamp", one of the "unavoidable"
+  differences from Valeton's exports. That was the missing header, seen
+  and set aside in September; a lesson already in the standards skill
+  ("Build fakes from the real thing") and, here, a case of "check whether
+  it matters" answered too early, without trying an import.
+- **Original web app DESIGN.md:** "Lost connection" says a cut write stops
+  at once and an open confirmation is cancelled.
+- **This repo:** DESIGN.md "Parity with the CLI": the PARM header is no
+  longer an exception (the CLI writes it since today); README: the
+  earlier app has no further development planned.
+- Searched all three repos' docs and pages for the fixed behaviour
+  (header, stamp, Style, unplug, zip, retries): nothing else out of step.
+  The older app's Help says nothing on these, and this app's Help leaves
+  them out too (decided 2026-12-10: no Help note).
