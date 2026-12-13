@@ -10157,3 +10157,12 @@ read only, PASSED, 0 retries).
   "It'sGP-200"), so the reset didn't replace them; 9 state-rule breaks
   there, expected from copies written before the converter computed the
   state bytes. Not factory evidence.
+
+**Q19, first EXP patch** (developer: "I saved patch 56 leaving exp set to
+vol with range between 20 and 50"; read with the runner, compared with the
+read a few minutes before). Only three bytes changed: the header byte 20
+(checksum-like), **2007: 0 -> 20** and **2008: 100 -> 50**. So 2007 and 2008
+are the EXP volume min and max, confirmed on the pedal, as VLTN's layout
+says. 2003-2006, 2009 and 200A unchanged (2004 = 0, 2005 = 100, the rest
+0): the target module and knob are still unconfirmed; they need a patch with
+EXP on a module's knob.
