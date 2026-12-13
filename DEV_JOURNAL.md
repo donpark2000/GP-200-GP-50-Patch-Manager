@@ -31,23 +31,6 @@ This journal records only what's new or different for the browser.
   to `GP-200-testing\2026-12-11_ctrl-3-4`; Claude compares them with an
   ordinary patch to find where CTRL 3/4 land. If they exist, decide whether
   to carry them. Order: real-pedal checks first, then this.
-- **Q15. Synced Time/Rate the target can't sync.** (2026-11-25.) Now set to
-  the target's default ("was set by tempo"). The note length and the patch's
-  tempo give the time in ms (a quarter note at 120 BPM is 500 ms), so it
-  could be carried as that, then limited. A rule and a test; no pedal needed.
-- **Q16. Tone controls lost in a close match.** (2026-11-25.) Many close amp
-  matches drop Bass/Middle/Treble or Presence; Hyper EQ's bands are set flat.
-  Where the target's EQ module is free (off, or not in the source), the lost
-  tone could be rebuilt there, approximately. Worth it? Needs a rule and
-  listening.
-- **Q17. The loser of a two-for-one module.** (2026-11-25.) GP-200 PRE and WAH
-  both want the GP-50's PRE; the loser is left out (6-D lost its PRE to the
-  wah). A boost or overdrive that loses could go to DST if DST is free. Count
-  how often first.
-- **Q18. GP-200 Volume module at a fixed level.** (2026-11-25.) Left out
-  (a volume pedal, no GP-50 module). Where it isn't worked by EXP and sits
-  below full, its level could be folded into patch volume. Check how the
-  level adds up, then listen.
 - **Q19. EXP both ways.** (2026-11-25.) GP-200 EXP isn't carried (no built-in
   pedal on the GP-50), GP-50 EXP isn't carried (fields 2003-200A not
   confirmed). For someone with an external pedal on the GP-50's jack, the
@@ -56,6 +39,12 @@ This journal records only what's new or different for the browser.
   whether it's wanted.
   *2026-12-11:* layout from VLTN: on/off, knob min/max, volume position,
   min/max, target module, target knob (entry of 2026-12-11).
+  *2026-12-12, developer: wanted.* "valuable to preserve settings that could
+  be mapped to an external expression pedal. Or CTRL switch that could be
+  mapped to external foot switches. The GP-50 can take either in the same
+  jack (but not both at once)." Needs Q14 (b) (does a GP-50 patch hold CTRL
+  3 and 4?) and one GP-50 patch with an EXP assignment to confirm VLTN's
+  layout; see the entry of 2026-12-12, "Q19 wanted".
 - **Q21. Back up and restore user IRs and SnapTones?** (developer,
   2026-11-25.) A patch holds only the number of the user IR or SnapTone
   place it uses, not the sound. Valeton's software has no way to back them
@@ -95,27 +84,49 @@ This journal records only what's new or different for the browser.
   *2026-12-11:* VLTN Tone Studio uploads both to the GP-200 family and the
   GP-5/50, and says in its own screens that neither can be read back; it
   keeps a copy of each uploaded file instead (entry of 2026-12-11).
-- **Q23. Hyper EQ's bands on the GP-50.** (2026-11-26, sound tests.) The
-  GP-200's 10-band Hyper EQ goes to the GP-50's Guitar EQ 1 (5 bands), but
-  no band shares a name, so every band is dropped and the copy is flat.
-  Carrying each band to the nearest of the target's (and EQs the other way)
-  would need a rule; not a pick by ear (flat at the defaults, all EQs sound
-  alike). For the developer: worth a rule? Related to Q16.
+  *2026-12-12, developer:* not raised again; the developer shares any news
+  ("otherwise it is just a distraction").
 - **Q20. GP-50 fields taken, not confirmed.** (2026-11-25.) Which 3001 on/off
   bit is which module (taken in module order; CTRL's are, and listening hasn't
   contradicted it), 2001 patch volume, 2002 tempo; and whether the two pedals'
   volume scales mean the same loudness. Small write tests settle the fields.
   *2026-12-11:* VLTN agrees on 2001 (0-100), 2002 (40-260) and the 3001 bit
   order (entry of 2026-12-11); loudness still open.
-- **Q25. Review a couple of conversion reports** (developer, 2026-12-07,
-  put off to a later session). Including an unknown effect code (rule 2.6)
-  and its CTRL assignment dropped. Claude makes examples from real patches
-  with one code changed, converted both ways; see the 2026-12-07 status
-  entry.
-  *2026-12-07, overnight:* the examples are made, waiting for the
-  developer: `GP-200-testing\2026-12-07_q25-reports` (journal entry "Step 5,
-  the agreed text").
 ## Resolved
+
+- **Q15, Q16, Q17, Q18, Q23: conversion refinements, closed without a
+  change** (developer, 2026-12-12: "ignore. Unless I get complaints or
+  suggestions it seems to fit well within our guidance that our conversions
+  are close but not exact and should be considered a starting point to
+  assist in manually adjusting them to get the desired sound"). Reopen only
+  on a user's report. The questions as they stood:
+  - **Q15. Synced Time/Rate the target can't sync.** (2026-11-25.) Now set to
+    the target's default ("was set by tempo"). The note length and the patch's
+    tempo give the time in ms (a quarter note at 120 BPM is 500 ms), so it
+    could be carried as that, then limited. A rule and a test; no pedal needed.
+  - **Q16. Tone controls lost in a close match.** (2026-11-25.) Many close amp
+    matches drop Bass/Middle/Treble or Presence; Hyper EQ's bands are set flat.
+    Where the target's EQ module is free (off, or not in the source), the lost
+    tone could be rebuilt there, approximately. Worth it? Needs a rule and
+    listening.
+  - **Q17. The loser of a two-for-one module.** (2026-11-25.) GP-200 PRE and WAH
+    both want the GP-50's PRE; the loser is left out (6-D lost its PRE to the
+    wah). A boost or overdrive that loses could go to DST if DST is free. Count
+    how often first.
+  - **Q18. GP-200 Volume module at a fixed level.** (2026-11-25.) Left out
+    (a volume pedal, no GP-50 module). Where it isn't worked by EXP and sits
+    below full, its level could be folded into patch volume. Check how the
+    level adds up, then listen.
+  - **Q23. Hyper EQ's bands on the GP-50.** (2026-11-26, sound tests.) The
+    GP-200's 10-band Hyper EQ goes to the GP-50's Guitar EQ 1 (5 bands), but
+    no band shares a name, so every band is dropped and the copy is flat.
+    Carrying each band to the nearest of the target's (and EQs the other way)
+    would need a rule; not a pick by ear (flat at the defaults, all EQs sound
+    alike). For the developer: worth a rule? Related to Q16.
+- **Q25. Review a couple of conversion reports: done** (developer,
+  2026-12-12: "The conversion reports I reviewed in the new tabular format
+  are fine"). The review was of the reports in the table layout of 1.1.x;
+  the 2026-12-07 examples' folder no longer exists.
 
 - **Q13. Tell users about the driver? Closed 2026-12-11: no (developer).**
   (2026-11-24.) Windows (an update) can switch the pedals to a driver under
@@ -10051,3 +10062,29 @@ Recorded in RULES.md (section 7) and CLAUDE.md.
   (`cfe99cf`); the main run passed; the "latest" release now points at
   `cfe99cf`, published 2026-12-13 02:37 UTC, with all three executables.
   Download counts restarted from zero (release remade).
+
+## 2026-12-12: Open questions trimmed; Q19 wanted (developer)
+
+- **Closed without a change:** Q15, Q16, Q17, Q18, Q23 (conversions are a
+  starting point; reopen on a user's report). **Q25 done** (the developer
+  reviewed the table-format reports: "fine"). **Q21** stays open but isn't
+  raised again. Moved to Resolved with the developer's words.
+- **Q19 wanted** (developer, 2026-12-12): keep what can go to an external
+  expression pedal or external footswitches on the GP-50's jack (either one
+  at a time, the pedal's own setting; a patch can hold both). What is known:
+  - GP-200: 9 EXP records at 0x3B8 (ids 00-02, 10-12, 20-22: module,
+    control and two floats each); every patch seen has EXP 1 on the volume
+    module and EXP 2 on the wah, the built-in pedal's two modes. CTRL 3-8
+    masks at 0x460 (layout confirmed 2026-11-24).
+  - GP-50: EXP fields 0x2003-0x200A from VLTN only (on/off, the knob's
+    min/max, the volume position and its min/max, one target module and
+    knob); not yet confirmed on the pedal. Whether a patch holds CTRL 3
+    and 4 at all: unknown (Q14 b).
+  - **A choice for the developer:** a GP-200 patch's pedal drives two things
+    (volume, and the wah by toe switch), the GP-50's one target. Which to
+    carry, and whether a wah on the pedal then stays on (today it's
+    switched off so it doesn't sit at one setting).
+  - **Needed from the pedals** (one session, reads only on my side): two
+    GP-50 patches made in Valeton Suite, CTRL 3 and 4 on different modules
+    (the Q14 b test), and one with an EXP target and min/max changed; Q14 (a),
+    a second look at GP-200 3-B's CTRL 3; Q20's loudness can ride along.
