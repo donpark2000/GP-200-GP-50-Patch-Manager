@@ -393,3 +393,12 @@ test("gp50 writing: a late acknowledgement after the read between is waited for;
   await assert.rejects(c.writer.writeSlotPatch(99, US_LEAD, yes), /closed|not acknowledged/);
   assert.equal(writesSent(c.pedal).length, 4);
 });
+
+test("gp50 write: another program's reply frames during a write aren't taken for acknowledgements", async () => {
+  // A later frame of a longer reply that happens to start as an acknowledgement does (0x14).
+  const stray = frameToWire(106, 7, [0x14, ...new Array(18).fill(0)]);
+  const { writer, pedal, log } = setup({ ackFaults: (acks, i) => (i === 3 ? [stray, ...acks] : acks) });
+  assert.equal((await writer.writeSlotPatch(99, US_LEAD, yes)).attempts, 1);
+  assert.deepEqual(pedal.stored, [99]);
+  assert.match(log.text(), /unasked: 14 00/);
+});
