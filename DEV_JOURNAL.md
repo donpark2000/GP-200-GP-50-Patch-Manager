@@ -10487,3 +10487,20 @@ From `2026-12-13_expression-pedal\now2` (Suite open) and `now4` (closed):
 
 **Purged (developer: "Yes - recycle both"):** `2026-12-13_gp200-pedal-range` and
 `2026-12-13_gp50-factory-ctrl`, to the Recycle Bin.
+
+## 2026-12-13: GP-50 reader ignores other programs' replies (developer: "Yes - fix it")
+
+`device.js`: a later frame counts only after our reply's frame 0 and with its
+total. `writer.js`: only a one-frame message is an acknowledgement (a later
+frame of a longer reply can start with 0x14). Two tests, each shown to fail with
+its fix removed; suite 407 pass. On the branch, not published.
+
+**The phone app isn't the source** (developer: the GP-50's Bluetooth link to
+the phone app was connected all along): the write that passed, with Suite
+closed, saw no unasked name list.
+
+**Status (start here next session), 2026-12-13:** waiting for the developer to
+open Valeton Suite; then restore GP-50 patches 61-80 onto themselves with the
+runner (they hold no pedal settings; 56-59 are left alone, the developer's
+test settings are on 56, 57 and 59). If it passes: ask to publish 1.2.1 without
+the "close Valeton Suite" Help line.
