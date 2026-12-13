@@ -10013,3 +10013,9 @@ Recorded in RULES.md (section 7) and CLAUDE.md.
   (header, stamp, Style, unplug, zip, retries): nothing else out of step.
   The older app's Help says nothing on these, and this app's Help leaves
   them out too (decided 2026-12-10: no Help note).
+- **Published:** CLI PR #2 (`519391d`) and web app PR #13 (`d8ef8eb`),
+  merged after their checks passed; both READMEs on GitHub show "No further
+  development". This repo's README and DESIGN.md changes are on
+  `gp50-experiments` and reach `main` with this app's next publish. Not
+  changed: the old site's own pages (Home, Help) say nothing about being
+  superseded, and the repos' GitHub descriptions are as they were.
