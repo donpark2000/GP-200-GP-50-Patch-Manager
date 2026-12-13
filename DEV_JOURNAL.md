@@ -10189,3 +10189,13 @@ not the module's number plus 1 (that gives 8 for delay): with 3 for DST it
 fits either the 1-based **place in the chain** (order 0,1,2,9,3,...: DST
 3rd, DLY 9th) or a fixed list with one more entry between DST and DLY (NAM
 in its usual place). A patch with the chain reordered would tell them apart.
+**Q19, fourth EXP patch: the target's numbering** (patch 59; the developer
+found DST, NAM, AMP, CAB and EQ fixed in place, per the manual: only NR,
+PRE, MOD, DLY, RVB move). NR moved to the end of the chain (order
+1,2,9,3,4,5,6,7,8,0), EXP on delay Feedback: **2009 = 9, 200A = 2**, as on
+58, though the delay is now 8th. So **2009 is a fixed list, not the chain
+place**: the manual's order NR 1, PRE 2, DST 3, N->S (NAM) 4, AMP 5, CAB 6,
+EQ 7, MOD 8, DLY 9, RVB 10, with 0 = volume. DST (3) and DLY (9) seen on
+the pedal; the other numbers follow from that order. 200A = the setting's
+number as in the effect map. 2003 stayed 0 throughout (meaning still
+unknown).
