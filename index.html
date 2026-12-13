@@ -160,7 +160,8 @@
     <ol>
       <li>Connect the GP-200, the GP-50 or both to your computer with a USB cable, and turn them on.</li>
       <li>Valeton's editor or another tool for the pedal can stay open, but don't use it while a backup, restore or
-        template write is running. After a restore, reload the patches in the other tool before editing there,
+        template write is running. Before writing to a GP-50, close Valeton Suite: even untouched, it can stop the
+        write. After a restore, reload the patches in the other tool before editing there,
         so it doesn't save an old copy over a restored patch.</li>
       <li>You must use a browser that supports Web MIDI (for example, Chrome or Edge on a computer). If yours
         doesn't, the page says so as soon as it opens: "This browser can't reach the pedal: it has no Web MIDI."
@@ -226,7 +227,8 @@
     <ul>
       <li>The GP-50 has one PRE module where the GP-200 has PRE and WAH, so one of the two is left out.</li>
       <li>The GP-200 has more CTRL assignments than the GP-50.</li>
-      <li>The GP-50 has no built-in expression pedal.</li>
+      <li>The GP-50 has no built-in expression pedal. One plugged into its jack works one thing per patch,
+        usually the volume, so some of the GP-200's pedal settings aren't copied.</li>
       <li>Names longer than 10 characters are shortened for the GP-50.</li>
       <li>The GP-200 has 256 patch slots, the GP-50 100.</li>
     </ul>
@@ -245,6 +247,8 @@
     <p>A restore overwrites the slots shown in orange; every other slot is left alone. Back up the pedal first.
       Each patch is read back and checked after it's written, and the list is read again afterwards, so it always
       shows what's on the pedal.</p>
+    <p><b>The GP-50 doesn't take expression pedal settings from a file</b> (Valeton's own software included).
+      The app says which patches to set by hand, and <b>Save notes</b> what to set.</p>
     <p><b>Your own IRs and NAM captures aren't in a backup.</b> A patch only stores the <i>number</i> of the
       User-IR or SnapTone (NAM) slot it uses, not the file in it. On another pedal, or after that slot has been
       loaded with something else, the patch will sound different. The app warns about these patches when you

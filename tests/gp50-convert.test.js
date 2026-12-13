@@ -121,7 +121,7 @@ test("GP-200 to GP-50: a wah worked by the expression pedal counts as off (decis
   const wah = find("gp200", (e, k) => e.modules.join() === "WAH" && map.toGp50[k]?.match === "close");
   assert.ok(wah, "a GP-200 wah with a GP-50 match");
   const comp = readGp200(skeletonBytes()).modules[0];
-  // The skeleton's PRE effect, off, wants the GP-50's PRE too: it keeps it.
+  // The skeleton's PRE effect, off, wants the GP-50's PRE too. The pedal isn't to work the wah (the patch starts in Mode A), so it keeps it.
   const r = gp200ToGp50(gp200((p) => { setFx(p.modules[1], wah[0], wah[1]); p.modules[1].on = true; }), map);
   const pre = readGp50(r.prst).modules[GP50_MODULES.indexOf("PRE")];
   assert.equal(pre.code, comp.code, "the PRE effect, not the wah");
@@ -661,4 +661,124 @@ test("GP-200 on flag: 0 is off, 1 and any other value are on, as on the pedal", 
   assert.equal(flag(1), true);
   assert.equal(flag(2), true, "2 plays as on");
   assert.equal(flag(0xff), true);
+});
+
+// ---- the expression pedal (Q19; DESIGN.md "Converter rules") ----
+
+/** GP-200 EXP record `i` (0-2 Mode A, 3-5 Mode B) set in a readGp200 patch. */
+const expOn = (p, i, module, control, min = 0, max = 100) => Object.assign(p.exp[i], { module, control, a: max, b: min });
+const VOL200 = GP200_MODULES.indexOf("VOL"), WAH200 = GP200_MODULES.indexOf("WAH"), DST200 = GP200_MODULES.indexOf("DST");
+const PRE50 = GP50_MODULES.indexOf("PRE");
+const cWah = () => find("gp200", (e, k) => e.modules.join() === "WAH" && map.toGp50[k]?.match === "same");
+const onWah = (p) => { const [code, fx] = cWah(); setFx(p.modules[WAH200], code, fx); p.modules[WAH200].on = true; };
+/** A GP-200 patch whose PRE goes to the GP-50's DST, leaving the PRE to a wah. */
+const freePre = (p) => { const [code, fx] = find("gp200", (e, k) => e.modules.includes("PRE") && map.gp50[map.toGp50[k]?.to]?.module === "DST"); setFx(p.modules[0], code, fx); };
+const drive = (p) => { const [code, fx] = find("gp200", (e, k) => e.modules.includes("DST") && map.toGp50[k]?.match === "same" && map.gp50[map.toGp50[k].to].module === "DST" && e.controls[0]?.min === 0 && e.controls[0].max === 100); setFx(p.modules[DST200], code, fx); };
+const pedalOf = (r) => readGp50(r.prst).pedal;
+const expNotes = (r) => r.notes.filter((t) => t.startsWith("EXP:"));
+const VOLUME = { target: 0, knob: 0, min: 0, max: 100, volMin: 0, volMax: 100 };
+
+test("the GP-200 pedal's starting mode is read and written (byte 0x3A, confirmed on 4-A)", () => {
+  assert.equal(readGp200(skeletonBytes()).startB, false);
+  const b = gp200((p) => { p.startB = true; });
+  assert.equal(b[0x3a], 1);
+  assert.equal(readGp200(b).startB, true);
+});
+
+test("expression pedal, GP-200 to GP-50: an untouched Mode B doesn't count, so the volume and its range go over", () => {
+  const plain = gp200ToGp50(gp200(), map);
+  assert.deepEqual(pedalOf(plain), VOLUME);
+  assert.deepEqual(expNotes(plain), []);
+  const narrowed = gp200ToGp50(gp200((p) => expOn(p, 0, VOL200, 0, 20, 50)), map);
+  assert.deepEqual(pedalOf(narrowed), { ...VOLUME, volMin: 20, volMax: 50 });
+  assert.deepEqual(expNotes(narrowed), []);
+  // Even with the wah switched on, a patch starting in Mode A keeps the volume, and the wah is off.
+  const onA = gp200ToGp50(gp200((p) => { freePre(p); onWah(p); }), map);
+  assert.deepEqual([pedalOf(onA).target, readGp50(onA.prst).modules[PRE50].on, expNotes(onA)], [0, false, []]);
+});
+
+test("expression pedal, GP-200 to GP-50: a patch starting in Mode B gives the pedal the wah, switched off", () => {
+  const r = gp200ToGp50(gp200((p) => { freePre(p); onWah(p); p.startB = true; p.ctrlMasks[0] = 1 << WAH200; }), map);
+  const g = readGp50(r.prst);
+  const name = map.gp50[map.toGp50[cWah()[0]].to].name;
+  // 2 = PRE in the pedal's list of targets, 3 = Position.
+  assert.deepEqual(g.pedal, { target: 2, knob: 3, min: 0, max: 100, volMin: 0, volMax: 100 });
+  assert.equal(g.modules[PRE50].on, false);
+  assert.deepEqual(expNotes(r), [`EXP: the GP-50's pedal setting is ${name} Position, not the volume (it drives one thing)`]);
+  assert.ok(r.notes.includes(`CTRL 1: WAH not carried: ${name} stays off (the expression pedal worked it)`), r.notes.join("\n"));
+});
+
+test("expression pedal, GP-200 to GP-50: what the pedal works takes a shared module from an off effect, not an on one", () => {
+  const wahB = (on) => gp200ToGp50(gp200((p) => { p.modules[0].on = on; onWah(p); p.startB = true; }), map);
+  assert.equal(pedalOf(wahB(false)).target, 2, "the wah takes the PRE from the off effect");
+  assert.deepEqual(pedalOf(wahB(true)), VOLUME, "an on effect keeps it, and Mode A's volume is used");
+});
+
+test("expression pedal, GP-200 to GP-50: a Mode B someone set up is used; its effect keeps the on/off it had, unless it's a wah or pitch", () => {
+  for (const on of [true, false]) {
+    const r = gp200ToGp50(gp200((p) => { drive(p); p.modules[DST200].on = on; expOn(p, 3, DST200, 0, 32, 50); }), map);
+    assert.deepEqual(pedalOf(r), { target: 3, knob: 0, min: 32, max: 50, volMin: 0, volMax: 100 });
+    assert.equal(readGp50(r.prst).modules[GP50_MODULES.indexOf("DST")].on, on, "a drive keeps its state");
+    assert.match(expNotes(r).join(), /^EXP: the GP-50's pedal setting is .* \(32-50\), not the volume \(it drives one thing\)$/);
+  }
+  // Mode B's volume: used too (22-B of the backup), and Mode A's knob is reported.
+  const vol = gp200ToGp50(gp200((p) => { drive(p); expOn(p, 0, DST200, 0); expOn(p, 3, VOL200, 0, 10, 90); }), map);
+  assert.deepEqual(pedalOf(vol), { ...VOLUME, volMin: 10, volMax: 90 });
+  assert.deepEqual(expNotes(vol), ["EXP: its assignment to DST not carried (the GP-50's pedal drives one thing)"]);
+  // Only the first of a mode's settings is used.
+  const two = gp200ToGp50(gp200((p) => { drive(p); expOn(p, 3, DST200, 0); expOn(p, 4, VOL200, 0); }), map);
+  assert.equal(pedalOf(two).target, 3);
+});
+
+test("expression pedal, GP-200 to GP-50: a pitch effect on the pedal is switched off; a setting that can't be copied falls to the next", () => {
+  const [code, fx] = find("gp200", (e) => e.name === "Pitch");
+  const hi = fx.controls.find((c) => c.name === "Hi Pitch").pos; // 0-24, not carried
+  const r = gp200ToGp50(gp200((p) => { setFx(p.modules[0], code, fx); p.modules[0].on = true; expOn(p, 3, 0, hi, 0, 12); }), map);
+  assert.equal(readGp50(r.prst).modules[PRE50].on, false);
+  assert.ok(r.notes.some((t) => /^PRE: .*switched off: the expression pedal worked it/.test(t)), r.notes.join("\n"));
+  assert.deepEqual(pedalOf(r), VOLUME);
+  assert.deepEqual(expNotes(r), ["EXP: its assignment to PRE not carried (the GP-50's pedal drives one thing)"]);
+});
+
+const delayWithFeedback = () => find("gp50", (e, k) => e.module === "DLY" && map.toGp200[k]?.match === "same" && e.controls.some((c) => c.name === "Feedback"));
+const delayPatch = (knobName, min, max) => {
+  const [code, fx] = delayWithFeedback();
+  return gp50((p) => {
+    setFx(p.modules.find((m) => m.module === "DLY"), code, fx);
+    p.pedal = { target: 9, knob: fx.controls.find((c) => c.name === knobName).pos, min, max, volMin: 0, volMax: 100 };
+  });
+};
+
+test("expression pedal, GP-50 to GP-200 and back: the volume to Mode A, anything else to Mode B, starting in A", () => {
+  const vol = gp50ToGp200(gp50((p) => { p.pedal = { ...VOLUME, volMin: 20, volMax: 50 }; }), map);
+  assert.deepEqual(readGp200(vol.prst).exp[0], { id: 0, module: VOL200, control: 0, a: 50, b: 20 });
+  assert.deepEqual(readGp200(vol.prst).exp.slice(3), readGp200(skeletonBytes()).exp.slice(3), "Mode B stays the default");
+  assert.deepEqual(expNotes(vol), []);
+  assert.deepEqual(pedalOf(gp200ToGp50(vol.prst, map)), { ...VOLUME, volMin: 20, volMax: 50 });
+
+  const dly = gp50ToGp200(delayPatch("Feedback", 40, 50), map);
+  const p = readGp200(dly.prst);
+  assert.deepEqual([p.exp[0].module, p.exp[3].module, p.exp[3].a, p.exp[3].b, p.startB], [VOL200, GP200_MODULES.indexOf("DLY"), 50, 40, false]);
+  assert.match(expNotes(dly).join(), /^EXP: the pedal works .* Feedback \(40-50\) in Mode B; Mode A keeps the volume$/);
+  const back = pedalOf(gp200ToGp50(dly.prst, map));
+  assert.deepEqual([back.target, back.min, back.max], [9, 40, 50]);
+
+  const [code, fx] = find("gp50", (x) => x.name === "C-Wah");
+  const wah = gp50ToGp200(gp50((q) => { const m = q.modules[1]; setFx(m, code, fx); m.on = true; q.pedal = { target: 2, knob: 3, min: 10, max: 90, volMin: 0, volMax: 100 }; }), map);
+  const w = readGp200(wah.prst).exp;
+  assert.deepEqual([w[0].module, w[3].module, w[3].control, w[3].a, w[3].b], [VOL200, WAH200, 3, 90, 10]);
+});
+
+test("expression pedal, GP-50 to GP-200: what can't be carried is said, and the pedal is as on a new patch", () => {
+  const usual = readGp200(skeletonBytes()).exp;
+  const cases = [
+    [delayPatch("Time", 100, 500), /^EXP: the pedal's DLY setting not carried \(only a 0-100 knob both effects have can be\)$/],
+    [gp50((p) => { p.pedal = { ...VOLUME, target: 4 }; }), /^EXP: the pedal's NAM setting not carried: that module isn't in the GP-200 patch$/],
+    [gp50((p) => { p.pedal = { ...VOLUME, target: 11 }; }), /^EXP: the pedal's target 11 setting not carried/],
+  ];
+  for (const [src, say] of cases) {
+    const r = gp50ToGp200(src, map);
+    assert.match(expNotes(r).join(), say);
+    assert.deepEqual(readGp200(r.prst).exp, usual);
+  }
 });

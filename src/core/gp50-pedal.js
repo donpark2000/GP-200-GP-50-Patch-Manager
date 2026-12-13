@@ -12,6 +12,7 @@ import { readAllSlots } from "./gp50/backup.js";
 import { NAME_COUNT } from "./gp50/protocol.js";
 import { fileKind, fileProblem, leadingNumber, orderPatches, writePatches } from "./gp50/restore.js";
 import { Gp50Writer } from "./gp50/writer.js";
+import { pedalSettingText } from "./gp50/convert.js";
 import { safeFilename } from "./prst.js";
 import { createZip } from "./zip.js";
 
@@ -212,8 +213,15 @@ export class Gp50Pedal {
     const cutSlot = cut ? out.written.find((s) => !verified.has(s)) : undefined;
     const unconfirmed = items.find((it) => it.slot === cutSlot) ?? null;
     const stopped = cut ? CLOSED : out.problem;
+    // What to set by hand where the pedal didn't take it; the effect map (for
+    // the knob's name) is only fetched then.
+    const dropped = new Set(out.pedalDropped);
+    const map = dropped.size ? await import("./gp50/effect-map.json", { with: { type: "json" } }).then((m) => m.default, () => null) : null;
     const results = items.filter((it) => out.written.includes(it.slot) && it.slot !== cutSlot)
-      .map((it) => (verified.has(it.slot) ? { ...it, ok: true } : { ...it, ok: false, reason: out.problem ?? "not verified" }));
+      .map((it) => {
+        if (!verified.has(it.slot)) return { ...it, ok: false, reason: out.problem ?? "not verified" };
+        return dropped.has(it.slot) ? { ...it, ok: true, pedalByHand: pedalSettingText(it.data, map) } : { ...it, ok: true };
+      });
     const failed = results.filter((r) => !r.ok);
     this.log.info(`Wrote ${results.length} of ${items.length} GP-50 patch(es): ${out.verified.length} verified` +
       (out.restarted.length ? `; started again: ${out.restarted.map(label).join(", ")}` : "") +

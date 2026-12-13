@@ -177,6 +177,29 @@ export function decodeSlotPatch(data) {
   return { name: text(data.slice(4, 4 + NAME_LEN)), prst: prstFromTail(data) };
 }
 
+// The expression pedal's records in a patch [where, tag, length, default].
+// The pedal keeps none of them from a written patch: they come back at their
+// defaults, from Valeton Suite's import too (firmware 1.1.0; DEV_JOURNAL.md
+// 2026-12-13).
+const PEDAL_RECORDS = [[98, 0x2003, 1, 0], [103, 0x2004, 4, 0], [111, 0x2005, 4, 100], [119, 0x2006, 1, 0],
+  [124, 0x2007, 1, 0], [129, 0x2008, 1, 100], [134, 0x2009, 1, 0], [139, 0x200a, 1, 0]];
+
+/**
+ * A patch as the pedal stores it: the pedal settings at their defaults, its
+ * CRC to match. One whose records aren't where they're known to be comes back
+ * unchanged.
+ */
+export function withoutPedalSettings(prst) {
+  if (!PEDAL_RECORDS.every(([at, tag, len]) => (prst[at] | (prst[at + 1] << 8)) === tag && prst[at + 2] === len && prst[at + 3] === 0)) return prst;
+  const out = Uint8Array.from(prst);
+  for (const [at, , len, def] of PEDAL_RECORDS) {
+    out.fill(0, at + 4, at + 4 + len);
+    out[at + 4] = def;
+  }
+  out[0x14] = crc8(out.slice(0x15));
+  return out;
+}
+
 /** Offsets where two files differ; one past the shorter one's end counts as different. */
 export function diffOffsets(a, b) {
   return Array.from({ length: Math.max(a.length, b.length) }, (_, i) => i).filter((i) => a[i] !== b[i]);

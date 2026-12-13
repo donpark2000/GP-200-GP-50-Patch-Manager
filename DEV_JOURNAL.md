@@ -10088,3 +10088,358 @@ Recorded in RULES.md (section 7) and CLAUDE.md.
     GP-50 patches made in Valeton Suite, CTRL 3 and 4 on different modules
     (the Q14 b test), and one with an EXP target and min/max changed; Q14 (a),
     a second look at GP-200 3-B's CTRL 3; Q20's loudness can ride along.
+- **Published** (developer: "Yes, publish", 2026-12-12): PR #13, docs only
+  (README, DESIGN, RULES, CLAUDE.md, journal); suite 395 pass; check and
+  deploy passed; `main` at `d766877`. GitHub's README says the earlier app
+  has no further development planned; the live site loads `v/d766877/`
+  (the same app, 1.1.4, restamped).
+
+## 2026-12-13: Project folders moved to Documents\SW-Projects (developer)
+
+Folders moved (developer, 2026-12-13): the software projects now live under `C:\Users\dpark\Documents\SW-Projects\`: the three GP-200 repos and `GP-200-testing` in `Valeton-Pedal-Support\`, `Web-Games`, `Web-Games-testing` and `ai-dev-practices` directly under it. `Documents\GP-200` (backups, patches, reference) stays where it is. Paths in older entries are as they were then; CLAUDE.md has the current ones. Moved by `Documents\SW-Projects\move-projects.ps1` (run with the Claude app closed), which also copied Claude's memory for each project to its new folder's name. Nothing else names the old paths: git, GitHub, the live sites and
+`.claude/launch.json` (relative paths, the two repos stay side by side)
+are unaffected; CLAUDE.md in this repo, the original web app and Web-Games,
+and the memory files, were updated before the move. The move script was
+dry-run first (7 folders, 3 memory copies). **First thing in the next
+session:** check the memory loaded, `git status` in each repo, and every
+repo's test suite from the new place.
+- **Working from the laptop too: put off** (developer, 2026-12-13: "Not
+  now"). Advised: repos not in OneDrive (OneDrive syncs `.git` file by
+  file; half-synced or doubly edited repos corrupt); code moves by GitHub
+  (push here, pull there), the repos cloned to the same path on the laptop.
+  Not carried by git: Claude's memory per project (option: the real folders
+  in OneDrive, a junction from `.claude` on each computer, one computer at
+  a time), the standards skill (copy from `ai-dev-practices`), each repo's
+  `.claude/settings.local.json`, the tools (Node, Python with the MIDI
+  packages, git, `gh` signed in). Pedal work stays on the computer the
+  pedals are plugged into. The move script is unchanged (local only).
+  Original web app PR #15 (CLAUDE.md paths) is open, not merged.
+
+**Checked after the move** (2026-12-13, next session): memory loaded from
+the new folder's name; all three repos clean and in step with GitHub (this
+one on `gp50-experiments`, the CLI on `main`, the original web app on
+`folders-moved` for its open PR #15, checks passed); suites from the new
+place: this app 395 pass, the original web app 181 pass, the CLI 28/28
+files pass with `py -3.12 run_tests.py`. Plain `python` is 3.14 without
+mido and fails every CLI test file at import; that is the machine's default
+Python, not the move (the CLI README already says to use 3.12). Each suite
+left its repo unchanged. Web-Games is checked in its own sessions.
+
+## 2026-12-13: GP-50 has only CTRL 1 and 2 (developer, from the manual)
+
+**Developer, 2026-12-13:** re-reading the GP-50 manual, an external dual
+footswitch doesn't act as CTRL 3 and 4; "I think the GP-50 only has 2 CTRL
+switches". Claude hasn't seen the manual (no copy in `Documents\GP-200`).
+This matches DESIGN.md and the converter as they are (GP-200 CTRL 3-8
+reported, none from the GP-50), so no code changes.
+- **Q14 (b) closed:** no test patches for CTRL 3/4. The 2026-12-10 and
+  2026-12-12 notes that the GP-50 takes up to 4 CTRLs were the assumption
+  now corrected. Q14 (a), a second look at GP-200 3-B's CTRL 3, is still
+  open and concerns the GP-200 only.
+- **Q19 is now EXP only:** CTRL switches to external footswitches have
+  nothing more to carry. Still needed: one GP-50 patch made in Valeton Suite
+  with an EXP target and min/max changed.
+
+**Checked against the factory patches** (developer: "verify none of the
+GP-50 factory patches have anything but CTRL 1 or 2"; factory reset done
+first; `GP-200-testing\2026-12-13_gp50-factory-ctrl`, runner `backup` 0-99,
+read only, PASSED, 0 retries).
+- A patch's CTRL record is a fixed 10 bytes: two module masks and a state
+  byte each. No room in it for a CTRL 3 or 4.
+- 0-54: only CTRL 1 and 2 (at most 2 modules each; CTRL 2 empty in 20); no
+  mask bit beyond the 10 modules; all 110 state bytes follow the Q22 rule.
+- Across 0-54 the only byte that differs outside the known values (name,
+  volume, tempo, on/off, order, codes, settings, CTRL record) is byte 20 of
+  the header (50 values in 55 patches; probably a checksum, not checked).
+  So nowhere in these files could hold a further switch setting. The EXP
+  fields are the same in all of them, so Q19 still needs its patch.
+- 55-99 also differ only there, but still hold copies we wrote (55 is
+  "It'sGP-200"), so the reset didn't replace them; 9 state-rule breaks
+  there, expected from copies written before the converter computed the
+  state bytes. Not factory evidence.
+
+**Q19, first EXP patch** (developer: "I saved patch 56 leaving exp set to
+vol with range between 20 and 50"; read with the runner, compared with the
+read a few minutes before). Only three bytes changed: the header byte 20
+(checksum-like), **2007: 0 -> 20** and **2008: 100 -> 50**. So 2007 and 2008
+are the EXP volume min and max, confirmed on the pedal, as VLTN's layout
+says. 2003-2006, 2009 and 200A unchanged (2004 = 0, 2005 = 100, the rest
+0): the target module and knob are still unconfirmed; they need a patch with
+EXP on a module's knob.
+
+**Q19, second EXP patch** (developer: "Saved patch 57", EXP moved from
+volume to an effect's knob, range 30-70 asked for; compared as before).
+Changed: **2004: 0 -> 30** and **2005: 100 -> 70** (the knob's min and max,
+confirmed), **2009: 0 -> 3** (the target module; 3 is AMP in module order,
+not yet confirmed), the header byte 20, and DST Fuzz's first setting (5 ->
+100). 200A stays 0 (perhaps the knob's number), 2003 stays 0, volume min/max
+stay 0/100. Waiting on which effect and knob the developer picked.
+**Developer:** patch 57's target was DST (Face Fuzz, its Fuzz knob). So
+2009 = 3 is DST: apparently the module's number in module order counted
+from 1 (NR 1, PRE 2, DST 3), 0 when the target is volume; 200A = 0 the
+first knob. Both readings rest on this one patch; a target in a later
+module and not on its first knob would settle them. Fuzz 5 -> 100: the
+developer's guess is that the pedal assumes a position with no expression
+pedal plugged in (not checked; 100 is outside the 30-70 range).
+**Q19, third EXP patch** (patch 58, developer: "Delay, Feedback, range 40 to
+50"). **2004 = 40, 2005 = 50** (range), **2009 = 9, 200A = 2** (Feedback is
+the Delay's setting number 2 in the effect map, so 200A is the setting's
+number). The stored Feedback went 15 -> 100, as Fuzz did on 57. But 2009 is
+not the module's number plus 1 (that gives 8 for delay): with 3 for DST it
+fits either the 1-based **place in the chain** (order 0,1,2,9,3,...: DST
+3rd, DLY 9th) or a fixed list with one more entry between DST and DLY (NAM
+in its usual place). A patch with the chain reordered would tell them apart.
+**Q19, fourth EXP patch: the target's numbering** (patch 59; the developer
+found DST, NAM, AMP, CAB and EQ fixed in place, per the manual: only NR,
+PRE, MOD, DLY, RVB move). NR moved to the end of the chain (order
+1,2,9,3,4,5,6,7,8,0), EXP on delay Feedback: **2009 = 9, 200A = 2**, as on
+58, though the delay is now 8th. So **2009 is a fixed list, not the chain
+place**: the manual's order NR 1, PRE 2, DST 3, N->S (NAM) 4, AMP 5, CAB 6,
+EQ 7, MOD 8, DLY 9, RVB 10, with 0 = volume. DST (3) and DLY (9) seen on
+the pedal; the other numbers follow from that order. 200A = the setting's
+number as in the effect map. 2003 stayed 0 throughout (meaning still
+unknown).
+**Decided: option A** (developer, 2026-12-13). A GP-50 patch's pedal has one
+target: from a GP-200 patch, **the wah if the patch has it switched on,
+otherwise the volume**. The wah stays switched off on the GP-50 (today's
+rule, restated with the question: without a pedal plugged in the target may
+sit at 100). Not built yet.
+
+**Status (start here next session), 2026-12-13:** topic for next: build Q19,
+carry the expression pedal between the pedals (developer: "In a fresh
+session"). **Why:** wanted 2026-12-12, so settings for an external
+expression pedal on the GP-50's jack survive a copy. **Nothing unpublished
+in code;** 1.1.4 is live; today's commits are journal only, on
+`gp50-experiments`, not on `main`.
+**Known** (entries above, patches 56-59 read from the pedal): GP-50 EXP
+fields 2004/2005 = target knob min/max, 2007/2008 = volume min/max, 2009 =
+target (0 volume; 1-10 = NR, PRE, DST, NAM, AMP, CAB, EQ, MOD, DLY, RVB),
+200A = the knob's number as in the effect map; 2003 and 2006 stayed 0 (2006
+is "volume position" by VLTN, unconfirmed). GP-200: EXP records at 0x3B8
+(two floats; in the two patches looked at, 100 then 0, so max first;
+check). CTRL: the GP-50 has 1 and 2 only.
+**Decided:** option A: the wah if the GP-200 patch has it switched on,
+otherwise the volume; the wah stays switched off on the GP-50. In the
+2026-09-30 backup 7 of 194 named patches have the wah on.
+**Next:** (1) design and build the carry in both directions, report lines
+and tests both ways (GP-50 to GP-200: decide what 0 / a knob target maps
+to; ask if not obvious); update DESIGN.md "Converter rules" ("Expression
+pedal: off on the GP-50" changes) and `gp50/CONVERSION_RULES.md`; publish
+with the developer's OK (a new feature). (2) Open: PR #15 on the original
+web app (CLAUDE.md paths), not merged; Q14 (a) 3-B's CTRL 3; Q20; monthly
+survey about 2027-01-09. (3) Keep
+`GP-200-testing\2026-12-13_gp50-factory-ctrl` (factory GP-50 patches and
+56-59 with EXP) until Q19 is built, then ask to purge. On the GP-50 now:
+56-59 hold the EXP test edits; 55-99 otherwise old copies of ours.
+Suggested model: Sonnet, high effort.
+
+## 2026-12-13: Q19 built, the expression pedal carried both ways
+
+Built in `src/core/gp50/convert.js`; rules in DESIGN.md "Converter rules" and
+`gp50/CONVERSION_RULES.md` 5. Not published.
+
+**GP-200 EXP values are max, then min** (2026-09-30 backup): 100, 0 in every
+default record; 22-B's Super OD Gain 50, 32. Three Hammy patches hold 0, 40 (a
+reversed pedal). Not checked on the pedal.
+
+**Found while building:** in all 7 wah-on patches of the backup an off PRE
+effect (COMP, AC Boost, 14 Boost, Hold) took the GP-50's one PRE module, so
+"the wah if on" would have carried nothing. A switched-on wah that the pedal
+will work now beats an off effect. 2-B, 4-A, 6-D, 29-C keep their wah; 15-A
+doesn't (Timmy OD is on); 34-C and 49-C don't (Hammy's pedal knob has no
+counterpart after its rule), and get the volume.
+
+**Claude's calls, for the developer's review:** that priority; GP-50 knob to
+GP-200 EXP 1 (a wah to EXP 2); the first knob when the GP-200 pedal works no
+volume; 0-100 knobs only; the wah's CTRL still dropped; the Help line.
+
+**Tests:** 401 pass (6 new, both directions, refusals). Two older tests
+changed for the new priority. **Round trips, old code vs new, same backups:**
+GP-200 256 patches: 0 unexplained both; second trip settles 256 -> **252**
+(2-B, 4-A, 6-D, 29-C: the copy's wah is off, so on the second trip the off
+PRE effect takes the module back). GP-50 100 factory patches: the same before
+and after. Nothing tried on a pedal yet.
+
+**Status (start here next session), 2026-12-13:** Q19 built on
+`gp50-experiments`, waiting for the developer's review of the calls above,
+then a check on the pedals (a converted wah patch on the GP-50) and publishing
+as 1.2.0 with their OK. Then ask to purge
+`GP-200-testing\2026-12-13_gp50-factory-ctrl`.
+
+## 2026-12-13: GP-200 pedal Modes A and B (developer); copy rules under discussion
+
+**Developer:** the GP-200's pedal has a switch under it; pressing hard changes
+between Mode A and Mode B, two separate settings. A patch sets what each does
+(up to 3 parameters) and which mode it starts in; usual: A volume, B wah,
+start A. **So the "EXP 2" in the entry above, the rules and a report line is
+Mode B** (ids 10-12); ids 20-22, unused in all 256 patches, are not known
+(perhaps an external pedal).
+
+**Developer's proposed rules (not yet agreed or built):** GP-50 to GP-200:
+volume to Mode A, B left as the default wah; anything else to Mode B, A left
+as volume. GP-200 to GP-50: Mode B's first parameter if B is assigned, else
+A's; volume keeps its state, anything else starts off.
+
+**Measured (2026-09-30 backup, 256 patches):** Mode B is assigned in all 256;
+250 hold the default (wah Position), 6 something else (7-D, 8-C, 14-C, 14-D,
+22-B, 29-C). **Byte 0x3A is 1 in exactly 6 patches, all with the wah stored
+on** (2-B, 4-A, 6-D, 15-A, 34-C, 49-C): probably the starting mode (1 = B);
+not confirmed on the pedal.
+
+## 2026-12-13: Q19 rebuilt with the Mode A/B rules (developer: "Yes, both")
+
+**Agreed changes to the proposal above:** an untouched default Mode B doesn't
+count as assigned; only a wah or pitch effect is forced off. **Confirmed on the
+pedal (developer):** 4-A starts in Mode B, so byte 0x3A = starting mode (1 = B).
+This replaces the rules of the first build entry above.
+
+**Claude's calls:** fall back to Mode A when Mode B has nothing copyable; the
+first *copyable* setting; pitch = Pitch, P-Bend, Harmonizer (not OCTA or
+Detune); 0-100 knobs only.
+
+**Tests:** 403 pass. Three deliberate breakages of the converter (untouched
+Mode B counted; no module claim; pitch not forced off) each failed tests.
+**Backup 2026-09-30, pedal gets:** volume 248; wah 3 (2-B, 4-A, 6-D); reverb
+Decay 2 (7-D, 14-C); V-Roto Depth 1 (14-D); 8-C wah Range; 29-C 14 Boost Gain.
+Round trips: GP-200 0 unexplained, 253 of 256 settle (2-B, 4-A, 6-D: the copy
+starts in Mode A, so the off wah loses the PRE on a second trip); GP-50 100 of
+100.
+
+**Not known:** what the GP-50 plays on an assigned setting with no pedal
+plugged in (saved patches showed 100).
+
+**Status (start here next session), 2026-12-13:** Q19 rebuilt on
+`gp50-experiments`, not published. Next: the developer listens to a GP-50 patch
+with the pedal on delay Feedback and nothing plugged in (Claude writes it);
+then publish as 1.2.0 with their OK; then ask to purge
+`GP-200-testing\2026-12-13_gp50-factory-ctrl`.
+
+## 2026-12-13: The GP-50 drops pedal settings when a patch is written (hardware)
+
+**Found** writing a test patch to the GP-50 (firmware 1.1.0) with the runner
+(`GP-200-testing\2026-12-13_expression-pedal`): every write was acknowledged and
+the name and the rest were stored, but **all eight pedal records 2003-200A came
+back at their defaults** (0, 0, 100, 0, 0, 100, 0, 0), whatever was sent. Three
+writes: slot 60 (target 9 knob 2; then all eight non-default) and slot 58 (which
+held target 9 knob 2, range 40-50, saved on the pedal: **reset to defaults**, not
+kept). The runner sends the whole file, so the pedal drops them. Reading is
+fine: settings saved on the pedal read back (56-59 earlier).
+
+**What it breaks**
+- **Published 1.1.4:** a GP-50 restore of a patch with any pedal setting loses
+  it, and the read-back compare (`src/core/gp50/restore.js`) stops the run at
+  that patch. Factory patches all hold the defaults, so never seen.
+- **Unpublished Q19 build:** GP-200 to GP-50 puts pedal settings in the file
+  that never reach the pedal, and a restore stops on them. **Do not publish as
+  is.** GP-50 to GP-200 is unaffected (built from a read or a file).
+
+**Not tried:** whether Valeton Suite's import of a .prst keeps them.
+
+**Write cost:** 5-hour limit 27% -> 29% over the three writes and the turns
+reading them; weekly unchanged at 28%. Slot 60 now holds a probe patch; slot
+58's pedal test edit is reset (its file is in the factory-ctrl folder).
+
+**Status (start here next session), 2026-12-13:** Q19 built with the agreed
+Mode A/B rules on `gp50-experiments`, not published. Next: (1) developer imports
+`PedalTest.prst` into a GP-50 patch with Valeton Suite, Claude reads it back;
+(2) then decide: if Suite can't either, GP-200 to GP-50 leaves the pedal at
+default and the report says what to set by hand; (3) fix the GP-50 restore
+(don't stop on the pedal records; say they aren't restored) as a 1.1.5 fix, with
+the developer's OK. The "no pedal plugged in" listening test is moot while we
+can't write pedal settings. Purge of the factory-ctrl folder still waits.
+
+**Next test (developer's idea, 2026-12-13; replaces the PedalTest.prst import
+above):** export GP-50 patch 57 (pedal on Face Fuzz's Fuzz, 30-70) with Valeton
+Suite, import the file into patch 62, and read 62 back. Lost there too: a bug
+to report to Valeton (developer). Kept: our write method is incomplete, not a
+pedal bug. All 100 patches in the 2026-12-13 factory-reset backup hold the
+pedal defaults (volume 0-100).
+
+## 2026-12-13: Valeton Suite loses the pedal setting too (hardware)
+
+**Tested (developer exports and imports, Claude reads):** GP-50 firmware 1.1.0,
+Valeton Suite 2.1.0. The exported file of patch 57 holds the pedal setting
+(DST knob 0, 30-70) and is byte for byte patch 57 as read from the pedal. After
+Suite imported it into patch 62, 62 has the same name and effects but the
+default pedal setting (bytes 0x6b, 0x73, 0x8a, and the checksum). **So it isn't
+our write method alone: Valeton's own export and import loses it.** Whether
+Suite never sends it or the pedal drops it can't be told from here. Report for
+Valeton drafted
+(`2026-12-13_expression-pedal\Valeton-report-GP-50-pedal-import.md`) for the
+developer to send.
+
+**Status (start here next session), 2026-12-13:** Q19 built (Mode A/B rules) on
+`gp50-experiments`, not published. **Proposed, awaiting the developer's yes:**
+keep the pedal settings in GP-50 files; the GP-50 write doesn't stop on the
+pedal records but says which patches need the pedal set by hand, and to what.
+That fixes the published restore stopping (1.1.4) and works unchanged if
+Valeton fixes it. GP-50 to GP-200 is unaffected. Purge of the factory-ctrl
+folder still waits.
+
+## 2026-12-13: GP-50 writes finish over dropped pedal settings (developer: "Yes, build it")
+
+`withoutPedalSettings` (protocol.js); `restore.js` verify accepts exactly that
+difference; results carry `pedalByHand` to the result line and notes; the fake
+GP-50 now drops the settings like the real one. 405 tests pass; disabling the
+acceptance fails one.
+
+**Hardware check not finished:** with **Valeton Suite running**, the read-back
+right after a write failed twice ("a frame says 29 in all, earlier ones 106":
+Suite apparently asks for the name list when the pedal reports a change, and
+the replies reach us). The writes themselves were acknowledged. This can also
+stop a restore in the web app while Suite is open (not tried there).
+
+**Status (start here next session), 2026-12-13:** all on `gp50-experiments`,
+not published (would be 1.2.0, pedal carry plus this fix). Next: (1) developer
+closes Valeton Suite; write `PedalTest.prst` to GP-50 patch 60 with the runner
+(session folder `2026-12-13_expression-pedal`), expect PASSED with the pedal
+warning; (2) publish with the developer's OK; (3) consider a Help line or fix
+for Suite being open during a GP-50 restore; (4) developer sends the Valeton
+report; (5) purge factory-ctrl folder (ask first).
+
+## 2026-12-13: hardware check of the write passed, with Valeton Suite closed
+
+Suite closed (developer): `PedalTest.prst` to GP-50 patch 60 with the runner
+**PASSED**: 1 of 1 written, the pedal warning, selected patch unchanged. The
+same write failed twice with Suite open, so Suite was the cause (its requests
+evidently put other replies among ours). Run cost, the two failed ones included:
+5-hour 2% to 4%, weekly 29% unchanged.
+
+**Status (start here next session), 2026-12-13:** all on `gp50-experiments`,
+not published. The entry above's step (1) is done. Before publishing, proposed:
+a check on the GP-200 of a converted patch's expression settings, since the
+range order (max first) is inferred from data and was never seen on the pedal.
+Then publish with the developer's OK. Later: whether to handle or mention Suite
+being open during a restore (not tried in the web app); developer sends the
+Valeton report; purge the factory-ctrl folder (ask first).
+
+## 2026-12-13: GP-200 pedal range check, patch written (developer: "Yes, write it")
+
+`56-50s Plexi` (GP-50 volume pedal 20-50) converted with `gp50ToGp200`, written
+with the runner to GP-200 64-A as "Vol20-50": verified; read back with Mode A =
+VOL 50/20 (max first), Mode B = WAH 100/0, starts in A. 64-A's earlier patch is
+in `2026-12-13_gp200-pedal-range\before`. Cost: under 1 point of the 5-hour
+limit (5%, weekly 29%).
+
+**Status (start here next session), 2026-12-13:** waiting for the developer to
+look at 64-A's Mode A on the pedal: Min 20, Max 50 confirms the order; reversed
+means swap it in `gp50ToGp200` and `gp200ToGp50`. Then publish with the
+developer's OK (`gp50-experiments`). Later items as in the entry above, plus
+purge of `2026-12-13_gp200-pedal-range` once recorded.
+
+## 2026-12-13: GP-200 pedal range order confirmed (developer, on the pedal)
+
+64-A's Mode A shows **Min 20, Max 50** for the written 50/20, so the GP-200
+record is max first, then min, as the converter assumes. No change.
+
+**Status (start here next session), 2026-12-13:** Q19 and the GP-50
+pedal-setting fix are on `gp50-experiments`, checked on both pedals, **not
+published: waiting for the developer's OK**. Later: Valeton Suite open during a
+GP-50 restore (app not tried); developer sends the Valeton report; purge
+`2026-12-13_gp200-pedal-range` and `2026-12-13_gp50-factory-ctrl` (ask first).
+
+**Help corrected before publishing (2026-12-13):** Quick start said Valeton's
+editor or another tool can stay open. For Valeton Suite with a GP-50 that isn't
+so (two runner writes stopped with it open, one passed with it closed), so Help
+now says to close it before writing to a GP-50. Not tried in the web app itself;
+the wording says "can". The GP-200 sentence is unchanged.
