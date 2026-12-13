@@ -9871,3 +9871,9 @@ Suggested model: Sonnet, medium effort; say "start".
 `GP-200-testing\2026-12-09_real-pedal-checks` (18 files: plans, specs, test
 files, the day's backups, logs and notes) sent to the Recycle Bin; results
 are in this journal (2026-12-11 and 2026-12-12 entries).
+
+**For the next session** (developer, 2026-12-12: "I want to fix that Parm
+bug in the older tools and re publish"): checked the same day, neither old
+repo has the fix (no "PARM" in any `.py` or `.js` on either `origin/main`);
+only this app got it (1.1.2). The old web repo's local checkout is on
+`gp50-experiments`: start the fix from its `main`.
