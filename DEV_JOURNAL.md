@@ -10504,3 +10504,20 @@ open Valeton Suite; then restore GP-50 patches 61-80 onto themselves with the
 runner (they hold no pedal settings; 56-59 are left alone, the developer's
 test settings are on 56, 57 and 59). If it passes: ask to publish 1.2.1 without
 the "close Valeton Suite" Help line.
+
+## 2026-12-13: restore with Valeton Suite open passes (hardware)
+
+Suite open, phone app's Bluetooth link also connected: GP-50 patches 61-80
+rewritten with their own content, **20 of 20 written and read back identical**,
+then all 100 identical to the backup taken just before. Suite asked for the name
+list after every write (20 times); 1,118 of its frames arrived during our reads
+and were ignored. One patch (62) needed a second attempt: frame 6 of 29 not
+acknowledged, with nothing else arriving then; the late acknowledgement came
+later, the pedal's known held acknowledgement, so not shown to be Suite's doing.
+Run cost: under 1 point of either limit (5-hour 10%, weekly 30%). The "close
+Valeton Suite" Help line is removed.
+
+**Status (start here next session), 2026-12-13:** the reader fix is on
+`gp50-experiments`, not published: **waiting for the developer's OK to publish
+1.2.1**. Not tried in the web app with Suite open (same reading and writing
+code). Older open items as in the "after publishing" status above.
