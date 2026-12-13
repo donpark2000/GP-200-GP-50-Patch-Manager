@@ -10199,3 +10199,8 @@ EQ 7, MOD 8, DLY 9, RVB 10, with 0 = volume. DST (3) and DLY (9) seen on
 the pedal; the other numbers follow from that order. 200A = the setting's
 number as in the effect map. 2003 stayed 0 throughout (meaning still
 unknown).
+**Decided: option A** (developer, 2026-12-13). A GP-50 patch's pedal has one
+target: from a GP-200 patch, **the wah if the patch has it switched on,
+otherwise the volume**. The wah stays switched off on the GP-50 (today's
+rule, restated with the question: without a pedal plugged in the target may
+sit at 100). Not built yet.
