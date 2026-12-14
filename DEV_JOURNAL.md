@@ -31,20 +31,6 @@ This journal records only what's new or different for the browser.
   to `GP-200-testing\2026-12-11_ctrl-3-4`; Claude compares them with an
   ordinary patch to find where CTRL 3/4 land. If they exist, decide whether
   to carry them. Order: real-pedal checks first, then this.
-- **Q19. EXP both ways.** (2026-11-25.) GP-200 EXP isn't carried (no built-in
-  pedal on the GP-50), GP-50 EXP isn't carried (fields 2003-200A not
-  confirmed). For someone with an external pedal on the GP-50's jack, the
-  wah and volume could be carried. Needs the GP-50's EXP layout (one patch
-  saved with an EXP change, as for CTRL); and the developer's view on
-  whether it's wanted.
-  *2026-12-11:* layout from VLTN: on/off, knob min/max, volume position,
-  min/max, target module, target knob (entry of 2026-12-11).
-  *2026-12-12, developer: wanted.* "valuable to preserve settings that could
-  be mapped to an external expression pedal. Or CTRL switch that could be
-  mapped to external foot switches. The GP-50 can take either in the same
-  jack (but not both at once)." Needs Q14 (b) (does a GP-50 patch hold CTRL
-  3 and 4?) and one GP-50 patch with an EXP assignment to confirm VLTN's
-  layout; see the entry of 2026-12-12, "Q19 wanted".
 - **Q21. Back up and restore user IRs and SnapTones?** (developer,
   2026-11-25.) A patch holds only the number of the user IR or SnapTone
   place it uses, not the sound. Valeton's software has no way to back them
@@ -94,6 +80,9 @@ This journal records only what's new or different for the browser.
   order (entry of 2026-12-11); loudness still open.
 ## Resolved
 
+- **Q19. EXP both ways.** Built (Mode A/B rules, DESIGN.md) and published in
+  1.2.0 (2026-12-13). The GP-50 doesn't take pedal settings from a written
+  file, so copies to it say what to set by hand. Entries of 2026-12-13.
 - **Q15, Q16, Q17, Q18, Q23: conversion refinements, closed without a
   change** (developer, 2026-12-12: "ignore. Unless I get complaints or
   suggestions it seems to fit well within our guidance that our conversions
@@ -10536,3 +10525,16 @@ that folder until sent, then ask to purge; (2) the web app's new pedal messages
 and a restore with Suite open were never seen in the web app on a real pedal;
 (3) older items: PR #15 on the original web app (not merged), Q14(a), Q20,
 monthly survey about 2027-01-09.
+
+## 2026-12-13: restore from the web app with Suite open works (developer)
+
+**Developer:** "I tried the restore with Valeton Suite open - it worked." This
+was the one path not yet tried after 1.2.1.
+
+**Status (start here next session), 2026-12-13, end of day:** nothing
+unpublished but journal entries. **Open:** the developer sends the Valeton
+report about the pedal setting lost on import (then ask to purge
+`2026-12-13_expression-pedal`). Small ones, none needed: PR #15 on the original
+web app (folder paths in its CLAUDE.md); Q14 (a), GP-200 3-B's CTRL 3; Q20,
+loudness of the two volume scales; the two November listening folders still
+on disk.
