@@ -10553,3 +10553,5 @@ clear").
 Small ones, none needed: Q14 (a), GP-200 3-B's CTRL 3; Q20, loudness of the two
 volume scales; the two November listening folders on disk;
 `2026-12-13_expression-pedal` may be purged (ask first).
+
+**Purged** (developer: "Yes, recycle it", 2026-12-13): `GP-200-testing\2026-12-13_expression-pedal`, to the Recycle Bin (it held the report to Valeton and patch 57's file). It drops off the open list above.
