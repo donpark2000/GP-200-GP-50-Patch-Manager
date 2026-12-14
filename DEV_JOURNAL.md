@@ -10541,3 +10541,15 @@ on disk.
 
 **PR #15 on the original web app merged** (developer: "Yes, merge it",
 2026-12-13): docs only, the moved folder paths. It drops off the open list above.
+
+## 2026-12-13: Valeton report sent; session closed
+
+**Developer:** the report about pedal settings lost on import is sent, without
+the patch file ("the description of the problem and how to reproduce was
+clear").
+
+**Status (start here next session), 2026-12-13, closed:** 1.2.1 is live;
+`main` lags `gp50-experiments` by journal entries only. Nothing is in progress.
+Small ones, none needed: Q14 (a), GP-200 3-B's CTRL 3; Q20, loudness of the two
+volume scales; the two November listening folders on disk;
+`2026-12-13_expression-pedal` may be purged (ask first).
