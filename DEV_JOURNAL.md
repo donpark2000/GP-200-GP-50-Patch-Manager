@@ -10538,3 +10538,6 @@ report about the pedal setting lost on import (then ask to purge
 web app (folder paths in its CLAUDE.md); Q14 (a), GP-200 3-B's CTRL 3; Q20,
 loudness of the two volume scales; the two November listening folders still
 on disk.
+
+**PR #15 on the original web app merged** (developer: "Yes, merge it",
+2026-12-13): docs only, the moved folder paths. It drops off the open list above.
