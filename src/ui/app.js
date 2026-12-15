@@ -30,8 +30,9 @@ import {
 import { planTemplate, recheckTemplate, templateFileProblem, templateSummary, templateWarnings } from "../core/template.js";
 import { expandSources } from "../core/upload.js";
 import { createZip } from "../core/zip.js";
+import { startOffline } from "./offline.js";
 import { makeStats } from "./stats.js";
-import { VERSION } from "../version.js";
+import { BUILD, VERSION } from "../version.js";
 
 const $ = (id) => document.getElementById(id);
 const PARAMS = new URLSearchParams(location.search);
@@ -93,6 +94,7 @@ const lab = (slot) => kind().displayLabel(slot);
 
 $("version").textContent = `Version ${VERSION}`;
 log.info(`GP-200 & GP-50 Patch Manager (designed UI), version ${VERSION}`);
+const offline = startOffline(log, BUILD); // installed app and offline copy (DESIGN.md "Platform")
 initList();
 
 if (FAKE) {
@@ -1453,6 +1455,7 @@ function environmentInfo() {
   }
   lines.push(`Page: ${document.hidden ? "hidden" : "visible"}; screen: ${state.screen}; developer tools: ${DEV ? "shown" : "off"}; ` +
     `screen wake lock: ${navigator.wakeLock ? "available" : "not available"}; window ${innerWidth}x${innerHeight}`);
+  lines.push(`Opened as: ${offline.status()}`);
   const have = connectedKinds();
   lines.push(`Connected in the app: ${have.length ? have.map((k) => {
     const c = state.conns[k];

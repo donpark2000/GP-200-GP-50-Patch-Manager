@@ -31,20 +31,6 @@ This journal records only what's new or different for the browser.
   to `GP-200-testing\2026-12-11_ctrl-3-4`; Claude compares them with an
   ordinary patch to find where CTRL 3/4 land. If they exist, decide whether
   to carry them. Order: real-pedal checks first, then this.
-- **Q19. EXP both ways.** (2026-11-25.) GP-200 EXP isn't carried (no built-in
-  pedal on the GP-50), GP-50 EXP isn't carried (fields 2003-200A not
-  confirmed). For someone with an external pedal on the GP-50's jack, the
-  wah and volume could be carried. Needs the GP-50's EXP layout (one patch
-  saved with an EXP change, as for CTRL); and the developer's view on
-  whether it's wanted.
-  *2026-12-11:* layout from VLTN: on/off, knob min/max, volume position,
-  min/max, target module, target knob (entry of 2026-12-11).
-  *2026-12-12, developer: wanted.* "valuable to preserve settings that could
-  be mapped to an external expression pedal. Or CTRL switch that could be
-  mapped to external foot switches. The GP-50 can take either in the same
-  jack (but not both at once)." Needs Q14 (b) (does a GP-50 patch hold CTRL
-  3 and 4?) and one GP-50 patch with an EXP assignment to confirm VLTN's
-  layout; see the entry of 2026-12-12, "Q19 wanted".
 - **Q21. Back up and restore user IRs and SnapTones?** (developer,
   2026-11-25.) A patch holds only the number of the user IR or SnapTone
   place it uses, not the sound. Valeton's software has no way to back them
@@ -94,6 +80,9 @@ This journal records only what's new or different for the browser.
   order (entry of 2026-12-11); loudness still open.
 ## Resolved
 
+- **Q19. EXP both ways.** Built (Mode A/B rules, DESIGN.md) and published in
+  1.2.0 (2026-12-13). The GP-50 doesn't take pedal settings from a written
+  file, so copies to it say what to set by hand. Entries of 2026-12-13.
 - **Q15, Q16, Q17, Q18, Q23: conversion refinements, closed without a
   change** (developer, 2026-12-12: "ignore. Unless I get complaints or
   suggestions it seems to fit well within our guidance that our conversions
@@ -10521,3 +10510,97 @@ Valeton Suite" Help line is removed.
 `gp50-experiments`, not published: **waiting for the developer's OK to publish
 1.2.1**. Not tried in the web app with Suite open (same reading and writing
 code). Older open items as in the "after publishing" status above.
+
+## 2026-12-13: published 1.2.1
+
+**Published 1.2.1** (developer: "Yes, publish 1.2.1"): PR #15 merged
+(`54ed03e`). Live: the page loads `v/54ed03e/`, `version.js` RELEASE "1.2.1",
+BUILD "54ed03e, 2026-12-13"; the reader fix is served and the "close Valeton
+Suite" line is gone. GitHub Release `v1.2.1`.
+
+**Status (start here next session), 2026-12-13, after publishing 1.2.1:**
+nothing unpublished but this entry. **Open:** (1) developer sends the Valeton
+report (`2026-12-13_expression-pedal`: the .md and `57-Clean FUZZ.prst`); keep
+that folder until sent, then ask to purge; (2) the web app's new pedal messages
+and a restore with Suite open were never seen in the web app on a real pedal;
+(3) older items: PR #15 on the original web app (not merged), Q14(a), Q20,
+monthly survey about 2027-01-09.
+
+## 2026-12-13: restore from the web app with Suite open works (developer)
+
+**Developer:** "I tried the restore with Valeton Suite open - it worked." This
+was the one path not yet tried after 1.2.1.
+
+**Status (start here next session), 2026-12-13, end of day:** nothing
+unpublished but journal entries. **Open:** the developer sends the Valeton
+report about the pedal setting lost on import (then ask to purge
+`2026-12-13_expression-pedal`). Small ones, none needed: PR #15 on the original
+web app (folder paths in its CLAUDE.md); Q14 (a), GP-200 3-B's CTRL 3; Q20,
+loudness of the two volume scales; the two November listening folders still
+on disk.
+
+**PR #15 on the original web app merged** (developer: "Yes, merge it",
+2026-12-13): docs only, the moved folder paths. It drops off the open list above.
+
+## 2026-12-13: Valeton report sent; session closed
+
+**Developer:** the report about pedal settings lost on import is sent, without
+the patch file ("the description of the problem and how to reproduce was
+clear").
+
+**Status (start here next session), 2026-12-13, closed:** 1.2.1 is live;
+`main` lags `gp50-experiments` by journal entries only. Nothing is in progress.
+Small ones, none needed: Q14 (a), GP-200 3-B's CTRL 3; Q20, loudness of the two
+volume scales; the two November listening folders on disk;
+`2026-12-13_expression-pedal` may be purged (ask first).
+
+**Purged** (developer: "Yes, recycle it", 2026-12-13): `GP-200-testing\2026-12-13_expression-pedal`, to the Recycle Bin (it held the report to Valeton and patch 57's file). It drops off the open list above.
+
+## 2026-12-14: installable app with an offline copy (developer: "Yes, add it")
+
+Developer asked whether the app can be saved as an app on the computer instead
+of opened in a browser. It could already be put in its own window (Edge "Install
+this site as an app", Chrome "Create shortcut, Open as window"), but the site had
+no manifest or service worker, so no icon of its own and no offline start.
+
+**Built** (DESIGN.md "Platform", "Installable, and opens offline"):
+`manifest.webmanifest`, `icons/icon-192.png` and `-512.png` (drawn by the new
+`tools/make-icons.js`: a pedal face in the GP-200 drawing's blue; plain PNG with
+Node's zlib, no image library), and `sw.js`. All three stay at the site root at
+fixed addresses (`stamp-site.js` now allows a page to point at the manifest and
+`icons/*.png`); CI copies them. `stamp-site.js` fills in `sw.js`'s cache name
+(`gp-pm-<commit>`) and list (page, manifest, icons, all of `v/<commit>/`: 41
+files). Install fetches with `cache: "reload"`: GitHub Pages lets a browser reuse
+`index.html` for 10 minutes, and a stale page would point at the previous
+publish's folder. The page is network-first, the rest cache-first; no
+`skipWaiting`, so an open window keeps its files. `src/ui/offline.js` registers
+the worker only on a stamped build (`src/core/offline.js`), logs how the page was
+opened, the copy it has and new copies as they arrive, and adds "Opened as: ..."
+to the saved log's header. Help has a short "Install it as an app" section.
+
+**Tests:** `tests/pwa.test.js`, 12 new: icons redrawn and compared pixel by pixel
+(fails naming `node tools/make-icons.js`), manifest, CI copies the files, the
+stamped list is exactly the publish, stamp failures named, and `sw.js` run in a
+`vm` sandbox against fake caches and network (unstamped does nothing and removes
+our old copies; install past the HTTP cache; online page from the network;
+offline page and effect map from the copy; other sites and POST untouched; info
+reply). Each `sw.js` check shown to fail with its line broken (no `reload`, no
+origin check, page cache-first). The site tests now read CI's `cp` line
+(`tests/helpers/site.js`), so tests and publish copy the same files. Suite 419
+pass.
+
+**In the browser** (the app's browser pane, `GP-200-testing\2026-12-14_pwa\site`
+built as CI does, stamped `test001`, served on localhost:8003): worker
+registered, 41 of 41 stored; server stopped and page reloaded with `?dev#help`:
+page, styles, Help and the effect map all loaded from the copy, no errors. Then a
+second publish `test002`: the reload showed "1.2.1 (test002, ...)" at once, and
+the log said the newer copy was stored and takes over when every window closes.
+Worker and caches removed from the pane afterwards. **Not tried:** the install
+button in real Chrome or Edge, and the installed window itself (the pane has no
+install UI); first chance is the published site.
+
+**Status (start here next session), 2026-12-14:** the installable app is on
+`gp50-experiments`, not published. Next: the developer's OK on the Help wording,
+then publish as 1.3.0 (a new feature) and install it from the live site in Chrome
+or Edge, including one start with the network off. `2026-12-14_pwa` may be
+purged (ask first).

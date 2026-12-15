@@ -50,7 +50,7 @@ jobs:
       - name: Assemble the site
         run: |
           mkdir -p _site
-          cp -r index.html src LICENSE _site/
+          cp -r index.html src LICENSE manifest.webmanifest sw.js icons _site/
           if [ "${{ inputs.include_test_page }}" = "true" ]; then
             cp test.html _site/
             echo "Publishing the developer test page too"
@@ -63,6 +63,7 @@ jobs:
           grep -q "${GITHUB_SHA::7}" _site/src/version.js
           # A folder per publish (journal, Q7): browsers may reuse cached files
           # for 10 minutes, so new and old files must never share an address.
+          # It also fills in sw.js's list: the installed app's offline copy.
           node tools/stamp-site.js _site "${GITHUB_SHA::7}"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
