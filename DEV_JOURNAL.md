@@ -10604,3 +10604,26 @@ install UI); first chance is the published site.
 then publish as 1.3.0 (a new feature) and install it from the live site in Chrome
 or Edge, including one start with the network off. `2026-12-14_pwa` may be
 purged (ask first).
+
+## 2026-12-14: published 1.3.0
+
+**Published 1.3.0** (developer: "Yes, publish 1.3.0"): PR #16 merged
+(`8d95ff3`); CI's test and deploy passed on the first try. Live: the page loads
+`v/8d95ff3/`, `version.js` RELEASE "1.3.0", BUILD "8d95ff3, 2026-12-15" (CI's
+date is UTC); `manifest.webmanifest` served as `application/manifest+json`, both
+icons as `image/png`; the live `sw.js` reads `gp-pm-8d95ff3` with 41 files.
+Help has "Install it as an app". GitHub Release `v1.3.0`.
+
+**The app's browser pane can't register a service worker on an internet site:**
+on the live site, "An unknown error occurred when fetching the script", while
+the page's own `fetch("sw.js")` got 200 `application/javascript`. squoosh.app,
+a well-known installable app, fails the same way in the pane. On localhost the
+pane registered ours (entry above). So it's the pane, not the site; the log
+shows the failure as a WARN and the app works as before.
+
+**Status (start here next session), 2026-12-14, after publishing 1.3.0:**
+nothing unpublished but this entry. **Open:** the developer installs the app from
+the live site in Chrome or Edge and opens it once with the network off (never
+tried in a real browser on the live site); the log's "Offline copy" lines say
+whether the copy was stored. `GP-200-testing\2026-12-14_pwa` may be purged
+(ask first). Older small ones as in the 2026-12-13 "closed" status.
