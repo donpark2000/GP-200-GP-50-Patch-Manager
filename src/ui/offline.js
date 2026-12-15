@@ -34,6 +34,8 @@ export function startOffline(log, build) {
   sw.register("sw.js").then((reg) => {
     log.info(`Offline copy: worker registered for ${reg.scope}; this page ${sw.controller ? "is" : "isn't yet"} served by it`);
     ask(sw.controller ?? reg.active);
+    // Stored on an earlier visit (no updatefound now): say so, it explains an old manifest or icon.
+    if (reg.waiting && sw.controller) log.info("Offline copy: a newer copy is stored and waiting; it takes over when every window of the app is closed");
     reg.addEventListener("updatefound", () => {
       const next = reg.installing;
       if (!next) return;

@@ -10,10 +10,14 @@
 //
 // - Install: fetch every file past the browser's own cache (a page cached
 //   for 10 minutes could point at the previous publish's folder).
-// - The page: from the network when there is one, so an online visit always
-//   gets the newest publish; the stored copy only when the network fails.
-// - Any other file of this site: the stored copy if there is one (a
-//   publish's folder never changes), else the network.
+// - A file in a publish's folder (v/<commit>/): the stored copy if there is
+//   one (that folder never changes), else the network.
+// - Every other file of this site (the page, the manifest, the icons): from
+//   the network when there is one, the stored copy only when it fails. Their
+//   names stay the same from one publish to the next, so a stored copy can
+//   be an old one: an older worker still in charge served 1.3.0's manifest
+//   to 1.3.1, and Edge kept offering to open the app in Let's Play
+//   (journal, 2026-12-15).
 // - Other sites (the usage counts): not touched.
 // - Activate: delete our older copies. No skipWaiting: a window still open
 //   on the old publish keeps its files until it closes.
@@ -44,18 +48,22 @@ function pageKey(url) {
   return u.href;
 }
 
+/** The publishes' folders (v/ beside this worker): files there never change. */
+const FIXED = new URL("v/", self.location).pathname;
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
-  if (!FILES.length || req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
-  if (req.mode === "navigate") {
-    event.respondWith(fetch(req).catch(() => caches.open(CACHE)
-      .then((cache) => cache.match(pageKey(req.url)))
-      .then((hit) => hit ?? Response.error())));
+  const url = new URL(req.url);
+  if (!FILES.length || req.method !== "GET" || url.origin !== self.location.origin) return;
+  if (req.mode !== "navigate" && url.pathname.startsWith(FIXED)) {
+    event.respondWith(caches.open(CACHE)
+      .then((cache) => cache.match(req, { ignoreSearch: true }))
+      .then((hit) => hit ?? fetch(req)));
     return;
   }
-  event.respondWith(caches.open(CACHE)
-    .then((cache) => cache.match(req, { ignoreSearch: true }))
-    .then((hit) => hit ?? fetch(req)));
+  event.respondWith(fetch(req).catch(() => caches.open(CACHE)
+    .then((cache) => (req.mode === "navigate" ? cache.match(pageKey(req.url)) : cache.match(req, { ignoreSearch: true })))
+    .then((hit) => hit ?? Response.error())));
 });
 
 self.addEventListener("message", (event) => {

@@ -1034,12 +1034,23 @@ with the developer: test output lives outside the repo, in
 
 ## Proposed additions to the standards skill
 
+- **An offline copy stores by name only what never changes under that name.**
+  A service worker serving stored files before the network may do so only
+  for files whose names change with their contents (a versioned folder, a
+  hash in the name); a page, a manifest or an icon keeps its name, so it
+  goes to the network first. A test stores an old copy and checks that it
+  doesn't win online. *Evidence:* 1.3.1 removed the manifest's shared `id`,
+  but the 1.3.0 worker, still in charge until every window closed, kept
+  serving its stored manifest, and Edge still offered "Open in Let's Play",
+  2026-12-15.
 - **Test what changes while a question is open.** After an "are you sure?"
   or any other wait, act on the thing the user was asked about, not on
   whatever is current now, and test it by changing the world during the
   wait. *Evidence:* unplugging a pedal with the write confirmation open sent
   its patches to the other pedal; every test had answered at once.
-- **Give an installable web app an identity of its own.** A web app
+- *Promoted 2026-12-14 (developer: the rule "stands"; skill section 2,
+  "Web apps sharing a host", `ai-dev-practices` `fb5ff7d`):*
+  **Give an installable web app an identity of its own.** A web app
   manifest's `id` is resolved against the site's origin, not the manifest's
   folder, so two apps on one host (`user.github.io/a/`, `user.github.io/b/`)
   that both say `"id": "./"` are one app to the browser. Leave `id` out (it
@@ -10676,3 +10687,80 @@ installed copies a different app, so that's the Web-Games project's decision.
 bug; the fix and the log-header fix are on `gp50-experiments`. Next: the
 developer's OK to publish 1.3.1, then install from Edge (... menu, Apps
 submenu) and one start with the network off.
+
+## 2026-12-14: published 1.3.1; one rule for every app on the host (developer)
+
+**Developer:** every app on donpark2000.github.io gets fixed, "and the rule
+for future sites/projects stand"; also ready to replace Let's Play's Topple
+with Topple Lab's version and retire the Topple Lab site; understands the
+installed apps must be uninstalled and installed again.
+
+**Checked across the host first:** cache prefixes are distinct (`lets-play-`,
+`topple-lab-`, `gp-pm-`) and each worker deletes only its own; Web-Games'
+saved-data keys start with `web-games-`, this app saves none. Only the manifest
+`id` clashed (Topple Lab's manifest has none).
+
+**Published 1.3.1** (PR #17 merged, `f60329d`; CI test and deploy passed):
+live `version.js` "1.3.1 (f60329d, 2026-12-15)", manifest without `id`, worker
+`gp-pm-f60329d`. GitHub Release `v1.3.1`.
+
+**The rule** (CLAUDE.md, RULES.md section 8): no manifest `id`; the app's own
+cache and storage-key prefix; delete only its own caches; a test fails on a
+manifest `id`. Added to the standards skill (section 2) and the CLAUDE.md
+template in `ai-dev-practices` (`fb5ff7d`, pushed; zip rebuilt, not tracked).
+**The developer's installed skill is behind the repo:** it also lacks the
+earlier "model and effort" change (`84240f1`); one upload covers both.
+
+**Web-Games:** a session in that folder ("Let's Play: own app id, Topple Lab's
+Topple, retire Lab") does the Let's Play `id` fix, the Topple swap and Topple
+Lab's retirement as one publish, so Let's Play is reinstalled once. The app's
+saved "Web-Games" environment still points at the old folder
+(`Documents\Web-Games`, before the 2026-12-13 move); the session was started at
+`Documents\SW-Projects\Web-Games`.
+
+**Status (start here next session), 2026-12-14:** 1.3.1 is live; nothing
+unpublished but this entry. **Open:** the developer installs from Edge
+(... menu, Apps submenu) and opens it once with the network off; uploads the
+rebuilt skill zip (`ai-dev-practices\software-project-standards.zip`);
+`GP-200-testing\2026-12-14_pwa` may be purged (ask first); the Web-Games
+session's result.
+
+## 2026-12-15: 1.3.1 still offered "Open in Let's Play": the old offline copy (developer)
+
+**Developer:** 1.3.1 shows in Edge, but installing still offers to open it in
+Let's Play; wants the right fix confirmed before anything else.
+
+**Live site is right:** its `manifest.webmanifest` has no `id` (fetched).
+
+**Cause, reproduced on localhost (browser pane):** a build with `"id": "./"`
+(`test001`) registered its worker; a build without it (`test002`) was then
+published to the same folder and the page reloaded. The page ran
+`v/test002` (navigation goes to the network), but `fetch("manifest.webmanifest")`
+returned `"id": "./"`: the `test001` worker served the manifest from its stored
+copy (cache-first for every non-page file), and the `test002` worker sat
+waiting, as designed, until every window of the app closes. In Edge, the 1.3.0
+worker (`gp-pm-8d95ff3`) is that old copy. (Whether the browser's own manifest
+fetch goes through the worker couldn't be seen in the pane: a probe in a test
+copy of `sw.js` saw no manifest request, as the pane doesn't look for one; the
+page's fetch and Edge's symptom agree.)
+
+**Fix:** `sw.js` serves from the stored copy first only the files under
+`v/` (a publish's folder never changes); everything else (page, manifest,
+icons) goes to the network first and to the stored copy only offline. The log
+now also says when a newer copy stored on an earlier visit is waiting.
+**Test:** a stored manifest and icon must not win online, and do serve
+offline; it fails on the old worker ("manifest.webmanifest online"). Suite 420
+pass. **Same check in the pane with the fixed worker** (`test003` with the id,
+then `test004` without): with the old copy still in charge and the new one
+waiting, the page got the manifest with no `id`; with the server stopped, the
+manifest and icon came from the stored copy.
+
+**What it doesn't change for the developer's Edge now:** the 1.3.0 worker is
+still in charge there until every window of the app closes; then the 1.3.1
+worker takes over and its stored manifest has no `id`. Let's Play's worker
+takes over at once (`skipWaiting`), so it can't get stuck this way.
+
+**Status (start here next session), 2026-12-15:** fix committed on
+`gp50-experiments`, not published (would be 1.3.2). **Open:** the developer
+closes every window and tab of the app in Edge, reopens it, and installs;
+publish 1.3.2 (with OK); then the items in the 2026-12-14 status.

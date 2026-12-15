@@ -113,6 +113,13 @@ this is the short version:
   converter uses the closest effect and says so in the report; it never
   skips a patch for having no close match. Why: a range copied for a show
   keeps its order, so swapping pedals never leaves a gap in the set.
+- **Every app on the shared GitHub Pages host keeps to its own names**
+  (developer, 2026-12-14: "the rule for future sites/projects stand"; this
+  project and Web-Games, and every future one hosted there): no manifest
+  `id`, cache names and saved-data keys with the app's own prefix (here
+  `gp-pm-`), an app deletes only its own caches, and a test fails on a
+  manifest `id` (here `tests/pwa.test.js`). In the standards skill,
+  section 2.
 - **Revisit rules when a milestone passes** (developer, 2026-11-25),
   using RULES.md.
   Patch writes only, never firmware, global settings or unknown commands
