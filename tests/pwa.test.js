@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import vm from "node:vm";
 import { inflateSync } from "node:zlib";
-import { offlineInfoText, offlinePlan } from "../src/core/offline.js";
+import { offlineCopyText, offlineInfoText, offlinePlan } from "../src/core/offline.js";
 import { drawIcon, encodePng, iconFile, ICON_SIZES } from "../tools/make-icons.js";
 import { stampSite } from "../tools/stamp-site.js";
 import { ciSiteFiles, realSite, REPO } from "./helpers/site.js";
@@ -77,7 +77,11 @@ test("manifest.webmanifest: installable in Chrome and Edge, its icons the tool's
   const m = JSON.parse(readFileSync(join(REPO, "manifest.webmanifest"), "utf8"));
   assert.equal(m.name, "GP-200 & GP-50 Patch Manager");
   assert.ok(m.short_name && m.short_name.length <= 15, "a short name that fits under an icon");
-  assert.equal(m.id, "./");
+  // No id: it then defaults to start_url, this site's own folder. An id is
+  // resolved against the origin, not the manifest, so "./" meant
+  // https://donpark2000.github.io/, the id Let's Play (Web-Games) also has:
+  // Edge offered "Open in Let's Play" instead of installing (2026-12-14).
+  assert.equal(m.id, undefined, "no id (see above)");
   assert.equal(m.start_url, "./");
   assert.equal(m.scope, "./");
   assert.equal(m.display, "standalone");
@@ -285,6 +289,9 @@ test("offline info text: complete, incomplete, none", () => {
   assert.equal(offlineInfoText({ cache: "gp-pm-x", files: 3, stored: 1 }), "Offline copy: gp-pm-x, 1 of 3 file(s) stored (incomplete)");
   assert.equal(offlineInfoText({ cache: "gp-pm-unstamped", files: 0 }), "Offline copy: none (gp-pm-unstamped)");
   assert.equal(offlineInfoText(null), "Offline copy: none (?)");
+  // The saved log's header says "offline copy: " itself; seen doubled in a real log, 2026-12-14.
+  assert.equal(offlineCopyText({ cache: "gp-pm-x", files: 3, stored: 3 }), "gp-pm-x, 3 of 3 file(s) stored");
+  assert.doesNotMatch(offlineCopyText({ cache: "gp-pm-x", files: 0 }), /Offline copy/);
 });
 
 test("version.js: the repo's BUILD is the unstamped one CI replaces (so the repo never registers the worker)", () => {
