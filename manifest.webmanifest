@@ -1,5 +1,4 @@
 {
-  "id": "./",
   "name": "GP-200 & GP-50 Patch Manager",
   "short_name": "Patch Manager",
   "description": "Back up, restore and copy patches for the Valeton GP-200 and GP-50, over USB.",

@@ -77,7 +77,11 @@ test("manifest.webmanifest: installable in Chrome and Edge, its icons the tool's
   const m = JSON.parse(readFileSync(join(REPO, "manifest.webmanifest"), "utf8"));
   assert.equal(m.name, "GP-200 & GP-50 Patch Manager");
   assert.ok(m.short_name && m.short_name.length <= 15, "a short name that fits under an icon");
-  assert.equal(m.id, "./");
+  // No id: it then defaults to start_url, this site's own folder. An id is
+  // resolved against the origin, not the manifest, so "./" meant
+  // https://donpark2000.github.io/, the id Let's Play (Web-Games) also has:
+  // Edge offered "Open in Let's Play" instead of installing (2026-12-14).
+  assert.equal(m.id, undefined, "no id (see above)");
   assert.equal(m.start_url, "./");
   assert.equal(m.scope, "./");
   assert.equal(m.display, "standalone");

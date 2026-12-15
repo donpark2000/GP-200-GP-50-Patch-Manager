@@ -1039,6 +1039,13 @@ with the developer: test output lives outside the repo, in
   whatever is current now, and test it by changing the world during the
   wait. *Evidence:* unplugging a pedal with the write confirmation open sent
   its patches to the other pedal; every test had answered at once.
+- **Give an installable web app an identity of its own.** A web app
+  manifest's `id` is resolved against the site's origin, not the manifest's
+  folder, so two apps on one host (`user.github.io/a/`, `user.github.io/b/`)
+  that both say `"id": "./"` are one app to the browser. Leave `id` out (it
+  defaults to `start_url`) or give the full path. *Evidence:* Edge offered
+  "Open in Let's Play" (a games app on the same host) instead of installing
+  the Patch Manager, 2026-12-14.
 
 For the developer to add to `software-project-standards` (CLAUDE.md
 working standard 5). Project-specific details stay in `CLAUDE.md`.
@@ -10644,3 +10651,28 @@ Patch Manager"; waiting to hear whether it's there.
 **Fixed** (on the branch, not published): the log header read "offline copy:
 Offline copy: ...". `offlineCopyText` (`src/core/offline.js`) gives the text
 without the prefix; test added. Suite 419 pass.
+
+## 2026-12-14: Edge offered "Open in Let's Play" instead of installing (developer)
+
+**Developer:** found Install one level further down Edge's menu, but it offered
+to open the page in **Let's Play**, the Web-Games app (installed on this
+computer), not to install the Patch Manager.
+
+**Cause:** the manifest's `"id": "./"`. A manifest `id` is resolved against
+the origin of `start_url`, not the manifest's folder, so ours meant
+`https://donpark2000.github.io/`. Let's Play (`donpark2000.github.io/Web-Games/`,
+manifest since `f53decf`, 2026-10-10) has `"id": "./"` too: the same id, so to
+Edge the Patch Manager was the already installed Let's Play. Scopes were never
+the problem (Let's Play's is `/Web-Games/`).
+
+**Fixed** (on the branch, not published): `id` removed, so it defaults to
+`start_url`, `.../GP-200-GP-50-Patch-Manager/`, unique on the host. The
+manifest test now requires no `id`, with the reason. Suite 419 pass. Proposed
+for the standards skill. **Let's Play has the same latent problem** (any other
+app on the host with `"./"` collides with it); changing its id would make
+installed copies a different app, so that's the Web-Games project's decision.
+
+**Status (start here next session), 2026-12-14:** 1.3.0 is live with the id
+bug; the fix and the log-header fix are on `gp50-experiments`. Next: the
+developer's OK to publish 1.3.1, then install from Edge (... menu, Apps
+submenu) and one start with the network off.

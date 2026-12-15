@@ -54,7 +54,10 @@ not a patch editor.
   publish) and from the stored copy only when the network fails; the
   publish's other files come from the stored copy. A newer copy takes over
   once every window of the app is closed. An unstamped build (the repo,
-  localhost) never registers the worker. Nothing else is sent: the usage
+  localhost) never registers the worker. The manifest has no `id`, so the
+  app's identity is its own folder: an `id` is resolved against the origin,
+  and `"./"` made it the same app as Let's Play on the same host (journal
+  2026-12-14). Nothing else is sent: the usage
   counts are left to the network as before.
 - **A downloadable single-file build is a maybe.** It depends on whether
   Web MIDI SysEx works from a `file://` page; untested, parked (journal, Q3).
