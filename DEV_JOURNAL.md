@@ -1039,7 +1039,9 @@ with the developer: test output lives outside the repo, in
   whatever is current now, and test it by changing the world during the
   wait. *Evidence:* unplugging a pedal with the write confirmation open sent
   its patches to the other pedal; every test had answered at once.
-- **Give an installable web app an identity of its own.** A web app
+- *Promoted 2026-12-14 (developer: the rule "stands"; skill section 2,
+  "Web apps sharing a host", `ai-dev-practices` `fb5ff7d`):*
+  **Give an installable web app an identity of its own.** A web app
   manifest's `id` is resolved against the site's origin, not the manifest's
   folder, so two apps on one host (`user.github.io/a/`, `user.github.io/b/`)
   that both say `"id": "./"` are one app to the browser. Leave `id` out (it
@@ -10676,3 +10678,40 @@ installed copies a different app, so that's the Web-Games project's decision.
 bug; the fix and the log-header fix are on `gp50-experiments`. Next: the
 developer's OK to publish 1.3.1, then install from Edge (... menu, Apps
 submenu) and one start with the network off.
+
+## 2026-12-14: published 1.3.1; one rule for every app on the host (developer)
+
+**Developer:** every app on donpark2000.github.io gets fixed, "and the rule
+for future sites/projects stand"; also ready to replace Let's Play's Topple
+with Topple Lab's version and retire the Topple Lab site; understands the
+installed apps must be uninstalled and installed again.
+
+**Checked across the host first:** cache prefixes are distinct (`lets-play-`,
+`topple-lab-`, `gp-pm-`) and each worker deletes only its own; Web-Games'
+saved-data keys start with `web-games-`, this app saves none. Only the manifest
+`id` clashed (Topple Lab's manifest has none).
+
+**Published 1.3.1** (PR #17 merged, `f60329d`; CI test and deploy passed):
+live `version.js` "1.3.1 (f60329d, 2026-12-15)", manifest without `id`, worker
+`gp-pm-f60329d`. GitHub Release `v1.3.1`.
+
+**The rule** (CLAUDE.md, RULES.md section 8): no manifest `id`; the app's own
+cache and storage-key prefix; delete only its own caches; a test fails on a
+manifest `id`. Added to the standards skill (section 2) and the CLAUDE.md
+template in `ai-dev-practices` (`fb5ff7d`, pushed; zip rebuilt, not tracked).
+**The developer's installed skill is behind the repo:** it also lacks the
+earlier "model and effort" change (`84240f1`); one upload covers both.
+
+**Web-Games:** a session in that folder ("Let's Play: own app id, Topple Lab's
+Topple, retire Lab") does the Let's Play `id` fix, the Topple swap and Topple
+Lab's retirement as one publish, so Let's Play is reinstalled once. The app's
+saved "Web-Games" environment still points at the old folder
+(`Documents\Web-Games`, before the 2026-12-13 move); the session was started at
+`Documents\SW-Projects\Web-Games`.
+
+**Status (start here next session), 2026-12-14:** 1.3.1 is live; nothing
+unpublished but this entry. **Open:** the developer installs from Edge
+(... menu, Apps submenu) and opens it once with the network off; uploads the
+rebuilt skill zip (`ai-dev-practices\software-project-standards.zip`);
+`GP-200-testing\2026-12-14_pwa` may be purged (ask first); the Web-Games
+session's result.

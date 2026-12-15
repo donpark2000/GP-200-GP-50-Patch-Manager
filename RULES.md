@@ -96,6 +96,12 @@ are mostly marked "developer" in DESIGN.md itself, and aren't repeated here.
 | No precious patches | Writes anywhere, no backup first, usage check before writes | Developer, 2026-11-25 (the 85% was replaced by the agreed method, row 1) | New |
 | No inferred rules | Propose rules and wait for a yes; tag who set each | Developer, 2026-11-25 | New |
 
+## 8. Set 2026-12-14 (developer)
+
+| Rule | Set by |
+|---|---|
+| Every app on the shared GitHub Pages host (donpark2000.github.io) keeps to its own names: no manifest `id`, its own cache and storage-key prefix, deletes only its own caches, a test fails on a manifest `id`. For this project, Web-Games and every future project hosted there. | **Developer** ("the other fixes and the rule for future sites/projects stand"), after Edge took this app for Let's Play (journal 2026-12-14). In the standards skill and the CLAUDE.md template. |
+
 ## 7. Set 2026-12-12 (developer)
 
 | Rule | Set by |
