@@ -2,28 +2,11 @@
 // and the page's own links. Each test works in its own temp folder.
 
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { stampSite } from "../tools/stamp-site.js";
-
-const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
-
-/** A temp site folder, removed after the test. */
-function tempSite(t) {
-  const dir = mkdtempSync(join(tmpdir(), "gp200-site-"));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  return dir;
-}
-
-/** The site as CI assembles it (both pages, as with "include test page"). */
-function realSite(t) {
-  const dir = tempSite(t);
-  for (const f of ["index.html", "test.html", "src"]) cpSync(join(REPO, f), join(dir, f), { recursive: true });
-  return dir;
-}
+import { realSite, REPO, tempSite } from "./helpers/site.js";
 
 function writeFiles(dir, files) {
   for (const [name, text] of Object.entries(files)) {
@@ -37,7 +20,7 @@ test("stamp-site: the real pages point into v/<stamp>/ and every file is there",
   const r = stampSite(site, "abc1234");
   assert.deepEqual(r.problems, []);
   assert.equal(r.pages, 2);
-  assert.equal(r.refs, 6, "app.css, app.js, pedal.svg, pedal-gp50.svg, testpage.css, testpage.js");
+  assert.equal(r.refs, 8, "manifest, icon, app.css, app.js, pedal.svg, pedal-gp50.svg, testpage.css, testpage.js");
   assert.equal(existsSync(join(site, "src")), false, "src/ moved, not copied");
   assert.equal(existsSync(join(site, "v/abc1234/src/core/slots.js")), true);
   const index = readFileSync(join(site, "index.html"), "utf8");
@@ -45,6 +28,8 @@ test("stamp-site: the real pages point into v/<stamp>/ and every file is there",
   assert.match(index, /href="v\/abc1234\/src\/ui\/app\.css"/);
   assert.match(index, /<img src="v\/abc1234\/src\/ui\/pedal\.svg"/);
   assert.match(index, /<img src="v\/abc1234\/src\/ui\/pedal-gp50\.svg"/);
+  assert.match(index, /<link rel="manifest" href="manifest\.webmanifest">/, "the installed app's files stay at the root");
+  assert.match(index, /<link rel="icon" href="icons\/icon-192\.png">/);
   assert.match(index, /href="#home"/, "in-page links unchanged");
   assert.match(index, /href="https:\/\/gp200studio\.com\/"/, "other sites unchanged");
   assert.match(readFileSync(join(site, "test.html"), "utf8"), /href="\.\/"/, "the test page's link home unchanged");

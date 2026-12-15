@@ -10555,3 +10555,52 @@ volume scales; the two November listening folders on disk;
 `2026-12-13_expression-pedal` may be purged (ask first).
 
 **Purged** (developer: "Yes, recycle it", 2026-12-13): `GP-200-testing\2026-12-13_expression-pedal`, to the Recycle Bin (it held the report to Valeton and patch 57's file). It drops off the open list above.
+
+## 2026-12-14: installable app with an offline copy (developer: "Yes, add it")
+
+Developer asked whether the app can be saved as an app on the computer instead
+of opened in a browser. It could already be put in its own window (Edge "Install
+this site as an app", Chrome "Create shortcut, Open as window"), but the site had
+no manifest or service worker, so no icon of its own and no offline start.
+
+**Built** (DESIGN.md "Platform", "Installable, and opens offline"):
+`manifest.webmanifest`, `icons/icon-192.png` and `-512.png` (drawn by the new
+`tools/make-icons.js`: a pedal face in the GP-200 drawing's blue; plain PNG with
+Node's zlib, no image library), and `sw.js`. All three stay at the site root at
+fixed addresses (`stamp-site.js` now allows a page to point at the manifest and
+`icons/*.png`); CI copies them. `stamp-site.js` fills in `sw.js`'s cache name
+(`gp-pm-<commit>`) and list (page, manifest, icons, all of `v/<commit>/`: 41
+files). Install fetches with `cache: "reload"`: GitHub Pages lets a browser reuse
+`index.html` for 10 minutes, and a stale page would point at the previous
+publish's folder. The page is network-first, the rest cache-first; no
+`skipWaiting`, so an open window keeps its files. `src/ui/offline.js` registers
+the worker only on a stamped build (`src/core/offline.js`), logs how the page was
+opened, the copy it has and new copies as they arrive, and adds "Opened as: ..."
+to the saved log's header. Help has a short "Install it as an app" section.
+
+**Tests:** `tests/pwa.test.js`, 12 new: icons redrawn and compared pixel by pixel
+(fails naming `node tools/make-icons.js`), manifest, CI copies the files, the
+stamped list is exactly the publish, stamp failures named, and `sw.js` run in a
+`vm` sandbox against fake caches and network (unstamped does nothing and removes
+our old copies; install past the HTTP cache; online page from the network;
+offline page and effect map from the copy; other sites and POST untouched; info
+reply). Each `sw.js` check shown to fail with its line broken (no `reload`, no
+origin check, page cache-first). The site tests now read CI's `cp` line
+(`tests/helpers/site.js`), so tests and publish copy the same files. Suite 419
+pass.
+
+**In the browser** (the app's browser pane, `GP-200-testing\2026-12-14_pwa\site`
+built as CI does, stamped `test001`, served on localhost:8003): worker
+registered, 41 of 41 stored; server stopped and page reloaded with `?dev#help`:
+page, styles, Help and the effect map all loaded from the copy, no errors. Then a
+second publish `test002`: the reload showed "1.2.1 (test002, ...)" at once, and
+the log said the newer copy was stored and takes over when every window closes.
+Worker and caches removed from the pane afterwards. **Not tried:** the install
+button in real Chrome or Edge, and the installed window itself (the pane has no
+install UI); first chance is the published site.
+
+**Status (start here next session), 2026-12-14:** the installable app is on
+`gp50-experiments`, not published. Next: the developer's OK on the Help wording,
+then publish as 1.3.0 (a new feature) and install it from the live site in Chrome
+or Edge, including one start with the network off. `2026-12-14_pwa` may be
+purged (ask first).

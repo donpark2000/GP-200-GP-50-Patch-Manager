@@ -42,6 +42,20 @@ not a patch editor.
   The repo and localhost keep the plain `src/`.
 - **Plain JavaScript (ES modules), no build step.** What's in the repo is
   what's served. Unit tests run under Node without a bundler.
+- **Installable, and opens offline** (developer, 2026-12-14: "Yes, add
+  it"). Chrome and Edge can install the site as an app in its own window
+  (Help says how). Its files stay at the site root at fixed addresses, since
+  the browser keeps an installed app's name and icons by address:
+  `manifest.webmanifest`, `icons/` (drawn by `tools/make-icons.js`) and
+  `sw.js`, the service worker. `tools/stamp-site.js` fills in the worker's
+  list at publish: the page, the manifest, the icons and every file in
+  `v/<commit>/`, under a cache named after the commit. The page comes from
+  the network when there is one (an online visit always gets the newest
+  publish) and from the stored copy only when the network fails; the
+  publish's other files come from the stored copy. A newer copy takes over
+  once every window of the app is closed. An unstamped build (the repo,
+  localhost) never registers the worker. Nothing else is sent: the usage
+  counts are left to the network as before.
 - **A downloadable single-file build is a maybe.** It depends on whether
   Web MIDI SysEx works from a `file://` page; untested, parked (journal, Q3).
 
