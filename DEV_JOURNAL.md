@@ -10807,3 +10807,15 @@ changed app.
 **Lesson (adds to the promoted "identity of its own" item):** a shared `id` is
 worse than a wrong install offer: the browser can rewrite the other app's
 installed record to point at the wrong app, and only uninstalling it clears it.
+
+**Result (developer, 2026-12-15):** uninstalled "Let's Play!" in
+`edge://apps` (no tabs closed first), then the Patch Manager installed from
+Edge's menu as its own app; Let's Play installed again and looks fine.
+
+**Status (start here next session), 2026-12-15:** 1.3.2 is live and installs
+as its own app in Edge. **Open:** open the installed app once with the network
+off (the offline check); when the Web-Games session publishes Let's Play
+without its `id`, Let's Play becomes a different app to Edge, so it is
+uninstalled and installed once more then; upload the rebuilt skill zip
+(`ai-dev-practices\software-project-standards.zip`); the Web-Games session's
+result.
