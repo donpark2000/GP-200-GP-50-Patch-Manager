@@ -3,7 +3,7 @@
 // and logs how the page was opened, the copy it has, and new copies as they
 // arrive. status() gives one line for the saved log's header.
 
-import { offlineInfoText, offlinePlan } from "../core/offline.js";
+import { offlineCopyText, offlineInfoText, offlinePlan } from "../core/offline.js";
 
 /**
  * @param {{info: (m: string) => void, warn: (m: string) => void}} log the app's debug log
@@ -26,8 +26,8 @@ export function startOffline(log, build) {
   const sw = navigator.serviceWorker;
   sw.addEventListener("message", (event) => {
     if (event.data?.type !== "info") return;
-    copy = offlineInfoText(event.data);
-    log.info(copy);
+    copy = offlineCopyText(event.data);
+    log.info(offlineInfoText(event.data));
   });
   const ask = (worker) => worker?.postMessage({ type: "info" });
 

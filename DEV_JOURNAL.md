@@ -10627,3 +10627,20 @@ the live site in Chrome or Edge and opens it once with the network off (never
 tried in a real browser on the live site); the log's "Offline copy" lines say
 whether the copy was stored. `GP-200-testing\2026-12-14_pwa` may be purged
 (ask first). Older small ones as in the 2026-12-13 "closed" status.
+
+## 2026-12-14: the offline copy works in real Edge; install menu not found yet (developer)
+
+**Developer's saved log** (`Downloads\gp200_web_2026-12-15T00-30-25.log`, Edge
+160 on Windows, live 1.3.0 with `?dev`): "worker registered ...; this page is
+served by it", then "gp-pm-8d95ff3, 41 of 41 file(s) stored". So the offline copy
+works in a real browser on the live site, and the pane's "unknown error" (entry
+above) is the pane's alone.
+
+**Developer:** no install icon in the address bar, and couldn't find Apps; F12
+does nothing (Developer Tools opens from the menu), and Developer Tools shows no
+Application tab. Pointed to **...** menu > **Apps** > "Install GP-200 & GP-50
+Patch Manager"; waiting to hear whether it's there.
+
+**Fixed** (on the branch, not published): the log header read "offline copy:
+Offline copy: ...". `offlineCopyText` (`src/core/offline.js`) gives the text
+without the prefix; test added. Suite 419 pass.

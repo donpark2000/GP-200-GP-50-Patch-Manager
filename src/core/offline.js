@@ -19,11 +19,14 @@ export function offlinePlan({ build, hasWorker, secure }) {
 }
 
 /**
- * One log line for the worker's reply to {type: "info"} (sw.js).
+ * The worker's reply to {type: "info"} (sw.js), for the saved log's header.
  * @param {{cache?: string, files?: number, stored?: number}} info
  */
-export function offlineInfoText(info) {
+export function offlineCopyText(info) {
   const { cache = "?", files = 0, stored = 0 } = info ?? {};
-  if (!files) return `Offline copy: none (${cache})`;
-  return `Offline copy: ${cache}, ${stored} of ${files} file(s) stored` + (stored < files ? " (incomplete)" : "");
+  if (!files) return `none (${cache})`;
+  return `${cache}, ${stored} of ${files} file(s) stored` + (stored < files ? " (incomplete)" : "");
 }
+
+/** The same as one log line. */
+export const offlineInfoText = (info) => `Offline copy: ${offlineCopyText(info)}`;
