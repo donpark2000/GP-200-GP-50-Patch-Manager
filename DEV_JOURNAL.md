@@ -10760,7 +10760,16 @@ still in charge there until every window of the app closes; then the 1.3.1
 worker takes over and its stored manifest has no `id`. Let's Play's worker
 takes over at once (`skipWaiting`), so it can't get stuck this way.
 
-**Status (start here next session), 2026-12-15:** fix committed on
-`gp50-experiments`, not published (would be 1.3.2). **Open:** the developer
-closes every window and tab of the app in Edge, reopens it, and installs;
-publish 1.3.2 (with OK); then the items in the 2026-12-14 status.
+## 2026-12-15: published 1.3.2 (developer: "Yes, publish 1.3.2")
+
+PR #18 merged (`a25a146`); CI test and deploy passed. Live: page loads
+`v/a25a146`, `version.js` "1.3.2 (a25a146, 2026-12-15)", worker
+`gp-pm-a25a146` with the `v/`-only stored-first rule, 41 files listed,
+manifest without `id`. GitHub Release `v1.3.2` (it needs the full commit as
+`--target`: the short one was refused, "tag_name is not a valid tag").
+
+**Status (start here next session), 2026-12-15:** 1.3.2 is live; nothing
+unpublished but this entry. **Open:** the developer closes every window and
+tab of the app in Edge, reopens it, and installs (it should offer to install
+the Patch Manager, not open Let's Play); then the items in the 2026-12-14
+status.
