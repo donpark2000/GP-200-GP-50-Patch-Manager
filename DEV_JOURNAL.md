@@ -10773,3 +10773,37 @@ unpublished but this entry. **Open:** the developer closes every window and
 tab of the app in Edge, reopens it, and installs (it should offer to install
 the Patch Manager, not open Let's Play); then the items in the 2026-12-14
 status.
+
+## 2026-12-15: still "Open in Let's Play" on 1.3.2: Edge rewrote its Let's Play app (developer)
+
+**Developer:** after closing every window and reopening, Install still offers
+"Open in Let's Play". Log `gp200_web_2026-12-15T02-29-37.log` (Edge 160):
+1.3.2 (`a25a146`), "this page isn't yet served by it", copy
+`gp-pm-a25a146`, 41 of 41. So the page's manifest came from the network,
+without an `id`: **the stale offline copy (1.3.2's fix) was not what kept
+this going.** That fix stands on its own (reproduced), but the earlier entry
+overstated it as the cause of what the developer saw.
+
+**Cause, read from Edge's own records** (`Default\Sync Data\LevelDB`, the
+`web_apps` store, read only): the installed app `ljhcdmlihahplnhgmlaemllmojebacbm`
+is named "Let's Play!" with Let's Play's icons, but its start URL and scope
+are now `https://donpark2000.github.io/GP-200-GP-50-Patch-Manager/` and its
+description is the Patch Manager's. An older record (`004532.ldb`, 2026-12-01)
+has the same app at `.../Web-Games/`. Reading: while 1.3.0 served `"id": "./"`
+(the same id as Let's Play), Edge took the Patch Manager's manifest as an
+update of the installed Let's Play, and changed its addresses (name and icons
+need the user's approval, so they stayed). Edge now offers "Open in Let's
+Play" for any page in that app's scope, whatever the page's manifest says, and
+the installed Let's Play opens the Patch Manager. Nothing the site serves now
+can undo it: Edge only updates that record from a manifest with its id.
+
+**Remedy (developer, in Edge):** uninstall the "Let's Play!" app, without
+clearing site data (that would clear the whole host's saved data, Let's Play's
+saved games included). Then install the Patch Manager. Let's Play is installed
+again after the Web-Games session publishes its own fix. The record is in
+Edge's sync store, so other computers signed in to Edge may have the same
+changed app.
+
+**Lesson (adds to the promoted "identity of its own" item):** a shared `id` is
+worse than a wrong install offer: the browser can rewrite the other app's
+installed record to point at the wrong app, and only uninstalling it clears it.
