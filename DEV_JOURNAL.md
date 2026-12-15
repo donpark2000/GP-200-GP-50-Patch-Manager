@@ -1034,6 +1034,15 @@ with the developer: test output lives outside the repo, in
 
 ## Proposed additions to the standards skill
 
+- **An offline copy stores by name only what never changes under that name.**
+  A service worker serving stored files before the network may do so only
+  for files whose names change with their contents (a versioned folder, a
+  hash in the name); a page, a manifest or an icon keeps its name, so it
+  goes to the network first. A test stores an old copy and checks that it
+  doesn't win online. *Evidence:* 1.3.1 removed the manifest's shared `id`,
+  but the 1.3.0 worker, still in charge until every window closed, kept
+  serving its stored manifest, and Edge still offered "Open in Let's Play",
+  2026-12-15.
 - **Test what changes while a question is open.** After an "are you sure?"
   or any other wait, act on the thing the user was asked about, not on
   whatever is current now, and test it by changing the world during the
@@ -10715,3 +10724,43 @@ unpublished but this entry. **Open:** the developer installs from Edge
 rebuilt skill zip (`ai-dev-practices\software-project-standards.zip`);
 `GP-200-testing\2026-12-14_pwa` may be purged (ask first); the Web-Games
 session's result.
+
+## 2026-12-15: 1.3.1 still offered "Open in Let's Play": the old offline copy (developer)
+
+**Developer:** 1.3.1 shows in Edge, but installing still offers to open it in
+Let's Play; wants the right fix confirmed before anything else.
+
+**Live site is right:** its `manifest.webmanifest` has no `id` (fetched).
+
+**Cause, reproduced on localhost (browser pane):** a build with `"id": "./"`
+(`test001`) registered its worker; a build without it (`test002`) was then
+published to the same folder and the page reloaded. The page ran
+`v/test002` (navigation goes to the network), but `fetch("manifest.webmanifest")`
+returned `"id": "./"`: the `test001` worker served the manifest from its stored
+copy (cache-first for every non-page file), and the `test002` worker sat
+waiting, as designed, until every window of the app closes. In Edge, the 1.3.0
+worker (`gp-pm-8d95ff3`) is that old copy. (Whether the browser's own manifest
+fetch goes through the worker couldn't be seen in the pane: a probe in a test
+copy of `sw.js` saw no manifest request, as the pane doesn't look for one; the
+page's fetch and Edge's symptom agree.)
+
+**Fix:** `sw.js` serves from the stored copy first only the files under
+`v/` (a publish's folder never changes); everything else (page, manifest,
+icons) goes to the network first and to the stored copy only offline. The log
+now also says when a newer copy stored on an earlier visit is waiting.
+**Test:** a stored manifest and icon must not win online, and do serve
+offline; it fails on the old worker ("manifest.webmanifest online"). Suite 420
+pass. **Same check in the pane with the fixed worker** (`test003` with the id,
+then `test004` without): with the old copy still in charge and the new one
+waiting, the page got the manifest with no `id`; with the server stopped, the
+manifest and icon came from the stored copy.
+
+**What it doesn't change for the developer's Edge now:** the 1.3.0 worker is
+still in charge there until every window of the app closes; then the 1.3.1
+worker takes over and its stored manifest has no `id`. Let's Play's worker
+takes over at once (`skipWaiting`), so it can't get stuck this way.
+
+**Status (start here next session), 2026-12-15:** fix committed on
+`gp50-experiments`, not published (would be 1.3.2). **Open:** the developer
+closes every window and tab of the app in Edge, reopens it, and installs;
+publish 1.3.2 (with OK); then the items in the 2026-12-14 status.

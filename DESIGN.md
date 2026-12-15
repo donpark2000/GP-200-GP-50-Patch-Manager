@@ -49,11 +49,14 @@ not a patch editor.
   `manifest.webmanifest`, `icons/` (drawn by `tools/make-icons.js`) and
   `sw.js`, the service worker. `tools/stamp-site.js` fills in the worker's
   list at publish: the page, the manifest, the icons and every file in
-  `v/<commit>/`, under a cache named after the commit. The page comes from
-  the network when there is one (an online visit always gets the newest
-  publish) and from the stored copy only when the network fails; the
-  publish's other files come from the stored copy. A newer copy takes over
-  once every window of the app is closed. An unstamped build (the repo,
+  `v/<commit>/`, under a cache named after the commit. Files in `v/<commit>/`
+  come from the stored copy (that folder never changes). Every other file
+  (the page, the manifest, the icons) comes from the network when there is
+  one, so an online visit always gets the newest publish, and from the
+  stored copy only when the network fails: their names stay the same, and an
+  older copy still in charge once served 1.3.0's manifest to 1.3.1 (journal
+  2026-12-15). A newer copy takes over once every window of the app is
+  closed. An unstamped build (the repo,
   localhost) never registers the worker. The manifest has no `id`, so the
   app's identity is its own folder: an `id` is resolved against the origin,
   and `"./"` made it the same app as Let's Play on the same host (journal

@@ -259,6 +259,26 @@ test("sw.js published: install stores every file past the browser cache; offline
   await assert.rejects(w.fire("fetch", { request: w.get("v/abc1234/src/nothing.js") }), /Failed to fetch/);
 });
 
+test("sw.js published: the manifest and icons come from the network when online, the stored copy only offline", async (t) => {
+  // Their names don't change between publishes: an older worker's stored manifest
+  // (1.3.0's, with the id Let's Play has) must not reach a newer page (journal, 2026-12-15).
+  const w = runWorker(stampedWorker(t));
+  await w.fire("install");
+  const copy = w.store.get("gp-pm-abc1234");
+  for (const f of ["manifest.webmanifest", "icons/icon-192.png"]) copy.set(BASE + f, { body: `stored ${f}` });
+  w.fetched.length = 0;
+  for (const f of ["manifest.webmanifest", "icons/icon-192.png"]) {
+    assert.equal((await w.fire("fetch", { request: w.get(f) })).responded.body, `net ${BASE}${f}`, `${f} online`);
+  }
+  assert.equal(w.fetched.length, 2);
+  w.net.online = false;
+  for (const f of ["manifest.webmanifest", "icons/icon-192.png"]) {
+    assert.equal((await w.fire("fetch", { request: w.get(f) })).responded.body, `stored ${f}`, `${f} offline`);
+  }
+  // Offline and not stored: the network's failure, as without the worker.
+  assert.deepEqual((await w.fire("fetch", { request: w.get("icons/nothing.png") })).responded, { error: true });
+});
+
 test("sw.js published: other sites (the usage counts) and non-GET requests are left alone; info reply for the log", async (t) => {
   const w = runWorker(stampedWorker(t));
   await w.fire("install");
