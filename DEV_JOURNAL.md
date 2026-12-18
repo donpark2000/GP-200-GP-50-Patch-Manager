@@ -10863,3 +10863,36 @@ the network off; Let's Play reinstall once the Web-Games session publishes
 without its `id`; upload the rebuilt skill zip; the Web-Games session's
 result. The Q19 build and the GP-50 restore fix (don't stop on the pedal
 records; say they aren't restored) are as in the 2026-12-13 status entries.
+
+## 2026-12-18: the installed app starts and works offline; 5 s blank screen left as is (developer)
+
+**Developer's offline check** (Edge 160, installed app, Wi-Fi off; logs
+`gp200_web_2026-12-18T22-53-14`, `...22-56-03`, `...22-56-42` in `Downloads`):
+the app opens from its icon with no network, served by the stored copy
+(`gp-pm-a25a146`, 41 of 41 files), and reads both pedals (GP-50 firmware 1.1.0,
+100 names; GP-200, 256 slots in 0.4 s). Every usage count failed quietly ("count
+not sent"): the "counted" line is logged when the send starts and "not sent"
+follows 3-18 s later, so the first log's early "counted" lines were failed
+attempts, not proof the network was up.
+
+**The platform flag was wrong at startup:** every log says "the browser reports
+it online" at 0.001 s with the network off (the standards skill's rule on not
+trusting a status flag at startup caught this; nothing in the app relies on it).
+
+**Developer saw a blank white screen for about 5 s** when opening offline, then
+normal. Cause (`sw.js:64`): since 1.3.2 the page, manifest and icons go to the
+network first and the stored copy only when it fails, so offline the browser
+waits for the request to give up first. Online use isn't affected.
+
+**Decision (developer):** leave it. Offline is nice to have for the pedal
+manager (always used with a connection), unlike the kids' games. A fix would
+be a short network timeout (about 2 s) before the stored copy, as 1.3.3, with
+a test; not built. Offline check closed.
+
+**Status (start here next session), 2026-12-18:** 1.3.2 is live; nothing
+unpublished but this entry. **Waiting on Valeton** (the retest reply, the
+ideas). **Open:** upload the rebuilt skill zip
+(`ai-dev-practices\software-project-standards.zip`); the 2026-12-13 session
+folders `gp200-pedal-range` and `gp50-factory-ctrl` are no longer on disk (no
+purge note yet); older items: PR #15 on the original web app (not merged),
+Q14(a), Q20, the web app's pedal messages never seen on a real pedal.
