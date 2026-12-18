@@ -10819,3 +10819,47 @@ without its `id`, Let's Play becomes a different app to Edge, so it is
 uninstalled and installed once more then; upload the rebuilt skill zip
 (`ai-dev-practices\software-project-standards.zip`); the Web-Games session's
 result.
+
+## 2026-12-18: Valeton answered the pedal-settings report; test re-run and reply sent (developer)
+
+**Valeton's reply (2026-12-18)** to the 2026-12-14 report: they hadn't had
+this feedback before; asked for a factory reset, a firmware reinstall and a
+retest, then a short video of the export and import (pedal settings before
+and after) for their R&D team. No timeline for a fix; the report is recorded.
+
+**Developer's retest (GP-50 firmware 1.1.0, Suite 2.1.0, Windows 11)**, files in
+`OneDrive\Documents\Valeton Test\prst.zip`: factory reset from the pedal's
+global settings; Suite on the PC saved patch 07 Blues Man; imported to slot 55;
+EXP Vol changed on the phone from 0-100 to Min 26, Max 69, kept after
+switching patches; exported as `Slot-55.prst`; imported that into slot 56; the
+phone showed 0-100 again; exported as `Slot-56.prst`. No reflash (the pedal
+was new and updated to 1.1.0 at once).
+
+**Byte comparison (Claude, all three files 552 bytes):** `Slot-55` differs from
+the original in 3 bytes: 0x14 (checksum, 0x73 -> 0xFF), 0x80 (Min 0 -> 26) and
+0x85 (Max 100 -> 69). So the export carries the setting. `Slot-56` is
+**byte-for-byte identical to the original factory file**, checksum included:
+the import gave back the original patch, not the imported file. Note that the
+retest shows the loss with a factory-reset pedal, so a reset doesn't clear it.
+
+**Reply sent (developer, 2026-12-18):** the steps, the three files, the byte
+offsets; no video offered (developer: a pain to make and unnecessary), instead
+"tell me the exact steps you want me to do". Left out on purpose (developer:
+not needed for them to diagnose): our own tool's result (2026-12-13), where a
+write through the pedal's USB protocol, with no Suite, also came back with the
+pedal records at defaults, which points at the firmware's write path.
+
+**Also sent (developer):** two product ideas, a local database of every IR and
+NAM/SnapTone upload with its slot, re-uploadable from the app, and then a fuller
+mirror of everything the app edits (patches, global settings, user styles) with
+a pedal-vs-database difference check. Relates to Q21 (no read-back of IR and
+SnapTone contents; the pedal does report their names, so drift could be
+detected).
+
+**Status (start here next session), 2026-12-18:** 1.3.2 is live; nothing
+unpublished but this entry. **Waiting on Valeton** (reply to the retest; the
+ideas). **Open (unchanged from 2026-12-15):** open the installed app once with
+the network off; Let's Play reinstall once the Web-Games session publishes
+without its `id`; upload the rebuilt skill zip; the Web-Games session's
+result. The Q19 build and the GP-50 restore fix (don't stop on the pedal
+records; say they aren't restored) are as in the 2026-12-13 status entries.
