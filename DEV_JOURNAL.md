@@ -10971,3 +10971,14 @@ unpublished but this entry. **Open:** the developer's online and offline test
 of 1.3.3 (the 1.3.2 worker stays in charge until every window of the app
 closes, so close all windows, reopen online once, close again, then go
 offline); waiting on Valeton; other items as in the 2026-12-18 status.
+
+## 2026-12-19: 1.3.3 checked by the developer, online and offline
+
+**Developer:** "It worked great. Online and offline. No distracting delay."
+No logs sent, so the real page-answer times (the check on the 1.5 s value) are
+not recorded; the 1.5 s stands on the 20-request timing of the entry above.
+
+**Status (start here next session), 2026-12-19:** 1.3.3 is live and checked on
+the developer's Edge; nothing unpublished but this entry. **Open:** waiting on
+Valeton; the skill zip upload; older items (PR #15 on the original web app, Q14(a),
+Q20, the web app's pedal messages never seen on a real pedal).
