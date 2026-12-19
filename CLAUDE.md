@@ -14,7 +14,7 @@ planned; anyone may still use them and open issues (developer,
 Do this at the start of every session, before anything else, without
 being asked (the developer's first message may just be "start"):
 
-1. Load the `software-project-standards` skill.
+1. Load the `software-project-standards` skill and its `WEB-UI.md`.
 2. Read `DESIGN.md` (decisions). In `DEV_JOURNAL.md` (reasoning, findings),
    read the "Open questions" section and the **latest "Status (start here
    next session)" entry**; the journal is long, so read older entries only
@@ -118,8 +118,8 @@ this is the short version:
   project and Web-Games, and every future one hosted there): no manifest
   `id`, cache names and saved-data keys with the app's own prefix (here
   `gp-pm-`), an app deletes only its own caches, and a test fails on a
-  manifest `id` (here `tests/pwa.test.js`). In the standards skill,
-  section 2.
+  manifest `id` (here `tests/pwa.test.js`). In the standards skill's
+  `WEB-UI.md`.
 - **Revisit rules when a milestone passes** (developer, 2026-11-25),
   using RULES.md.
   Patch writes only, never firmware, global settings or unknown commands

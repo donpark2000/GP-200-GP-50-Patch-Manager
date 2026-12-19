@@ -10760,7 +10760,199 @@ still in charge there until every window of the app closes; then the 1.3.1
 worker takes over and its stored manifest has no `id`. Let's Play's worker
 takes over at once (`skipWaiting`), so it can't get stuck this way.
 
-**Status (start here next session), 2026-12-15:** fix committed on
-`gp50-experiments`, not published (would be 1.3.2). **Open:** the developer
-closes every window and tab of the app in Edge, reopens it, and installs;
-publish 1.3.2 (with OK); then the items in the 2026-12-14 status.
+## 2026-12-15: published 1.3.2 (developer: "Yes, publish 1.3.2")
+
+PR #18 merged (`a25a146`); CI test and deploy passed. Live: page loads
+`v/a25a146`, `version.js` "1.3.2 (a25a146, 2026-12-15)", worker
+`gp-pm-a25a146` with the `v/`-only stored-first rule, 41 files listed,
+manifest without `id`. GitHub Release `v1.3.2` (it needs the full commit as
+`--target`: the short one was refused, "tag_name is not a valid tag").
+
+**Status (start here next session), 2026-12-15:** 1.3.2 is live; nothing
+unpublished but this entry. **Open:** the developer closes every window and
+tab of the app in Edge, reopens it, and installs (it should offer to install
+the Patch Manager, not open Let's Play); then the items in the 2026-12-14
+status.
+
+## 2026-12-15: still "Open in Let's Play" on 1.3.2: Edge rewrote its Let's Play app (developer)
+
+**Developer:** after closing every window and reopening, Install still offers
+"Open in Let's Play". Log `gp200_web_2026-12-15T02-29-37.log` (Edge 160):
+1.3.2 (`a25a146`), "this page isn't yet served by it", copy
+`gp-pm-a25a146`, 41 of 41. So the page's manifest came from the network,
+without an `id`: **the stale offline copy (1.3.2's fix) was not what kept
+this going.** That fix stands on its own (reproduced), but the earlier entry
+overstated it as the cause of what the developer saw.
+
+**Cause, read from Edge's own records** (`Default\Sync Data\LevelDB`, the
+`web_apps` store, read only): the installed app `ljhcdmlihahplnhgmlaemllmojebacbm`
+is named "Let's Play!" with Let's Play's icons, but its start URL and scope
+are now `https://donpark2000.github.io/GP-200-GP-50-Patch-Manager/` and its
+description is the Patch Manager's. An older record (`004532.ldb`, 2026-12-01)
+has the same app at `.../Web-Games/`. Reading: while 1.3.0 served `"id": "./"`
+(the same id as Let's Play), Edge took the Patch Manager's manifest as an
+update of the installed Let's Play, and changed its addresses (name and icons
+need the user's approval, so they stayed). Edge now offers "Open in Let's
+Play" for any page in that app's scope, whatever the page's manifest says, and
+the installed Let's Play opens the Patch Manager. Nothing the site serves now
+can undo it: Edge only updates that record from a manifest with its id.
+
+**Remedy (developer, in Edge):** uninstall the "Let's Play!" app, without
+clearing site data (that would clear the whole host's saved data, Let's Play's
+saved games included). Then install the Patch Manager. Let's Play is installed
+again after the Web-Games session publishes its own fix. The record is in
+Edge's sync store, so other computers signed in to Edge may have the same
+changed app.
+
+**Lesson (adds to the promoted "identity of its own" item):** a shared `id` is
+worse than a wrong install offer: the browser can rewrite the other app's
+installed record to point at the wrong app, and only uninstalling it clears it.
+
+**Result (developer, 2026-12-15):** uninstalled "Let's Play!" in
+`edge://apps` (no tabs closed first), then the Patch Manager installed from
+Edge's menu as its own app; Let's Play installed again and looks fine.
+
+**Status (start here next session), 2026-12-15:** 1.3.2 is live and installs
+as its own app in Edge. **Open:** open the installed app once with the network
+off (the offline check); when the Web-Games session publishes Let's Play
+without its `id`, Let's Play becomes a different app to Edge, so it is
+uninstalled and installed once more then; upload the rebuilt skill zip
+(`ai-dev-practices\software-project-standards.zip`); the Web-Games session's
+result.
+
+## 2026-12-18: Valeton answered the pedal-settings report; test re-run and reply sent (developer)
+
+**Valeton's reply (2026-12-18)** to the 2026-12-14 report: they hadn't had
+this feedback before; asked for a factory reset, a firmware reinstall and a
+retest, then a short video of the export and import (pedal settings before
+and after) for their R&D team. No timeline for a fix; the report is recorded.
+
+**Developer's retest (GP-50 firmware 1.1.0, Suite 2.1.0, Windows 11)**, files in
+`OneDrive\Documents\Valeton Test\prst.zip`: factory reset from the pedal's
+global settings; Suite on the PC saved patch 07 Blues Man; imported to slot 55;
+EXP Vol changed on the phone from 0-100 to Min 26, Max 69, kept after
+switching patches; exported as `Slot-55.prst`; imported that into slot 56; the
+phone showed 0-100 again; exported as `Slot-56.prst`. No reflash (the pedal
+was new and updated to 1.1.0 at once).
+
+**Byte comparison (Claude, all three files 552 bytes):** `Slot-55` differs from
+the original in 3 bytes: 0x14 (checksum, 0x73 -> 0xFF), 0x80 (Min 0 -> 26) and
+0x85 (Max 100 -> 69). So the export carries the setting. `Slot-56` is
+**byte-for-byte identical to the original factory file**, checksum included:
+the import gave back the original patch, not the imported file. Note that the
+retest shows the loss with a factory-reset pedal, so a reset doesn't clear it.
+
+**Reply sent (developer, 2026-12-18):** the steps, the three files, the byte
+offsets; no video offered (developer: a pain to make and unnecessary), instead
+"tell me the exact steps you want me to do". Left out on purpose (developer:
+not needed for them to diagnose): our own tool's result (2026-12-13), where a
+write through the pedal's USB protocol, with no Suite, also came back with the
+pedal records at defaults, which points at the firmware's write path.
+
+**Also sent (developer):** two product ideas, a local database of every IR and
+NAM/SnapTone upload with its slot, re-uploadable from the app, and then a fuller
+mirror of everything the app edits (patches, global settings, user styles) with
+a pedal-vs-database difference check. Relates to Q21 (no read-back of IR and
+SnapTone contents; the pedal does report their names, so drift could be
+detected).
+
+**Status (start here next session), 2026-12-18:** 1.3.2 is live; nothing
+unpublished but this entry. **Waiting on Valeton** (reply to the retest; the
+ideas). **Open (unchanged from 2026-12-15):** open the installed app once with
+the network off; Let's Play reinstall once the Web-Games session publishes
+without its `id`; upload the rebuilt skill zip; the Web-Games session's
+result. The Q19 build and the GP-50 restore fix (don't stop on the pedal
+records; say they aren't restored) are as in the 2026-12-13 status entries.
+
+## 2026-12-18: the installed app starts and works offline; 5 s blank screen left as is (developer)
+
+**Developer's offline check** (Edge 160, installed app, Wi-Fi off; logs
+`gp200_web_2026-12-18T22-53-14`, `...22-56-03`, `...22-56-42` in `Downloads`):
+the app opens from its icon with no network, served by the stored copy
+(`gp-pm-a25a146`, 41 of 41 files), and reads both pedals (GP-50 firmware 1.1.0,
+100 names; GP-200, 256 slots in 0.4 s). Every usage count failed quietly ("count
+not sent"): the "counted" line is logged when the send starts and "not sent"
+follows 3-18 s later, so the first log's early "counted" lines were failed
+attempts, not proof the network was up.
+
+**The platform flag was wrong at startup:** every log says "the browser reports
+it online" at 0.001 s with the network off (the standards skill's rule on not
+trusting a status flag at startup caught this; nothing in the app relies on it).
+
+**Developer saw a blank white screen for about 5 s** when opening offline, then
+normal. Cause (`sw.js:64`): since 1.3.2 the page, manifest and icons go to the
+network first and the stored copy only when it fails, so offline the browser
+waits for the request to give up first. Online use isn't affected.
+
+**Decision (developer):** leave it. Offline is nice to have for the pedal
+manager (always used with a connection), unlike the kids' games. A fix would
+be a short network timeout (about 2 s) before the stored copy, as 1.3.3, with
+a test; not built. Offline check closed.
+
+**Status (start here next session), 2026-12-18:** 1.3.2 is live; nothing
+unpublished but this entry. **Waiting on Valeton** (the retest reply, the
+ideas). **Open:** upload the rebuilt skill zip
+(`ai-dev-practices\software-project-standards.zip`); the 2026-12-13 session
+folders `gp200-pedal-range` and `gp50-factory-ctrl` are no longer on disk (no
+purge note yet); older items: PR #15 on the original web app (not merged),
+Q14(a), Q20, the web app's pedal messages never seen on a real pedal.
+
+## 2026-12-19: the page's 1.5 s wait built (developer: "Build the 1.5 s timeout with the log line")
+
+**Why:** the developer will release the app widely, and a blank window of
+about 5 s when it opens offline (entry of 2026-12-18) would make users doubt
+it. Developer's concern: being responsive and not glitchy if an update lands
+while something is underway; an update button would add nothing, since an
+online open always gets the newest page.
+
+**What was explained first (developer asked to learn the PWA update rules):**
+the browser re-fetches `sw.js` on each open of the app (and at least daily for
+a window left open), and a changed worker installs, then waits until every
+window closes (no `skipWaiting`, on purpose: it can't swap code or delete the
+files under a restore). The page itself is network first, so it is always
+current when online. Options weighed (A leave, B timeout, C stored page first,
+D the browser's online flag; the flag is unreliable, it said "online" with
+Wi-Fi off); developer chose B.
+
+**Why 1.5 s:** first-byte time of the live page, 20 requests from this PC:
+min 0.09 s, median 0.11 s, max 0.63 s (one machine, one good connection: a
+floor, not a limit). 1.5 s is well above that and under the 3 s where a wait
+starts to look like a fault. Too short costs little (a slow connection gets a
+stored page one release behind for that visit; no data lost; a safety fix
+reaches it a visit late; rare). Too long is the 5 s blank. The log line is
+there to check the value against real use.
+
+**Known limit (developer's question, answered):** a user doesn't go back a
+release, except when a newer worker is installed but waiting (a window still
+open) and a later open times out: that open shows the older stored page.
+Rare; the next fast open fixes it. A fix (store each page the user sees)
+isn't built: more worker code, and a risk of a half-stored set offline.
+
+**Built:** `sw.js`: the page, when a copy is stored, waits `PAGE_WAIT_MS`
+(1500) for the network, then answers from the copy; no copy (first visit): the
+network, however long. Manifest and icons unchanged (they're not on the
+page's way, and a stale manifest was the 1.3.0 trouble). The worker keeps how
+the last page was answered (`network`, `slow`, `failed`, ms, limit); the
+page's existing `{type: "info"}` request returns it once, and
+`src/ui/offline.js` logs it (`pageAnswerText`, `src/core/offline.js`), e.g.
+"Page: no answer from the network in 1500 ms (limit 1500 ms); the stored copy
+was used". `DESIGN.md` Platform paragraph updated.
+
+**Tests** (`tests/pwa.test.js`, a fake clock and a hanging network, no real
+time): still waiting at 1499 ms, stored page at 1500, late answer ignored, no
+timer left; an answer at 300 ms wins and clears the timer; a failure at 40 ms
+uses the copy at once; no copy: no cut-off at 60 s, and an offline failure is
+the network's failure as before; manifest not cut off at 10 s; the log text.
+**Each shown to fail:** limit 15000 (2 fail), timer not cleared (1), cut-off
+also with no copy (2), no timer (1). Suite 425 pass (420 before).
+
+**Not done:** a real-browser check. The worker only registers on a stamped
+(published) build, so it can't be seen on localhost without a stamped copy;
+after publishing, open the installed app offline: expect about 1.5 s, and the
+log line "Page: no answer from the network in ~1500 ms ...". Not committed,
+not published (would be 1.3.3).
+
+**Status (start here next session), 2026-12-19:** the 1.5 s wait and log line
+are built and tested on `gp50-experiments`, uncommitted. **Next:** developer's
+OK to commit, then to publish 1.3.3 and repeat the offline check. Waiting on
+Valeton. Other open items as in the 2026-12-18 status.

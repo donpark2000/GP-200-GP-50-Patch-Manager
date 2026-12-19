@@ -55,8 +55,14 @@ not a patch editor.
   one, so an online visit always gets the newest publish, and from the
   stored copy only when the network fails: their names stay the same, and an
   older copy still in charge once served 1.3.0's manifest to 1.3.1 (journal
-  2026-12-15). A newer copy takes over once every window of the app is
-  closed. An unstamped build (the repo,
+  2026-12-15). The page, when a copy of it is stored, waits at most 1.5 s
+  for the network and then uses the stored copy (offline the browser took
+  about 5 s to give up, a blank window; developer, 2026-12-19: option B,
+  1.5 s). So a slow connection can get a stored page one release behind for
+  that visit, and a first visit (no copy) waits for the network as long as
+  it takes; the manifest and icons keep the plain rule. The log says how
+  each page was answered and how long it took. A newer copy takes over once
+  every window of the app is closed. An unstamped build (the repo,
   localhost) never registers the worker. The manifest has no `id`, so the
   app's identity is its own folder: an `id` is resolved against the origin,
   and `"./"` made it the same app as Let's Play on the same host (journal

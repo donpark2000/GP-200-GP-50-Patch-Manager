@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import vm from "node:vm";
 import { inflateSync } from "node:zlib";
-import { offlineCopyText, offlineInfoText, offlinePlan } from "../src/core/offline.js";
+import { offlineCopyText, offlineInfoText, offlinePlan, pageAnswerText } from "../src/core/offline.js";
 import { drawIcon, encodePng, iconFile, ICON_SIZES } from "../tools/make-icons.js";
 import { stampSite } from "../tools/stamp-site.js";
 import { ciSiteFiles, realSite, REPO } from "./helpers/site.js";
@@ -151,11 +151,35 @@ test("stamp-site: a missing icon, an icon outside icons/, or a changed sw.js fai
 const ORIGIN = "https://example.test";
 const BASE = `${ORIGIN}/app/`;
 
+/** Lets every promise already settled run its callbacks. */
+const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
+
 /** Runs a sw.js text in a sandbox with fake caches and network. */
 function runWorker(text, { stored = {} } = {}) {
   const handlers = {};
   const fetched = [];
-  const net = { online: true };
+  // hang: requests wait until finish()/fail() (a slow network); the clock is fake (tests don't read the real one).
+  const net = { online: true, hang: false, pending: [] };
+  net.finish = () => { for (const p of net.pending.splice(0)) p.resolve(p.res); };
+  net.fail = () => { for (const p of net.pending.splice(0)) p.reject(new TypeError("Failed to fetch")); };
+  const clock = { t: 0, timers: [] };
+  const setTimeout = (fn, ms) => { const timer = { at: clock.t + ms, fn }; clock.timers.push(timer); return timer; };
+  const clearTimeout = (timer) => { clock.timers = clock.timers.filter((x) => x !== timer); };
+  const performance = { now: () => clock.t };
+  /** Moves the fake clock on, running the timers that fall due, in order. */
+  async function tick(ms) {
+    const end = clock.t + ms;
+    for (;;) {
+      const due = clock.timers.filter((x) => x.at <= end).sort((a, b) => a.at - b.at)[0];
+      if (!due) break;
+      clock.timers = clock.timers.filter((x) => x !== due);
+      clock.t = due.at;
+      due.fn();
+      await flush();
+    }
+    clock.t = end;
+    await flush();
+  }
   const store = new Map(Object.entries(stored).map(([k, urls]) => [k, new Map(urls.map((u) => [u, { body: `old ${u}` }]))]));
   const keyOf = (r) => (typeof r === "string" ? new URL(r, BASE).href : r.url);
   const noSearch = (u) => u.split("?")[0];
@@ -171,6 +195,7 @@ function runWorker(text, { stored = {} } = {}) {
     const url = keyOf(req);
     fetched.push({ url, cache: req.cache });
     if (!net.online) throw new TypeError("Failed to fetch");
+    if (net.hang) return new Promise((resolve, reject) => net.pending.push({ resolve, reject, res: { body: `net ${url}` } }));
     return { body: `net ${url}` };
   }
   const cacheApi = (map) => ({
@@ -192,7 +217,7 @@ function runWorker(text, { stored = {} } = {}) {
   };
   const self = { location: new URL("sw.js", BASE), addEventListener: (type, fn) => { handlers[type] = fn; } };
   const Response = { error: () => ({ error: true }) };
-  vm.runInNewContext(text, { self, caches, fetch, Request: FakeRequest, Response, URL, Promise });
+  vm.runInNewContext(text, { self, caches, fetch, Request: FakeRequest, Response, URL, Promise, setTimeout, clearTimeout, performance });
 
   /** Fires an event; resolves to what it waited on or responded with (undefined: not handled). */
   async function fire(type, init = {}) {
@@ -205,7 +230,7 @@ function runWorker(text, { stored = {} } = {}) {
     return { waited: await waited, responded: responded === undefined ? undefined : await responded, handled: responded !== undefined };
   }
   const get = (url, mode = "no-cors") => ({ url: new URL(url, BASE).href, method: "GET", mode });
-  return { fire, get, fetched, net, store };
+  return { fire, get, fetched, net, store, tick, clock };
 }
 
 function stampedWorker(t) {
@@ -290,6 +315,92 @@ test("sw.js published: other sites (the usage counts) and non-GET requests are l
   const { files } = workerList(stampedWorker(t));
   assert.deepEqual(replies, [{ type: "info", cache: "gp-pm-abc1234", files: files.length, stored: files.length }]);
   assert.equal(offlineInfoText(replies[0]), `Offline copy: gp-pm-abc1234, ${files.length} of ${files.length} file(s) stored`);
+});
+
+/** What the worker tells the log about the page's last answer. */
+async function pageInfo(w) {
+  const replies = [];
+  await w.fire("message", { data: { type: "info" }, source: { postMessage: (m) => replies.push(JSON.parse(JSON.stringify(m))) } });
+  return replies[0].page;
+}
+
+test("sw.js published: the page waits 1.5 s for the network, then the stored copy; a late answer is ignored", async (t) => {
+  const w = runWorker(stampedWorker(t));
+  await w.fire("install");
+  await w.fire("activate");
+  w.net.hang = true;
+  let settled = false;
+  const answer = w.fire("fetch", { request: w.get("./", "navigate") }).then((r) => { settled = true; return r; });
+  await flush();
+  await w.tick(1499);
+  assert.equal(settled, false, "still waiting at 1499 ms");
+  await w.tick(1);
+  assert.equal(settled, true, "answered at 1500 ms");
+  const r = await answer;
+  assert.equal(r.responded.body, `net ${BASE}index.html`, "the stored page at 1500 ms");
+  assert.equal(w.clock.timers.length, 0, "no timer left");
+  w.net.finish(); // the slow answer arrives after: nothing to do, nothing thrown
+  await flush();
+  assert.deepEqual(await pageInfo(w), { how: "slow", ms: 1500, limit: 1500 });
+  assert.equal(await pageInfo(w), undefined, "reported once");
+});
+
+test("sw.js published: a network that answers in time wins, and a quick failure uses the stored copy at once", async (t) => {
+  const w = runWorker(stampedWorker(t));
+  await w.fire("install");
+  w.net.hang = true;
+  let answer = w.fire("fetch", { request: w.get("./?dev", "navigate") });
+  await flush();
+  await w.tick(300);
+  w.net.finish();
+  assert.equal((await answer).responded.body, `net ${BASE}?dev`, "the network's page, not the stored one");
+  assert.equal(w.clock.timers.length, 0, "the timer was cleared");
+  assert.deepEqual(await pageInfo(w), { how: "network", ms: 300, limit: 1500 });
+
+  answer = w.fire("fetch", { request: w.get("./", "navigate") });
+  await flush();
+  await w.tick(40);
+  w.net.fail();
+  assert.equal((await answer).responded.body, `net ${BASE}index.html`, "stored copy after the failure");
+  assert.deepEqual(await pageInfo(w), { how: "failed", ms: 40, limit: 1500 });
+});
+
+test("sw.js published: with no stored copy (a first visit) the network is waited for, however long", async (t) => {
+  const w = runWorker(stampedWorker(t)); // not installed: nothing stored
+  w.net.hang = true;
+  let settled = false;
+  const answer = w.fire("fetch", { request: w.get("./", "navigate") }).then((r) => { settled = true; return r; });
+  await flush();
+  await w.tick(60000);
+  assert.equal(settled, false, "no 1.5 s cut-off without a copy");
+  w.net.finish();
+  assert.equal((await answer).responded.body, `net ${BASE}`);
+  assert.equal(await pageInfo(w), undefined, "nothing to report");
+  // And a network that fails with no copy is the network's failure, as before.
+  w.net.hang = false;
+  w.net.online = false;
+  assert.deepEqual((await w.fire("fetch", { request: w.get("./", "navigate") })).responded, { error: true });
+});
+
+test("sw.js published: the manifest and icons keep the plain rule: no cut-off while the network is slow", async (t) => {
+  const w = runWorker(stampedWorker(t));
+  await w.fire("install");
+  w.net.hang = true;
+  let settled = false;
+  const answer = w.fire("fetch", { request: w.get("manifest.webmanifest") }).then((r) => { settled = true; return r; });
+  await flush();
+  await w.tick(10000);
+  assert.equal(settled, false, "still waiting for the network");
+  w.net.fail();
+  assert.match((await answer).responded.body, /^net .*manifest\.webmanifest$/, "the stored copy once it fails");
+});
+
+test("page answer text: network, slow, failed, and nothing when there is no record", () => {
+  assert.equal(pageAnswerText({ how: "network", ms: 120, limit: 1500 }), "Page: the network answered in 120 ms");
+  assert.equal(pageAnswerText({ how: "slow", ms: 1500, limit: 1500 }), "Page: no answer from the network in 1500 ms (limit 1500 ms); the stored copy was used");
+  assert.equal(pageAnswerText({ how: "failed", ms: 40, limit: 1500 }), "Page: the network failed after 40 ms; the stored copy was used");
+  assert.equal(pageAnswerText(undefined), "");
+  assert.equal(pageAnswerText({}), "");
 });
 
 // ---- the page's side ------------------------------------------------------------
