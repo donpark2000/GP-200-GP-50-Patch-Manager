@@ -10896,3 +10896,63 @@ ideas). **Open:** upload the rebuilt skill zip
 folders `gp200-pedal-range` and `gp50-factory-ctrl` are no longer on disk (no
 purge note yet); older items: PR #15 on the original web app (not merged),
 Q14(a), Q20, the web app's pedal messages never seen on a real pedal.
+
+## 2026-12-19: the page's 1.5 s wait built (developer: "Build the 1.5 s timeout with the log line")
+
+**Why:** the developer will release the app widely, and a blank window of
+about 5 s when it opens offline (entry of 2026-12-18) would make users doubt
+it. Developer's concern: being responsive and not glitchy if an update lands
+while something is underway; an update button would add nothing, since an
+online open always gets the newest page.
+
+**What was explained first (developer asked to learn the PWA update rules):**
+the browser re-fetches `sw.js` on each open of the app (and at least daily for
+a window left open), and a changed worker installs, then waits until every
+window closes (no `skipWaiting`, on purpose: it can't swap code or delete the
+files under a restore). The page itself is network first, so it is always
+current when online. Options weighed (A leave, B timeout, C stored page first,
+D the browser's online flag; the flag is unreliable, it said "online" with
+Wi-Fi off); developer chose B.
+
+**Why 1.5 s:** first-byte time of the live page, 20 requests from this PC:
+min 0.09 s, median 0.11 s, max 0.63 s (one machine, one good connection: a
+floor, not a limit). 1.5 s is well above that and under the 3 s where a wait
+starts to look like a fault. Too short costs little (a slow connection gets a
+stored page one release behind for that visit; no data lost; a safety fix
+reaches it a visit late; rare). Too long is the 5 s blank. The log line is
+there to check the value against real use.
+
+**Known limit (developer's question, answered):** a user doesn't go back a
+release, except when a newer worker is installed but waiting (a window still
+open) and a later open times out: that open shows the older stored page.
+Rare; the next fast open fixes it. A fix (store each page the user sees)
+isn't built: more worker code, and a risk of a half-stored set offline.
+
+**Built:** `sw.js`: the page, when a copy is stored, waits `PAGE_WAIT_MS`
+(1500) for the network, then answers from the copy; no copy (first visit): the
+network, however long. Manifest and icons unchanged (they're not on the
+page's way, and a stale manifest was the 1.3.0 trouble). The worker keeps how
+the last page was answered (`network`, `slow`, `failed`, ms, limit); the
+page's existing `{type: "info"}` request returns it once, and
+`src/ui/offline.js` logs it (`pageAnswerText`, `src/core/offline.js`), e.g.
+"Page: no answer from the network in 1500 ms (limit 1500 ms); the stored copy
+was used". `DESIGN.md` Platform paragraph updated.
+
+**Tests** (`tests/pwa.test.js`, a fake clock and a hanging network, no real
+time): still waiting at 1499 ms, stored page at 1500, late answer ignored, no
+timer left; an answer at 300 ms wins and clears the timer; a failure at 40 ms
+uses the copy at once; no copy: no cut-off at 60 s, and an offline failure is
+the network's failure as before; manifest not cut off at 10 s; the log text.
+**Each shown to fail:** limit 15000 (2 fail), timer not cleared (1), cut-off
+also with no copy (2), no timer (1). Suite 425 pass (420 before).
+
+**Not done:** a real-browser check. The worker only registers on a stamped
+(published) build, so it can't be seen on localhost without a stamped copy;
+after publishing, open the installed app offline: expect about 1.5 s, and the
+log line "Page: no answer from the network in ~1500 ms ...". Not committed,
+not published (would be 1.3.3).
+
+**Status (start here next session), 2026-12-19:** the 1.5 s wait and log line
+are built and tested on `gp50-experiments`, uncommitted. **Next:** developer's
+OK to commit, then to publish 1.3.3 and repeat the offline check. Waiting on
+Valeton. Other open items as in the 2026-12-18 status.

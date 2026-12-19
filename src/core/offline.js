@@ -30,3 +30,18 @@ export function offlineCopyText(info) {
 
 /** The same as one log line. */
 export const offlineInfoText = (info) => `Offline copy: ${offlineCopyText(info)}`;
+
+/**
+ * How the worker answered the page's request (sw.js: network, slow, failed),
+ * as one log line. Nothing for a first visit or an old worker (no record).
+ * @param {{how?: string, ms?: number, limit?: number} | undefined} page
+ * @returns {string}
+ */
+export function pageAnswerText(page) {
+  if (!page?.how) return "";
+  const { how, ms = 0, limit = 0 } = page;
+  if (how === "network") return `Page: the network answered in ${ms} ms`;
+  if (how === "slow") return `Page: no answer from the network in ${ms} ms (limit ${limit} ms); the stored copy was used`;
+  if (how === "failed") return `Page: the network failed after ${ms} ms; the stored copy was used`;
+  return `Page: answered as "${how}" in ${ms} ms`;
+}
