@@ -11,6 +11,7 @@ import { skeletonBytes } from "../core/skeleton.js";
 import { labelToSlot, slotsBetween, slotToLabel } from "../core/slots.js";
 import { checkTuningSets, runTuning, SCRATCH_SLOTS, TUNING_DEFAULTS, tuningCsv } from "../core/tuning.js";
 import { expandSources, orderEntries, planUpload, planWarnings, writeSlots } from "../core/upload.js";
+import { midiErrorText } from "../core/midi-error.js";
 import { createZip } from "../core/zip.js";
 import { VERSION } from "../version.js";
 
@@ -117,9 +118,7 @@ async function onConnect() {
     setStatus(`Connected to ${input.name}`, true);
   } catch (e) {
     device = null;
-    const msg = e?.name === "SecurityError" || e?.name === "NotAllowedError"
-      ? "MIDI access was blocked. Allow it from the icon in the address bar, then try again."
-      : `Couldn't connect: ${e?.message ?? e}`;
+    const msg = midiErrorText(e, "");
     setStatus(msg);
     log.error(msg);
   } finally {

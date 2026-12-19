@@ -29,6 +29,7 @@ import {
 } from "../core/screens.js";
 import { planTemplate, recheckTemplate, templateFileProblem, templateSummary, templateWarnings } from "../core/template.js";
 import { expandSources } from "../core/upload.js";
+import { midiErrorLogText, midiErrorText } from "../core/midi-error.js";
 import { createZip } from "../core/zip.js";
 import { startOffline } from "./offline.js";
 import { makeStats } from "./stats.js";
@@ -722,9 +723,8 @@ async function onConnect(k) {
     await refreshList(k, `Reading the ${k}'s patches`);
   } catch (e) {
     if (conn && state.conns[k] !== conn) conn.close();
-    const msg = e?.name === "SecurityError" || e?.name === "NotAllowedError"
-      ? `MIDI access was blocked. Allow it from the icon in the address bar, then press “Connect ${k}” again.`
-      : `Couldn't connect to the ${k}: ${e?.message ?? e}. Check that it's plugged in by USB and turned on, then press “Connect ${k}” again.`;
+    if (!state.midi) log.warn(midiErrorLogText(e, await midiPermission()));
+    const msg = midiErrorText(e, k);
     $("connect-msg").textContent = msg;
     log.error(msg);
   } finally {
@@ -738,6 +738,15 @@ function onDisconnect(k) {
   log.info(`Disconnect ${k} pressed`);
   $("connect-msg").textContent = "";
   setPedals(k, null);
+}
+
+/** The browser's state for sysex MIDI, for the log when a request fails. */
+async function midiPermission() {
+  try {
+    return (await navigator.permissions.query({ name: "midi", sysex: true })).state;
+  } catch (e) {
+    return `unknown (${e?.name ?? "error"})`;
+  }
 }
 
 const live = (port) => port && port.state !== "disconnected";
