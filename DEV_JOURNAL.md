@@ -10956,3 +10956,62 @@ not published (would be 1.3.3).
 are built and tested on `gp50-experiments`, uncommitted. **Next:** developer's
 OK to commit, then to publish 1.3.3 and repeat the offline check. Waiting on
 Valeton. Other open items as in the 2026-12-18 status.
+
+## 2026-12-19: published 1.3.3 (developer: "commit, push, publish")
+
+PR #19 merged (`18026f6`); CI test and deploy passed. Live: page loads
+`v/18026f6/`, `version.js` "1.3.3 (18026f6, 2026-12-19)", worker
+`gp-pm-18026f6` with `PAGE_WAIT_MS` 1500, manifest without `id`. GitHub
+Release `v1.3.3`. Not yet seen in a real browser: the developer tests online
+and offline (the log header must say `gp-pm-18026f6`; offline expect about
+1.5 s and "Page: no answer from the network in ~1500 ms ...").
+
+**Status (start here next session), 2026-12-19:** 1.3.3 is live; nothing
+unpublished but this entry. **Open:** the developer's online and offline test
+of 1.3.3 (the 1.3.2 worker stays in charge until every window of the app
+closes, so close all windows, reopen online once, close again, then go
+offline); waiting on Valeton; other items as in the 2026-12-18 status.
+
+## 2026-12-19: 1.3.3 checked by the developer, online and offline
+
+**Developer:** "It worked great. Online and offline. No distracting delay."
+No logs sent, so the real page-answer times (the check on the 1.5 s value) are
+not recorded; the 1.5 s stands on the 20-request timing of the entry above.
+
+**Status (start here next session), 2026-12-19:** 1.3.3 is live and checked on
+the developer's Edge; nothing unpublished but this entry. **Open:** waiting on
+Valeton; the skill zip upload; older items (PR #15 on the original web app, Q14(a),
+Q20, the web app's pedal messages never seen on a real pedal).
+
+## 2026-12-19: Android tablet: "MIDI access was blocked" with no way to allow it (developer)
+
+**Developer** (Galaxy Tab A 8.0 2019, SM-T290, Android 11; micro-USB; no pedal
+connected yet): the app loads and installs, in Chrome and as the installed app.
+Connect says "MIDI access was blocked. Allow it from the icon in the address
+bar..." The installed app has no address bar, and Chrome's bar shows no such
+icon (bookmark, translate, tab counter, menu); the menu showed nothing
+obvious. Not rejected outright, unlike the iPhone (no Web MIDI).
+
+**Found:** the message was wrong for the installed app and for Android. The
+code (`src/ui/app.js`) also treats `SecurityError` and `NotAllowedError`
+alike and logged only the message, so the cause (a stored block, a setting, the
+browser lacking the permission) can't be told from a saved log.
+
+**Also learned (developer):** the pedal's USB cable needs an OTG adapter for
+the tablet's micro-USB (micro-USB male OTG plug, female socket to match the
+pedal cable's far end); a male-to-male USB-C/micro-USB cable isn't one.
+Chrome's current floor is Android 10; the tablet's Android 11 is above it.
+URLs: the path is case-sensitive on GitHub Pages (`/gp-200-...` gives 404).
+
+**Built, 1.3.4:** `src/core/midi-error.js` (`isMidiBlocked`, `midiErrorText`,
+`midiErrorLogText`): the message names the browser's site settings, not an
+icon; Help's entry likewise; the log now says `MIDI request failed: <name>:
+<message>; permission now: <state>` (the page asks `navigator.permissions` for
+sysex MIDI; unknown if that fails). `tests/midi-error.test.js`, 4 tests; suite
+429 pass. The cause on the tablet is still unknown until its log is read.
+
+**Status (start here next session), 2026-12-19:** 1.3.4 published (entry
+below once live). **Next:** the developer presses Connect on the tablet with
+1.3.4 and saves the log from Help; read the `MIDI request failed:` line and
+decide the fix. No OTG adapter bought yet (wait for the MIDI permission to
+work). Waiting on Valeton; other items as in the 2026-12-18 status.
