@@ -11015,3 +11015,11 @@ below once live). **Next:** the developer presses Connect on the tablet with
 1.3.4 and saves the log from Help; read the `MIDI request failed:` line and
 decide the fix. No OTG adapter bought yet (wait for the MIDI permission to
 work). Waiting on Valeton; other items as in the 2026-12-18 status.
+
+## 2026-12-19: published 1.3.4 (developer: "Publish 1.3.4")
+
+PR #20 merged (`ec0c7f4`); CI test and deploy passed. Live: page loads
+`v/ec0c7f4/`, `version.js` "1.3.4 (ec0c7f4, 2026-12-19)", worker
+`gp-pm-ec0c7f4`, manifest without `id`. GitHub Release `v1.3.4`. On the
+tablet: close every window of the app, open it online once, close again, open
+again (the log header must say 1.3.4), press Connect, save the log from Help.
