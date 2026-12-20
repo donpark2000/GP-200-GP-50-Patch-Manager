@@ -11023,3 +11023,47 @@ PR #20 merged (`ec0c7f4`); CI test and deploy passed. Live: page loads
 `gp-pm-ec0c7f4`, manifest without `id`. GitHub Release `v1.3.4`. On the
 tablet: close every window of the app, open it online once, close again, open
 again (the log header must say 1.3.4), press Connect, save the log from Help.
+
+## 2026-12-20: Android permission result, OTG adapter, announcement, skill upload (developer)
+
+**Android tablet (1.3.4):** the saved log line read `MIDI request failed:
+NotAllowedError: Permission to use web MIDI API was not granted: permission
+denied` (the developer typed it without the `permission now:` tail, so the
+state is unknown). That is a stored denial. Resetting the site's permissions
+(Chrome ⋮ > Settings > Site settings > All sites > donpark2000.github.io >
+Clear & reset) made the prompt appear; the app then said no GP-200 found,
+which is expected with nothing plugged in. So Web MIDI works on the tablet;
+the open question is only whether the pedal connects. A fully closed app
+(swipe it out of Recents) is needed to get a new version on Android.
+
+**OTG adapter:** the developer ordered an AAOTOKK-type micro-USB OTG adapter
+with a USB-A female socket (Amazon.ca, easy return). Chain: tablet, adapter,
+the pedal's own USB-A to USB-C cable, pedal on its own power supply. A
+USB-C female to micro-USB male adapter may not be OTG, so it was not chosen.
+**Not tested yet.** When it arrives: Connect, save the log from Help, record
+the result here.
+
+**Announcement:** the Facebook group post was drafted and edited with the
+developer. Reservations raised and included: one GP-200 (1.8.0) and one
+GP-50 (1.1.0), mostly Windows; writes can leave partial results; conversion
+is "good enough"; LT, JR and Android untested; iPhone and iPad have no Web
+MIDI; usage counts line; old GP-200-only app still online, no further work.
+Posting is the developer's step; not recorded as posted.
+
+**Skill upload:** the installed `software-project-standards` is a plugin on
+claude.ai and Settings has no upload. The installed copy (2026-12-15) was
+older than the repo's (2026-12-16). Uploaded the repo's three files with the
+SavePlugin tool; the developer agreed to run it after each change to the
+`ai-dev-practices` repo. The proposed-additions list is unaffected.
+
+**Status (start here next session), 2026-12-20:** developer is pausing the
+project until someone reports a bug or asks for a feature. Everything is
+published: 1.3.4 live, `main` and `gp50-experiments` in step at the last
+release. **Waiting on (don't remind):** Valeton's reply to the retest and the
+two database ideas; the OTG adapter and tablet test; Facebook responses.
+**Left open:** PR #15 on the old web app (not merged); Q14(a); Q20; the web
+app's pedal messages never seen on a real pedal; the four old folders in
+`GP-200-testing` (2026-11-25_round-trip, 2026-11-26_module-tests,
+2026-12-14_pwa, 2026-12-15_pwa-id), whose purge needs a check that their
+results are in this journal and the developer's OK. A better message for a
+stored MIDI "denied" on Android could be built if the tablet needs it.
