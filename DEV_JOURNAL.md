@@ -11067,3 +11067,5 @@ app's pedal messages never seen on a real pedal; the four old folders in
 2026-12-14_pwa, 2026-12-15_pwa-id), whose purge needs a check that their
 results are in this journal and the developer's OK. A better message for a
 stored MIDI "denied" on Android could be built if the tablet needs it.
+
+**Purged** (developer, 2026-12-20: "Purge the old test folders"): `GP-200-testing\2026-12-14_pwa` and `2026-12-15_pwa-id` (each held only a `site` copy) sent to the Recycle Bin; their results are in the 2026-12-14 and 2026-12-15 entries. **Kept for now:** `2026-11-25_round-trip` (the four A/B pairs held as the end check) and `2026-11-26_module-tests` (the listening CSVs and sound-test zips); the journal marks both as held for open listening items. Asked the developer whether to purge them too.
