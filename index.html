@@ -18,6 +18,7 @@
       <a href="#backup" id="nav-backup">Back up</a>
       <a href="#restore" id="nav-restore">Restore</a>
       <a href="#template" id="nav-template">Template</a>
+      <a href="#convert" id="nav-convert">Convert</a>
       <a href="#help" id="nav-help">Help</a>
     </nav>
     <div class="conn">
@@ -30,8 +31,9 @@
   <section id="scr-connect" class="welcome" aria-label="Welcome" hidden>
   <div class="welcome-text">
     <!-- Home text: the stage 4 draft (developer, 2026-12-07; journal "Stage 4
-         draft, first comments", item 6), with the later per-pedal Connect
-         buttons in place of the draft's single Connect. -->
+         draft, first comments", item 6), with one scan button and a Connect
+         button per pedal found (developer, 2026-12-27) in place of the
+         draft's single Connect. -->
     <p class="lead">This is an independent open-source tool (not made by Valeton) to back up, restore and copy
       patches for the Valeton GP-200 and GP-50 pedals, in your browser.</p>
     <ul>
@@ -40,9 +42,10 @@
       <li>Put them on the other pedal: a GP-200 file is converted for the GP-50, and a GP-50 file for the GP-200,
         and you see what changed in each patch.</li>
       <li>Fill a range of slots with one patch (Template).</li>
+      <li>Convert patch files for the other pedal with no pedal connected (Convert).</li>
     </ul>
     <div id="connect-area">
-    <p>Plug in one pedal or both by USB and turn them on, then press each pedal's Connect button.
+    <p>Plug in one pedal or both by USB and turn them on, scan, then connect each pedal it finds.
       Valeton's editor can stay open, but don't use it while this app reads or writes.</p>
     </div>
     <div id="connected-note" hidden>
@@ -51,34 +54,44 @@
       <p class="connected-note">Go to <a href="#backup">Back up</a>, <a href="#restore">Restore</a> or
         <a href="#template">Template</a> for the <span id="home-pedal"></span>.</p>
     </div>
-    <div id="port-picker" class="strip" hidden>
-      <span id="port-picker-text"></span>
-      <label>Input <select id="in-port"></select></label>
-      <label>Output <select id="out-port"></select></label>
-    </div>
+    <!-- One scan button, not a fixed Connect button per pedal the app knows
+         (developer, 2026-12-27): more pedals can join without crowding Home. -->
+    <button type="button" class="big" id="scan">Scan for Connected Pedals</button>
+    <p class="scan-msg" id="scan-msg" role="status"></p>
+    <details id="port-picker" hidden>
+      <summary>Pedal not listed? Pick its ports</summary>
+      <div class="strip">
+        <label>Pedal <select id="pick-kind"></select></label>
+        <label>Input <select id="in-port"></select></label>
+        <label>Output <select id="out-port"></select></label>
+        <button type="button" id="pick-connect" disabled>Connect</button>
+        <span class="note">Pick only that pedal's own ports: this app works with no other pedal.</span>
+      </div>
+    </details>
     <p class="connect-msg" id="connect-msg" role="status"></p>
     <p class="grp" id="home-notes-row" hidden><button type="button" class="quiet" id="home-notes">Save notes</button>
       what was written and what wasn't</p>
-    <p class="note">Tested with a GP-200 on firmware 1.8.0 and a GP-50 on firmware 1.1.0; other firmware
-      at your own risk (see <a href="#help">Help</a>). The GP-200LT and GP-200JR connect as a GP-200 but have never been tested: use them at your own risk. Works in Chrome and Edge on a computer. The browser will ask to allow MIDI access: choose Allow.
-      Questions? See <a href="#help">Help</a>.</p>
   </div>
   <!-- Drawn from photos of the developer's own pedals (GP-200 2026-10-05,
        GP-50 2026-12-06); the Valeton name is left off, as the app isn't
        Valeton's. Drawn 260 and 150 px high, the GP-50 a little bigger than
-       true scale (developer, 2026-12-07). Each has its own Connect /
-       Disconnect button; both may be connected, and a click on a connected
-       pedal's drawing works on it (developer, 2026-12-07). -->
+       true scale (developer, 2026-12-07). Shown once a scan has found the
+       pedal (developer, 2026-12-27), each with its own Connect / Disconnect
+       button; both may be connected, and a click on a connected pedal's
+       drawing works on it (developer, 2026-12-07). -->
   <div class="pedals" id="pedals">
-    <div class="pedal-card absent" data-kind="GP-200">
+    <div class="pedal-card absent" data-kind="GP-200" hidden>
       <button type="button" class="pedal-pick" data-kind="GP-200" disabled>
         <img src="src/ui/pedal.svg" alt="" width="396" height="260"><span class="cap">GP-200</span></button>
       <button type="button" class="big connect" id="connect-gp200" data-kind="GP-200">Connect GP-200</button></div>
-    <div class="pedal-card absent" data-kind="GP-50">
+    <div class="pedal-card absent" data-kind="GP-50" hidden>
       <button type="button" class="pedal-pick" data-kind="GP-50" disabled>
         <img src="src/ui/pedal-gp50.svg" alt="" width="106" height="150"><span class="cap">GP-50</span></button>
       <button type="button" class="big connect" id="connect-gp50" data-kind="GP-50">Connect GP-50</button></div>
   </div>
+  <p class="note tested">Tested with a GP-200 on firmware 1.8.0 and a GP-50 on firmware 1.1.0; other firmware
+      at your own risk (see <a href="#help">Help</a>). The GP-200LT and GP-200JR connect as a GP-200 but have never been tested: use them at your own risk. Works in Chrome and Edge on a computer. The browser will ask to allow MIDI access: choose Allow.
+      Questions? See <a href="#help">Help</a>.</p>
   </section>
 
   <section id="scr-backup" aria-label="Back up">
@@ -146,6 +159,29 @@
     <ul class="warnings" id="warn-template"></ul>
   </section>
 
+  <section id="scr-convert" aria-label="Convert" hidden>
+    <p class="intro">Converts patch files from one pedal for another and saves them as new files. No pedal needs to be connected.</p>
+    <div class="strip">
+      <div class="grp">
+        <button type="button" class="quiet" id="cpick">Choose files&hellip;</button>
+        <input type="file" id="cfiles" accept=".prst,.zip" multiple hidden>
+        <span class="files" id="cfiles-text">No files chosen</span>
+      </div>
+      <div class="grp">
+        <label for="cto">Convert for</label><select id="cto" disabled></select>
+        <button type="button" class="save" id="go-convert">Save converted files</button>
+        <span class="why" id="why-convert"></span>
+      </div>
+    </div>
+    <p class="sum" id="sum-convert"></p>
+    <ul class="warnings" id="warn-convert"></ul>
+    <p class="done" id="saved-convert" role="status"></p>
+    <div class="convert" id="conv-files" hidden>
+      <p class="conv-head"><b class="conv-title"></b> <span class="conv-sub"></span></p>
+      <div class="conv-rows"></div>
+    </div>
+  </section>
+
   <div class="prog" id="prog" role="status">
     <span id="prog-label">Ready.</span>
     <span class="bar" aria-hidden="true"><i id="prog-bar"></i></span>
@@ -166,7 +202,7 @@
         so it doesn't save an old copy over a restored patch.</li>
       <li>You must use a browser that supports Web MIDI (for example, Chrome or Edge on a computer). If yours
         doesn't, the page says so as soon as it opens: "This browser can't reach the pedal: it has no Web MIDI."
-        Press <b>Connect GP-200</b> or <b>Connect GP-50</b>, and allow MIDI access when the browser asks. With both connected, click a pedal's drawing, or its button at the top, to
+        Press <b>Scan for Connected Pedals</b> and allow MIDI access when the browser asks, then press <b>Connect</b> under each pedal you want to use. With both connected, click a pedal's drawing, or its button at the top, to
         choose the one Back up, Restore and Template work on.</li>
       <li>The list shows every patch on that pedal. <b>Back up</b> saves a range (or all of them: 256 on the
         GP-200, 100 on the GP-50) to a file; <b>Restore</b> writes saved patches back, to the same pedal or the
@@ -220,6 +256,10 @@
     <h2>Copying between the pedals</h2>
     <p>Back up from one pedal, then restore the file to the other. The app asks before converting, then shows what
       changed in each patch before anything is written.</p>
+
+    <p>To convert files without a pedal, use <b>Convert</b>: choose .prst files or a zip and the pedal they should be
+      for, look through the changes, and save the converted files. They can be restored later, or loaded with
+      Valeton's own software.</p>
 
     <h3>Why a copy isn't exact</h3>
     <p>Patches can't be copied exactly from one pedal to the other, because the two pedals have different
@@ -297,11 +337,12 @@
     <h2>Something went wrong?</h2>
     <ul>
       <li><b>No permission prompt, or "MIDI access was blocked":</b> allow MIDI devices for this site in the
-        browser&rsquo;s site settings (on a computer, the icon at the right of the address bar), then press the
-        pedal&rsquo;s Connect button again.</li>
+        browser&rsquo;s site settings (on a computer, the icon at the right of the address bar), then scan
+        again.</li>
       <li><b>Pedal not found:</b> check the USB cable, and close Valeton's editor and other GP-200 tools (on
         some computers only one program can use the pedal's connection at a time). Unplug and reconnect the
-        pedal, then press its Connect button.</li>
+        pedal, then scan again. If it still isn't listed but its ports are, open <b>Pedal not listed? Pick its
+        ports</b> under the scan button.</li>
       <li><b>The pedal was unplugged during a restore:</b> the write stops. The patches before it were written and
         checked; the ones after it weren't touched. Plug it back in, press its Connect button, and restore the same
         file again. <b>Save notes</b> on the home page lists what was written.</li>
@@ -331,8 +372,8 @@
     <p>GP-200 &amp; GP-50 Patch Manager is an independent, free, open-source tool (GPL-3.0) made by a GP-200 and
       GP-50 owner. It is not made, endorsed or supported by Valeton; "Valeton", "GP-200" and "GP-50" are used only
       to say which pedals it works with. For problems with this tool, see &ldquo;Report a problem&rdquo; above, not Valeton's support.</p>
-    <p>To see which parts of the app are used, it counts each screen opened and each connect, backup, restore
-      and template write, anonymously: no cookies, and nothing about you, your pedal or your patches. The counts
+    <p>To see which parts of the app are used, it counts each screen opened and each connect, backup, restore,
+      template write and conversion saved, anonymously: no cookies, and nothing about you, your pedal or your patches. The counts
       are public: <a href="https://donpark-gp200.goatcounter.com/" target="_blank" rel="noopener">Stats</a>.</p>
   </section>
 

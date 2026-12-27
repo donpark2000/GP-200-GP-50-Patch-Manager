@@ -28,6 +28,11 @@ test("another failure keeps its own message, with the plug-in hint for a pedal a
   assert.equal(midiErrorText("odd", "GP-50"), "Couldn't connect to the GP-50: odd. Check that it's plugged in by USB and turned on, then press “Connect GP-50” again.");
 });
 
+test("ports picked by hand: the text asks about the ports and names the picker's own button", () => {
+  assert.equal(midiErrorText(named("InvalidStateError", "no answer"), "GP-50", true),
+    "Couldn't connect to the GP-50: no answer. Check that these are its ports and it's turned on, then press Connect again.");
+});
+
 test("the log line says which error the browser gave and what it says the permission is now", () => {
   assert.equal(midiErrorLogText(named("NotAllowedError", "Permission denied"), "denied"),
     "MIDI request failed: NotAllowedError: Permission denied; permission now: denied");

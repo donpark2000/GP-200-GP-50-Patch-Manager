@@ -107,22 +107,20 @@ function overflowText(plan, kind) {
   return n ? `${plural(n, "file")} ${n === 1 ? "doesn't" : "don't"} fit after ${kind.displayLabel(kind.count - 1)} and won't be written.` : null;
 }
 
-/** Confirmation text for a restore. No backup reminder (developer,
- *  2026-12-08: the dialog's "This can't be undone except by restoring a
- *  backup" says enough; no more words than Valeton's own software). */
-export function restoreConfirmText(plan, nameOf, kind = GP200_KIND) {
+/** Confirmation text for a restore; `from`: the source pedal's kind when
+ *  converted. No backup reminder (developer, 2026-12-08: the dialog's "This
+ *  can't be undone except by restoring a backup" says enough; no more words
+ *  than Valeton's own software). */
+export function restoreConfirmText(plan, nameOf, kind = GP200_KIND, from = null) {
   const slots = plan.items.map((it) => it.slot);
   const counts = replaceCounts(slots, nameOf, kind);
-  const converted = plan.items.some((it) => it.report);
-  return (converted ? `${conversionNotice(slots.length, kind)} ` : "") + `This replaces ${replacingText(counts)}.`;
+  return (from ? `${conversionNotice(slots.length, from, kind)} ` : "") + `This replaces ${replacingText(counts)}.`;
 }
 
-/** A converted write's confirmation opens with this (developer, 2026-12-12).
- *  `to` is the pedal written; the patches came from the other one. */
-function conversionNotice(patches, to) {
-  const from = to.kind === "GP-50" ? "GP-200" : "GP-50";
+/** A converted write's confirmation opens with this (developer, 2026-12-12). */
+function conversionNotice(patches, from, to) {
   const [these, copies] = patches === 1 ? ["This patch is", "The copy is"] : ["These patches are", "The copies are"];
-  return `${these} from the ${from} and will be converted for the ${to.kind}. ${copies} close, not exact.`;
+  return `${these} from the ${from.kind} and will be converted for the ${to.kind}. ${copies} close, not exact.`;
 }
 
 /**
@@ -162,12 +160,12 @@ export function templateScreenSummary(plan) {
   return { text, yoursWritten };
 }
 
-/** Confirmation text for a template write; `converted`: the file was the other pedal's. */
-export function templateConfirmText(plan, converted = false) {
+/** Confirmation text for a template write; `from`: the source pedal's kind when converted. */
+export function templateConfirmText(plan, from = null) {
   const { yoursWritten } = templateScreenSummary(plan);
   const kind = plan.kind;
   const text = slotsText(plan.slots, kind);
-  return (converted ? `${conversionNotice(1, kind)} ` : "") + // one file, so one patch
+  return (from ? `${conversionNotice(1, from, kind)} ` : "") + // one file, so one patch
     `${text[0].toUpperCase()}${text.slice(1)}: writes ${plan.items.length}` +
     (yoursWritten ? `, ${yoursWritten} of them your own patches` : "") +
     (plan.counts.keep ? `, keeps ${plan.counts.keep}` : "") + ".";
@@ -185,11 +183,11 @@ export function afterNames(items) {
 }
 
 /** The designed UI's screens, by their #address; home is the welcome panel. */
-export const SCREENS = ["home", "backup", "restore", "template", "help"];
+export const SCREENS = ["home", "backup", "restore", "template", "convert", "help"];
 
 /**
  * The screen to show once a pedal is connected: Home (developer,
- * 2026-12-07: stay on the connect screen). The Connect buttons are on the
+ * 2026-12-07: stay on the connect screen). The scan and Connect buttons are on the
  * welcome panel, which Back up, Restore and Template also show until a
  * pedal is connected; from one of those, the address goes to #home too,
  * rather than the screen appearing as if by a jump. Help has no Connect
@@ -201,37 +199,98 @@ export function screenAfterConnect(current) {
 }
 
 /**
- * The home page: each pedal's drawing, caption and its own Connect /
- * Disconnect button; once one is connected, which pedal is worked on.
- * Both pedals may be connected, one worked on at a time, picked by its
- * drawing or its name in the header (developer, 2026-12-07, journal "Both
- * pedals again, each with Connect / Disconnect"). Only a connected pedal is
- * ever shown as worked on: a `working` that isn't connected counts as none
- * (the first draft showed one: journal "Two Connect buttons").
+ * The home page: each pedal found by a scan (developer, 2026-12-27) or
+ * connected, its drawing, caption and own Connect / Disconnect button; once
+ * one is connected, which pedal is worked on. Several pedals may be
+ * connected, one worked on at a time, picked by its drawing or its name in
+ * the header (developer, 2026-12-07, journal "Both pedals again, each with
+ * Connect / Disconnect"). Only a connected pedal is ever shown as worked on:
+ * a `working` that isn't connected counts as none (the first draft showed
+ * one: journal "Two Connect buttons").
  * @param {string[]} connected the connected pedals ("GP-200", "GP-50")
  * @param {string|null} working the pedal worked on
  * @param {string[]} all every pedal the app knows, in the order shown
+ * @param {string[]} found the pedals plugged in, as far as the browser says (findPedals)
  * @returns {{head: string|null, line: string|null,
- *   pedals: Record<string, {state: "working"|"connected"|"absent", caption: string, button: string}>}}
+ *   pedals: Record<string, {state: "working"|"connected"|"absent", shown: boolean, caption: string, button: string}>}}
  */
-export function homeView(connected, working, all) {
+export function homeView(connected, working, all, found) {
   const have = new Set(connected.filter((k) => all.includes(k)));
   const worked = have.has(working) ? working : null;
   const pedals = Object.fromEntries(all.map((k) => {
     const state = !have.has(k) ? "absent" : k === worked ? "working" : "connected";
     const caption = `${k}: ${{ working: "working on it", connected: "connected, click to work on it", absent: "not connected" }[state]}`;
-    return [k, { state, caption, button: `${have.has(k) ? "Disconnect" : "Connect"} ${k}` }];
+    return [k, { state, shown: have.has(k) || found.includes(k), caption, button: `${have.has(k) ? "Disconnect" : "Connect"} ${k}` }];
   }));
   if (!worked) return { head: null, line: null, pedals };
-  const other = all.find((k) => k !== worked);
-  const both = other !== undefined && have.has(other);
+  const others = all.filter((k) => have.has(k) && k !== worked);
+  if (others.length) {
+    return {
+      head: `Working on the ${worked}.`,
+      line: others.length === 1
+        ? `Both pedals are connected. To work on the ${others[0]}, click its drawing or its name at the top.`
+        : `${have.size} pedals are connected. To work on another, click its drawing or its name at the top.`,
+      pedals,
+    };
+  }
+  const next = all.find((k) => found.includes(k) && !have.has(k));
   return {
-    head: both ? `Working on the ${worked}.` : `Connected to the ${worked}.`,
-    line: both
-      ? `Both pedals are connected. To work on the ${other}, click its drawing or its name at the top.`
-      : other ? `To work on the ${other} too, plug it in and press “Connect ${other}”.` : null,
+    head: `Connected to the ${worked}.`,
+    line: next ? `To work on the ${next} too, press “Connect ${next}”.`
+      : have.size < all.length ? `To work on another pedal too, plug it in and press “${SCAN}”.` : null,
     pedals,
   };
+}
+
+/**
+ * Under the drawings after a pedal went away: what happened, and what to do.
+ * Once the pedal is plugged in again only its button is left to press, so the
+ * page never says to plug in a pedal it shows as found.
+ */
+export const goneText = (k, msg, found) =>
+  `${msg} ${found ? "Press" : "Plug it back in and turn it on, then press"} “Connect ${k}”.`;
+
+/** Home's scan button (developer, 2026-12-27). */
+export const SCAN = "Scan for Connected Pedals";
+
+const theList = (kinds) => {
+  const the = kinds.map((k) => `the ${k}`);
+  return the.length < 2 ? the.join("") : `${the.slice(0, -1).join(", ")} and ${the.at(-1)}`;
+};
+const sentence = (s) => s[0].toUpperCase() + s.slice(1);
+
+/**
+ * What a scan found, under its button: pedals to connect, pedals whose ports
+ * aren't clear, GP pedals the app doesn't work with; and the manual port
+ * picker, offered while ports are left over that could be a pedal not found.
+ * @param {ReturnType<import("./pedals.js").findPedals>|null} ports null: not scanned yet
+ * @param {string[]} connected the connected pedals
+ * @param {string[]} all every pedal the app knows, in the order shown
+ * @param {boolean} justScanned the button was just pressed: say so if nothing (else) was found
+ * @returns {{text: string, picker: string[], open: boolean}} picker: the
+ *   pedals its ports may be (empty: no picker); open: show it unfolded,
+ *   as the scan couldn't place a pedal by itself
+ */
+export function scanView(ports, connected, all, justScanned) {
+  if (!ports) return { text: "", picker: [], open: false };
+  const found = all.filter((k) => ports.found[k] && !connected.includes(k));
+  const unclear = all.filter((k) => ports.unclear[k]);
+  const canPick = ports.pickable.inputs.length > 0 && ports.pickable.outputs.length > 0;
+  const picker = canPick ? all.filter((k) => !ports.found[k] && !connected.includes(k)) : [];
+  const nothing = !found.length && !unclear.length;
+  const open = picker.length > 0 && (unclear.length > 0 || (nothing && !connected.length));
+  const text = [];
+  if (found.length) text.push(`Found ${theList(found)}.`);
+  for (const k of unclear) text.push(`Couldn't tell which ports are the ${k}'s${open ? ": pick them below" : ""}.`);
+  if (ports.unsupported.length) {
+    const one = ports.unsupported.length === 1;
+    text.push(`${sentence(theList(ports.unsupported))} ${one ? "is" : "are"} plugged in, but this app doesn't work with ${one ? "it" : "them"}.`);
+  }
+  if (nothing && justScanned) {
+    text.push(`No ${connected.length || ports.unsupported.length ? "other " : ""}pedal found. ` +
+      `Connect it by USB and turn it on, then scan again${open ? ", or pick its ports below" : ""}.`);
+  }
+  return { text: text.join(" "), picker, open };
 }
 
 /**
@@ -257,7 +316,7 @@ export function headerPedals(connected, working, all) {
   });
 }
 
-// ---- Files for the other pedal: the question, the report --------------------
+// ---- Files for another pedal: the report -------------------------------------
 // (journal 2026-12-07, queue item 3, as drafted; DESIGN.md "Files on Restore
 // and Template")
 
@@ -316,7 +375,7 @@ export function reportHeading(rows, from, to) {
 const stem = (name) => name.replace(/\.(zip|prst)$/i, "");
 
 /** One chosen file: its name less .zip/.prst, made safe; several: "gp200_12_files". */
-function sourceStem(source, from) {
+export function sourceStem(source, from) {
   const m = /^(\d+) files$/.exec(source);
   return m ? `${from.filePrefix}_${m[1]}_files` : safeFilename(stem(source));
 }
@@ -513,7 +572,7 @@ export function templateMarks(slots, plan) {
 /**
  * The files and boxes of a write that was cut off, held for its own pedal
  * until that pedal is worked on again, so the write can be retried
- * (developer, 2026-12-11). Never offered to the other pedal: its labels
+ * (developer, 2026-12-11). Never offered to another pedal: its labels
  * differ, and the files may have been converted for the first one.
  */
 export function keptChoices() {

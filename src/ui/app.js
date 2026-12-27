@@ -1,30 +1,34 @@
 // The designed UI (DESIGN.md, "Designed UI"): one page, screens switched by
-// #home / #backup / #restore / #template / #help, over the patch list. Thin by
+// #home / #backup / #restore / #template / #convert / #help, over the patch list. Thin by
 // design: plans, texts and checks come from src/core/ (Node-tested); this
 // file reads the inputs, renders, and logs. The developer test page
 // (test.html, src/ui/testpage.js) runs the same core.
 //
 // Stage 4 (journal 2026-12-07, "Stage 4 draft, first comments" and "Both
-// pedals again, each with Connect / Disconnect"): both pedals may be
+// pedals again, each with Connect / Disconnect"): several pedals may be
 // connected, each by its own Connect / Disconnect button under its drawing,
 // one worked on at a time, picked by its drawing or its name in the header.
+// The drawings shown are the pedals plugged in, once "Scan for Connected
+// Pedals" has asked the browser (developer, 2026-12-27); a scan connects
+// nothing.
 // The connections and the pedal worked on change only in setPedals, so the
 // one worked on is always connected. Back up, Restore and Template work on
-// it; files for the other pedal are converted when chosen, the write
+// it; files for another pedal are converted when chosen, the write
 // confirmation names the conversion ("Show changes"), and the result
 // shows a report per patch. Unplugging a connected pedal is noticed; plugging one
-// in connects nothing.
+// in connects nothing. Convert needs no pedal: files in, converted files out.
 
 import { CLI_WRITE_TIMING, WRITE_TIMING } from "../core/device.js";
 import { GP200_KIND } from "../core/gp200-pedal.js";
-import { convertFiles, loadEffectMap, sortFiles } from "../core/pedal-files.js";
-import { findPedals, KINDS, openPedal, PEDAL_KINDS, pedalOfFile, pedalOfPort, pedalOfPortName, pickPedal } from "../core/pedals.js";
+import { convertSummary, convertWarnings, packageConverted } from "../core/convert-files.js";
+import { convertFiles, loadEffectMap, sortFiles, targetsFor } from "../core/pedal-files.js";
+import { findPedals, KINDS, openPedal, PEDAL_KINDS, pedalOfFile, pedalOfPort, pickPedal } from "../core/pedals.js";
 import { Logger } from "../core/log.js";
 import { browserSummary, issueUrl } from "../core/report.js";
 import {
-  afterNames, backupSummary, clickRange, dragRange, headerPedals, homeView, keptChoices, parseRange, parseStart,
+  afterNames, backupSummary, clickRange, dragRange, goneText, headerPedals, homeView, keptChoices, parseRange, parseStart,
   notesFileName, notesTime, writeNotesText, reportHeading, reportRows, restoreConfirmText, restoreConfirmTitle, restoreSummary,
-  screenAfterConnect, SCREENS, templateButtonText, templateConfirmText, templateConfirmTitle, templateMarks,
+  scanView, screenAfterConnect, SCREENS, templateButtonText, templateConfirmText, templateConfirmTitle, templateMarks,
   templateScreenSummary, writeResultText,
 } from "../core/screens.js";
 import { planTemplate, recheckTemplate, templateFileProblem, templateSummary, templateWarnings } from "../core/template.js";
@@ -49,6 +53,7 @@ const stats = makeStats(log, { dev: DEV }); // usage counts, live site only (DES
 
 const freshRestore = () => ({ picked: null, error: null, source: "", converted: null, token: 0 });
 const freshTemplate = () => ({ file: null, error: null, converted: null, written: null, token: 0 });
+const freshConvert = () => ({ entries: null, notes: [], from: null, to: null, conv: null, error: null, source: "", saved: "", token: 0 });
 /** The files and boxes of a write cut off by its pedal going, per pedal. */
 const kept = keptChoices();
 
@@ -63,7 +68,10 @@ const state = {
   kind: null,
   // namesBy[kind][slot]: undefined = not read yet, null = couldn't be read, else the patch name
   namesBy: Object.fromEntries(PEDAL_KINDS.map((k) => [k, []])),
-  pickerKind: null, // the pedal the port picker is showing for, if it shows
+  ports: null, // findPedals' last answer; null until a scan
+  picked: {}, // each pedal's ports picked by hand, once it answered on them
+  gone: null, // the last pedal dropped, and why: { k, msg }
+  justScanned: false, // the scan button was the last thing to look at the ports
   unsupported: false, // this browser can't reach a pedal
   busy: false, // false | "connect" | "backup" | "restore" | "template"
   notes: null, // the last restore or Template write, for Save notes (writeNotesText's input)
@@ -74,6 +82,7 @@ const state = {
   dragEnded: false, // a drag just ended: ignore the click the browser may send
   restore: { ...freshRestore(), showAfter: false },
   template: { ...freshTemplate(), showAfter: false },
+  convert: freshConvert(),
   tokens: 0,
   hiddenAt: null,
   lastVisibleAgainAt: -Infinity,
@@ -101,7 +110,7 @@ initList();
 if (FAKE) {
   // no browser check: the fake pedals need no Web MIDI
 } else if (!navigator.requestMIDIAccess) {
-  showUnsupported("This browser can't reach the pedal: it has no Web MIDI. Please use Chrome or Edge on a computer (see Help).");
+  showUnsupported("This browser can't reach the pedal: it has no Web MIDI. Please use Chrome or Edge on a computer (see Help). Convert doesn't need it.");
 } else if (!window.isSecureContext) {
   showUnsupported("Web MIDI needs a secure page (https:// or localhost). Open the hosted version instead.");
 }
@@ -113,6 +122,9 @@ setPedalInputs();
 
 addEventListener("hashchange", () => show(location.hash.slice(1)));
 document.addEventListener("visibilitychange", onVisibilityChange);
+$("scan").addEventListener("click", onScan);
+$("pick-connect").addEventListener("click", onPickConnect);
+for (const id of ["pick-kind", "in-port", "out-port"]) $(id).addEventListener("change", paint);
 for (const b of document.querySelectorAll("button.connect")) {
   b.addEventListener("click", () => (state.conns[b.dataset.kind] ? onDisconnect(b.dataset.kind) : onConnect(b.dataset.kind)));
 }
@@ -143,6 +155,14 @@ for (const id of ["tmode-empty", "tmode-all"]) $(id).addEventListener("change", 
 $("tshow-now").addEventListener("click", () => setShowAfter("template", false));
 $("tshow-after").addEventListener("click", () => setShowAfter("template", true));
 $("go-template").addEventListener("click", onTemplate);
+$("cpick").addEventListener("click", () => $("cfiles").click());
+$("cfiles").addEventListener("change", onConvertFiles);
+$("cto").addEventListener("change", () => convertFor($("cto").value));
+$("go-convert").addEventListener("click", onSaveConverted);
+$("conv-files").querySelector(".conv-rows").addEventListener("click", (e) => {
+  if (toggleRow(e, state.convert.conv)) paint();
+});
+
 // The changes in the write confirmation: a click opens or closes a patch's row.
 $("conv-confirm").querySelector(".conv-rows").addEventListener("click", (e) => {
   if (toggleRow(e, confirmChanges?.conv)) fillReport($("conv-confirm"), confirmChanges.conv, confirmChanges.start);
@@ -176,7 +196,7 @@ function show(name) {
   state.screen = name;
   // The home page (the title links to it) is the welcome panel. Until a
   // pedal is connected, the pedal screens show it too, with its one
-  // control, Connect (developer, 2026-10-02).
+  // control, Connect (developer, 2026-10-02; the scan since 2026-12-27).
   const welcome = name === "home" || (PEDAL_SCREENS.includes(name) && !pedal());
   const shown = welcome ? "home" : name;
   if (shown !== state.shown) stats.landing(shown);
@@ -190,7 +210,7 @@ function show(name) {
     if (n === name) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
-  const noList = name === "help" || welcome;
+  const noList = name === "help" || name === "convert" || welcome;
   $("listbox").hidden = noList;
   $("prog").hidden = noList;
   paint();
@@ -435,7 +455,7 @@ function markRange(cells, slots, kindOfMark) {
 
 function paint() {
   const busy = Boolean(state.busy);
-  for (const id of ["from", "to", "start", "tfrom", "tto", "pick", "tpick", "tmode-empty", "tmode-all", "pacing"]) {
+  for (const id of ["from", "to", "start", "tfrom", "tto", "pick", "tpick", "tmode-empty", "tmode-all", "pacing", "cpick"]) {
     $(id).disabled = busy;
   }
   $("failed-readbacks").disabled = !state.failedReadbacks.length;
@@ -449,6 +469,7 @@ function paint() {
   if (state.screen === "backup") paintBackup();
   else if (state.screen === "restore") paintRestore();
   else if (state.screen === "template") paintTemplate();
+  else if (state.screen === "convert") paintConvert();
 }
 
 /**
@@ -475,9 +496,9 @@ function paintHeader() {
   }));
 }
 
-/** The welcome panel: each pedal's drawing and Connect / Disconnect; once connected, which pedal is worked on. */
+/** The welcome panel: the scan and what it found; each pedal's drawing and Connect / Disconnect; once connected, which pedal is worked on. */
 function paintHome() {
-  const view = homeView(connectedKinds(), state.kind, PEDAL_KINDS);
+  const view = homeView(connectedKinds(), state.kind, PEDAL_KINDS, Object.keys(state.ports?.found ?? {}));
   const connected = view.head !== null;
   $("connect-area").hidden = connected;
   $("connected-note").hidden = !connected;
@@ -489,6 +510,7 @@ function paintHome() {
   for (const card of document.querySelectorAll(".pedal-card")) {
     const p = view.pedals[card.dataset.kind];
     card.className = `pedal-card ${p.state}`;
+    card.hidden = !p.shown;
     const pick = card.querySelector(".pedal-pick");
     pick.disabled = p.state !== "connected" || Boolean(state.busy);
     pick.setAttribute("aria-label", p.caption);
@@ -500,6 +522,35 @@ function paintHome() {
     b.classList.toggle("stop", p.state !== "absent");
     b.disabled = Boolean(state.busy) || state.unsupported;
   }
+  $("scan").disabled = Boolean(state.busy) || state.unsupported;
+  // The next step stands out: the scan until a pedal shows, then its Connect.
+  $("scan").classList.toggle("quiet", Object.values(view.pedals).some((p) => p.shown));
+  const scan = scanView(state.ports, connectedKinds(), PEDAL_KINDS, state.justScanned);
+  $("scan-msg").textContent = scan.text;
+  paintPicker(scan.picker);
+}
+
+/** The manual port picker, for pedals the scan couldn't place by their ports' names. */
+function paintPicker(kinds) {
+  $("port-picker").hidden = !kinds.length;
+  if (!kinds.length) return;
+  const { inputs, outputs } = state.ports.pickable;
+  const choose = ["", "Choose\u2026"];
+  fillSelect($("pick-kind"), [choose, ...kinds.map((k) => [k, k])]);
+  fillSelect($("in-port"), [choose, ...inputs.map((p) => [p.id, p.name || "(no name)"])]);
+  fillSelect($("out-port"), [choose, ...outputs.map((p) => [p.id, p.name || "(no name)"])]);
+  for (const id of ["pick-kind", "in-port", "out-port"]) $(id).disabled = Boolean(state.busy);
+  $("pick-connect").disabled = Boolean(state.busy) || !manualPick();
+}
+
+/** Set a select's options ([value, text]), keeping the choice while it's still there. */
+function fillSelect(select, options) {
+  const key = JSON.stringify(options);
+  if (select.dataset.key === key) return;
+  const previous = select.value;
+  select.dataset.key = key;
+  select.replaceChildren(...options.map(([value, text]) => new Option(text, value)));
+  select.value = options.some(([value]) => value === previous) ? previous : options[0]?.[0] ?? "";
 }
 
 /** The reason a button is greyed out, or "" if it can be pressed. */
@@ -580,9 +631,10 @@ function toggleRow(e, conv) {
 /** A conversion's changes in a box: one row per patch, a click opens a row. */
 function fillReport(box, conv, start) {
   const from = KINDS[conv.from];
-  const rows = reportRows(conv.ordered, { from, to: kind(), start });
-  const head = reportHeading(rows, from, kind());
-  const key = JSON.stringify([head, rows.map((r) => r.dst), conv.open]);
+  const to = KINDS[conv.to];
+  const rows = reportRows(conv.ordered, { from, to, start });
+  const head = reportHeading(rows, from, to);
+  const key = JSON.stringify([head, rows.map((r) => [r.src, r.dst, r.lines]), conv.open]);
   if (box.dataset.key === key) return;
   box.dataset.key = key;
   const title = box.querySelector(".conv-title");
@@ -601,7 +653,7 @@ function fillReport(box, conv, start) {
     b.append(span("arrow", open ? "▾" : "▸"), span("src", r.src), span("to", "→"), span("dst", r.dst), span("count", r.count));
     row.append(b);
     if (open) {
-      if (r.table.length) row.append(moduleTableEl(r.table, from, kind()));
+      if (r.table.length) row.append(moduleTableEl(r.table, from, to));
       const ul = document.createElement("ul");
       ul.append(...r.lines.map((l) => Object.assign(document.createElement("li"), { textContent: l })));
       row.append(ul);
@@ -677,26 +729,18 @@ function paintTemplate() {
   });
 }
 
-// ---- Connecting: one pedal, by its own button --------------------------------
+// ---- Finding the pedals -----------------------------------------------------
 
 /**
- * A pedal's Connect button: connect to it and read its list. The other
- * pedal stays connected, and stays the one worked on if it was (developer,
- * 2026-12-07). A pedal counts as connected only once it answers (its
- * connect()).
- * @param {string} k "GP-200" or "GP-50"
+ * "Scan for Connected Pedals" (developer, 2026-12-27): ask the browser for
+ * the MIDI ports (it shows none until the user allows it) and list the
+ * pedals among them. Connects nothing.
  */
-async function onConnect(k) {
-  if (state.busy || state.unsupported || state.conns[k]) return;
-  log.info(`Connect ${k} pressed`);
-  // Stay on the connect screen (developer, 2026-12-07): a pedal screen
-  // showing the welcome panel becomes #home, so nothing seems to jump.
-  const next = screenAfterConnect(location.hash.slice(1));
-  if (location.hash.slice(1) !== next) location.hash = next;
-  show(next);
+async function onScan() {
+  if (state.busy || state.unsupported) return;
+  log.info("Scan for pedals pressed");
   $("connect-msg").textContent = "";
   setBusy("connect");
-  let conn = null;
   try {
     if (!state.midi) {
       if (FAKE) {
@@ -708,13 +752,79 @@ async function onConnect(k) {
       }
       state.midi.addEventListener("statechange", onPortStateChange);
     }
-    const pair = portsFor(k);
-    if (!pair) return; // portsFor said why
+    readPorts(true);
+    $("port-picker").open = scanView(state.ports, connectedKinds(), PEDAL_KINDS, true).open;
+  } catch (e) {
+    if (!state.midi) log.warn(midiErrorLogText(e, await midiPermission()));
+    const msg = midiErrorText(e, "");
+    $("connect-msg").textContent = msg;
+    log.error(msg);
+  } finally {
+    setBusy(false);
+  }
+}
+
+const live = (port) => port && port.state !== "disconnected";
+
+/**
+ * Sort the ports the browser shows now into pedals: on a scan, and whenever a
+ * port changes after one, so a pedal unplugged isn't left on Home as found.
+ */
+function readPorts(scanned = false) {
+  const ins = [...state.midi.inputs.values()].filter(live);
+  const outs = [...state.midi.outputs.values()].filter(live);
+  const before = JSON.stringify(state.ports?.lines);
+  state.ports = findPedals(ins, outs, { ...state.picked, ...Object.fromEntries(connectedKinds().map((k) => [k, state.conns[k]])) });
+  const changed = JSON.stringify(state.ports.lines) !== before;
+  if (scanned || changed) for (const l of state.ports.lines) log.info(l);
+  state.justScanned = scanned || (state.justScanned && !changed);
+}
+
+/** The port picker's choice, or null until a pedal and both its ports are chosen. */
+function manualPick() {
+  const k = $("pick-kind").value;
+  const input = state.midi?.inputs.get($("in-port").value);
+  const output = state.midi?.outputs.get($("out-port").value);
+  return k && live(input) && live(output) ? { k, pair: { input, output } } : null;
+}
+
+function onPickConnect() {
+  const pick = manualPick();
+  if (!pick) return;
+  log.info(`Ports picked by hand for the ${pick.k}: in="${pick.pair.input.name}" out="${pick.pair.output.name}"`);
+  onConnect(pick.k, pick.pair);
+}
+
+// ---- Connecting: one pedal, by its own button --------------------------------
+
+/**
+ * A pedal's Connect button: connect to it and read its list. The other
+ * pedals stay connected, and the one worked on stays so (developer,
+ * 2026-12-07). A pedal counts as connected only once it answers (its
+ * connect()).
+ * @param {string} k "GP-200" or "GP-50"
+ * @param {{input: object, output: object}} [byHand] its ports, from the port picker
+ */
+async function onConnect(k, byHand) {
+  const pair = byHand ?? state.ports?.found[k];
+  if (state.busy || state.unsupported || state.conns[k] || !pair) return;
+  log.info(`Connect ${k} pressed`);
+  state.justScanned = false;
+  // Stay on the connect screen (developer, 2026-12-07): a pedal screen
+  // showing the welcome panel becomes #home, so nothing seems to jump.
+  const next = screenAfterConnect(location.hash.slice(1));
+  if (location.hash.slice(1) !== next) location.hash = next;
+  show(next);
+  $("connect-msg").textContent = "";
+  setBusy("connect");
+  let conn = null;
+  try {
     log.info(`Connecting the ${k}: in="${pair.input.name}" out="${pair.output.name}"`);
     conn = openPedal(k, { ...pair, log });
     await conn.connect();
-    hidePicker();
+    if (byHand) state.picked[k] = byHand;
     setPedals(k, conn);
+    readPorts();
     if (conn.notice) {
       $("connect-msg").textContent = conn.notice;
       log.warn(conn.notice);
@@ -723,8 +833,7 @@ async function onConnect(k) {
     await refreshList(k, `Reading the ${k}'s patches`);
   } catch (e) {
     if (conn && state.conns[k] !== conn) conn.close();
-    if (!state.midi) log.warn(midiErrorLogText(e, await midiPermission()));
-    const msg = midiErrorText(e, k);
+    const msg = midiErrorText(e, k, Boolean(byHand));
     $("connect-msg").textContent = msg;
     log.error(msg);
   } finally {
@@ -732,7 +841,7 @@ async function onConnect(k) {
   }
 }
 
-/** A pedal's Disconnect button: let it go; the other, if connected, is worked on. */
+/** A pedal's Disconnect button: let it go; another, if connected, is worked on. */
 function onDisconnect(k) {
   if (state.busy || !state.conns[k]) return;
   log.info(`Disconnect ${k} pressed`);
@@ -749,101 +858,30 @@ async function midiPermission() {
   }
 }
 
-const live = (port) => port && port.state !== "disconnected";
-
-/**
- * The ports to connect pedal `k` by: the ones picked by hand, if the picker
- * is showing for it; else the ports named like it (pedals.js findPedals).
- * When that isn't clear, the picker shows (or a message says no such pedal
- * was found) and the result is null.
- */
-function portsFor(k) {
-  if (!$("port-picker").hidden && state.pickerKind === k) {
-    const manual = manualPick();
-    if (manual) {
-      log.info(`Ports picked by hand for the ${k}: in="${manual.input.name}" out="${manual.output.name}"`);
-      return manual;
-    }
-  }
-  const ins = [...state.midi.inputs.values()].filter(live);
-  const outs = [...state.midi.outputs.values()].filter(live);
-  const { found, unclear, lines } = findPedals(ins, outs);
-  for (const l of lines) log.info(l);
-  if (found[k]) return found[k];
-  // Not clear by name. The picker only helps if there are ports that could be it:
-  // more than one named like it, or some not named like any pedal.
-  const unnamed = (ports) => ports.some((p) => !pedalOfPortName(p.name));
-  if (unclear[k] || (unnamed(ins) && unnamed(outs))) {
-    showPicker(k, unclear[k]);
-  } else {
-    hidePicker();
-    $("connect-msg").textContent = `No ${k} found. Connect it by USB and turn it on, then press “Connect ${k}” again.`;
-    log.warn(`No ${k} among the MIDI ports`);
-  }
-  return null;
-}
-
-/** The ports chosen by hand (the picker), if both are chosen. */
-function manualPick() {
-  const input = state.midi.inputs.get($("in-port").value);
-  const output = state.midi.outputs.get($("out-port").value);
-  return input && output ? { input, output } : null;
-}
-
-/** The manual port picker, for pedal `k` whose ports aren't clear by name. */
-function showPicker(k, why) {
-  state.pickerKind = k;
-  if (why) log.warn(`The ${k}'s ports aren't clear: ${why}`);
-  // Only the two pedals (developer, 2026-12-08): the picker is for a GP-200 or
-  // GP-50 whose ports are named oddly, never for another pedal.
-  $("port-picker-text").textContent = (why
-    ? `More than one device could be the ${k}. Pick its ports, then press “Connect ${k}” again.`
-    : `Couldn't tell which device is the ${k}. Pick its ports, then press “Connect ${k}” again.`) +
-    ` Pick only the ${k}'s own ports: this app works with no other pedal.`;
-  fillPortPickers(k);
-  $("port-picker").hidden = false;
-  $("connect-msg").textContent = `Couldn't tell which device is the ${k}: pick its ports above, then press “Connect ${k}” again.`;
-  log.warn(`Couldn't pick the ${k}'s ports automatically; choose them from the lists`);
-}
-
-function hidePicker() {
-  state.pickerKind = null;
-  $("port-picker").hidden = true;
-}
-
-function fillPortPickers(k) {
-  const fill = (select, ports) => {
-    const previous = select.value;
-    const all = [...ports.values()].filter(live);
-    select.replaceChildren(...all.map((p) => new Option(p.name, p.id)));
-    const matches = all.filter((p) => pedalOfPortName(p.name) === k);
-    if (all.some((p) => p.id === previous)) select.value = previous; // keep a manual choice
-    else select.value = matches.length === 1 ? matches[0].id : "";
-    return matches.length;
-  };
-  const nIn = fill($("in-port"), state.midi.inputs);
-  const nOut = fill($("out-port"), state.midi.outputs);
-  log.info(`MIDI ports: ${state.midi.inputs.size} input(s), ${state.midi.outputs.size} output(s); ` +
-    `${k} matches: ${nIn} input(s), ${nOut} output(s)`);
-}
-
 /**
  * A port changed. A connected pedal's port going away drops that pedal at
  * once (Edge reports it within a moment: journal 2026-12-07, "Two pedals on
- * real hardware"). A pedal plugged in connects nothing: its button does.
+ * real hardware"). A pedal plugged in shows on Home but connects nothing: its
+ * button does.
  */
 function onPortStateChange(e) {
   const p = e.port;
   log.info(`MIDI port ${p.type} "${p.name}" is now ${p.state}/${p.connection}`);
   const k = pedalOfPort(state.conns, p);
+  readPorts();
+  const { gone } = state;
+  if (gone && state.ports.found[gone.k] && $("connect-msg").textContent === goneText(gone.k, gone.msg, false)) {
+    $("connect-msg").textContent = goneText(gone.k, gone.msg, true); // plugged in again
+  }
   if (p.state === "disconnected" && k) dropPedal(k, `The ${k} was disconnected.`);
-  if (!$("port-picker").hidden && state.pickerKind) fillPortPickers(state.pickerKind);
+  paint();
 }
 
 /**
  * Treat a pedal as gone. If it was the one worked on, the home page comes
- * back with the chosen files cleared, and the other pedal (if connected) is
- * worked on (developer, 2026-12-07). `msg` shows under the drawings.
+ * back with the chosen files cleared, and another pedal (if connected) is
+ * worked on (developer, 2026-12-07). `msg` shows under the drawings. Convert
+ * works with no pedal, so it stays, unless a write was cut off.
  */
 function dropPedal(k, msg) {
   if (!state.conns[k]) return;
@@ -853,10 +891,13 @@ function dropPedal(k, msg) {
   if (wasWorking) {
     // A confirmation still open was for this pedal: Cancel, so it can't go to the other.
     if ($("confirm").open) $("confirm").close();
-    if (location.hash.slice(1) !== "home") location.hash = "home";
-    show("home");
+    if (state.screen !== "convert" || writing()) {
+      if (location.hash.slice(1) !== "home") location.hash = "home";
+      show("home");
+    }
   }
-  $("connect-msg").textContent = `${msg} Plug it back in and turn it on, then press “Connect ${k}”.`;
+  state.gone = { k, msg };
+  $("connect-msg").textContent = goneText(k, msg, Boolean(state.ports?.found[k]));
   paint();
 }
 
@@ -945,7 +986,7 @@ async function onBackup() {
   }
 }
 
-// ---- Files for Restore and Template -----------------------------------------
+// ---- Files for Restore, Template and Convert --------------------------------
 
 /** Forget a screen's chosen files (a new choice, Cancel, or another pedal). */
 function clearFiles(which) {
@@ -962,18 +1003,20 @@ function clearFiles(which) {
 }
 
 /**
- * Files for the other pedal are converted at once, in memory, in the source
+ * Files for another pedal are converted at once, in memory, in the source
  * pedal's order, each with a report (developer, 2026-12-08: no question at
  * the choice; the Restore or Write confirmation names the conversion and
  * offers the changes, and the result shows them).
- * @returns {Promise<object|null>} convertFiles' result plus {from, open}, or null (another choice, or the pedal went, meanwhile)
+ * @param {"restore"|"template"|"convert"} which the screen
+ * @param {{from: string, to: string}} pedals the source and the target
+ * @returns {Promise<object|null>} convertFiles' result plus {from, to, open}, or null (another choice, or the pedal went, meanwhile)
  */
-async function convertChosen(which, entries, sort) {
+async function convertChosen(which, entries, { from, to }) {
   const token = state[which].token;
   const map = await loadEffectMap();
   if (state[which].token !== token) return null;
-  const conv = convertFiles(entries, { from: sort.pedal, to: state.kind, map, log });
-  return { ...conv, from: sort.pedal, open: 0 };
+  const conv = convertFiles(entries, { from, to, map, log });
+  return { ...conv, from, to, open: 0 };
 }
 
 // ---- Restore ----------------------------------------------------------------
@@ -1000,7 +1043,7 @@ async function onRestoreFiles() {
     if (sort.convert) {
       $("files-text").textContent = `${source} (${sort.pedal} patches)`;
       paint();
-      const conv = await convertChosen("restore", entries, sort);
+      const conv = await convertChosen("restore", entries, { from: sort.pedal, to: k.kind });
       if (!conv) return paint();
       state.restore.converted = conv;
       state.restore.picked = { ordered: conv.ordered, notes };
@@ -1029,7 +1072,8 @@ async function onRestore() {
   const n = plan.items.length;
   const start = parseStart($("start").value, kind()).slot;
   const changes = state.restore.converted ? { conv: state.restore.converted, start } : null;
-  if (!await confirmDialog(restoreConfirmTitle(plan, kind()), restoreConfirmText(plan, nameOf, kind()), `Restore ${n} patch${n === 1 ? "" : "es"}`, changes)) {
+  const from = changes ? KINDS[changes.conv.from] : null;
+  if (!await confirmDialog(restoreConfirmTitle(plan, kind()), restoreConfirmText(plan, nameOf, kind(), from), `Restore ${n} patch${n === 1 ? "" : "es"}`, changes)) {
     log.info("Restore cancelled at the confirmation; nothing written");
     return;
   }
@@ -1041,7 +1085,7 @@ async function onRestore() {
   const ok = await runWrite(conn, "restore", plan.items, `Restoring ${n} patch(es) to the ${kind().kind}, ${lab(plan.items[0].slot)}-${lab(plan.items.at(-1).slot)}`,
     `Restored ${n} patch${n === 1 ? "" : "es"}${changes ? ", converted" : ""}`, {
       confirmed: true,
-      notes: { plan, source: state.restore.source, from: state.restore.converted ? KINDS[state.restore.converted.from] : null },
+      notes: { plan, source: state.restore.source, from },
     });
   // Done: nothing is left looking ready to write again (developer, 2026-12-08). A failed or stopped write keeps the files, to retry.
   if (ok && state.restore.token === token) {
@@ -1082,7 +1126,7 @@ async function onTemplateFile() {
       log.info(`Template file ${f.name} is a ${from} patch: converting it for the ${k.kind}`);
       $("tfile-text").textContent = `${f.name} (a ${from} patch)`;
       paint();
-      const conv = await convertChosen("template", [file], { pedal: from, count: 1 });
+      const conv = await convertChosen("template", [file], { from, to: k.kind });
       if (!conv) return paint();
       const e = conv.ordered[0];
       if (e.problem) throw new Error(`${f.name}: ${e.problem}`);
@@ -1109,8 +1153,9 @@ async function onTemplate() {
   const n = plan.items.length;
   const k = state.kind;
   const changes = state.template.converted ? { conv: state.template.converted, start: undefined } : null;
+  const from = changes ? KINDS[changes.conv.from] : null;
   const okLabel = changes ? templateButtonText(plan, true) : `Write to ${n} slot${n === 1 ? "" : "s"}`;
-  if (!await confirmDialog(templateConfirmTitle(plan), templateConfirmText(plan, Boolean(changes)), okLabel, changes)) {
+  if (!await confirmDialog(templateConfirmTitle(plan), templateConfirmText(plan, from), okLabel, changes)) {
     log.info("Template cancelled at the confirmation; nothing written");
     return;
   }
@@ -1143,7 +1188,7 @@ async function onTemplate() {
     `Wrote ${plan.fileName} to ${n} slot${n === 1 ? "" : "s"}${changes ? ", converted" : ""}`, {
       confirmed: true,
       notes: {
-        plan, source: state.template.source, from: state.template.converted ? KINDS[state.template.converted.from] : null,
+        plan, source: state.template.source, from,
         templateReport: state.template.converted?.ordered[0]?.report,
       },
     });
@@ -1152,6 +1197,88 @@ async function onTemplate() {
     state.template.written = templateKey();
     paint();
   }
+}
+
+// ---- Convert: files in, converted files out, no pedal -------------------------
+
+async function onConvertFiles() {
+  const files = [...$("cfiles").files];
+  state.convert = { ...freshConvert(), token: ++state.tokens };
+  const c = state.convert;
+  $("cfiles").value = ""; // the same file can be chosen again
+  if (!files.length) return paint();
+  c.source = files.length === 1 ? files[0].name : `${files.length} files`;
+  try {
+    const picked = await Promise.all(files.map(async (f) => ({ name: f.name, data: new Uint8Array(await f.arrayBuffer()) })));
+    const { entries, notes } = await expandSources(picked);
+    if (state.convert !== c) return;
+    log.info(`Convert files: ${files.map((f) => f.name).join(", ")}; ${entries.length} patch(es)`);
+    for (const n of notes) log.warn(n);
+    const sort = sortFiles(entries, null);
+    for (const l of sort.lines) log.info(l);
+    if (!sort.pedal) throw new Error(`No ${PEDAL_KINDS.join(" or ")} patches in ${c.source}`);
+    Object.assign(c, { entries, notes, from: sort.pedal, count: sort.count });
+    const targets = targetsFor(c.from);
+    if (targets.length === 1) return convertFor(targets[0]); // nothing to choose
+  } catch (e) {
+    if (state.convert !== c) return;
+    c.error = e.message;
+    log.warn(`Convert files rejected: ${e.message}`);
+  }
+  paint();
+}
+
+/** Convert the chosen files for `to` and show what changed. */
+async function convertFor(to) {
+  const c = { ...state.convert, to: to || null, conv: null, error: null, saved: "", token: ++state.tokens };
+  state.convert = c;
+  paint();
+  if (!c.to) return;
+  try {
+    const conv = await convertChosen("convert", c.entries, { from: c.from, to: c.to });
+    if (!conv) return;
+    c.conv = conv;
+  } catch (e) {
+    if (state.convert !== c) return;
+    c.error = `Couldn't convert: ${e?.message ?? e}`;
+    log.error(`Convert failed: ${e?.stack ?? e}`);
+  }
+  paint();
+}
+
+/** The Save button's input: what was converted, from what, for what. */
+const convertPackage = (c) => ({ source: c.source, from: KINDS[c.from], to: KINDS[c.to] });
+
+function paintConvert() {
+  const c = state.convert;
+  const targets = c.from ? targetsFor(c.from) : [];
+  fillSelect($("cto"), targets.length === 1 ? [[targets[0], targets[0]]] : [["", "Choose\u2026"], ...targets.map((k) => [k, k])]);
+  $("cto").value = c.to ?? $("cto").options[0].value;
+  $("cto").disabled = Boolean(state.busy) || targets.length < 2;
+  $("cfiles-text").textContent = !c.source ? "No files chosen"
+    : c.source + (c.from ? ` (${c.count} ${c.from} patch${c.count === 1 ? "" : "es"})` : "");
+  const why = state.busy ? busyText()
+    : c.error ?? (!c.entries ? "Choose files to convert" : !c.to ? "Choose the pedal they should be for"
+      : !c.conv ? "Converting..." : c.conv.converted ? "" : "None of these patches could be converted");
+  $("go-convert").disabled = Boolean(why);
+  $("why-convert").textContent = why;
+  $("sum-convert").textContent = c.conv ? convertSummary(c.conv.ordered, convertPackage(c)) : "";
+  showList($("warn-convert"), [...c.notes, ...(c.conv ? convertWarnings(c.conv.ordered) : [])]);
+  $("saved-convert").textContent = c.saved;
+  $("conv-files").hidden = !c.conv;
+  if (c.conv) fillReport($("conv-files"), c.conv);
+}
+
+function onSaveConverted() {
+  const c = state.convert;
+  const pkg = c.conv && packageConverted(c.conv.ordered, convertPackage(c));
+  if (!pkg) return;
+  download(pkg.fileName, pkg.bytes, pkg.fileName.endsWith(".zip") ? "application/zip" : "application/octet-stream");
+  for (const w of convertWarnings(c.conv.ordered)) log.warn(w);
+  c.saved = `Saved ${pkg.fileName}: ${pkg.count} patch${pkg.count === 1 ? "" : "es"} for the ${c.to}.`;
+  log.info(c.saved);
+  stats.action("convert");
+  paint();
 }
 
 // ---- Writing (restore and template) -----------------------------------------

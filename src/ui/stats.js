@@ -36,7 +36,7 @@ export function makeStats(log, { dev = false } = {}) {
       first = false;
       send({ path, title: document.title, ...extra }, path);
     },
-    /** An action happened (connect, backup, restore, template). */
+    /** An action happened (connect, backup, restore, template, convert). */
     action(name) {
       const event = actionEvent(name);
       send({ path: event, title: document.title, event: true }, event);

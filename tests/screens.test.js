@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { gp50EmptyPrst, readGp50, writeGp50 } from "../src/core/gp50/convert.js";
-import { KINDS, PEDAL_KINDS } from "../src/core/pedals.js";
+import { findPedals, KINDS, PEDAL_KINDS } from "../src/core/pedals.js";
 import { exportPrst } from "../src/core/prst.js";
 import {
   afterNames,
@@ -24,6 +24,9 @@ import {
   parseStart,
   replaceCounts,
   restoreConfirmText,
+  goneText,
+  SCAN,
+  scanView,
   restoreSummary,
   headerPedals,
   screenAfterConnect,
@@ -117,7 +120,7 @@ test("template screen summary and confirmation, both modes", () => {
 });
 
 test("after connecting: Home, also from a pedal screen that showed the welcome panel (developer, 2026-12-07)", () => {
-  for (const s of ["home", "backup", "restore", "template", "nonsense"]) assert.equal(screenAfterConnect(s), "home", s);
+  for (const s of ["home", "backup", "restore", "template", "convert", "nonsense"]) assert.equal(screenAfterConnect(s), "home", s);
   assert.equal(screenAfterConnect("help"), "help");
 });
 
@@ -201,11 +204,13 @@ test("GP-50 restore: counts by its empty name, overflow after 99, the title name
   const conv = { ...plan, items: plan.items.map((it) => ({ ...it, report: { source: "x", name: it.patchName, notes: [] } })) };
   assert.equal(restoreConfirmTitle(conv, GP50), "Restore 4 converted patches to slots 10 to 13 on the GP-50?");
   // A converted write's confirmation opens with where the patches are from (developer, 2026-12-12).
-  assert.match(restoreConfirmText(conv, nameOf50, GP50),
+  assert.match(restoreConfirmText(conv, nameOf50, GP50, GP200),
     /^These patches are from the GP-200 and will be converted for the GP-50\. The copies are close, not exact\. This replaces [^.]*\.$/);
-  assert.match(restoreConfirmText({ ...conv, items: conv.items.slice(0, 1) }, nameOf50, GP50),
+  assert.match(restoreConfirmText({ ...conv, items: conv.items.slice(0, 1) }, nameOf50, GP50, GP200),
     /^This patch is from the GP-200 and will be converted for the GP-50\. The copy is close, not exact\. This replaces /);
   assert.doesNotMatch(restoreConfirmText(plan, nameOf50, GP50), /close, not exact/);
+  // The source is the one given, never "the other pedal" (a third is coming: the GP-5).
+  assert.match(restoreConfirmText(conv, nameOf50, GP50, { kind: "GP-5" }), /^These patches are from the GP-5 and will be converted for the GP-50\./);
 });
 
 test("GP-50 template: empty means \"GP-50\", its labels, the title names the pedal", () => {
@@ -215,11 +220,11 @@ test("GP-50 template: empty means \"GP-50\", its labels, the title names the ped
   assert.match(templateConfirmText(plan), /^Slots 10 to 13: writes 2, keeps 2\./);
   assert.equal(templateConfirmText({ ...plan, slots: [12], items: plan.items.slice(0, 1), counts: { ...plan.counts, keep: 0 } }), "Slot 12: writes 1.", "one slot");
   assert.equal(templateConfirmTitle(plan), "Write Base.prst to 2 slots on the GP-50?");
-  assert.equal(templateConfirmText(plan, true),
+  assert.equal(templateConfirmText(plan, GP200),
     "This patch is from the GP-200 and will be converted for the GP-50. The copy is close, not exact. Slots 10 to 13: writes 2, keeps 2.",
     "one file, so one patch, however many slots");
   const to200 = planTemplate({ name: "Base.prst", data: prstNamed("Base") }, [44, 45], () => EMPTY_PATCH_NAME, "empty");
-  assert.match(templateConfirmText(to200, true), /^This patch is from the GP-50 and will be converted for the GP-200\. /,
+  assert.match(templateConfirmText(to200, GP50), /^This patch is from the GP-50 and will be converted for the GP-200\. /,
     "the same wording the other way");
   // Template's button says the file is converted, as Restore's does.
   assert.equal(templateButtonText(plan, true), "Write 1 converted patch to 2 slots");
@@ -230,34 +235,98 @@ test("GP-50 template: empty means \"GP-50\", its labels, the title names the ped
 });
 
 test("home view: which pedal is worked on, each with its own Connect / Disconnect", () => {
-  const none = homeView([], null, PEDAL_KINDS);
+  const none = homeView([], null, PEDAL_KINDS, []);
   assert.equal(none.head, null);
-  assert.deepEqual(none.pedals["GP-200"], { state: "absent", caption: "GP-200: not connected", button: "Connect GP-200" });
-  assert.deepEqual(none.pedals["GP-50"], { state: "absent", caption: "GP-50: not connected", button: "Connect GP-50" });
-  const one = homeView(["GP-50"], "GP-50", PEDAL_KINDS);
+  assert.ok(PEDAL_KINDS.every((k) => !none.pedals[k].shown), "no pedal shown until a scan finds it (developer, 2026-12-27)");
+  const scanned = homeView([], null, PEDAL_KINDS, ["GP-50"]);
+  assert.equal(scanned.head, null, "found isn't connected");
+  assert.deepEqual(scanned.pedals["GP-50"], { state: "absent", shown: true, caption: "GP-50: not connected", button: "Connect GP-50" });
+  assert.equal(scanned.pedals["GP-200"].shown, false);
+  const one = homeView(["GP-50"], "GP-50", PEDAL_KINDS, ["GP-50"]);
   assert.equal(one.head, "Connected to the GP-50.");
-  assert.equal(one.line, "To work on the GP-200 too, plug it in and press “Connect GP-200”.");
-  assert.deepEqual(one.pedals["GP-50"], { state: "working", caption: "GP-50: working on it", button: "Disconnect GP-50" });
-  assert.deepEqual(one.pedals["GP-200"], { state: "absent", caption: "GP-200: not connected", button: "Connect GP-200" });
-  const both = homeView(["GP-200", "GP-50"], "GP-200", PEDAL_KINDS);
+  assert.equal(one.line, "To work on another pedal too, plug it in and press “Scan for Connected Pedals”.");
+  assert.deepEqual(one.pedals["GP-50"], { state: "working", shown: true, caption: "GP-50: working on it", button: "Disconnect GP-50" });
+  assert.equal(homeView(["GP-50"], "GP-50", PEDAL_KINDS, ["GP-50", "GP-200"]).line, "To work on the GP-200 too, press “Connect GP-200”.");
+  assert.equal(homeView(["GP-50"], "GP-50", ["GP-50"], ["GP-50"]).line, null, "no other pedal to offer");
+  const three = homeView(["GP-200", "GP-50", "GP-5"], "GP-5", [...PEDAL_KINDS, "GP-5"], []);
+  assert.equal(three.line, "3 pedals are connected. To work on another, click its drawing or its name at the top.");
+  assert.ok(Object.values(three.pedals).every((p) => p.shown), "a connected pedal is shown whatever the ports say");
+  const both = homeView(["GP-200", "GP-50"], "GP-200", PEDAL_KINDS, ["GP-200", "GP-50"]);
   assert.equal(both.head, "Working on the GP-200.");
   assert.equal(both.line, "Both pedals are connected. To work on the GP-50, click its drawing or its name at the top.");
-  assert.deepEqual(both.pedals["GP-200"], { state: "working", caption: "GP-200: working on it", button: "Disconnect GP-200" });
-  assert.deepEqual(both.pedals["GP-50"], { state: "connected", caption: "GP-50: connected, click to work on it", button: "Disconnect GP-50" });
+  assert.deepEqual(both.pedals["GP-200"], { state: "working", shown: true, caption: "GP-200: working on it", button: "Disconnect GP-200" });
+  assert.deepEqual(both.pedals["GP-50"], { state: "connected", shown: true, caption: "GP-50: connected, click to work on it", button: "Disconnect GP-50" });
   // What the first draft showed (journal 2026-12-07, "Two Connect buttons"):
   // a pedal worked on that isn't connected. Shown as not connected, and no head line.
-  const stale = homeView(["GP-50"], "GP-200", PEDAL_KINDS);
+  const stale = homeView(["GP-50"], "GP-200", PEDAL_KINDS, []);
   assert.equal(stale.head, null);
   assert.equal(stale.pedals["GP-200"].caption, "GP-200: not connected");
   assert.equal(stale.pedals["GP-50"].state, "connected");
   for (const connected of [[], ["GP-200"], ["GP-50"], ["GP-200", "GP-50"]]) {
     for (const working of [null, ...PEDAL_KINDS]) {
-      const v = homeView(connected, working, PEDAL_KINDS);
+      const v = homeView(connected, working, PEDAL_KINDS, []);
       for (const k of PEDAL_KINDS) {
         assert.equal(v.pedals[k].state !== "absent", connected.includes(k), `${k} shown as connected only if it is (${connected}, ${working})`);
       }
     }
   }
+});
+
+// ---- The scan (developer, 2026-12-27) ---------------------------------------
+
+const scanOf = (names, { connected = [], just = true, settled } = {}) => {
+  const ports = (type) => names.map((n, i) => ({ id: `${type}${i}`, name: n }));
+  return scanView(findPedals(ports("i"), ports("o"), settled), connected, PEDAL_KINDS, just);
+};
+
+test("scan: what it found, in one line; nothing before the first scan", () => {
+  assert.deepEqual(scanView(null, [], PEDAL_KINDS, false), { text: "", picker: [], open: false });
+  assert.deepEqual(scanOf(["GP-50"]), { text: "Found the GP-50.", picker: [], open: false });
+  assert.equal(scanOf(["GP-50", "Valeton GP-200 Subdevice"]).text, "Found the GP-200 and the GP-50.");
+  assert.equal(scanOf(["GP-50", "GP-200"], { connected: ["GP-200"] }).text, "Found the GP-50.", "a connected one isn't news");
+  assert.equal(scanOf(["GP-50"], { connected: ["GP-50"], just: false }).text, "");
+});
+
+test("scan: no pedal, or no other: said after a scan only, not whenever a port changes", () => {
+  assert.equal(scanOf([]).text, "No pedal found. Connect it by USB and turn it on, then scan again.");
+  assert.equal(scanOf([], { just: false }).text, "");
+  assert.equal(scanOf(["GP-50"], { connected: ["GP-50"] }).text, "No other pedal found. Connect it by USB and turn it on, then scan again.");
+});
+
+test("scan: a GP pedal the app doesn't work with is named, and its ports are never offered", () => {
+  const one = scanOf(["Valeton GP-150 Subdevice"]);
+  assert.equal(one.text, "The GP-150 is plugged in, but this app doesn't work with it. " +
+    "No other pedal found. Connect it by USB and turn it on, then scan again.");
+  assert.deepEqual(one.picker, []);
+  assert.equal(scanOf(["GP-150", "GP-100", "GP-50"]).text,
+    "Found the GP-50. The GP-150 and the GP-100 are plugged in, but this app doesn't work with them.");
+});
+
+test("scan: the port picker, only for pedals not found and with ports left over; unfolded when the scan is stuck", () => {
+  const odd = scanOf(["USB MIDI Device"]);
+  assert.deepEqual([odd.picker, odd.open], [PEDAL_KINDS, true]);
+  assert.match(odd.text, /^No pedal found\. .*, or pick its ports below\.$/);
+  const beside = scanOf(["GP-200", "USB MIDI Device"]);
+  assert.deepEqual([beside.text, beside.picker, beside.open], ["Found the GP-200.", ["GP-50"], false], "offered, folded");
+  assert.deepEqual(scanOf(["GP-200", "GP-50", "USB MIDI Device"]).picker, [], "both found: nothing left to pick");
+  const two = scanOf(["GP-50", "GP-50 MIDI 2"]);
+  assert.deepEqual([two.text, two.open], ["Couldn't tell which ports are the GP-50's: pick them below.", true]);
+  // Windows' own synth is an output only: no input to pick, so no picker.
+  const synth = findPedals([], [{ id: "o", name: "Microsoft GS Wavetable Synth" }]);
+  assert.deepEqual(scanView(synth, [], PEDAL_KINDS, true).picker, []);
+});
+
+test("a pedal that went: plug it in, or once it's found again only connect it", () => {
+  assert.equal(goneText("GP-50", "The GP-50 was disconnected.", false), "The GP-50 was disconnected. Plug it back in and turn it on, then press “Connect GP-50”.");
+  assert.equal(goneText("GP-50", "The GP-50 was disconnected.", true), "The GP-50 was disconnected. Press “Connect GP-50”.");
+});
+
+test("scan: the button's name is the same on the page and in the texts that name it", async () => {
+  const { readFileSync } = await import("node:fs");
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.equal(SCAN, "Scan for Connected Pedals");
+  assert.ok(html.includes(`id="scan">${SCAN}</button>`), "the button");
+  assert.ok(html.includes(`Press <b>${SCAN}</b>`), "Help");
 });
 
 test("report rows: source label and name, where each goes, lines without the developer's notes", () => {

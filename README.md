@@ -28,8 +28,8 @@ one, you're welcome to fork this project and add it:
   Windows, macOS or Linux computer. Firefox, Safari and every browser on an
   iPhone or iPad can't reach the pedal; the page says so as soon as it opens.
 - Nothing to install, and your patches stay on your computer. Connect one
-  pedal or both by USB, open the page, press each pedal's Connect button, and
-  allow MIDI access when the browser asks.
+  pedal or both by USB, open the page, press **Scan for Connected Pedals**,
+  allow MIDI access when the browser asks, and connect the pedals it finds.
 - The list shows every patch on the pedal you're working on (256 on the
   GP-200, 100 on the GP-50). Choose a range by dragging across the list,
   clicking the first and last, or typing them in.
@@ -43,6 +43,8 @@ one, you're welcome to fork this project and add it:
   its settings; one without an exact match becomes the closest effect the
   other pedal has. Every patch gets a copy, so a set keeps its order. The
   rules: [`gp50/CONVERSION_RULES.md`](gp50/CONVERSION_RULES.md).
+- **Convert** does the same with no pedal connected: patch files in,
+  converted files out.
 - **Template** writes one `.prst` into a range of patches, by default only
   into empty ones, as a starting point for new patches.
 - Every write shows what will be replaced, asks you to confirm, and is
@@ -50,7 +52,7 @@ one, you're welcome to fork this project and add it:
   restore. Your own IRs and NAM captures aren't in a backup, only the
   number of the place each patch uses (see Help).
 - The page counts, anonymously, which screens are opened and each connect,
-  backup, restore and template write (no cookies, nothing about you or your
+  backup, restore, template write and conversion saved (no cookies, nothing about you or your
   patches). The counts are public:
   [Stats](https://donpark-gp200.goatcounter.com/).
 - Problems: in the app, Help > Report a problem.

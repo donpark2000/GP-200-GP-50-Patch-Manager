@@ -1,7 +1,7 @@
 // Which pedals are plugged in: sorting Web MIDI ports into one input/output
-// pair per pedal (stage 4). Both may be plugged in; the app connects one at
-// a time, the one whose Connect button was pressed (journal 2026-12-07,
-// "Two Connect buttons"). No DOM code.
+// pair per pedal. Several may be plugged in; Home's "Scan for Connected
+// Pedals" lists them (developer, 2026-12-27) and each is connected by its own
+// button. No DOM code.
 //
 // Each pedal's own rule. The GP-50's is isGp50Name ("GP-50" not followed by
 // a digit). The GP-200's is isGp200Name below: the CLI's auto-detect ("gp"
@@ -64,46 +64,84 @@ const isGp200Name = (name) => {
   return findGp200Ports([{ name: n }]).length === 1 && /gp[\s_-]?200(?:\s*(?:lt|jr))?(?![a-z0-9])/i.test(n);
 };
 
-/** The pedal a port's name belongs to, or null (also when it fits both rules). */
+/** The pedal a port's name belongs to, or null (also when it fits more than one rule). */
 export function pedalOfPortName(name) {
   const kinds = [isGp200Name(name) && "GP-200", isGp50Name(name) && "GP-50"].filter(Boolean);
   return kinds.length === 1 ? kinds[0] : null;
 }
 
 /**
+ * A GP pedal the app doesn't work with, by its port's name ("Valeton GP-5
+ * Subdevice" -> "GP-5"), or null. A name with a supported pedal's number that
+ * its own rule missed ("GP-200LTX") is null too: the port picker is for those.
+ */
+export function unsupportedPedal(name) {
+  if (pedalOfPortName(name)) return null;
+  const m = /(?<![a-z0-9])gp[\s_-]?(\d+)/i.exec(name ?? "");
+  return m && !KINDS[`GP-${m[1]}`] ? `GP-${m[1]}` : null;
+}
+
+/**
  * Sort the ports into pedals.
  * @param {Iterable<{id: string, name: string}>} inputs
  * @param {Iterable<{id: string, name: string}>} outputs
+ * @param {Record<string, {input: object, output: object}|null>} [settled]
+ *   pairs already known to be a pedal's (connected, or picked by hand),
+ *   whatever their names; one whose ports are gone is ignored
  * @returns {{
  *   found: Record<string, {input: object, output: object}>,
  *   unclear: Record<string, string>,
+ *   unsupported: string[],
+ *   pickable: {inputs: object[], outputs: object[]},
  *   lines: string[],
  * }} `found`: each pedal with exactly one input and one output port of its
  *   own; `unclear`: each pedal with ports, but not exactly one of each, and
- *   why; `lines`: for the debug log, every port and what it was taken for
+ *   why; `unsupported`: GP pedals the app doesn't work with; `pickable`: the
+ *   ports left over, for the port picker (never a found pedal's, nor an
+ *   unsupported one's); `lines`: for the debug log, every port and what it
+ *   was taken for
  */
-export function findPedals(inputs, outputs) {
+export function findPedals(inputs, outputs, settled = {}) {
+  const ins = [...inputs];
+  const outs = [...outputs];
+  const has = (ports, port) => ports.some((p) => p.id === port.id);
+  const found = {};
+  for (const kind of PEDAL_KINDS) {
+    const pair = settled[kind];
+    if (pair && has(ins, pair.input) && has(outs, pair.output)) found[kind] = { input: pair.input, output: pair.output };
+  }
+  const settledKind = (type, p) => PEDAL_KINDS.find((k) => found[k]?.[type].id === p.id);
+
   const lines = [];
+  const unsupported = new Set();
+  const pickable = { inputs: [], outputs: [] };
   const byKind = Object.fromEntries(PEDAL_KINDS.map((k) => [k, { inputs: [], outputs: [] }]));
-  for (const [type, ports] of [["input", inputs], ["output", outputs]]) {
+  for (const [type, ports] of [["input", ins], ["output", outs]]) {
     for (const p of ports) {
-      const kind = pedalOfPortName(p.name);
-      lines.push(`MIDI ${type} "${p.name ?? ""}": ${kind ?? "not a pedal this app knows"}`);
-      if (kind) byKind[kind][`${type}s`].push(p);
+      const known = settledKind(type, p);
+      const kind = known ?? pedalOfPortName(p.name);
+      const other = kind ? null : unsupportedPedal(p.name);
+      lines.push(`MIDI ${type} "${p.name ?? ""}": ` +
+        (kind ?? (other ? `${other}, which this app doesn't work with` : "not a pedal this app knows")));
+      if (known) continue;
+      if (other) unsupported.add(other);
+      else (kind && !found[kind] ? byKind[kind] : pickable)[`${type}s`].push(p);
     }
   }
-  const found = {};
   const unclear = {};
   for (const kind of PEDAL_KINDS) {
-    const { inputs: ins, outputs: outs } = byKind[kind];
-    if (ins.length === 1 && outs.length === 1) found[kind] = { input: ins[0], output: outs[0] };
-    else if (ins.length || outs.length) {
-      unclear[kind] = `${ins.length} input and ${outs.length} output port(s) named like a ${kind}; need one of each`;
+    const { inputs: i, outputs: o } = byKind[kind];
+    if (i.length === 1 && o.length === 1) found[kind] = { input: i[0], output: o[0] };
+    else if (i.length || o.length) {
+      unclear[kind] = `${i.length} input and ${o.length} output port(s) named like a ${kind}; need one of each`;
+      pickable.inputs.push(...i);
+      pickable.outputs.push(...o);
     }
   }
-  lines.push(`Pedals found: ${Object.keys(found).join(", ") || "none"}` +
-    Object.entries(unclear).map(([k, why]) => `; ${k} unclear (${why})`).join(""));
-  return { found, unclear, lines };
+  lines.push(`Pedals found: ${PEDAL_KINDS.filter((k) => found[k]).join(", ") || "none"}` +
+    Object.entries(unclear).map(([k, why]) => `; ${k} unclear (${why})`).join("") +
+    (unsupported.size ? `; not supported: ${[...unsupported].join(", ")}` : ""));
+  return { found, unclear, unsupported: [...unsupported], pickable, lines };
 }
 
 /**
@@ -122,8 +160,8 @@ export function pedalOfPort(connected, port) {
  * The pedal to work on after a pedal is connected, disconnected or picked
  * (developer, 2026-12-07): `picked` if it's connected (a click on its
  * drawing or header button); else `current` if still connected, so
- * connecting a second pedal doesn't change it; else the first connected
- * (the only one left, or the first connected); else null.
+ * connecting another pedal doesn't change it; else the first connected, in
+ * the order shown; else null.
  * @param {string|null} current the pedal worked on before
  * @param {Iterable<string>} connectedKinds the pedals connected now
  * @param {string|null} [picked] a pedal the user picked

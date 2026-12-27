@@ -121,10 +121,10 @@ test("index.html: Quick start names Web MIDI, not only two browsers, and quotes 
   assert.ok(quick.includes(`"${shown[1]}"`), `Quick start quotes "${shown[1]}"`);
 });
 
-test("index.html: the welcome page draws both pedals, each a button with its name, and its own Connect button, loading nothing from outside, no Valeton name", () => {
+test("index.html: the welcome page draws both pedals, hidden until a scan finds them, each a button with its name, and its own Connect button, loading nothing from outside, no Valeton name", () => {
   const html = readFileSync(join(REPO, "index.html"), "utf8");
   const section = html.slice(html.indexOf('id="scr-connect"'), html.indexOf("</section>", html.indexOf('id="scr-connect"')));
-  const picks = [...section.matchAll(/<div class="pedal-card[^"]*" data-kind="([^"]+)">\s*<button type="button" class="pedal-pick" data-kind="([^"]+)" disabled>\s*<img src="([^"]+)" alt="" width="\d+" height="(\d+)"><span class="cap">([^<]+)<\/span><\/button>\s*<button type="button" class="big connect" id="[^"]+" data-kind="([^"]+)">Connect ([^<]+)<\/button><\/div>/g)];
+  const picks = [...section.matchAll(/<div class="pedal-card[^"]*" data-kind="([^"]+)" hidden>\s*<button type="button" class="pedal-pick" data-kind="([^"]+)" disabled>\s*<img src="([^"]+)" alt="" width="\d+" height="(\d+)"><span class="cap">([^<]+)<\/span><\/button>\s*<button type="button" class="big connect" id="[^"]+" data-kind="([^"]+)">Connect ([^<]+)<\/button><\/div>/g)];
   for (const m of picks) {
     assert.deepEqual([m[2], m[6], m[7]], [m[1], m[1], m[1]], "each drawing picks that pedal, and its button connects it and says so");
   }
@@ -184,8 +184,7 @@ test("index.html: tested model and firmware stated on the welcome page and in He
   assert.match(t, /also accepts a GP-200LT or GP-200JR as a GP-200[\s\S]*never been tested here: use them at your own risk[\s\S]*may not be able to tell them from a GP-200/);
   assert.match(t, /won't connect to any other pedal/);
   assert.match(t, /could very likely be made to work[\s\S]*free to make a fork/);
-  const app = readFileSync(join(REPO, "src", "ui", "app.js"), "utf8");
-  assert.match(app, /Pick only the \$\{k\}'s own ports: this app works with no other pedal\./, "the port picker says so too");
+  assert.match(section("scr-connect"), /Pick only that pedal's own ports: this app works with no other pedal\./, "the port picker says so too");
   const link = t.match(/<a href="([^"]+)"[^>]*>tell us it worked<\/a>/);
   assert.ok(link, "a link to report that it worked");
   const u = new URL(link[1].replaceAll("&amp;", "&"));
@@ -336,6 +335,37 @@ test("README.md and ADDING_A_PEDAL.md: the new name, two pedals only, and every 
   assert.ok(checked >= 20, `${checked} paths checked`);
   const help = readFileSync(join(REPO, "index.html"), "utf8");
   assert.match(help, /guide to adding a pedal/, "Help points to the guide");
+});
+
+test("Convert works with no pedal and no Web MIDI: its own screen, never the welcome panel, no pedal asked for", () => {
+  const html = readFileSync(join(REPO, "index.html"), "utf8");
+  const app = readFileSync(join(REPO, "src/ui/app.js"), "utf8");
+  assert.match(html, /<a href="#convert" id="nav-convert">Convert<\/a>/);
+  const pedalScreens = app.match(/const PEDAL_SCREENS = \[([^\]]*)\]/)[1];
+  assert.doesNotMatch(pedalScreens, /convert/, "a pedal screen shows the welcome panel until one is connected");
+  const convert = app.slice(app.indexOf("// ---- Convert:"), app.indexOf("// ---- Writing (restore and template)"));
+  assert.ok(convert.length > 1000, "the Convert section found");
+  assert.doesNotMatch(convert, /pedal\(\)|state\.kind|kind\(\)|state\.midi|unsupported|NOT_CONNECTED/, "it depends on no pedal");
+  assert.match(app, /it has no Web MIDI\.[^"]*Convert doesn't need it\./);
+});
+
+test("app.js: a conversion's source is passed on, and a port change looks at the ports again", () => {
+  const app = readFileSync(join(REPO, "src/ui/app.js"), "utf8");
+  assert.match(app, /restoreConfirmText\(plan, nameOf, kind\(\), from\)/, "Restore's confirmation names the source");
+  assert.match(app, /templateConfirmText\(plan, from\)/, "Template's too");
+  assert.equal(app.split("const from = changes ? KINDS[changes.conv.from] : null;").length - 1, 2);
+  const port = app.slice(app.indexOf("function onPortStateChange("), app.indexOf("function dropPedal("));
+  assert.match(port, /\breadPorts\(\);[\s\S]*goneText\(gone\.k, gone\.msg, true\)[\s\S]*dropPedal\([\s\S]*\bpaint\(\);/,
+    "a pedal unplugged isn't left on Home as found");
+});
+
+test("index.html: one scan button, no fixed Connect per known pedal before a scan (developer, 2026-12-27)", () => {
+  const html = readFileSync(join(REPO, "index.html"), "utf8");
+  assert.equal(html.split("Scan for Connected Pedals</button>").length - 1, 1);
+  assert.match(html, /<details id="port-picker" hidden>/);
+  const cards = [...html.matchAll(/<div class="pedal-card[^>]*>/g)].map((m) => m[0]);
+  assert.equal(cards.length, 2);
+  for (const c of cards) assert.match(c, / hidden>$/, c);
 });
 
 test("index.html: a slot is a numbered place, a patch what's in it (developer, 2026-12-08)", () => {

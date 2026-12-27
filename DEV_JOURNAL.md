@@ -11139,3 +11139,46 @@ The developer agreed the order ("Yes, write it up"); the plan is in `DESIGN.md`,
 **Earlier decisions this touches:** "Only the two pedals" (2026-12-08, 2026-12-09), changed for the GP-5 only; the "Scan for other pedals" button not built then (2026-12-08) is a different thing, an offer to connect untested pedals; no "Save converted file" in Restore (2026-12-08) stands.
 
 **Status (start here next session), 2026-12-27, replaces the one above:** topic: GP-5 support with jadebeer. The scope rule is changed (developer: "Add the rule"; CLAUDE.md, RULES.md): the GP-5 is in scope, tested by jadebeer. The message to jadebeer is drafted, for the developer to send; the answers bear on stages 2 and 3, not stage 1. Next: stage 1 (DESIGN.md, "GP-5 support (plan)"), on the developer's go-ahead. Nothing built. 1.3.4 is live; only docs are unpublished. Other items as in the 2026-12-20 status.
+
+## 2026-12-27: GP-5 stage 1 built on the branch `gp5` (Claude)
+
+**Why:** stage 1 of the GP-5 plan (DESIGN.md): the changes the app needs before
+a third pedal fits. Started on the developer's go-ahead ("Start stage 1"), on a
+new branch `gp5` from `gp50-experiments`, so a fix to 1.3.4 can still be
+published without this work. What was built and how it behaves: DESIGN.md,
+"As built in stage 1". The choices for the developer to review:
+`GP-200-testing\2026-12-27_gp5-stage1\REVIEW.md`.
+
+**Evidence:**
+- Suite 449 pass (429 before). 19 deliberate breaks, each in its own temporary
+  copy, all caught; the unbroken copy passed.
+- The developer's 2026-09-30 GP-200 backup through Convert's own code in Node
+  (read only): 256 of 256 converted in 0.26 s; the saved zip, read back as
+  Restore reads it, gave the same 256 patches in the same order. The first 100
+  back to the GP-200: the same check, 100 of 100.
+- In the browser with the fake pedals: scan with both, one, none and an
+  unsupported "GP-5"; an oddly named pedal connected through the port picker,
+  after a wrong pick was refused (no answer); unplug and replug, idle and in
+  the middle of a write; Restore and Template converting both ways; Convert
+  with a zip, a mix, a file of no pedal, and one file; 640 px wide.
+- **Not proved:** anything on the real pedals (the developer's test), and
+  Firefox or Safari for Convert.
+
+**Found while checking, fixed:** after a replug Home still said "Plug it back
+in" with the pedal shown as found; in a narrow window the pedals found, with
+their Connect buttons, came after the note, off the screen.
+
+**Changed wording:** files for two pedals in one choice are now refused as
+"for different pedals" (was "for both pedals"), as there will be three.
+
+**For stage 2:** the header has a button per known pedal, always (developer,
+2026-12-07). With three it still fits; the reason for the scan button (more
+pedals without crowding) may apply there too.
+
+**Status (start here next session), 2026-12-27, stage 1 built:** topic: GP-5
+support with jadebeer. On the branch `gp5`: stage 1, pushed, not published.
+**Next:** the developer's review and test (REVIEW.md above; pass criteria in
+it); fix what that finds; then stage 2 (GP-5 files, conversions, backup,
+Restore, Template, the guided test page). The message to jadebeer is the
+developer's to send; its answers bear on stages 2 and 3. 1.3.4 is live. Other
+items as in the 2026-12-20 status.

@@ -6,7 +6,9 @@
 // Stage 4: both fake pedals behind a fake MIDI access, as Chrome's would
 // look with a GP-200 and a GP-50 plugged in. From the browser console:
 //   fakeMidi.unplug("GP-50"), fakeMidi.plug("GP-50")
-// send the same port events a real cable would.
+// send the same port events a real cable would. For the scan:
+//   fakeMidi.add("Valeton GP-5 Subdevice") plugs in another device (it never answers),
+//   fakeMidi.rename("GP-50", "USB MIDI Device") gives a pedal a name the app can't place.
 
 import { skeletonBytes } from "../core/skeleton.js";
 
@@ -97,6 +99,21 @@ export async function fakeAccess(log) {
     pedals,
     unplug: (kind) => setState(kind, "disconnected"),
     plug: (kind) => setState(kind, "connected"),
+    add(name) {
+      const n = inputs.size;
+      const port = (type) => ({ id: `fake-extra-${n}-${type}`, name, type, state: "connected", connection: "closed", manufacturer: "fake", version: "", send() {} });
+      const [input, output] = [port("input"), port("output")];
+      inputs.set(input.id, input);
+      outputs.set(output.id, output);
+      for (const p of [input, output]) for (const fn of listeners) fn({ port: p });
+      log.warn(`FAKE: "${name}" plugged in`);
+    },
+    rename(kind, name) {
+      for (const p of [pedals[kind].input, pedals[kind].output]) {
+        p.name = name;
+        for (const fn of listeners) fn({ port: p });
+      }
+    },
   };
   log.warn("Using the FAKE pedals (?dev&fake): nothing here talks to real hardware");
   // For checks from the browser console, e.g. "a patch saved on the pedal":

@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { gp200Variant } from "../src/core/device.js";
-import { findPedals, pedalOfPort, pedalOfPortName, pickPedal, PEDAL_KINDS } from "../src/core/pedals.js";
+import { findPedals, pedalOfPort, pedalOfPortName, pickPedal, PEDAL_KINDS, unsupportedPedal } from "../src/core/pedals.js";
 
 const port = (id, name) => ({ id, name });
 
@@ -60,6 +60,44 @@ test("findPedals: two ports of one kind, or an input with no output, is unclear,
   assert.match(two.unclear["GP-50"], /2 input and 1 output/);
   assert.match(two.unclear["GP-200"], /0 input and 1 output/);
   assert.match(two.lines.at(-1), /GP-50 unclear/);
+});
+
+test("unsupportedPedal: another GP pedal is named by its number; a supported pedal's odd name and other devices aren't", () => {
+  for (const [n, want] of [["Valeton GP-5 Subdevice", "GP-5"], ["GP-150", "GP-150"], ["gp 100 MIDI 1", "GP-100"], ["GP-2000", "GP-2000"], ["GP-500", "GP-500"]]) {
+    assert.equal(unsupportedPedal(n), want, n);
+  }
+  for (const n of ["GP-200", "GP-200LT", "GP-50 MIDI 2", "GP-200LTX", "GP-50 and GP-200", "Microsoft GS Wavetable Synth", "XGP-5", "", undefined]) {
+    assert.equal(unsupportedPedal(n), null, String(n));
+  }
+});
+
+test("findPedals: ports left over can be picked by hand, never a found pedal's or an unsupported one's", () => {
+  const ports = (t) => [port(`${t}1`, "GP-200"), port(`${t}2`, "GP-5"), port(`${t}3`, "USB MIDI Device"), port(`${t}4`, "GP-50"), port(`${t}5`, "GP-50 MIDI 2")];
+  const r = findPedals(ports("i"), ports("o"));
+  assert.deepEqual(Object.keys(r.found), ["GP-200"]);
+  assert.deepEqual(r.unsupported, ["GP-5"]);
+  assert.deepEqual(r.pickable.inputs.map((p) => p.id).sort(), ["i3", "i4", "i5"]);
+  assert.deepEqual(r.pickable.outputs.map((p) => p.id).sort(), ["o3", "o4", "o5"]);
+  assert.ok(r.lines.includes('MIDI input "GP-5": GP-5, which this app doesn\'t work with'), "the log says so");
+  assert.match(r.lines.at(-1), /; not supported: GP-5$/);
+});
+
+test("findPedals: a pair picked by hand or connected stays that pedal's while its ports are there", () => {
+  const ins = [port("i1", "USB MIDI Device"), port("i2", "GP-50")];
+  const outs = [port("o1", "USB MIDI Device"), port("o2", "GP-50")];
+  const pair = { input: ins[0], output: outs[0] };
+  const r = findPedals(ins, outs, { "GP-200": pair });
+  assert.deepEqual(r.found["GP-200"], pair);
+  assert.equal(r.found["GP-50"].input.id, "i2");
+  assert.deepEqual(r.pickable, { inputs: [], outputs: [] });
+  // Unplugged: gone, not found again by the stale pair.
+  assert.equal(findPedals(ins.slice(1), outs.slice(1), { "GP-200": pair }).found["GP-200"], undefined);
+  assert.equal(findPedals(ins, outs.slice(1), { "GP-200": pair }).found["GP-200"], undefined, "half gone is gone");
+  // A second device named like a connected pedal is left over, not a reason to doubt the first.
+  const second = findPedals([...ins, port("i3", "GP-50")], [...outs, port("o3", "GP-50")], { "GP-50": { input: ins[1], output: outs[1] } });
+  assert.equal(second.found["GP-50"].input.id, "i2");
+  assert.equal(second.unclear["GP-50"], undefined);
+  assert.deepEqual(second.pickable.inputs.map((p) => p.id), ["i1", "i3"]);
 });
 
 test("pedalOfPort: which connected pedal a port belongs to", () => {

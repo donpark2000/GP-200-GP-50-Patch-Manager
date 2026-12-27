@@ -17,7 +17,7 @@ export const LIVE_HOST = "donpark2000.github.io";
 /**
  * The actions counted, one per screen (developer, 2026-10-10): connect
  * (welcome page), a backup saved, a restore or a Template run that wrote at
- * least one patch.
+ * least one patch, converted files saved.
  */
 /**
  * Events share the old GP-200 app's GoatCounter site, whose events are
@@ -26,7 +26,7 @@ export const LIVE_HOST = "donpark2000.github.io";
  * of our tool each stat applies to"). Landings differ by their path.
  */
 export const EVENT_PREFIX = "gp200-gp50/";
-export const ACTIONS = ["connect", "backup", "restore", "template"];
+export const ACTIONS = ["connect", "backup", "restore", "template", "convert"];
 
 /** The dashboard (the footer's "Stats" link). */
 export const statsPage = (code = GOATCOUNTER) => `https://${code}.goatcounter.com/`;

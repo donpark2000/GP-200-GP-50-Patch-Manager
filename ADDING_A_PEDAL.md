@@ -64,8 +64,9 @@ Each pedal is one module behind a shared interface, described at the top
 of `src/core/pedals.js`: a *kind* (what's known without the pedal: patch
 count, labels, file names, the empty patch) and a *connection* (connect,
 read names, read patches, write). `src/core/gp50-pedal.js` is the example
-to copy. Then add the pedal to `PEDAL_KINDS`, give it a Connect button and
-a drawing (`index.html`), and add its tests. With that, Back up, Restore
+to copy. Then add the pedal to `PEDAL_KINDS` and its port-name rule, both
+in `pedals.js`, so "Scan for Connected Pedals" finds it; give it a card with
+a drawing and a Connect button (`index.html`); and add its tests. With that, Back up, Restore
 (same pedal) and Template work for it.
 
 ## 4. Copying between pedals (the big job)
@@ -103,7 +104,9 @@ one pedal, what it becomes on the other.
    left-out module goes in the patch's report. Give every patch a copy (the
    closest effect when nothing is close), so a set copied for a show keeps
    its order.
-8. **Listen.** Near matches are judgments; hearing them settles them. Play
+8. **List the converter** in `CONVERTERS` (`src/core/pedal-files.js`), by
+   source and target: Restore, Template and Convert then offer it.
+9. **Listen.** Near matches are judgments; hearing them settles them. Play
    the original and the copy one after the other on the same patch and
    amp, and let what you hear replace a pick made on paper. This project's
    listening tests: `gp50/sound-tests.js`, `tools/sound-tests.js`.

@@ -34,13 +34,13 @@ test("stats: a landing is the page's path, with the screen after '#' (home: none
   assert.equal(landingPath(`${SITE}index.html`, "template"), `${SITE}#template`);
   assert.equal(landingPath("", "home"), "/");
   for (const s of SCREENS) assert.ok(landingPath(SITE, s).startsWith(SITE), s);
-  assert.equal(SCREENS.length, 5, "home, backup, restore, template, help");
+  assert.equal(SCREENS.length, 6, "home, backup, restore, template, convert, help");
   assert.throws(() => landingPath(SITE, "settings"), /no screen "settings"/);
   assert.throws(() => landingPath(SITE, ""), /no screen ""/);
 });
 
-test("stats: the four actions, and nothing else, are events", () => {
-  assert.deepEqual(ACTIONS, ["connect", "backup", "restore", "template"]);
+test("stats: the five actions, and nothing else, are events", () => {
+  assert.deepEqual(ACTIONS, ["connect", "backup", "restore", "template", "convert"]);
   for (const a of ACTIONS) assert.equal(actionEvent(a), `gp200-gp50/${a}`, "told apart from the old app's plain events");
   assert.throws(() => actionEvent("backup-all"), /no action "backup-all"/);
   assert.throws(() => actionEvent("help"), /no action "help"/);
@@ -87,7 +87,7 @@ test("stats: the app counts a landing for every screen shown and each action onc
   assert.match(app, /import \{ makeStats \} from "\.\/stats\.js";/);
   assert.match(app, /makeStats\(log, \{ dev: DEV \}\)/, "?dev isn't counted");
   assert.match(app, /if \(shown !== state\.shown\) stats\.landing\(shown\);/, "show() counts each screen it shows");
-  for (const a of ["connect", "backup"]) {
+  for (const a of ["connect", "backup", "convert"]) {
     assert.equal(app.split(`stats.action("${a}")`).length - 1, 1, `${a}: counted once`);
   }
   assert.equal(app.split("stats.action(job)").length - 1, 1, "restore and template: counted once, in runWrite");

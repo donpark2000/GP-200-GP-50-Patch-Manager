@@ -223,7 +223,8 @@ to be designed.
   reloading, so the pedal connection, the selection, picked files and a
   running restore survive (a Help screen can be read mid-restore). Each
   screen has its own address, so Back and bookmarks work. Screens:
-  **Back up**, **Restore**, **Template**, **Help**: one operation per screen, so the
+  **Back up**, **Restore**, **Template**, **Convert** (2026-12-27; needs no
+  pedal, see "GP-5 support"), **Help**: one operation per screen, so the
   list's highlight always means one thing (two control sets above one
   list were ambiguous, developer 2026-10-02).
 - **The patch list:** all 256 patches on one screen. Readability before
@@ -417,14 +418,15 @@ debug info"). Same approach as the developer's Web-Games site.
   request each, no script from another site:
   - a **landing** each time a screen is shown, as a page:
     `/GP-200-GP-50-Patch-Manager/` (home), `.../#backup`, `#restore`,
-    `#template`, `#help`. A pedal screen shows the welcome panel until
+    `#template`, `#convert`, `#help`. A pedal screen shows the welcome panel until
     connected, so that counts as home. The first landing also carries
     the screen size and the referrer when another site sent the visitor.
   - an **action** per screen, as an event named with the prefix
     `gp200-gp50/`, so it isn't counted with the old app's plain names
     (developer, 2026-12-08): `connect` (connected),
     `backup` (a file saved), `restore` and `template` (at least one patch
-    written; a cancelled confirmation counts nothing).
+    written; a cancelled confirmation counts nothing), `convert` (converted
+    files saved; Claude, 2026-12-27, for the developer's review).
   - Nothing else: no patch or file names, slots, counts or errors.
 - **Only the live site counts** (donpark2000.github.io), not localhost,
   an automated browser or `?dev` (the developer's own testing on the live
@@ -545,7 +547,8 @@ draft, first comments" and "Stage 4 build, step 3"; `src/core/pedal-files.js`):
 
 **Both pedals connected, each by its own Connect / Disconnect button**
 (developer, 2026-12-07; journal "Both pedals again, each with Connect /
-Disconnect"). Replaces the single "Connect to pedal" (step 4), and the
+Disconnect"; since 2026-12-27 only for the pedals a scan has found, see "GP-5
+support"). Replaces the single "Connect to pedal" (step 4), and the
 short-lived "one pedal at a time" (Claude's proposal, agreed, then dropped
 by the developer: "I don't recall any reason to change that").
 - Under each pedal's drawing on Home, its own button: "Connect GP-200" /
@@ -581,10 +584,11 @@ by the developer: "I don't recall any reason to change that").
   (developer, 2026-12-07, "Yes, clear them"; the pedals label patches
   differently, and a file chosen for one pedal would be the other's after
   the switch).
-- The manual port picker shows for the pedal whose button was pressed, when
-  its ports aren't clear by name and some port could be it; otherwise "No
-  GP-50 found". It says to pick only that pedal's own ports: the app works
-  with no other pedal (developer, 2026-12-08).
+- The manual port picker, since 2026-12-27: folded under the scan button
+  ("Pedal not listed? Pick its ports") while ports are left over that could
+  be a pedal not found, unfolded when the scan couldn't place one. It asks
+  which pedal, its input and its output. It says to pick only that pedal's
+  own ports: the app works with no other pedal (developer, 2026-12-08).
 - The saved log tells the browser's view of the ports ("as the browser sees
   them": plugged-in ports stay open) from the pedals connected in the app.
 
@@ -811,8 +815,9 @@ needed (power cycles and listening are saved up).
 ## GP-5 support (plan)
 
 Agreed with the developer 2026-12-27 (journal, 2026-12-26 and 2026-12-27).
-**Nothing here is built yet**, and the published app stays GP-200 and GP-50
-only until stage 5. It replaces, for the GP-5 only, "Only the two pedals"
+**Stage 1 is built (2026-12-27) on the branch `gp5`, waiting for the
+developer's review;** nothing is published, and the published app stays
+GP-200 and GP-50 only until stage 5. It replaces, for the GP-5 only, "Only the two pedals"
 and the GP-5's place in "Out of scope still" above.
 
 **Why:** jadebeer, who owns a GP-5 and wrote a
@@ -845,6 +850,30 @@ matches, and can send pull requests, which only the developer merges.
   differences (no C-Wah, AC Sim, AC cab or Sync; one CTRL; no expression
   settings), so an improvement to one reaches both. Wahs go to Toucher, the
   GP-5's touch wah (developer: jadebeer's mapping).
+
+**As built in stage 1** (Claude, 2026-12-27, for the developer's review):
+- **The scan** (`findPedals` in `src/core/pedals.js`, `scanView` in
+  `screens.js`). Home shows a pedal's drawing and Connect only once a scan has
+  found it. After the first scan the page follows the cables by itself: a
+  pedal unplugged goes, one plugged in shows (not connected). The first scan
+  is always the button's, as the browser shows no ports until MIDI is
+  allowed. A GP pedal the app doesn't work with is named by the number in its
+  port's name; until stage 2 that includes the GP-5. Its ports are never
+  offered in the port picker.
+- **Source and target:** every conversion names both. `CONVERTERS` in
+  `pedal-files.js` lists the pairs, and `targetsFor` what a pedal's files can
+  become; a third pedal is an entry there.
+- **Convert** (`src/core/convert-files.js`). The target is filled in when only
+  one is possible. Several patches save as
+  `gp50_converted_from_<chosen file>.zip`, one as a `.prst` under its own
+  name. Files in the zip carry the target's first labels in order
+  (`00_`, `01_`, or `1A_`, `1B_`), so Restore keeps the order; more patches
+  than the target has slots get plain numbers (`000_`). A patch that can't
+  be converted is named and its number left out. It works in a browser with
+  no Web MIDI (tried in Chromium with Web MIDI taken away; Firefox and
+  Safari themselves not tried).
+- Unplugging the pedal worked on doesn't leave Convert, unless a write was
+  cut off; then Home shows the result, as from any screen.
 
 **Stages,** all on one branch, published as one release:
 
