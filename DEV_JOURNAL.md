@@ -11071,3 +11071,45 @@ stored MIDI "denied" on Android could be built if the tablet needs it.
 **Purged** (developer, 2026-12-20: "Purge the old test folders"): `GP-200-testing\2026-12-14_pwa` and `2026-12-15_pwa-id` (each held only a `site` copy) sent to the Recycle Bin; their results are in the 2026-12-14 and 2026-12-15 entries. **Kept for now:** `2026-11-25_round-trip` (the four A/B pairs held as the end check) and `2026-11-26_module-tests` (the listening CSVs and sound-test zips); the journal marks both as held for open listening items. Asked the developer whether to purge them too.
 
 **Purged** (developer, 2026-12-20: "Purge both"): `GP-200-testing\2026-11-25_round-trip` (the four A/B pairs, the end check never run; older runs; round-trip reports) and `2026-11-26_module-tests` (the 12 sound-test zips, the listening CSVs, the log) sent to the Recycle Bin. The journal entries of 2026-11-25 to 2026-12-06 are now the only record of those results. `GP-200-testing` is empty.
+
+## 2026-12-26: GP-5 support? First look at jadebeer's GP-5/GP-200 converter (developer)
+
+**Why:** the developer found a post by the author of a GP-5 to GP-200 patch converter and got in touch. The author owns a GP-5 and is interested in working together: either adding GP-5 support to our app on a branch the developer controls the merging of, or letting us study the work and add it ourselves. **Developer's condition:** no published support for a pedal that can't be tested; with the author's help testing, it could be. Until now the GP-5 was out of scope for exactly that reason (developer, 2026-12-09). Nothing is decided or built; this entry is the look the developer asked for.
+
+**Looked at:** [jadebeer/gp5-gp200-patch-converter](https://github.com/jadebeer/gp5-gp200-patch-converter) at `4b31305` (version 0.1, first commit 2026-12-26, GPL-3.0-only like ours, built with Claude Code), read in full and **not run**. Also, for the GP-5's messages, facts only: `drewmerc302/valeton-gp50` `47b2b58` (MIT), `OpenGP5/Launchpad` `0dd813e` (MIT), `grzmol/VLTN-Tone-Studio` `c18bf5c` (GPL-3.0). Clones and scripts were in Claude's scratchpad, nothing kept in the repo.
+
+**What the converter is:** a web page that takes one `.prst`, converts it either way between the GP-5 and GP-200, shows what changed and lets the user swap an effect or knob before downloading. No pedal connection, no zips or ranges, no GP-50. About 630 lines of code besides data, 20 tests, small and clearly written. Its README says one converted patch each way was loaded on real pedals, and only the Hyper EQ match was compared by ear. It credits this project (publishing each version at its own address) and points GP-50 owners here.
+
+**The GP-5 is nearly a subset of the GP-50** (evidence from Valeton Suite's own files on this PC, `module_data.json` against `module50_data.json`, read with our `parseGp50Json`):
+- 209 effects against 212, same codes, modules and names. 108 are identical; 21 (delays and modulation) differ only in having no Sync switch; the other 80 are the SnapTone places. No other difference.
+- The GP-50 has three the GP-5 lacks: C-Wah, AC Sim and the AC cab.
+- So our effect map covers every GP-5 effect already. GP-5 to GP-50 loses nothing; the other way loses those three, Sync and the expression pedal settings.
+
+**The file** (50 of 50 GP-5 factory patches in `Documents\GP-200\Samples\GP-5`, our own scratch reader): 507 bytes, one layout, every CRC right with our `crc8`. The developer is right that the formats differ, but only a little: the same records in the same order as the GP-50's 552 bytes; volume is 4 bytes instead of 1, the eight expression records and the two CTRL state bytes aren't there, and the header and device tag differ.
+
+**Through our own converter:** each GP-5 patch rewritten as a GP-50 patch, then `gp50ToGp200`: 50 of 50 converted, 37 with nothing to report. Two traps, both simple rules:
+- **Leftover values:** 14 values in 50 patches where the GP-50 has a Sync switch (50 or 0.5, not 0 or 1), which went through to the GP-200 patch as its Sync, 4 of them in effects that are on. Setting them to 0 first gave none. Trail has the same leftover (50 on a 0-1 switch) in 5 patches, 3 of them on: needs limiting.
+- **Second CTRL mask is 7 in all 50:** the GP-5 has one footswitch, so the second looks unused; carried over, it gave all 50 copies a CTRL 2 nobody set. (Their converter carries only the first.)
+
+**GP-200 to GP-5** (the 2026-09-30 backup, 194 patches that aren't empty, through `gp200ToGp50`): 142 use nothing the GP-5 lacks among effects that are on. 49 use Sync, 2 the AC Sim, 2 the AC cab, 4 have the C-Wah (all off). 173 have something on CTRL 2, which has nowhere to go. So a rule for synced times is worth having here: Q15's idea (work the time out from the note and the tempo), which their converter already does.
+
+**Closest-match picks compared** (their table read as text against our map; 171 GP-200 effects the GP-5 lacks): 80 have the same first pick, 11 have ours further down their list, 5 have no match in either, 75 differ. Of the 75, 17 are ours that the GP-5 doesn't have (5 wahs, AC Refiner, AC Sim, 10 acoustic cabs) and need a new pick; the other 58 are judgments, where ours have the sound tests behind many of them. Not checked by ear.
+
+**The pedal's messages:** the GP-5 uses the GP-50's framing, CRC, reads (`12 40`, `12 4F`) and patch write (`11 4F`), in 26 frames instead of 29 (our `frameToWire` already takes the count from the length). Others' evidence on real GP-5s: VLTN holds a capture of Valeton Suite importing a patch and rates its GP-5 support hardware-verified; Launchpad's comments describe about 50 preset writes in a row, one unanswered and right on the next try. Not tested by us.
+- **To watch, on the GP-50 too:** both projects say the number beside each name in the names reply can differ from its place in the list (Launchpad: 100 and up for a factory preset; VLTN: after patches are reordered on the pedal). Our `decodeNames` refuses such a reply ("Name N says it is slot M"), so Connect would show no list. Never seen on the developer's GP-50. Test: move a patch on the GP-50, then connect.
+
+**Two leads for our own app, unconfirmed:**
+- Their GP-200 reader names the three records at 0x448 (unknown to us since 2026-11-24) as the **quick-access knobs**: module and control. In our backup all 262 records that name a module point to a control its effect really has (0 don't), e.g. 1-C: B-Boost Gain, Sora Fuzz Fuzz. It would make the pedal-managed bytes 0x44e and 0x456 the control numbers of knobs 1 and 2. To confirm: set a quick knob on the GP-200 and read the patch.
+- They fit Hyper EQ's ten bands to Guitar EQ's five by the whole curve (Q16/Q23, closed 2026-12-12 unless a user raises it); one listening test liked it. Slider strength and band width are assumed.
+
+**Claude's recommendation (for the developer to decide):** add the GP-5 to this app rather than keep two converters or merge theirs in: the converter, map, message and write code here already cover most of it. The author's part is what we can't do: the pedal, the ears, and a say in the picks. They'd contribute by pull request from a fork, so no access to this repo is needed, and be credited; both projects are GPL-3.0-only, so code can move either way with its copyright notice kept.
+1. **Files only:** GP-5 patches read and written, converted to and from the GP-200 and GP-50. Passes when converted files load in Valeton Suite and play on the author's GP-5.
+2. **Backup from a GP-5** (reads only), run by the author from the branch on localhost. Passes when it matches Valeton Suite's exports byte for byte.
+3. **Restore and Template,** after the author has a full backup and agrees to writes on that pedal. Passes on the GP-50's test: every patch moved by one, then put back, matching byte for byte.
+4. **Publish** only after 1-3 pass, with the developer's OK; the app says who tested it and on what firmware.
+
+**App work beyond the pedal's own module:** the core takes a pedal per module, but `pedal-files.js` and `screens.js` assume "the other pedal", so three pedals need a source and a target instead; also a third drawing and Connect button, and Help.
+
+**To ask the author:** GP-5 firmware (Valeton's, or OpenGP5's); computer and browser; whether they're willing to have patches overwritten in tests; whether they also own the GP-200 the README mentions; how they'd like to be credited.
+
+**Status (start here next session), 2026-12-26:** topic: GP-5 support with jadebeer. Waiting on the developer's decision on the recommendation above; if yes, the scope rule in CLAUDE.md, RULES.md and DESIGN.md changes (the developer's wording), then stage 1. Nothing built. 1.3.4 is live; only journal entries are unpublished. Other items as in the 2026-12-20 status.
