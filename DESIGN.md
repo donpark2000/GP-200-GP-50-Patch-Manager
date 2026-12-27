@@ -508,6 +508,7 @@ decided"):
   the pedals). Their real port names haven't been seen; the port picker covers
   a name the rule misses. Out of scope still:
   GP-5, GP-100, GP-150, GP-180 (different file layouts, no pedal to test).
+  (The GP-5: planned since 2026-12-27, see "GP-5 support".)
 
 **Files on Restore and Template** (stage 4; journal 2026-12-07, "Stage 4
 draft, first comments" and "Stage 4 build, step 3"; `src/core/pedal-files.js`):
@@ -806,6 +807,72 @@ needed (power cycles and listening are saved up).
   developer's OK.
 - **Stop and report** if the pedal stops answering, or if any patch changes
   that shouldn't.
+
+## GP-5 support (plan)
+
+Agreed with the developer 2026-12-27 (journal, 2026-12-26 and 2026-12-27).
+**Nothing here is built yet**, and the published app stays GP-200 and GP-50
+only until stage 5. It replaces, for the GP-5 only, "Only the two pedals"
+and the GP-5's place in "Out of scope still" above.
+
+**Why:** jadebeer, who owns a GP-5 and wrote a
+[GP-5/GP-200 converter](https://github.com/jadebeer/gp5-gp200-patch-converter),
+is interested in working together. The developer's condition: no published
+support for a pedal that can't be tested. With a GP-5 owner testing, it can
+be. We build it here; jadebeer tests, listens, has a say in the effect
+matches, and can send pull requests, which only the developer merges.
+
+**What changes in the app:**
+- **One Home button, "Scan for Connected Pedals"** (developer), in place of
+  a fixed Connect button per known pedal, so more pedals can join later
+  without crowding Home. It finds the GP-5 from the start (developer). Around
+  it (Claude, agreed as part of the plan): Home shows each supported pedal
+  found, with its own Connect / Disconnect; a scan connects nothing; several
+  can be connected, one is worked on, as now; a GP pedal the app doesn't
+  support is named as not supported; the manual port picker stays for a
+  name the app can't place, and asks which pedal it is.
+- **A source and a target** wherever the code assumes "the other pedal"
+  (`src/core/pedal-files.js`, `screens.js`).
+- **A Convert screen, with no pedal connected** (developer's idea): choose
+  files or a zip (their pedal known by content, as now), pick the target
+  pedal, read the report, save the converted files as a zip. The converter
+  needs no pedal already. Restore still converts by itself, and still has no
+  "Save converted file" (developer, 2026-12-08: confusing in the middle of a
+  restore); here saving is the whole job. To check: whether it can also work
+  in browsers with no Web MIDI, where the app now stops at a message.
+- **The GP-5 itself:** its file (507 bytes), backup, Restore and Template.
+- **One effect map for the GP-50 and GP-5,** plus a short list of GP-5
+  differences (no C-Wah, AC Sim, AC cab or Sync; one CTRL; no expression
+  settings), so an improvement to one reaches both. Wahs go to Toucher, the
+  GP-5's touch wah (developer: jadebeer's mapping).
+
+**Stages,** all on one branch, published as one release:
+
+| Stage | Work | Done when |
+|---|---|---|
+| 1. App changes | The scan button, source and target, the Convert screen | Suite passes; the developer has tried it with the GP-200 and GP-50, and with no pedal |
+| 2. GP-5 support | Files, conversions, backup, Restore, Template, and a guided test page for a GP-5 owner | Suite passes on a simulated GP-5; the 50 factory patches convert with no leftover Sync or Trail values and no CTRL 2 nobody set |
+| 3. On a real GP-5 (jadebeer) | In this order: back up; compare with Valeton Suite's own export; write one patch; move every patch by one, then put them back | The backup matches Suite's export byte for byte; every patch reads back right after both moves. Each step passes before the next starts |
+| 4. Listening (jadebeer) | Converted patches loaded in bulk with Restore; matches adjusted | jadebeer and the developer agree the matches are good enough |
+| 5. Publish | One release: credit to jadebeer, the firmware tested, README, Help and `ADDING_A_PEDAL.md` | The developer's OK |
+
+If testing stops partway, stage 1 can be released with the GP-5 left out.
+
+**Testing on someone else's pedal:**
+- Run from the branch on their own computer (localhost: Node and Python,
+  which jadebeer's project needs already), so nothing untested is public.
+- The automated suite uses simulated pedals and proves nothing about a real
+  GP-5; the test page does. It has numbered steps, each saying what it
+  checks, a pass or fail for each, and one button that saves the results
+  and the log to send us.
+- Reads come first. Nothing is written until the backup has matched and the
+  owner has agreed to writes on their pedal.
+
+**To settle by stage 2:** what the acoustic simulators and acoustic cabs
+become (jadebeer's converter has no match either; try candidates by ear);
+whether a wah the expression pedal worked is on or off as Toucher (Claude
+suggests off, as rule 5.2 does for the GP-50, said in the report). **By
+stage 5:** whether the app's name, "GP-200 & GP-50 Patch Manager", changes.
 
 ## Phases
 

@@ -11127,3 +11127,15 @@ Nothing is built, and the scope rule (GP-5 out of scope) stands until the approa
 **Open:** a wah the expression pedal worked is switched off in a GP-50 copy (rule 5.2, so it doesn't sit parked). Toucher follows the picking and can't park, so should it be on or off in a GP-5 copy? Also the picks for the acoustic simulator and acoustic cabs.
 
 **Status (start here next session), 2026-12-27:** topic: GP-5 support with jadebeer. Agree the approach with the developer (stages in the entry above) before building anything; then the scope rule's wording and a message to jadebeer, both for the developer to review. 1.3.4 is live; only journal entries are unpublished. Other items as in the 2026-12-20 status.
+
+## 2026-12-27: GP-5 plan agreed and written up (developer)
+
+The developer agreed the order ("Yes, write it up"); the plan is in `DESIGN.md`, "GP-5 support (plan)", with each stage's pass criteria. It replaces the stages proposed on 2026-12-26. What the developer changed, and why:
+- **The scan finds the GP-5 from the start.** Claude had left it out to allow an early release without it; not needed.
+- **GP-5 backup and Restore come before the listening,** not after: loading many converted patches one at a time with Valeton Suite would be tedious (whether Suite imports in bulk isn't known; it exports in bulk, 2026-11-22). It also tests import and export themselves, so a separate Restore stage was redundant.
+- **Testing made easy for jadebeer:** the easier it is, the likelier it happens, and the developer won't release untested software. So: a guided test page with pass or fail and one file to send back.
+- **New: converting with no pedal connected** (developer's idea), as a Convert screen.
+
+**Earlier decisions this touches:** "Only the two pedals" (2026-12-08, 2026-12-09), changed for the GP-5 only; the "Scan for other pedals" button not built then (2026-12-08) is a different thing, an offer to connect untested pedals; no "Save converted file" in Restore (2026-12-08) stands.
+
+**Status (start here next session), 2026-12-27, replaces the one above:** topic: GP-5 support with jadebeer. Waiting on the developer's review of two drafts given in the session: the message to jadebeer, and the scope rule's new wording for CLAUDE.md and RULES.md (unchanged until then). Then stage 1. Nothing built. 1.3.4 is live; only docs are unpublished. Other items as in the 2026-12-20 status.
