@@ -11113,3 +11113,17 @@ stored MIDI "denied" on Android could be built if the tablet needs it.
 **To ask the author:** GP-5 firmware (Valeton's, or OpenGP5's); computer and browser; whether they're willing to have patches overwritten in tests; whether they also own the GP-200 the README mentions; how they'd like to be credited.
 
 **Status (start here next session), 2026-12-26:** topic: GP-5 support with jadebeer. Waiting on the developer's decision on the recommendation above; if yes, the scope rule in CLAUDE.md, RULES.md and DESIGN.md changes (the developer's wording), then stage 1. Nothing built. 1.3.4 is live; only journal entries are unpublished. Other items as in the 2026-12-20 status.
+
+## 2026-12-27: GP-5: two decisions, approach still to agree (developer)
+
+Nothing is built, and the scope rule (GP-5 out of scope) stands until the approach is agreed.
+
+**Decided (developer):**
+- **Home gets one button, "Scan for Connected Pedals"**, instead of a fixed Connect button per pedal the app knows. Why: a third fixed button would do for the GP-5, but not if owners of other GP pedals join in later. Claude's proposal around it, not yet confirmed: the scan lists the supported pedals plugged in, each with its own Connect / Disconnect (so 2026-12-07's decisions stay: plugging in connects nothing, several can be connected, one is worked on); a GP pedal the app doesn't support is named as such; the manual port picker stays, asking which pedal it is. A button is needed in any case, as the browser shows no ports until MIDI access is allowed.
+- **Wahs on the GP-5: jadebeer's mapping.** V-, S-, B-, C- and P-Wah go to Toucher (0x0100000F, the GP-200's T-Wah), the touch wah, as the GP-5 has no pedal wah. Range and Q have the same names on both; Volume and Position have no place on it.
+
+**The 17 picks that need replacing are three groups** (checked against `effect-map.json`): 5 wahs (ours C-Wah; settled above), AC Sim and AC Refiner (ours AC Sim), and 10 acoustic cabs (ours the AC cab). jadebeer has no match for the last two groups. The other 288 of the 305 GP-200 entries can stand.
+
+**Open:** a wah the expression pedal worked is switched off in a GP-50 copy (rule 5.2, so it doesn't sit parked). Toucher follows the picking and can't park, so should it be on or off in a GP-5 copy? Also the picks for the acoustic simulator and acoustic cabs.
+
+**Status (start here next session), 2026-12-27:** topic: GP-5 support with jadebeer. Agree the approach with the developer (stages in the entry above) before building anything; then the scope rule's wording and a message to jadebeer, both for the developer to review. 1.3.4 is live; only journal entries are unpublished. Other items as in the 2026-12-20 status.
