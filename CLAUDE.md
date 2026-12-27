@@ -106,8 +106,13 @@ this is the short version:
   three). The app says so on Home and in Help, and again on connect when the
   port's name says LT or JR (the model can't otherwise be told). No special
   handling of the JR's slots: a write to a slot it lacks is expected to show
-  an error (developer, 2026-12-09: no guessing without the pedals). GP-5, GP-100, GP-150 and GP-180 stay
+  an error (developer, 2026-12-09: no guessing without the pedals). GP-100, GP-150 and GP-180 stay
   out of scope: no pedal to test (developer, 2026-12-09).
+- **The GP-5 is in scope, tested by its owner, jadebeer** (developer,
+  2026-12-27). It is built on a branch and not published until it has
+  passed on a real GP-5 and the developer has given the OK. Nothing is
+  written to that pedal until its backup has matched Valeton Suite's export
+  and its owner has agreed. The plan: DESIGN.md, "GP-5 support (plan)".
 - **Every patch gets a copy** (developer, 2026-12-06, "for now"; may
   change with experience): when nothing on the other pedal is close, the
   converter uses the closest effect and says so in the report; it never

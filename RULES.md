@@ -96,6 +96,12 @@ are mostly marked "developer" in DESIGN.md itself, and aren't repeated here.
 | No precious patches | Writes anywhere, no backup first, usage check before writes | Developer, 2026-11-25 (the 85% was replaced by the agreed method, row 1) | New |
 | No inferred rules | Propose rules and wait for a yes; tag who set each | Developer, 2026-11-25 | New |
 
+## 9. Set 2026-12-27 (developer)
+
+| Rule | Set by |
+|---|---|
+| The GP-5 is in scope, tested by its owner, jadebeer. Built on a branch, not published until it has passed on a real GP-5 and the developer has given the OK. Nothing is written to that pedal until its backup has matched Valeton Suite's export and its owner has agreed. GP-100, GP-150 and GP-180 stay out of scope | Developer, 2026-12-27 ("Add the rule"; Claude's wording, from the developer's condition: no published support for a pedal that can't be tested) |
+
 ## 8. Set 2026-12-14 (developer)
 
 | Rule | Set by |
@@ -114,7 +120,7 @@ are mostly marked "developer" in DESIGN.md itself, and aren't repeated here.
 | Rule | Set by |
 |---|---|
 | The app accepts a GP-200LT or GP-200JR as a GP-200, reads and writes, untested, said so in the app (replaces "only the two pedals", 2026-12-08); no special handling of the JR's slots, no guessing without the pedals | Developer, 2026-12-09 ("Reads and writes"; "a home page warning is good enough"; a warning on connect if the port says LT or JR) |
-| GP-5, GP-100, GP-150, GP-180: out of scope, no pedal to test; no survey script | Developer, 2026-12-09 |
+| GP-100, GP-150, GP-180: out of scope, no pedal to test; no survey script (the GP-5 was here too until 2026-12-27, see the section of that date) | Developer, 2026-12-09 |
 | A monthly survey of what's new for the GP family (apps, firmware, tools, AI tools); it re-checks the projects already known as well as looking for new ones | Developer, 2026-12-09; re-checks added 2026-12-11 ("It does not hurt to recheck ... bugs were fixed that could be useful for us to know") |
 
 ## 5. Reviewed 2026-12-09 (developer: "All as recommended")
