@@ -11348,6 +11348,8 @@ Restore, Template, the guided test page), and the milestone look at the rules
 (RULES.md). **With the developer:** the reply to jadebeer (exact firmware
 versions; may the GP-5's patches be overwritten); jadebeer's share of the
 listening; the untested "works on a Mac" wording; a local server that tells
-browsers to keep no copies (suggested for stage 2); the purge of
-`GP-200-testing\2026-12-27_gp5-stage1`, its results now being here. 1.3.4 is live;
-`gp5` isn't published.
+browsers to keep no copies (suggested for stage 2). 1.3.4 is live; `gp5` isn't
+published.
+
+**Purged** (developer, 2026-12-28: "Yes, purge it"): `GP-200-testing\2026-12-27_gp5-stage1`
+(only `REVIEW.md`) sent to the Recycle Bin; its results are in this entry.
