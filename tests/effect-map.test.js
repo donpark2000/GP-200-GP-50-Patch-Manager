@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { buildMap, checkMap, hex, mapControls, outOfScope, parseGp200Descriptions, parseGp200Xml, parseGp50Json, patchEffects, renderReview } from "../src/core/gp50/effect-map.js";
 import { buildPrst } from "../src/core/gp50/protocol.js";
-import { checkPatches, DEFAULT_GP200, DEFAULT_GP50, makeFiles, OUT_JSON, OUT_MD, stringify } from "../tools/make-effect-map.js";
+import { checkPatches, DEFAULT_GP200, DEFAULT_GP5, DEFAULT_GP50, makeFiles, OUT_JSON, OUT_MD, stringify } from "../tools/make-effect-map.js";
 
 // Small stand-ins for Valeton's files, in their real shapes (DEV_JOURNAL.md, 2026-11-23).
 const XML = `<?xml version="1.0" encoding="utf-8" ?>
@@ -258,7 +258,7 @@ test("effect map: the committed map holds together and covers every effect", () 
 });
 
 test("effect map: the committed files match what the tool makes from Valeton's files", (t) => {
-  if (!existsSync(DEFAULT_GP200) || !existsSync(DEFAULT_GP50)) { t.skip("Valeton's GP-200 editor or Suite isn't installed here"); return; }
+  if (![DEFAULT_GP200, DEFAULT_GP50, DEFAULT_GP5].every((f) => existsSync(f))) { t.skip("Valeton's GP-200 editor or Suite isn't installed here"); return; }
   const { json, md, problems } = makeFiles();
   assert.deepEqual(problems, []);
   assert.ok(json === readFileSync(OUT_JSON, "utf8") && md === readFileSync(OUT_MD, "utf8"), "src/core/gp50/effect-map.json or gp50/EFFECT_MAP.md is stale. Run: node tools/make-effect-map.js");

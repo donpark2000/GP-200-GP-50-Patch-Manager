@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GP-5 test</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../src/ui/testpage.css">
+  <style>
+    .step .checks { margin: 0 0 4px; }
+    .step .how { margin: 0 0 10px; }
+    .verdict { margin: 10px 0 0; }
+    .verdict b { margin-right: 6px; }
+    .verdict.pass b { color: var(--ok); }
+    .verdict.fail b { color: var(--error-fg); background: var(--error-bg); padding: 0 6px; border-radius: 4px; }
+    #details label { display: block; margin: 0 0 8px; }
+    #details input, #details textarea { width: 100%; font: inherit; }
+    #names { columns: 5 130px; margin: 10px 0 0; }
+  </style>
+  <script type="module" src="page.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>GP-5 test</h1>
+      <p class="sub">Checks that the Patch Manager works with a real GP-5. Eight steps, in order; each must pass before the
+        next. Steps 1 to 4 only read. Nothing is written to your pedal until its backup has matched Valeton Suite's
+        export and you have agreed. If a step fails, stop there and send the results. Chrome or Edge on a computer.</p>
+    </header>
+
+    <section id="details" aria-labelledby="h-details">
+      <h2 id="h-details">About your set-up</h2>
+      <label>Firmware, as the pedal or Valeton Suite shows it <input id="d-firmware" autocomplete="off"></label>
+      <label>Computer (e.g. Mac with macOS 26, Windows 11) <input id="d-computer" autocomplete="off"></label>
+      <label>Anything you noticed <textarea id="d-notes" rows="3"></textarea></label>
+    </section>
+
+    <div id="steps"></div>
+
+    <section aria-labelledby="h-save">
+      <h2 id="h-save">Send us the results</h2>
+      <p>One text file with each step's result and the log. It includes your patches' names and the messages to and from the pedal.</p>
+      <div class="row"><button id="save-results">Save results</button> <span id="saved" role="status"></span></div>
+    </section>
+
+    <section aria-labelledby="h-log">
+      <h2 id="h-log">Log</h2>
+      <pre id="log" tabindex="0" aria-live="off"></pre>
+    </section>
+
+    <footer><p>Not affiliated with Valeton.</p></footer>
+  </main>
+</body>
+</html>

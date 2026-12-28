@@ -1,4 +1,4 @@
-// Writes one GP-50 patch at a time, frame by frame, each acknowledged before
+// Writes one GP-50 or GP-5 patch at a time, frame by frame, each acknowledged before
 // the next. A missing acknowledgement, or the pedal's "not stored", starts
 // that patch again, up to WRITE_ATTEMPTS in all: the pedal drops a half-sent
 // patch and accepts it again (journal 2026-11-22). Anything else stops it for
@@ -48,13 +48,13 @@ export class Gp50Writer extends Gp50Reader {
   /** @returns {Promise<{frames: number, ms: number, slowestAckMs: number, attempts: number}>} */
   async writeSlotPatch(slot, prst, { confirmed = false } = {}) {
     if (confirmed !== true) throw new Error("Refused: the write wasn't confirmed");
-    const frames = buildPatchWrite(slot, prst, this.range);
+    const frames = buildPatchWrite(slot, prst, this.range, this.format);
     return this._queued(async () => {
       if (this.halted) throw new Error(`Refused: writing stopped earlier (${this.halted}). Press Connect again first`);
       try {
         for (let attempt = 1; ; attempt++) {
           try {
-            return { ...(await this._write(slot, frames, new WriteGate(slot, prst, this.range))), attempts: attempt };
+            return { ...(await this._write(slot, frames, new WriteGate(slot, prst, this.range, this.format))), attempts: attempt };
           } catch (err) {
             if (!err.startAgain || this.closed) throw err;
             if (attempt === WRITE_ATTEMPTS) throw new Error(`${err.message} (attempt ${attempt} of ${WRITE_ATTEMPTS})`);

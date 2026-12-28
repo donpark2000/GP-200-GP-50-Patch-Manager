@@ -124,12 +124,12 @@ test("after connecting: Home, also from a pedal screen that showed the welcome p
   assert.equal(screenAfterConnect("help"), "help");
 });
 
-test("header: both pedal buttons always, worked on / connected / not connected", () => {
+test("header: a button per pedal always, worked on / connected / not connected", () => {
   const show = (connected, working) => headerPedals(connected, working, PEDAL_KINDS).map((p) => `${p.kind} ${p.state}${p.clickable ? " click" : ""}`);
-  assert.deepEqual(show([], null), ["GP-200 absent", "GP-50 absent"]);
-  assert.deepEqual(show(["GP-50"], "GP-50"), ["GP-200 absent", "GP-50 working"]);
-  assert.deepEqual(show(["GP-200", "GP-50"], "GP-50"), ["GP-200 connected click", "GP-50 working"]);
-  assert.deepEqual(show(["GP-50"], "GP-200"), ["GP-200 absent", "GP-50 connected click"], "never worked on unless connected");
+  assert.deepEqual(show([], null), ["GP-200 absent", "GP-50 absent", "GP-5 absent"]);
+  assert.deepEqual(show(["GP-50"], "GP-50"), ["GP-200 absent", "GP-50 working", "GP-5 absent"]);
+  assert.deepEqual(show(["GP-200", "GP-50"], "GP-50"), ["GP-200 connected click", "GP-50 working", "GP-5 absent"]);
+  assert.deepEqual(show(["GP-50"], "GP-200"), ["GP-200 absent", "GP-50 connected click", "GP-5 absent"], "never worked on unless connected");
   assert.equal(headerPedals([], null, PEDAL_KINDS)[1].title, "GP-50: not connected. Connect it on Home");
   assert.equal(headerPedals(["GP-200", "GP-50"], "GP-50", PEDAL_KINDS)[0].title, "GP-200: connected. Click to work on it");
 });
@@ -209,7 +209,7 @@ test("GP-50 restore: counts by its empty name, overflow after 99, the title name
   assert.match(restoreConfirmText({ ...conv, items: conv.items.slice(0, 1) }, nameOf50, GP50, GP200),
     /^This patch is from the GP-200 and will be converted for the GP-50\. The copy is close, not exact\. This replaces /);
   assert.doesNotMatch(restoreConfirmText(plan, nameOf50, GP50), /close, not exact/);
-  // The source is the one given, never "the other pedal" (a third is coming: the GP-5).
+  // The source is the one given, never "the other pedal": there are three.
   assert.match(restoreConfirmText(conv, nameOf50, GP50, { kind: "GP-5" }), /^These patches are from the GP-5 and will be converted for the GP-50\./);
 });
 
@@ -248,7 +248,7 @@ test("home view: which pedal is worked on, each with its own Connect / Disconnec
   assert.deepEqual(one.pedals["GP-50"], { state: "working", shown: true, caption: "GP-50: working on it", button: "Disconnect GP-50" });
   assert.equal(homeView(["GP-50"], "GP-50", PEDAL_KINDS, ["GP-50", "GP-200"]).line, "To work on the GP-200 too, press “Connect GP-200”.");
   assert.equal(homeView(["GP-50"], "GP-50", ["GP-50"], ["GP-50"]).line, null, "no other pedal to offer");
-  const three = homeView(["GP-200", "GP-50", "GP-5"], "GP-5", [...PEDAL_KINDS, "GP-5"], []);
+  const three = homeView(["GP-200", "GP-50", "GP-5"], "GP-5", PEDAL_KINDS, []);
   assert.equal(three.line, "3 pedals are connected. To work on another, click its drawing or its name at the top.");
   assert.ok(Object.values(three.pedals).every((p) => p.shown), "a connected pedal is shown whatever the ports say");
   const both = homeView(["GP-200", "GP-50"], "GP-200", PEDAL_KINDS, ["GP-200", "GP-50"]);
@@ -307,8 +307,9 @@ test("scan: the port picker, only for pedals not found and with ports left over;
   assert.deepEqual([odd.picker, odd.open], [PEDAL_KINDS, true]);
   assert.match(odd.text, /^No pedal found\. .*, or pick its ports below\.$/);
   const beside = scanOf(["GP-200", "USB MIDI Device"]);
-  assert.deepEqual([beside.text, beside.picker, beside.open], ["Found the GP-200.", ["GP-50"], false], "offered, folded");
-  assert.deepEqual(scanOf(["GP-200", "GP-50", "USB MIDI Device"]).picker, [], "both found: nothing left to pick");
+  assert.deepEqual([beside.text, beside.picker, beside.open], ["Found the GP-200.", ["GP-50", "GP-5"], false], "offered, folded");
+  assert.deepEqual(scanOf(["GP-200", "GP-50", "USB MIDI Device"]).picker, ["GP-5"]);
+  assert.deepEqual(scanOf(["GP-200", "GP-50", "GP-5", "USB MIDI Device"]).picker, [], "all found: nothing left to pick");
   const two = scanOf(["GP-50", "GP-50 MIDI 2"]);
   assert.deepEqual([two.text, two.open], ["Couldn't tell which ports are the GP-50's: pick them below.", true]);
   // Scanned before the pedal's second port was up: nothing to pick, and only a scan looks again.

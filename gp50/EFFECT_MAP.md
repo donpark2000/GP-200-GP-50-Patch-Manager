@@ -283,3 +283,35 @@ No stand-in:
 | GP-200 to GP-50 | Classic Bass (0x07000073) | paired: Midrange = MidFreq (by position) |
 | GP-200 to GP-50 | AC Pre (0x0800007A) = AC Pre1 | nothing |
 | GP-200 to GP-50 | AC Pre 2 (0x0800007B) = AC Pre2 | nothing |
+
+## 7. The GP-5
+
+The GP-50's map serves the GP-5 too. What differs, from Suite's `module_data.json`:
+
+- **Not on the GP-5:** AC Sim (PRE), C-Wah (PRE), AC (CAB).
+- **No Sync switch:** Crier (PRE), A-Chorus (MOD), B-Chorus (MOD), Jet (MOD), N-Jet (MOD), V-Roto (MOD), Vibrato (MOD), O-Phase (MOD), M-Vibe (MOD), O-Trem (MOD), Sine Trem (MOD), Bias Trem (MOD), Pure (DLY), Analog (DLY), Tape (DLY), Ping Pong (DLY), Sweep Echo (DLY), Ring Echo (DLY), Tube (DLY), Sweet Echo (DLY), Rev Echo (DLY).
+
+So these have a match of their own on the GP-5:
+
+| From | To | Why | Settings |
+|---|---|---|---|
+| GP-200 AC Refiner (0x01000000) | COMP4 (0x00000001), switched off | the GP-5 has no acoustic simulator | none carried |
+| GP-200 AC Sim (0x01000001) | COMP4 (0x00000001), switched off | the GP-5 has no acoustic simulator | none carried |
+| GP-200 V-Wah (0x05000001) | Toucher (0x0100000F) | the GP-5 has no pedal wah; this touch wah follows your picking | moved: Range 0->1, Q 1->2; dropped: Volume, Position; set to default: Sense 50, Mix 50, Mode 0 |
+| GP-200 S-Wah (0x05000006) | Toucher (0x0100000F) | the GP-5 has no pedal wah; this touch wah follows your picking | moved: Range 0->1, Q 1->2; dropped: Volume, Position; set to default: Sense 50, Mix 50, Mode 0 |
+| GP-200 B-Wah (0x05000007) | Toucher (0x0100000F) | the GP-5 has no pedal wah; this touch wah follows your picking | moved: Range 0->1, Q 1->2; dropped: Volume, Position; set to default: Sense 50, Mix 50, Mode 0 |
+| GP-200 C-Wah (0x05000008) | Toucher (0x0100000F) | the GP-5 has no pedal wah; this touch wah follows your picking | moved: Range 0->1, Q 1->2; dropped: Volume, Position; set to default: Sense 50, Mix 50, Mode 0 |
+| GP-200 P-Wah (0x0500000A) | Toucher (0x0100000F) | the GP-5 has no pedal wah; this touch wah follows your picking | moved: Range 0->1, Q 1->2; dropped: Volume, Position, EQ; set to default: Sense 50, Mix 50, Mode 0 |
+| GP-200 AC (0x0A00003C) | J-120 2x12 (0x0A000011) | the GP-5 has no acoustic body; this is its cleanest cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| GP-200 AC Dream (0x0A00003D) | J-120 2x12 (0x0A000011) | the GP-5 has no acoustic body; this is its cleanest cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| GP-200 OM (0x0A00003E) | J-120 2x12 (0x0A000011) | the GP-5 has no acoustic body; this is its cleanest cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| GP-200 JUMBO (0x0A00003F) | J-120 2x12 (0x0A000011) | the GP-5 has no acoustic body; this is its cleanest cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| GP-200 Bird (0x0A000040) | J-120 2x12 (0x0A000011) | the GP-5 has no acoustic body; this is its cleanest cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| GP-200 GA (0x0A000041) | J-120 2x12 (0x0A000011) | the GP-5 has no acoustic body; this is its cleanest cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| GP-200 Classic AC (0x0A000042) | J-120 2x12 (0x0A000011) | the GP-5 has no acoustic body; this is its cleanest cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| GP-200 Mandolin (0x0A000043) | J-120 2x12 (0x0A000011) | the GP-5 has no acoustic body; this is its cleanest cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| GP-200 Fretless Bass (0x0A000044) | AMPG 4x10 (0x0A000038) | the GP-5 has no acoustic body; this is its bass cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| GP-200 Double Bass (0x0A000045) | AMPG 4x10 (0x0A000038) | the GP-5 has no acoustic body; this is its bass cab | moved: Volume 1->0; dropped: Low Cut, High Cut |
+| GP-50 AC Sim (0x01000001) | COMP4 (0x00000001), switched off | the GP-5 has no acoustic simulator | none carried |
+| GP-50 C-Wah (0x05000008) | Toucher (0x0100000F) | the GP-5 has no pedal wah; this touch wah follows your picking | moved: Range 0->1, Q 1->2; dropped: Volume, Position; set to default: Sense 50, Mix 50, Mode 0 |
+| GP-50 AC (0x0A00003C) | J-120 2x12 (0x0A000011) | the GP-5 has no acoustic body; this is its cleanest cab | moved: Volume 1->0 |

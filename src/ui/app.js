@@ -21,6 +21,7 @@
 
 import { CLI_WRITE_TIMING, WRITE_TIMING } from "../core/device.js";
 import { GP200_KIND } from "../core/gp200-pedal.js";
+import { GP5_WRITES_KEY, gp5WriteBlock } from "../core/gp5-pedal.js";
 import { convertSummary, convertWarnings, packageConverted } from "../core/convert-files.js";
 import { convertFiles, loadEffectMap, sortFiles, targetsFor } from "../core/pedal-files.js";
 import { findPedals, KINDS, openPedal, PEDAL_KINDS, pedalOfFile, pedalOfPort, pickPedal, portsSeen } from "../core/pedals.js";
@@ -44,10 +45,11 @@ const $ = (id) => document.getElementById(id);
 const PARAMS = new URLSearchParams(location.search);
 const DEV = PARAMS.has("dev");
 const FAKE = DEV && PARAMS.has("fake"); // the test suite's fake pedals, localhost only (fake-dev.js)
+const GP5_GUARD = !FAKE || PARAMS.has("guard"); // no writing to a real GP-5 yet (writeBlock); &guard shows it with the fake one
 const NOT_CONNECTED = "Connect the pedal first"; // rarely seen: these screens show the welcome panel until connected
 const PEDAL_SCREENS = ["backup", "restore", "template"];
 /** Template's From/To hints, per pedal: a typical block of new patches. */
-const TEMPLATE_HINTS = { "GP-200": ["44-A", "51-D"], "GP-50": ["60", "69"] };
+const TEMPLATE_HINTS = { "GP-200": ["44-A", "51-D"], "GP-50": ["60", "69"], "GP-5": ["60", "69"] };
 
 const log = new Logger({ onLine: appendLogLine });
 const stats = makeStats(log, { dev: DEV }); // usage counts, live site only (DESIGN.md "Stats")
@@ -63,7 +65,7 @@ const state = {
   shown: null, // the screen last shown (a pedal screen shows the welcome panel until connected): its landing is counted
   midi: null,
   // Each connected pedal (pedals.js openPedal), and the one worked on
-  // ("GP-200", "GP-50" or null; always a connected one). Only setPedals
+  // ("GP-200", "GP-50", "GP-5" or null; always a connected one). Only setPedals
   // changes them.
   conns: Object.fromEntries(PEDAL_KINDS.map((k) => [k, null])),
   kind: null,
@@ -339,11 +341,11 @@ function initList() {
   buildList();
 }
 
-/** One cell per patch of the pedal worked on: the GP-200's 64 banks of 4, the GP-50's 10 x 10. */
+/** One cell per patch of the pedal worked on: the GP-200's 64 banks of 4, the GP-50's and GP-5's 10 x 10. */
 function buildList() {
   const list = $("list");
   const k = kind();
-  list.classList.toggle("gp50", k.kind === "GP-50");
+  list.classList.toggle("gp50", k.count === 100);
   list.setAttribute("aria-label", `Patches on the ${k.kind}`);
   const cells = [];
   for (let s = 0; s < k.count; s++) {
@@ -430,7 +432,7 @@ function onListPointerUp() {
 function paintList(decorate) {
   const cells = $("list").children;
   const k = kind();
-  const banks = k.kind === "GP-200"; // a line between banks of four (footswitches); the GP-50 has none
+  const banks = k.kind === "GP-200"; // a line between banks of four (footswitches); the others have none
   $("list").classList.toggle("busy", Boolean(state.busy));
   for (let s = 0; s < cells.length; s++) {
     const c = cells[s];
@@ -562,6 +564,17 @@ function blocker(extra) {
   return extra ?? "";
 }
 
+/**
+ * Why the pedal worked on mustn't be written, or null: a GP-5, until its test
+ * page has passed on it (gp5-pedal.js, gp5WriteBlock). Goes at stage 5.
+ */
+function writeBlock() {
+  if (state.kind !== "GP-5" || !GP5_GUARD) return null;
+  let stored = null;
+  try { stored = localStorage.getItem(GP5_WRITES_KEY); } catch { /* storage off: no go-ahead */ }
+  return gp5WriteBlock(stored);
+}
+
 function busyText() {
   return { connect: "Reading the pedal...", backup: "Backing up...", restore: "Restoring...", template: "Writing..." }[state.busy];
 }
@@ -588,7 +601,7 @@ function restorePlan() {
 
 function paintRestore() {
   const { st, plan, error } = restorePlan();
-  const why = blocker(error);
+  const why = blocker(writeBlock() ?? error);
   const conv = state.restore.converted;
   const n = plan?.items.length ?? 0;
   $("go-restore").disabled = Boolean(why);
@@ -703,7 +716,7 @@ function templatePlan() {
 
 function paintTemplate() {
   const { slots, plan, error } = templatePlan();
-  const why = blocker(error);
+  const why = blocker(writeBlock() ?? error);
   $("go-template").disabled = Boolean(why);
   $("go-template").textContent = templateButtonText(plan, Boolean(state.template.converted));
   $("why-template").textContent = why;
@@ -807,7 +820,7 @@ function onPickConnect() {
  * pedals stay connected, and the one worked on stays so (developer,
  * 2026-12-07). A pedal counts as connected only once it answers (its
  * connect()).
- * @param {string} k "GP-200" or "GP-50"
+ * @param {string} k "GP-200", "GP-50" or "GP-5"
  * @param {{input: object, output: object}} [byHand] its ports, from the port picker
  */
 async function onConnect(k, byHand) {
@@ -1222,7 +1235,7 @@ async function onConvertFiles() {
     for (const n of notes) log.warn(n);
     const sort = sortFiles(entries, null);
     for (const l of sort.lines) log.info(l);
-    if (!sort.pedal) throw new Error(`No ${PEDAL_KINDS.join(" or ")} patches in ${c.source}`);
+    if (!sort.pedal) throw new Error(`No ${PEDAL_KINDS.slice(0, -1).join(", ")} or ${PEDAL_KINDS.at(-1)} patches in ${c.source}`);
     Object.assign(c, { entries, notes, from: sort.pedal, count: sort.count });
     const targets = targetsFor(c.from);
     if (targets.length === 1) return convertFor(targets[0]); // nothing to choose
@@ -1296,6 +1309,13 @@ function onSaveConverted() {
  * @returns {Promise<boolean>} true if every patch was written and verified
  */
 async function runWrite(conn, job, items, what, doneText, { confirmed, notes }) {
+  const blocked = writeBlock();
+  if (blocked) { // the buttons are greyed out then; this is the one place that writes
+    log.error(`Refused: ${blocked}`);
+    setProgress(blocked, "failed");
+    setBusy(false);
+    return false;
+  }
   const n = items.length;
   const before = new Map(items.map((it) => [it.slot, nameOf(it.slot)])); // what each write replaces, for the notes
   const k = state.kind; // the pedal can't be picked while a job runs, but it can be unplugged

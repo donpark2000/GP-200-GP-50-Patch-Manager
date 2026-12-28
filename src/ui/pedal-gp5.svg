@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 480" role="img" aria-label="Drawing of a GP-5 pedal" font-family="Arial, Helvetica, sans-serif">
+  <!-- Drawn by hand in the style of pedal-gp50.svg. No GP-5 has been seen by
+       us: where things sit (two knobs, screen, one footswitch, a jack each
+       side) is from its manual's panel page; the colours are a guess. No
+       maker's name or logo. -->
+  <defs>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#36383c"/><stop offset="1" stop-color="#27292c"/>
+    </linearGradient>
+    <radialGradient id="knob" cx=".4" cy=".35" r=".7">
+      <stop offset="0" stop-color="#4a4d52"/><stop offset=".6" stop-color="#1c1d20"/><stop offset="1" stop-color="#0b0b0c"/>
+    </radialGradient>
+    <radialGradient id="chrome" cx=".42" cy=".38" r=".65">
+      <stop offset="0" stop-color="#f4f5f6"/><stop offset=".55" stop-color="#a3a7ad"/><stop offset="1" stop-color="#5e6268"/>
+    </radialGradient>
+    <radialGradient id="cap" cx=".5" cy=".45" r=".55">
+      <stop offset="0" stop-color="#5c6066"/><stop offset=".6" stop-color="#2c2e32"/><stop offset="1" stop-color="#141517"/>
+    </radialGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+  </defs>
+
+  <!-- Jacks: OUT on the left, IN on the right -->
+  <g fill="#8d9197" stroke="#3c3f44">
+    <rect x="2" y="226" width="8" height="46" rx="2"/><rect x="8" y="218" width="12" height="62" rx="2"/>
+    <rect x="222" y="156" width="8" height="46" rx="2"/><rect x="212" y="148" width="12" height="62" rx="2"/>
+  </g>
+
+  <!-- Body -->
+  <rect x="17" y="4" width="198" height="472" rx="32" fill="#17181a"/>
+  <rect x="17" y="2" width="198" height="470" rx="32" fill="url(#top)"/>
+  <rect x="30" y="15" width="172" height="444" rx="22" fill="none" stroke="#4a4d52"/>
+
+  <!-- Knobs -->
+  <g>
+    <ellipse cx="72" cy="86" rx="33" ry="32" fill="#000" opacity=".5" filter="url(#soft)"/>
+    <circle cx="70" cy="82" r="32" fill="#0a0a0b"/><circle cx="69" cy="79" r="28" fill="url(#knob)"/>
+    <path d="M69 52v13" stroke="#e6e8ea" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="164" cy="86" rx="33" ry="32" fill="#000" opacity=".5" filter="url(#soft)"/>
+    <circle cx="162" cy="82" r="32" fill="#0a0a0b"/><circle cx="161" cy="79" r="28" fill="url(#knob)"/>
+  </g>
+  <g font-size="12" fill="#d6d8db" text-anchor="middle" letter-spacing="1">
+    <text x="70" y="134">VOL</text><text x="162" y="134">PARA</text>
+  </g>
+
+  <!-- Screen -->
+  <rect x="46" y="174" width="140" height="82" rx="8" fill="#0c0d0f"/>
+  <rect x="51" y="179" width="130" height="72" rx="4" fill="#2437c6"/>
+  <text x="116" y="219" font-size="34" font-weight="900" fill="#fff" text-anchor="middle" letter-spacing="2">14</text>
+  <rect x="51" y="227" width="130" height="24" fill="#8fd3fb"/>
+  <text x="116" y="245" font-size="16" font-weight="700" fill="#17306e" text-anchor="middle">70 Britain</text>
+
+  <text x="59" y="299" font-size="37" font-weight="700" textLength="114" lengthAdjust="spacingAndGlyphs" fill="none" stroke="#c4c7cb" stroke-width="1.4">GP-5</text>
+
+  <!-- Footswitch -->
+  <circle cx="116" cy="384" r="60" fill="#1b1d20" stroke="#45484d"/>
+  <circle cx="116" cy="384" r="47" fill="#222427" stroke="#5e6268"/>
+  <circle cx="116" cy="384" r="39" fill="url(#chrome)" stroke="#3c3f44"/>
+  <path d="M116 337v14M116 417v14M69 384h14M149 384h14" stroke="#8d9197" stroke-width="7"/>
+  <circle cx="116" cy="384" r="29" fill="#2d3034" stroke="#8d9197" stroke-width="1.5"/>
+  <circle cx="116" cy="383" r="25" fill="url(#cap)" stroke="#0a0a0b"/>
+  <g fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"><circle cx="116" cy="383" r="18"/><circle cx="116" cy="383" r="11"/></g>
+</svg>

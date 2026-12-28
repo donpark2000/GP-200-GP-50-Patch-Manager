@@ -3,7 +3,8 @@
 // 5, and the status entry's "files from both pedals"). No DOM code.
 //
 // Every conversion has a source (the files' pedal) and a target, both named;
-// nothing here assumes there are only two pedals (GP-5 plan, 2026-12-27).
+// nothing here assumes there are only two pedals (GP-5 plan, 2026-12-27; the
+// GP-5 is the third).
 //
 // - Each file's pedal comes from its content, never its name (DESIGN.md,
 //   "Which pedal a file is for").
@@ -18,13 +19,14 @@
 //   hard to predict. The message counts each pedal's patches and says which
 //   file is which.
 
-import { gp200ToGp50, gp50ToGp200 } from "./gp50/convert.js";
+import { gp200ToGp5, gp200ToGp50, gp50ToGp200, gp50ToGp5, gp5ToGp200, gp5ToGp50 } from "./gp50/convert.js";
 import { KINDS, PEDAL_KINDS, pedalOfFile } from "./pedals.js";
 
 /** The converters, by source and then target. */
 const CONVERTERS = {
-  "GP-200": { "GP-50": gp200ToGp50 },
-  "GP-50": { "GP-200": gp50ToGp200 },
+  "GP-200": { "GP-50": gp200ToGp50, "GP-5": gp200ToGp5 },
+  "GP-50": { "GP-200": gp50ToGp200, "GP-5": gp50ToGp5 },
+  "GP-5": { "GP-200": gp5ToGp200, "GP-50": gp5ToGp50 },
 };
 
 /** The pedals `from`'s patches can be converted for, in the order shown. */
@@ -73,7 +75,7 @@ export function sortFiles(entries, target) {
     (k ? byPedal[k] : unknown).push(e);
   }
   const counts = PEDAL_KINDS.map((k) => `${byPedal[k].length} ${k}`).join(", ");
-  const lines = [`Files: ${entries.length} (${counts}, ${unknown.length} neither)` + (target ? `, for the ${target}` : "")];
+  const lines = [`Files: ${entries.length} (${counts}, ${unknown.length} no pedal's)` + (target ? `, for the ${target}` : "")];
   const present = PEDAL_KINDS.filter((k) => byPedal[k].length);
   if (present.length > 1) throw new MixedPedalsError(byPedal);
   const pedal = present[0] ?? null;

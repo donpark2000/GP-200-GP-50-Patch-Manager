@@ -1,4 +1,4 @@
-// A fake GP-50 for the tests and for gp50/?fake. Answers the reads the
+// A fake GP-50, or GP-5 (`format`), for the tests and for gp50/?fake. Answers the reads the
 // way protocol.js describes; anything else is recorded in `refused` and not
 // answered. `faults(wireFrames, fn, args)` can drop, change or reorder a reply.
 // With `writable` it also takes patch writes, as Suite's captured one:
@@ -7,13 +7,14 @@
 // unacknowledged frame makes it drop the whole write. As our pedal did, a read
 // during a write makes it answer the last frame 14 08 01 and store nothing.
 
-import { BODY_LEN, buildPrst, frameToWire, KIND_READ, NAME_COUNT, parseFrame, READ_SLOT_PATCH, READS, withoutPedalSettings } from "../src/core/gp50/protocol.js";
+import { buildPrst, frameToWire, GP50_FORMAT, KIND_READ, NAME_COUNT, parseFrame, READ_SLOT_PATCH, READS, withoutPedalSettings } from "../src/core/gp50/protocol.js";
 
 export class FakeGp50 {
-  constructor({ slot = 2, firmware = [1, 1, 0], faults = (frames) => frames, writable = false, ackFaults = (acks) => acks, storeFault = (_, data) => data, later = (fn) => setTimeout(fn, 1), keepsPedal = false } = {}) {
+  constructor({ slot = 2, firmware = [1, 1, 0], faults = (frames) => frames, writable = false, ackFaults = (acks) => acks, storeFault = (_, data) => data, later = (fn) => setTimeout(fn, 1), keepsPedal = false, format = GP50_FORMAT, listNumber = (i) => i } = {}) {
     this.slot = slot;
     this.firmware = firmware;
-    Object.assign(this, { faults, writable, ackFaults, storeFault, later, keepsPedal });
+    this.writeFrames = Math.ceil((6 + 16 + format.bodyLen) / 19); // 29 for a GP-50, 26 for a GP-5
+    Object.assign(this, { faults, writable, ackFaults, storeFault, later, keepsPedal, format, listNumber });
     this.stored = []; // slots written, in order
     this.incoming = []; // the write in progress: payload so far
     this.nextFrame = 0;
@@ -21,9 +22,9 @@ export class FakeGp50 {
     this.sent = []; // every message the app sent
     this.refused = [];
     this.names = Array.from({ length: NAME_COUNT }, (_, i) => `Fake ${String(i).padStart(2, "0")}`);
-    this.bodies = Array.from({ length: NAME_COUNT }, (_, s) => Array.from({ length: BODY_LEN }, (_, i) => (i * 7 + s) & 0xff));
-    this.input = { name: "GP-50", id: "fake-in", onmidimessage: null };
-    this.output = { name: "GP-50", id: "fake-out", send: (msg) => this._receive(Array.from(msg)) };
+    this.bodies = Array.from({ length: NAME_COUNT }, (_, s) => Array.from({ length: format.bodyLen }, (_, i) => (i * 7 + s) & 0xff));
+    this.input = { name: format.kind, id: "fake-in", onmidimessage: null };
+    this.output = { name: format.kind, id: "fake-out", send: (msg) => this._receive(Array.from(msg)) };
   }
 
   /** The selected patch. */
@@ -38,7 +39,7 @@ export class FakeGp50 {
   _receive(msg) {
     this.sent.push(msg);
     const f = parseFrame(msg);
-    if (this.writable && f.ok && f.total === 29) {
+    if (this.writable && f.ok && f.total === this.writeFrames) {
       this._receiveWrite(f);
       return;
     }
@@ -74,21 +75,21 @@ export class FakeGp50 {
   _store(slot, data) {
     this.names[slot] = String.fromCharCode(...data.slice(0, 16)).split(String.fromCharCode(0))[0];
     // As the real pedal: no expression pedal setting is kept from a write.
-    this.bodies[slot] = this.keepsPedal ? data.slice(16) : Array.from(withoutPedalSettings(buildPrst("", data.slice(16))).slice(0x29));
+    this.bodies[slot] = this.keepsPedal ? data.slice(16) : Array.from(withoutPedalSettings(buildPrst("", data.slice(16), this.format)).slice(0x29));
     this.stored.push(slot);
   }
 
   _answer(fn, args) {
     if (fn === READ_SLOT_PATCH && args.length === 4) return [0xff, 0xff, 0xff, 0xff, ...this._nameBytes(args[0]), ...this.bodies[args[0]]];
     if (args.length) return null;
-    if (fn === READS.slot) return [this.slot, 0];
+    if (fn === READS.slot) return this.format === GP50_FORMAT ? [this.slot, 0] : [this.slot, 0, 0, 0]; // the GP-5 pads it to 4 bytes
     if (fn === READS.patch) return this.body;
     if (fn === READS.settings) {
       const [major, minor, patch] = this.firmware;
       return [1, 1, 4, 0, patch, minor, major, 1, 2, 2, 4, 0, 50, 0, 0, 0];
     }
     if (fn === READS.names) {
-      return this.names.flatMap((_, i) => [i, 0, 0, 0, ...this._nameBytes(i)]);
+      return this.names.flatMap((_, i) => [this.listNumber(i), 0, 0, 0, ...this._nameBytes(i)]);
     }
     return null;
   }

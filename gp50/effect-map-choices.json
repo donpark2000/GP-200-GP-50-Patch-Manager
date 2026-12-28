@@ -1,5 +1,5 @@
 {
-  "about": "Judgments the effect map can't take from Valeton's files: near matches (suggested by Claude by the developer's rules, for the developer to review), each with its reason. Used by tools/make-effect-map.js. Between two different effects, controls pair by name only; \"controls\" pairs a control with a differently named one, and null drops it. \"standIn\": an effect with nothing like it on the other pedal is replaced by this one, switched off, at its defaults (no settings carried); \"inModule\" gives the stand-in for another module the effect can sit in. \"offsets\": tweaks heard in the module sound tests (developer, 2026-11-27): by the target control's name, the amount gp50/convert.js adds to the value the control would get (the patch's own, or the default for one the source lacks), stopped at 5 and 95 and never moved the other way; 0-100 knobs only. \"heard\": the sound test they come from. \"set\": a switch or menu the GP-200 effect lacks, set to the value the developer chose in the sound tests instead of the target's default (developer, 2026-12-06).",
+  "about": "Judgments the effect map can't take from Valeton's files: near matches (suggested by Claude by the developer's rules, for the developer to review), each with its reason. Used by tools/make-effect-map.js. Between two different effects, controls pair by name only; \"controls\" pairs a control with a differently named one, and null drops it. \"standIn\": an effect with nothing like it on the other pedal is replaced by this one, switched off, at its defaults (no settings carried); \"inModule\" gives the stand-in for another module the effect can sit in. \"offsets\": tweaks heard in the module sound tests (developer, 2026-11-27): by the target control's name, the amount gp50/convert.js adds to the value the control would get (the patch's own, or the default for one the source lacks), stopped at 5 and 95 and never moved the other way; 0-100 knobs only. \"heard\": the sound test they come from. \"set\": a switch or menu the GP-200 effect lacks, set to the value the developer chose in the sound tests instead of the target's default (developer, 2026-12-06). \"toGp5\": the GP-5 uses the GP-50's matches; only an effect whose match the GP-5 lacks has one here. \"note\": who chose a pick and how, where \"why\" (shown in a patch's report) doesn't say.",
   "conflicts": {},
   "toGp200": {
     "0x03000022": {
@@ -1486,6 +1486,155 @@
         "Decay": 20
       },
       "heard": "Developer's listening, 2026-12-06, RVB bank 39"
+    }
+  },
+  "toGp5": {
+    "fromGp200": {
+      "0x01000000": {
+        "name": "AC Refiner",
+        "to": "0x00000001",
+        "toName": "COMP4",
+        "standIn": true,
+        "why": "the GP-5 has no acoustic simulator",
+        "note": "Claude, 2026-12-28, not heard: the developer's rule for effects with nothing like them (COMP4 in PRE, switched off)"
+      },
+      "0x01000001": {
+        "name": "AC Sim",
+        "to": "0x00000001",
+        "toName": "COMP4",
+        "standIn": true,
+        "why": "the GP-5 has no acoustic simulator",
+        "note": "Claude, 2026-12-28, not heard: the developer's rule for effects with nothing like them (COMP4 in PRE, switched off)"
+      },
+      "0x05000001": {
+        "name": "V-Wah",
+        "to": "0x0100000F",
+        "toName": "Toucher",
+        "why": "the GP-5 has no pedal wah; this touch wah follows your picking",
+        "note": "Developer, 2026-12-27: wahs go to Toucher (jadebeer's mapping)"
+      },
+      "0x05000006": {
+        "name": "S-Wah",
+        "to": "0x0100000F",
+        "toName": "Toucher",
+        "why": "the GP-5 has no pedal wah; this touch wah follows your picking",
+        "note": "Developer, 2026-12-27: wahs go to Toucher (jadebeer's mapping)"
+      },
+      "0x05000007": {
+        "name": "B-Wah",
+        "to": "0x0100000F",
+        "toName": "Toucher",
+        "why": "the GP-5 has no pedal wah; this touch wah follows your picking",
+        "note": "Developer, 2026-12-27: wahs go to Toucher (jadebeer's mapping)"
+      },
+      "0x05000008": {
+        "name": "C-Wah",
+        "to": "0x0100000F",
+        "toName": "Toucher",
+        "why": "the GP-5 has no pedal wah; this touch wah follows your picking",
+        "note": "Developer, 2026-12-27: wahs go to Toucher (jadebeer's mapping)"
+      },
+      "0x0500000A": {
+        "name": "P-Wah",
+        "to": "0x0100000F",
+        "toName": "Toucher",
+        "why": "the GP-5 has no pedal wah; this touch wah follows your picking",
+        "note": "Developer, 2026-12-27: wahs go to Toucher (jadebeer's mapping)"
+      },
+      "0x0A00003C": {
+        "name": "AC",
+        "to": "0x0A000011",
+        "toName": "J-120 2x12",
+        "why": "the GP-5 has no acoustic body; this is its cleanest cab",
+        "note": "Claude, 2026-12-28, not heard: Jazz Chorus, the nearest to neutral"
+      },
+      "0x0A00003D": {
+        "name": "AC Dream",
+        "to": "0x0A000011",
+        "toName": "J-120 2x12",
+        "why": "the GP-5 has no acoustic body; this is its cleanest cab",
+        "note": "Claude, 2026-12-28, not heard: Jazz Chorus, the nearest to neutral"
+      },
+      "0x0A00003E": {
+        "name": "OM",
+        "to": "0x0A000011",
+        "toName": "J-120 2x12",
+        "why": "the GP-5 has no acoustic body; this is its cleanest cab",
+        "note": "Claude, 2026-12-28, not heard: Jazz Chorus, the nearest to neutral"
+      },
+      "0x0A00003F": {
+        "name": "JUMBO",
+        "to": "0x0A000011",
+        "toName": "J-120 2x12",
+        "why": "the GP-5 has no acoustic body; this is its cleanest cab",
+        "note": "Claude, 2026-12-28, not heard: Jazz Chorus, the nearest to neutral"
+      },
+      "0x0A000040": {
+        "name": "Bird",
+        "to": "0x0A000011",
+        "toName": "J-120 2x12",
+        "why": "the GP-5 has no acoustic body; this is its cleanest cab",
+        "note": "Claude, 2026-12-28, not heard: Jazz Chorus, the nearest to neutral"
+      },
+      "0x0A000041": {
+        "name": "GA",
+        "to": "0x0A000011",
+        "toName": "J-120 2x12",
+        "why": "the GP-5 has no acoustic body; this is its cleanest cab",
+        "note": "Claude, 2026-12-28, not heard: Jazz Chorus, the nearest to neutral"
+      },
+      "0x0A000042": {
+        "name": "Classic AC",
+        "to": "0x0A000011",
+        "toName": "J-120 2x12",
+        "why": "the GP-5 has no acoustic body; this is its cleanest cab",
+        "note": "Claude, 2026-12-28, not heard: Jazz Chorus, the nearest to neutral"
+      },
+      "0x0A000043": {
+        "name": "Mandolin",
+        "to": "0x0A000011",
+        "toName": "J-120 2x12",
+        "why": "the GP-5 has no acoustic body; this is its cleanest cab",
+        "note": "Claude, 2026-12-28, not heard: Jazz Chorus, the nearest to neutral"
+      },
+      "0x0A000044": {
+        "name": "Fretless Bass",
+        "to": "0x0A000038",
+        "toName": "AMPG 4x10",
+        "why": "the GP-5 has no acoustic body; this is its bass cab",
+        "note": "Claude, 2026-12-28, not heard: as the developer's rule for bass cabs"
+      },
+      "0x0A000045": {
+        "name": "Double Bass",
+        "to": "0x0A000038",
+        "toName": "AMPG 4x10",
+        "why": "the GP-5 has no acoustic body; this is its bass cab",
+        "note": "Claude, 2026-12-28, not heard: as the developer's rule for bass cabs"
+      }
+    },
+    "fromGp50": {
+      "0x01000001": {
+        "name": "AC Sim",
+        "to": "0x00000001",
+        "toName": "COMP4",
+        "standIn": true,
+        "why": "the GP-5 has no acoustic simulator",
+        "note": "Claude, 2026-12-28, not heard: the developer's rule for effects with nothing like them (COMP4 in PRE, switched off)"
+      },
+      "0x05000008": {
+        "name": "C-Wah",
+        "to": "0x0100000F",
+        "toName": "Toucher",
+        "why": "the GP-5 has no pedal wah; this touch wah follows your picking",
+        "note": "Developer, 2026-12-27: wahs go to Toucher (jadebeer's mapping)"
+      },
+      "0x0A00003C": {
+        "name": "AC",
+        "to": "0x0A000011",
+        "toName": "J-120 2x12",
+        "why": "the GP-5 has no acoustic body; this is its cleanest cab",
+        "note": "Claude, 2026-12-28, not heard: Jazz Chorus, the nearest to neutral"
+      }
     }
   }
 }

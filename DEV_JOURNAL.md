@@ -11353,3 +11353,75 @@ published.
 
 **Purged** (developer, 2026-12-28: "Yes, purge it"): `GP-200-testing\2026-12-27_gp5-stage1`
 (only `REVIEW.md`) sent to the Recycle Bin; its results are in this entry.
+
+## 2026-12-28: GP-5 stage 2 built on the branch `gp5` (Claude)
+
+**Goal and pass criteria** (DESIGN.md, the stages table): the suite passes on a
+simulated GP-5; the 50 factory patches convert with no leftover Sync or Trail values
+and no CTRL 2 nobody set. **Met.** What was built: DESIGN.md, "As built in stage 2".
+The choices, for the developer: `GP-200-testing\2026-12-28_gp5-stage2\REVIEW.md`.
+
+**Evidence, on real patches** (a script outside the repo reads every converted patch
+back and checks each value against the target's controls):
+
+| Conversion | Patches | Values checked | Problems |
+|---|---|---|---|
+| GP-5 factory -> GP-200 | 50 | 8,250 | 0 |
+| GP-5 factory -> GP-50 | 50 | 4,000 | 0 |
+| GP-200 backup -> GP-5 | 256 | 20,480 | 0 |
+| those, as GP-50 patches -> GP-5 | 256 | 20,480 | 0 |
+
+- 45 of the 50 factory patches reach the GP-50 with an empty report; the other 5
+  say that a Trail of 50 was taken as On (01, 03, 19, 22, 38).
+- GP-5 -> GP-50 -> GP-5 gives the same bytes for 1 of 50. The others differ only by
+  130 leftover values where there is no control, now 0, and those 5 Trails.
+- **The GP-200's and GP-50's own conversions haven't changed:** 512 conversions of
+  the backup, patches and reports, have the same checksum before and after.
+
+**The suite:** 489 tests pass (450 before). **27 deliberate breaks**, each in a
+throwaway copy: 24 caught at first. The three missed (the app's write guard taken
+out, in two places; the test page's last read of all 100 not looked at) now have
+tests that catch them. A first try at 60 ms time limits in the new tests failed when
+the computer was busy; they are 400 ms now. Older tests
+that measure real time (`tuning`, `gp50`, `gp50-cli`) also failed now and then, on the
+old code too, but only in Claude's own runner, which started about 40 processes at
+once. `npm test` passed all three times it was run on this code (489, about 19.5 s)
+and twice on the code before it (450, about 19 s).
+
+**In a browser** (Chromium, simulated pedals): the scan finds three pedals; two
+GP-200 patches restored to GP-5 slots 60 and 61, converted and read back; two GP-5
+patches converted for the GP-50; with `&guard` Restore and Template are greyed out
+with the reason, and Back up works. The test page: all eight steps pass, 100 patches
+moved and put back, and the results file has every verdict and the log (5.4 MB). With
+three cards Home scrolled sideways in windows narrower than about 745 px; they now
+go to a second row, and the two-pedal layout is as before.
+
+**Learned while building:**
+- The GP-5's device tag is at byte 57, not 61, found by writing a factory patch back
+  and comparing bytes.
+- On the test page a second Connect closed the old connection after opening the new
+  one; both use one port, so the new one went deaf and step 8 could not have run
+  after a stopped write. Found by a test; it now closes first.
+- **A wah on the GP-200's expression pedal, "off" on the GP-5, mostly means no
+  Toucher at all.** In 5 of the 256 backup patches a wah is on (2B, 4A, 6D, 15A,
+  29C), always worked by the pedal. Counted as off, it loses the GP-5's one PRE place:
+  in four to a PRE effect that is itself off, in 15A to Timmy OD, which is on. Rule
+  5.2's reason (a wah left at one setting) doesn't hold for a touch wah, so Claude now
+  leans to on; built as off, as the plan suggested, for the developer to decide.
+- `npm run serve` starts `python`; a Mac usually has only `python3`. It matters if
+  jadebeer runs the branch on a Mac. Not changed: goes with the open question of a
+  local server that tells browsers to keep no copies.
+
+**Not proved:** anything on a real GP-5: port names, an empty patch's name, the
+firmware reply, and writing (others' evidence only); how any match sounds; the
+page in Edge, Chrome or on a Mac.
+
+**Status (start here next session), 2026-12-28, stage 2 built, replaces the ones
+above:** topic: GP-5 support with jadebeer. **Next:** the developer reads
+`GP-200-testing\2026-12-28_gp5-stage2\REVIEW.md` and answers its questions (pedal
+wahs on or off; the acoustic matches; the local server); then stage 3, jadebeer's
+test on the real GP-5 with `gp5/index.html`, once the developer says so. Also due:
+the milestone look at the rules (RULES.md). **With the developer:** the reply to
+jadebeer (exact firmware versions; may the GP-5's patches be overwritten);
+jadebeer's share of the listening; the untested "works on a Mac" wording. 1.3.4 is
+live; `gp5` isn't published.

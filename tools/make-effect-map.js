@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Make the GP-200 <-> GP-50 effect map from Valeton's own installed files
+// Make the GP-200 <-> GP-50 effect map, with the GP-5's differences, from Valeton's own installed files
 // (src/core/gp50/effect-map.js says which), plus gp50/effect-map-choices.json.
 //
 //   node tools/make-effect-map.js                 write src/core/gp50/effect-map.json and gp50/EFFECT_MAP.md
 //   node tools/make-effect-map.js --check         exit 1 if those two files are stale
 //   node tools/make-effect-map.js --patches <.prst, folder or .zip>...
 //                                                 also check the map against real patches of either pedal
-// Options: --gp200 <folder with algorithm.xml>, --gp50 <module50_data.json>, --verbose.
+// Options: --gp200 <folder with algorithm.xml>, --gp50 <module50_data.json>, --gp5 <module_data.json>, --verbose.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,17 +16,19 @@ import { readZip } from "../src/core/unzip.js";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const DEFAULT_GP200 = "C:/Program Files/Valeton/GP-200/Resource/GP-200/File";
 export const DEFAULT_GP50 = "C:/Program Files/Valeton Suite/Valeton Suite/data/flutter_assets/assets/data/module50_data.json";
+export const DEFAULT_GP5 = "C:/Program Files/Valeton Suite/Valeton Suite/data/flutter_assets/assets/data/module_data.json";
 export const OUT_JSON = path.join(ROOT, "src", "core", "gp50", "effect-map.json");
 export const OUT_MD = path.join(ROOT, "gp50", "EFFECT_MAP.md");
 export const CHOICES = path.join(ROOT, "gp50", "effect-map-choices.json");
 
 /** The map and review page, as the text the files should hold. */
-export function makeFiles({ gp200Dir = DEFAULT_GP200, gp50Json = DEFAULT_GP50, choicesPath = CHOICES } = {}) {
+export function makeFiles({ gp200Dir = DEFAULT_GP200, gp50Json = DEFAULT_GP50, gp5Json = DEFAULT_GP5, choicesPath = CHOICES } = {}) {
   const gp200 = parseGp200Xml(fs.readFileSync(path.join(gp200Dir, "algorithm.xml"), "utf8"));
   const descriptions = parseGp200Descriptions(fs.readFileSync(path.join(gp200Dir, "description_en.xml"), "utf8"));
   const gp50 = parseGp50Json(fs.readFileSync(gp50Json, "utf8"));
+  const gp5 = parseGp50Json(fs.readFileSync(gp5Json, "utf8")); // the same shape
   const choices = JSON.parse(fs.readFileSync(choicesPath, "utf8"));
-  const map = buildMap({ gp200, gp50, descriptions, choices });
+  const map = buildMap({ gp200, gp50, gp5, descriptions, choices });
   return { map, json: stringify(map), md: renderReview(map), problems: checkMap(map) };
 }
 
@@ -87,12 +89,14 @@ async function main(argv) {
     else if (a === "--verbose") opt.verbose = true;
     else if (a === "--gp200") opt.gp200Dir = argv[++i];
     else if (a === "--gp50") opt.gp50Json = argv[++i];
+    else if (a === "--gp5") opt.gp5Json = argv[++i];
     else if (a === "--patches") { while (argv[i + 1] && !argv[i + 1].startsWith("--")) opt.patches.push(argv[++i]); }
     else { console.error(`Unknown option ${a}`); return 2; }
   }
   const { map, json, md, problems } = makeFiles(opt);
   const counts = (dir) => Object.values(map[dir]).reduce((t, e) => ((t[e.match] = (t[e.match] || 0) + 1), t), {});
   console.log(`GP-200 effects: ${Object.keys(map.gp200).length}; GP-50 effects: ${Object.keys(map.gp50).length}`);
+  console.log(`GP-5: lacks ${map.gp5.lacks.length} of them, no Sync on ${map.gp5.noSync.length}; ${Object.keys(map.gp5FromGp200).length + Object.keys(map.gp5FromGp50).length} matches of its own`);
   console.log(`GP-50 to GP-200: ${JSON.stringify(counts("toGp200"))}`);
   console.log(`GP-200 to GP-50: ${JSON.stringify(counts("toGp50"))}`);
   if (problems.length) { console.log(`Map problems: ${problems.length}`); problems.forEach((p) => console.log("  " + p)); }

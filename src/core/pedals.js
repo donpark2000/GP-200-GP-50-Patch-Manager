@@ -8,10 +8,11 @@
 // and "200" in the name, findGp200Ports) narrowed so another pedal of the
 // family isn't taken for a GP-200 (developer, 2026-12-08; journal "Only the
 // two pedals"). Real names seen: "GP-200", "Valeton GP-200 Subdevice",
-// "GP-50", "Valeton GP-50 Subdevice".
+// "GP-50", "Valeton GP-50 Subdevice". The GP-5's (isGp5Name) follows the GP-50's;
+// no GP-5's port has been seen.
 //
 // The app's pedal interface, one module per pedal (gp200-pedal.js,
-// gp50-pedal.js), in two parts:
+// gp50-pedal.js, gp5-pedal.js), in two parts:
 // - a kind (KINDS[kind]), what is known without the pedal: count,
 //   emptyName / isEmpty(name), label(slot) for files and the log,
 //   displayLabel(slot), parseLabel(text), example / startExample (for the
@@ -29,25 +30,27 @@
 import { findGp200Ports } from "./device.js";
 import { GP200_KIND, Gp200Pedal } from "./gp200-pedal.js";
 import { GP50_KIND, Gp50Pedal } from "./gp50-pedal.js";
+import { GP5_KIND, Gp5Pedal } from "./gp5-pedal.js";
 import { fileKind } from "./gp50/restore.js";
-import { isGp50Name } from "./gp50/device.js";
+import { isGp50Name, isGp5Name } from "./gp50/device.js";
 
 /** The pedals the app knows, in the order they're shown. */
-export const PEDAL_KINDS = ["GP-200", "GP-50"];
+export const PEDAL_KINDS = ["GP-200", "GP-50", "GP-5"];
 
-export const KINDS = Object.freeze({ "GP-200": GP200_KIND, "GP-50": GP50_KIND });
+export const KINDS = Object.freeze({ "GP-200": GP200_KIND, "GP-50": GP50_KIND, "GP-5": GP5_KIND });
 
-/** Which pedal a .prst is for, by its content, never its name: "GP-200", "GP-50" or null. */
+/** Which pedal a .prst is for, by its content, never its name: "GP-200", "GP-50", "GP-5" or null. */
 export const pedalOfFile = fileKind;
 
 /**
  * A connection to one pedal over its port pair (findPedals' `found`).
- * @param {"GP-200"|"GP-50"} kind
+ * @param {"GP-200"|"GP-50"|"GP-5"} kind
  * @param {{input: object, output: object, log: import("./log.js").Logger, deviceOptions?: object}} opts
  */
 export function openPedal(kind, opts) {
   if (kind === "GP-200") return new Gp200Pedal(opts);
   if (kind === "GP-50") return new Gp50Pedal(opts);
+  if (kind === "GP-5") return new Gp5Pedal(opts);
   throw new Error(`no pedal called "${kind}"`);
 }
 
@@ -66,13 +69,13 @@ const isGp200Name = (name) => {
 
 /** The pedal a port's name belongs to, or null (also when it fits more than one rule). */
 export function pedalOfPortName(name) {
-  const kinds = [isGp200Name(name) && "GP-200", isGp50Name(name) && "GP-50"].filter(Boolean);
+  const kinds = [isGp200Name(name) && "GP-200", isGp50Name(name) && "GP-50", isGp5Name(name) && "GP-5"].filter(Boolean);
   return kinds.length === 1 ? kinds[0] : null;
 }
 
 /**
- * A GP pedal the app doesn't work with, by its port's name ("Valeton GP-5
- * Subdevice" -> "GP-5"), or null. A name with a supported pedal's number that
+ * A GP pedal the app doesn't work with, by its port's name ("Valeton GP-150
+ * Subdevice" -> "GP-150"), or null. A name with a supported pedal's number that
  * its own rule missed ("GP-200LTX") is null too: the port picker is for those.
  */
 export function unsupportedPedal(name) {

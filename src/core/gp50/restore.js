@@ -1,28 +1,28 @@
-// Restoring GP-50 patches: files -> which patch goes where -> write and read
+// Restoring GP-50 and GP-5 patches: files -> which patch goes where -> write and read
 // back each one. No DOM code. Ordering and placement follow the GP-200 app's
 // restore (src/core/upload.js): by leading number if every file has one,
 // else alphabetical; consecutive slots; a file that can't be used keeps its
 // position and that slot is left unchanged.
 
 import { expandSources } from "../upload.js";
-import { diffOffsets, NAME_COUNT, withoutPedalSettings } from "./protocol.js";
+import { diffOffsets, FORMATS, NAME_COUNT, withoutPedalSettings } from "./protocol.js";
 import { assertPrst } from "./write-protocol.js";
 
 /** Which pedal a .prst is for, by its first bytes, never its name. */
 export function fileKind(data) {
   const starts = (text) => text.split("").every((c, i) => data[i] === c.charCodeAt(0));
   if (starts("TSRP")) return "GP-200";
-  if (starts("GP-50\0")) return "GP-50";
+  for (const kind of Object.keys(FORMATS)) if (starts(`${kind}\0`)) return kind;
   return null;
 }
 
-/** Why this file can't go on a GP-50, or null. */
-export function fileProblem(data) {
+/** Why this file can't go on a GP-50 (or a GP-5, `pedal`), or null. */
+export function fileProblem(data, pedal = "GP-50") {
   const kind = fileKind(data);
-  if (kind === "GP-200") return "this is a GP-200 patch, and the pedal is a GP-50";
-  if (!kind) return "not a GP-50 patch file";
+  if (kind && kind !== pedal) return `this is a ${kind} patch, and the pedal is a ${pedal}`;
+  if (!kind) return `not a ${pedal} patch file`;
   try {
-    assertPrst(data);
+    assertPrst(data, FORMATS[pedal]);
     return null;
   } catch (err) {
     return err.message;

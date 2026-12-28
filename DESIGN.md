@@ -815,8 +815,9 @@ needed (power cycles and listening are saved up).
 ## GP-5 support (plan)
 
 Agreed with the developer 2026-12-27 (journal, 2026-12-26 and 2026-12-27).
-**Stage 1 is done (2026-12-28) on the branch `gp5`:** built, and tested by the
-developer on both pedals (journal, that date); nothing is published, and the published app stays
+**Stages 1 and 2 are built (2026-12-28) on the branch `gp5`:** stage 1 tested by
+the developer on both pedals, stage 2 on a simulated GP-5 only (journal, that
+date); nothing is published, and the published app stays
 GP-200 and GP-50 only until stage 5. It replaces, for the GP-5 only, "Only the two pedals"
 and the GP-5's place in "Out of scope still" above.
 
@@ -858,7 +859,7 @@ matches, and can send pull requests, which only the developer merges.
   replaces Claude's choice, that after the first scan a pedal plugged in shows
   by itself): unplugging one removes it at once, and plugged back in it waits
   for the next scan (`portsSeen` in `src/core/pedals.js`). A GP pedal the app doesn't work with is named by the number in its
-  port's name; until stage 2 that includes the GP-5. Its ports are never
+  port's name (the GP-5 too, until stage 2). Its ports are never
   offered in the port picker.
 - **Source and target:** every conversion names both. `CONVERTERS` in
   `pedal-files.js` lists the pairs, and `targetsFor` what a pedal's files can
@@ -874,6 +875,31 @@ matches, and can send pull requests, which only the developer merges.
   Safari themselves not tried).
 - Unplugging the pedal worked on doesn't leave Convert, unless a write was
   cut off; then Home shows the result, as from any screen.
+
+**As built in stage 2** (Claude, 2026-12-28, for the developer's review; journal,
+that date). Tested on a simulated GP-5 only:
+- **The GP-5's file and messages** share the GP-50's code: `GP5_FORMAT` beside
+  `GP50_FORMAT` in `src/core/gp50/protocol.js`. 507 bytes, told by its content; a
+  patch is written in 26 frames (GP-50: 29). `src/core/gp5-pedal.js` is the pedal:
+  100 patches, 00 to 99, files `gp5_...`.
+- **One effect map:** `gp50/effect-map-choices.json` has a `toGp5` part with only
+  the GP-5's differences, and `gp5View` in `effect-map.js` works out the GP-5's
+  four directions from it and the GP-50's map. GP-50 to GP-5 is direct, not by way
+  of the GP-200. The rules: `gp50/CONVERSION_RULES.md`, section 10.
+- **The scan** finds the GP-5 as a pedal like the others; its Home card says it is
+  still being tested.
+- **Writing to a GP-5 is off in the app** (Restore and Template greyed out, with
+  the reason) until the test page, in the same browser, has matched all 100 patches
+  with Valeton Suite's export and the owner has agreed. To be taken out at stage 5.
+  The simulated pedal is exempt (`?dev&fake`), unless `&guard` is added.
+- **The test page,** `gp5/index.html`, not published: connect; read the names; back
+  up twice and compare; compare with Suite's export; the owner's OK; write one
+  patch and put it back; move every patch by one; put them back. Each step says
+  what it checks and waits for the one before. "Save results" saves the verdicts
+  and the log. `?fake` runs it on a simulated pedal.
+- **Assumed, for a real GP-5 to settle:** an empty patch is named "GP-5"; its port's
+  name has "GP-5" in it; its firmware is read as the GP-50's is (if that reply can't
+  be read, connecting goes on without it).
 
 **Stages,** all on one branch, published as one release:
 
@@ -897,10 +923,11 @@ If testing stops partway, stage 1 can be released with the GP-5 left out.
 - Reads come first. Nothing is written until the backup has matched and the
   owner has agreed to writes on their pedal.
 
-**To settle by stage 2:** what the acoustic simulators and acoustic cabs
+**Built with Claude's choice, for the developer to confirm** (`gp50/CONVERSION_RULES.md`,
+section 10): what the acoustic simulators and acoustic cabs
 become (jadebeer's converter has no match either; try candidates by ear);
 whether a wah the expression pedal worked is on or off as Toucher (Claude
-suggests off, as rule 5.2 does for the GP-50, said in the report). **By
+suggests off, as rule 5.2 does for the GP-50, said in the report: built so). **By
 stage 5:** whether the app's name, "GP-200 & GP-50 Patch Manager", changes.
 
 ## Phases

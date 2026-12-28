@@ -1,5 +1,7 @@
-// GP-50 messages and .prst layout. Experiment, READ ONLY (DEV_JOURNAL.md,
-// 2026-11-22); separate from the GP-200 app and never published.
+// GP-50 and GP-5 messages and .prst layout (DEV_JOURNAL.md, 2026-11-22 and,
+// for the GP-5, 2026-12-26). The GP-5 uses the GP-50's messages; only the
+// patch differs, so what differs is in a format (GP50_FORMAT, GP5_FORMAT) and
+// everything else takes one, the GP-50's by default.
 //
 // Facts from drewmerc302/valeton-gp50 (MIT, (c) 2026 Andrew Mercurio) and
 // grzmol/VLTN-Tone-Studio (GPL-3.0), not yet confirmed on our pedal:
@@ -7,6 +9,8 @@
 //   crc     = CRC-8, poly 0x07, over the frame after the crc byte
 //   on wire = F0, each byte as two nibbles (high first), F7
 //   payload = [kind, function, ...]; kind 0x12 reads, kind 0x11 CHANGES the pedal
+// GP-5: the same, from the same projects and OpenGP5/Launchpad (MIT), none of
+// it yet seen by us on a real GP-5; the file from its 50 factory patches.
 
 export const KIND_READ = 0x12;
 
@@ -24,8 +28,21 @@ export const BODY_LEN = 511;
 export const PRST_LEN = 552;
 export const NAME_COUNT = 100;
 const NAME_LEN = 16;
-// 0x00-0x13 of every GP-50 .prst seen so far.
-const PRST_HEAD = [0x47, 0x50, 0x2d, 0x35, 0x30, ...new Array(13).fill(0), 0x01, 0x00];
+const TAIL_AT = 0x15; // a .prst from here on is what a slot read returns
+/** 0x00-0x13 of every .prst seen of that pedal: its name, then 01 00 at 0x12. */
+const headOf = (kind) => Uint8Array.from({ length: 0x14 }, (_, i) => (i === 0x12 ? 1 : kind.charCodeAt(i) || 0));
+const format = (kind, prstLen, extra) => Object.freeze({ kind, prstLen, bodyLen: prstLen - TAIL_AT - 4 - NAME_LEN, head: headOf(kind), ...extra });
+
+/** What differs between the two pedals' patches. */
+export const GP50_FORMAT = format("GP-50", PRST_LEN, { namesInOrder: true });
+/**
+ * The GP-5's patch: no expression pedal and no CTRL state bytes, a 4-byte
+ * volume. `namesInOrder`: two other projects saw a number beside a name that
+ * wasn't its place in the list (journal 2026-12-26), so that is only logged;
+ * a backup still checks each patch's name against the list.
+ */
+export const GP5_FORMAT = format("GP-5", 507, { namesInOrder: false });
+export const FORMATS = Object.freeze({ "GP-50": GP50_FORMAT, "GP-5": GP5_FORMAT });
 
 export function crc8(bytes) {
   let c = 0;
@@ -125,16 +142,25 @@ function text(bytes) {
   return String.fromCharCode(...(end < 0 ? bytes : bytes.slice(0, end)));
 }
 
-/** 100 x [u32 slot, 16-byte name] */
-export function decodeNames(data) {
+/**
+ * 100 x [u32 slot, 16-byte name]
+ * @param {(odd: {place: number, says: number}[]) => void} [onOdd] told of the
+ *   numbers that aren't the name's place; without it one is an error
+ */
+export function decodeNames(data, onOdd = null) {
   const rec = 4 + NAME_LEN;
   if (data.length !== NAME_COUNT * rec) throw new Error(`Names reply is ${data.length} bytes, expected ${NAME_COUNT * rec}`);
   const names = [];
+  const odd = [];
   for (let i = 0; i < data.length; i += rec) {
     const slot = u32(data, i);
-    if (slot !== i / rec) throw new Error(`Name ${i / rec} says it is slot ${slot}`);
+    if (slot !== i / rec) {
+      if (!onOdd) throw new Error(`Name ${i / rec} says it is slot ${slot}`);
+      odd.push({ place: i / rec, says: slot });
+    }
     names.push(text(data.slice(i + 4, i + rec)));
   }
+  if (odd.length) onOdd(odd);
   return names;
 }
 
@@ -161,20 +187,20 @@ export function decodeSettings(data) {
 }
 
 /** A .prst as Valeton Suite is said to export it: header, CRC, name, then the body as read. */
-export function buildPrst(name, body) {
-  if (body.length !== BODY_LEN) throw new Error(`Patch is ${body.length} bytes, expected ${BODY_LEN}`);
+export function buildPrst(name, body, fmt = GP50_FORMAT) {
+  if (body.length !== fmt.bodyLen) throw new Error(`Patch is ${body.length} bytes, expected ${fmt.bodyLen}`);
   const nameBytes = Array.from({ length: NAME_LEN }, (_, i) => (i < name.length ? name.charCodeAt(i) & 0xff : 0));
-  return prstFromTail([0xff, 0xff, 0xff, 0xff, ...nameBytes, ...body]);
+  return prstFromTail([0xff, 0xff, 0xff, 0xff, ...nameBytes, ...body], fmt);
 }
 
-const prstFromTail = (tail) => Uint8Array.from([...PRST_HEAD, crc8(tail), ...tail]);
+const prstFromTail = (tail, fmt) => Uint8Array.from([...fmt.head, crc8(tail), ...tail]);
 
 /** A slot read's reply: FF FF FF FF, name, body, i.e. a .prst from 0x15 on. */
-export function decodeSlotPatch(data) {
-  const want = PRST_LEN - 0x15;
+export function decodeSlotPatch(data, fmt = GP50_FORMAT) {
+  const want = fmt.prstLen - TAIL_AT;
   if (data.length !== want) throw new Error(`Slot patch is ${data.length} bytes, expected ${want}`);
   if (data.slice(0, 4).some((b) => b !== 0xff)) throw new Error(`Slot patch starts ${toHex(data.slice(0, 4))}, expected ff ff ff ff`);
-  return { name: text(data.slice(4, 4 + NAME_LEN)), prst: prstFromTail(data) };
+  return { name: text(data.slice(4, 4 + NAME_LEN)), prst: prstFromTail(data, fmt) };
 }
 
 // The expression pedal's records in a patch [where, tag, length, default].
@@ -186,8 +212,8 @@ const PEDAL_RECORDS = [[98, 0x2003, 1, 0], [103, 0x2004, 4, 0], [111, 0x2005, 4,
 
 /**
  * A patch as the pedal stores it: the pedal settings at their defaults, its
- * CRC to match. One whose records aren't where they're known to be comes back
- * unchanged.
+ * CRC to match. One whose records aren't where they're known to be (a GP-5
+ * patch has none) comes back unchanged.
  */
 export function withoutPedalSettings(prst) {
   if (!PEDAL_RECORDS.every(([at, tag, len]) => (prst[at] | (prst[at + 1] << 8)) === tag && prst[at + 2] === len && prst[at + 3] === 0)) return prst;

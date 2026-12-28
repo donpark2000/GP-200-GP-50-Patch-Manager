@@ -3,17 +3,18 @@
 // hardware. tests/ and gp50/ are never published, so this can't work on the
 // live site.
 //
-// Stage 4: both fake pedals behind a fake MIDI access, as Chrome's would
-// look with a GP-200 and a GP-50 plugged in. From the browser console:
+// Fake pedals behind a fake MIDI access, as Chrome's would look with a
+// GP-200, a GP-50 and a GP-5 plugged in. From the browser console:
 //   fakeMidi.unplug("GP-50"), fakeMidi.plug("GP-50")
 // send the same port events a real cable would. For the scan:
-//   fakeMidi.add("Valeton GP-5 Subdevice") plugs in another device (it never answers),
+//   fakeMidi.add("Valeton GP-150 Subdevice") plugs in another device (it never answers),
 //   fakeMidi.rename("GP-50", "USB MIDI Device") gives a pedal a name the app can't place.
+// Writing to the fake GP-5 is allowed; &guard keeps the app's guard on.
 
 import { skeletonBytes } from "../core/skeleton.js";
 
 const DUMP_LEN = 1176; // what the real pedal sends (journal 2026-10-02)
-const GP50_BODY_AT = 0x29; // a GP-50 .prst: header, CRC, FF FF FF FF, name, then the body a read returns
+const GP50_BODY_AT = 0x29; // a GP-50 or GP-5 .prst: header, CRC, FF FF FF FF, name, then the body a read returns
 
 function dumpNamed(name) {
   const d = skeletonBytes().slice(0x28, 0x28 + DUMP_LEN);
@@ -54,6 +55,25 @@ async function fakeGp50() {
   return pedal;
 }
 
+/** A fake GP-5, made the same way; the factory's 00-49 under other names, then empty ones. */
+async function fakeGp5() {
+  const { FakeGp50 } = await import("../../gp50/fake-gp50.js");
+  const { gp200ToGp5, gp5EmptyPrst } = await import("../core/gp50/convert.js");
+  const { GP5_FORMAT } = await import("../core/gp50/protocol.js");
+  const { loadEffectMap } = await import("../core/pedal-files.js");
+  const { exportPrst } = await import("../core/prst.js");
+  const map = await loadEffectMap();
+  const pedal = new FakeGp50({ writable: true, slot: 0, format: GP5_FORMAT });
+  const empty = gp5EmptyPrst();
+  for (let s = 0; s < 100; s++) {
+    const name = s < 50 ? `Mini ${String(s).padStart(2, "0")}` : "GP-5";
+    const prst = s < 20 ? gp200ToGp5(exportPrst(dumpNamed(name), skeletonBytes()), map).prst : empty;
+    pedal.names[s] = name;
+    pedal.bodies[s] = Array.from(prst.subarray(GP50_BODY_AT));
+  }
+  return pedal;
+}
+
 /** Give a fake's ports what Web MIDI's have, and stop answering while unplugged. */
 function asPorts(pedal, kind, name) {
   const tag = kind.toLowerCase().replace("-", "");
@@ -66,11 +86,12 @@ function asPorts(pedal, kind, name) {
   return pedal;
 }
 
-/** A MIDI access holding both fake pedals; `plug`/`unplug` act like a cable. */
+/** A MIDI access holding the fake pedals; `plug`/`unplug` act like a cable. */
 export async function fakeAccess(log) {
   const pedals = {
     "GP-200": asPorts(await fakeGp200(), "GP-200", "Fake GP-200 (developer)"),
     "GP-50": asPorts(await fakeGp50(), "GP-50", "Fake GP-50 (developer)"),
+    "GP-5": asPorts(await fakeGp5(), "GP-5", "Fake GP-5 (developer)"),
   };
   const listeners = [];
   const inputs = new Map();

@@ -1,5 +1,7 @@
 # Converting patches between the GP-200 and the GP-50: the rules
 
+(The GP-5, not published yet: section 10.)
+
 Every rule the converter uses when a patch can't be copied one to one, in one
 place. Written by hand (2026-11-25) from the decisions in `DESIGN.md` ("Both
 pedals": "Effect map" and "Converter rules"), the effect map, the converter
@@ -354,3 +356,31 @@ Recorded in the journal's open questions (Q14-Q20); the short form:
 | Q17 | The module that loses a two-for-one fight: put it in another free module if one can hold it? | A count of how often, then a rule |
 | Q18 | The GP-200 Volume module at a fixed level (not pedal-driven): fold it into patch volume? | Check how the level adds up, then listening |
 | Q20 | GP-50 fields taken but not confirmed: which on/off bit is which module, tempo, volume; do the pedals' volume scales match? | Small write tests on both pedals |
+
+## 10. The GP-5
+
+The GP-5's patch has the GP-50's ten modules and effects, less three effects and
+Sync, so sections 1 to 8 hold for it too, with these differences. Tested by
+calculation only; nothing here has been heard on a GP-5.
+
+- **C-Wah and every GP-200 wah -> Toucher** (developer, 2026-12-27, jadebeer's
+  mapping): the GP-5 has no pedal wah.
+- **A wah the expression pedal worked is off** as Toucher, and the report says so
+  (Claude, 2026-12-28, as rule 5.2; the developer to confirm). From the GP-200 it
+  then counts as an unused module, so a PRE effect keeps the GP-5's one PRE place.
+- **Acoustic simulators -> COMP4, switched off; acoustic guitar cabs -> J-120
+  2x12; acoustic bass cabs -> AMPG 4x10** (Claude, 2026-12-28, not heard; the
+  developer to confirm).
+- **No Sync on the GP-5:** a time or rate that was set by tempo goes to its default,
+  said in the report (as Q15, closed by the developer 2026-12-12: no working out from
+  the tempo). A Sync that was off is not mentioned.
+- **From the GP-5, leftovers are settled** (Claude, 2026-12-28): its files hold
+  values where the GP-50 has Sync (50 or 0.5) and sometimes 50 in Trail. A value with
+  no control becomes 0; one outside its control's range goes to the nearest end, and
+  the report says so (Trail 50 is taken as On).
+- **One CTRL:** CTRL 1 is carried, any other is reported. The GP-5's file has a
+  second mask, 7 in all 50 factory patches, that is not read as CTRL 2.
+- **No expression pedal:** its settings are reported, unless they are the usual
+  volume.
+- **GP-50 to GP-5 and back keeps modules, order, volume and tempo.** Names over 10
+  characters are shortened as for the GP-50.

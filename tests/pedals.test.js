@@ -10,17 +10,19 @@ const port = (id, name) => ({ id, name });
 test("pedalOfPortName: each pedal's own rule, real names included", () => {
   for (const n of ["GP-200", "Valeton GP-200 Subdevice", "gp200 MIDI 1"]) assert.equal(pedalOfPortName(n), "GP-200", n);
   for (const n of ["GP-50", "Valeton GP-50 Subdevice", "GP-50 MIDI 1"]) assert.equal(pedalOfPortName(n), "GP-50", n);
-  for (const n of ["GP-5", "GP-500", "GP-100", "Microsoft GS Wavetable Synth", "", undefined]) {
+  for (const n of ["GP-5", "Valeton GP-5 Subdevice", "gp-5 MIDI 1"]) assert.equal(pedalOfPortName(n), "GP-5", n);
+  for (const n of ["GP-500", "XGP-5", "GP-5X", "GP-100", "Microsoft GS Wavetable Synth", "", undefined]) {
     assert.equal(pedalOfPortName(n), null, String(n));
   }
   assert.equal(pedalOfPortName("GP-50 and GP-200"), null, "a name that fits both rules is neither");
+  assert.equal(pedalOfPortName("GP-50 and GP-5"), null);
 });
 
 test("pedalOfPortName: a GP-200LT or GP-200JR is taken for a GP-200 (developer, 2026-12-09; was left out 2026-12-08), other pedals aren't", () => {
   for (const n of ["GP 200", "Valeton GP-200 MIDI 2", "GP-200 Subdevice LTE", "GP-200LT", "Valeton GP-200JR Subdevice", "GP-200 LT", "GP-200 JR MIDI 1", "gp-200lt"]) {
     assert.equal(pedalOfPortName(n), "GP-200", n);
   }
-  for (const n of ["GP-2000", "GP-100 200", "GP-200LTX", "GP-150", "GP-5"]) assert.equal(pedalOfPortName(n), null, n);
+  for (const n of ["GP-2000", "GP-100 200", "GP-200LTX", "GP-150"]) assert.equal(pedalOfPortName(n), null, n);
   assert.equal(gp200Variant("Valeton GP-200JR Subdevice"), "JR");
   assert.equal(gp200Variant("GP-200 LT"), "LT");
   assert.equal(gp200Variant("GP-200"), null);
@@ -45,6 +47,14 @@ test("findPedals: both pedals plugged in give two pairs (ports as seen 2026-11-2
   assert.match(lines[2], /output "": not a pedal/);
 });
 
+test("findPedals: a GP-5 beside a GP-50 and a GP-200 is a pair of its own, never the GP-50's", () => {
+  const ports = (t) => [port(`${t}1`, "Valeton GP-50 Subdevice"), port(`${t}2`, "Valeton GP-5 Subdevice"), port(`${t}3`, "GP-200")];
+  const r = findPedals(ports("i"), ports("o"));
+  assert.deepEqual(Object.entries(r.found).map(([k, p]) => [k, p.input.id, p.output.id]), [["GP-200", "i3", "o3"], ["GP-50", "i1", "o1"], ["GP-5", "i2", "o2"]]);
+  assert.deepEqual([r.unclear, r.unsupported], [{}, []]);
+  assert.match(r.lines.at(-1), /Pedals found: GP-200, GP-50, GP-5$/);
+});
+
 test("findPedals: one pedal, or none", () => {
   const one = findPedals([port("a", "GP-200")], [port("b", "GP-200")]);
   assert.deepEqual(Object.keys(one.found), ["GP-200"]);
@@ -63,23 +73,23 @@ test("findPedals: two ports of one kind, or an input with no output, is unclear,
 });
 
 test("unsupportedPedal: another GP pedal is named by its number; a supported pedal's odd name and other devices aren't", () => {
-  for (const [n, want] of [["Valeton GP-5 Subdevice", "GP-5"], ["GP-150", "GP-150"], ["gp 100 MIDI 1", "GP-100"], ["GP-2000", "GP-2000"], ["GP-500", "GP-500"]]) {
+  for (const [n, want] of [["Valeton GP-150 Subdevice", "GP-150"], ["GP-180", "GP-180"], ["gp 100 MIDI 1", "GP-100"], ["GP-2000", "GP-2000"], ["GP-500", "GP-500"]]) {
     assert.equal(unsupportedPedal(n), want, n);
   }
-  for (const n of ["GP-200", "GP-200LT", "GP-50 MIDI 2", "GP-200LTX", "GP-50 and GP-200", "Microsoft GS Wavetable Synth", "XGP-5", "", undefined]) {
+  for (const n of ["GP-200", "GP-200LT", "GP-50 MIDI 2", "Valeton GP-5 Subdevice", "GP-5X", "GP-200LTX", "GP-50 and GP-200", "Microsoft GS Wavetable Synth", "XGP-5", "", undefined]) {
     assert.equal(unsupportedPedal(n), null, String(n));
   }
 });
 
 test("findPedals: ports left over can be picked by hand, never a found pedal's or an unsupported one's", () => {
-  const ports = (t) => [port(`${t}1`, "GP-200"), port(`${t}2`, "GP-5"), port(`${t}3`, "USB MIDI Device"), port(`${t}4`, "GP-50"), port(`${t}5`, "GP-50 MIDI 2")];
+  const ports = (t) => [port(`${t}1`, "GP-200"), port(`${t}2`, "GP-150"), port(`${t}3`, "USB MIDI Device"), port(`${t}4`, "GP-50"), port(`${t}5`, "GP-50 MIDI 2")];
   const r = findPedals(ports("i"), ports("o"));
   assert.deepEqual(Object.keys(r.found), ["GP-200"]);
-  assert.deepEqual(r.unsupported, ["GP-5"]);
+  assert.deepEqual(r.unsupported, ["GP-150"]);
   assert.deepEqual(r.pickable.inputs.map((p) => p.id).sort(), ["i3", "i4", "i5"]);
   assert.deepEqual(r.pickable.outputs.map((p) => p.id).sort(), ["o3", "o4", "o5"]);
-  assert.ok(r.lines.includes('MIDI input "GP-5": GP-5, which this app doesn\'t work with'), "the log says so");
-  assert.match(r.lines.at(-1), /; not supported: GP-5$/);
+  assert.ok(r.lines.includes('MIDI input "GP-150": GP-150, which this app doesn\'t work with'), "the log says so");
+  assert.match(r.lines.at(-1), /; not supported: GP-150$/);
 });
 
 test("only a scan shows a pedal; unplugging removes it at once (developer, 2026-12-28)", () => {

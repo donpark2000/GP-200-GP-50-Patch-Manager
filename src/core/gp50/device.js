@@ -1,9 +1,9 @@
-// Read-only GP-50 reader over a Web MIDI input/output pair (or the fake
+// Read-only GP-50 and GP-5 reader over a Web MIDI input/output pair (or the fake
 // pedal). One request at a time, with a quiet gap after each: other projects
 // report that the pedal locks up if requests outrun it.
 
 import {
-  assertReadOnly, BODY_LEN, buildRead, buildSlotRead, decodeNames, decodeSettings, decodeSlot, decodeSlotPatch, KIND_READ,
+  assertReadOnly, buildRead, buildSlotRead, decodeNames, decodeSettings, decodeSlot, decodeSlotPatch, GP50_FORMAT, KIND_READ,
   parseFrame, READ_SLOT_PATCH, READS, ReplyAssembler, toHex,
 } from "./protocol.js";
 
@@ -16,11 +16,17 @@ export const QUIET_MS = 1000;
 /** "GP-50", "GP-50 MIDI 1"; never GP-5, GP-500 or GP-200. */
 export const isGp50Name = (name) => /GP-50(?!\d)/i.test(name ?? "");
 
+/**
+ * "GP-5", "Valeton GP-5 Subdevice"; never GP-50, GP-500 or "XGP-5". No GP-5's
+ * port names have been seen by us; the port picker covers one this misses.
+ */
+export const isGp5Name = (name) => /(?<![a-z0-9])GP-5(?![a-z0-9])/i.test(name ?? "");
+
 const sleep = (ms) => (ms ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 
 export class Gp50Reader {
-  constructor(input, output, log, { timeoutMs = READ_TIMEOUT_MS, settleMs = SETTLE_MS, quietMs = QUIET_MS } = {}) {
-    Object.assign(this, { input, output, log, timeoutMs, settleMs, quietMs });
+  constructor(input, output, log, { timeoutMs = READ_TIMEOUT_MS, settleMs = SETTLE_MS, quietMs = QUIET_MS, format = GP50_FORMAT } = {}) {
+    Object.assign(this, { input, output, log, timeoutMs, settleMs, quietMs, format });
     this.lastRx = 0;
     this.pending = null; // the read in progress: {fn, frame(parsedFrame)}
     this.queue = Promise.resolve();
@@ -36,19 +42,23 @@ export class Gp50Reader {
   }
 
   async readSettings() { return decodeSettings(await this._read("settings")); }
-  async readNames() { return decodeNames(await this._read("names")); }
+  async readNames() {
+    return decodeNames(await this._read("names"), this.format.namesInOrder ? null : (odd) => this.log.warn(
+      `Name list: ${odd.length} number(s) that aren't the name's place in the list, taken by place: ` +
+      odd.map((o) => `${o.place} says ${o.says}`).join(", ")));
+  }
   async readSlot() { return decodeSlot(await this._read("slot")); }
 
   async readPatchBody() {
     const body = await this._read("patch");
-    if (body.length !== BODY_LEN) throw new Error(`Patch is ${body.length} bytes, expected ${BODY_LEN}`);
+    if (body.length !== this.format.bodyLen) throw new Error(`Patch is ${body.length} bytes, expected ${this.format.bodyLen}`);
     return body;
   }
 
   /** Any slot, without selecting it. */
   async readSlotPatch(slot) {
     const msg = buildSlotRead(slot);
-    return decodeSlotPatch(await this._queued(() => this._exchange(`slot ${slot}'s patch`, READ_SLOT_PATCH, msg)));
+    return decodeSlotPatch(await this._queued(() => this._exchange(`slot ${slot}'s patch`, READ_SLOT_PATCH, msg)), this.format);
   }
 
   _read(what) {

@@ -13,7 +13,7 @@
   --off: #c9cdca; --off-fg: #6f7773;
   /* Conversion (a file for the other pedal): its question and report. */
   --conv: #6d4fc2; --conv-soft: #efe9fb; --conv-fg: #4b3196;
-  --chip-gp200: #2c4472; --chip-gp50: #2b2d30;
+  --chip-gp200: #2c4472; --chip-gp50: #2b2d30; --chip-gp5: #1f5a52;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --narrow: "Arial Narrow", "Roboto Condensed", "Helvetica Neue", system-ui, sans-serif;
   --mono: ui-monospace, Consolas, "Cascadia Mono", Menlo, monospace;
@@ -115,7 +115,7 @@ button.quiet:disabled { background: transparent; border-color: var(--line); }
    and a stray highlight looked like a range on every screen (developer,
    2026-10-05). */
 .list { -webkit-user-select: none; user-select: none; }
-/* The GP-50's 100 patches: 10 columns of 10 (developer, 2026-12-07, queue item 2). */
+/* The GP-50's 100 patches, and the GP-5's: 10 columns of 10 (developer, 2026-12-07, queue item 2). */
 .list.gp50 { grid-template-rows: repeat(10, auto); grid-template-columns: repeat(10, max-content); }
 .cell { display: flex; gap: 6px; padding: 0 4px; white-space: nowrap; border-radius: 2px; cursor: pointer; line-height: 1.45; }
 .cell:hover { outline: 1px solid var(--line); }
@@ -212,7 +212,9 @@ button.big { font-size: 18px; padding: 10px 26px; border-radius: 6px; margin-top
    greyed like any button while a job runs. */
 button.connect.go:not(:disabled) { background: var(--ok); border-color: var(--ok); }
 button.connect.stop:not(:disabled) { background: var(--bad); border-color: var(--bad); }
-@media (max-width: 560px) { .pedal-pick img[height="260"] { height: 160px; } .pedal-pick img[height="150"] { height: 92px; } }
+/* Three pedals found don't fit beside each other in a narrow window: a second row. */
+@media (max-width: 760px) { .pedals:has(.pedal-card:not([hidden]) ~ .pedal-card:not([hidden]) ~ .pedal-card:not([hidden])) { flex-wrap: wrap; } }
+@media (max-width: 560px) { .pedal-pick img[height="260"] { height: 160px; } .pedal-pick img[height="150"] { height: 92px; } .pedal-pick img[height="116"] { height: 71px; } }
 
 /* The header: a button per pedal, always (developer, 2026-12-07): worked
    on (filled in its colour, large), connected (outlined, click to work on
@@ -223,6 +225,7 @@ button.connect.stop:not(:disabled) { background: var(--bad); border-color: var(-
 .chip.on { font-size: 24px; font-weight: 800; letter-spacing: .5px; color: #fff; border: 2px solid var(--fg); cursor: default; }
 .chip.on.gp200 { background: var(--chip-gp200); }
 .chip.on.gp50 { background: var(--chip-gp50); }
+.chip.on.gp5 { background: var(--chip-gp5); }
 .chip:disabled:not(.on) { cursor: default; opacity: .6; }
 
 /* A conversion's report (the write confirmation, Convert): one row per

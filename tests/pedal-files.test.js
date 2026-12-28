@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { gp50EmptyPrst, readGp200, readGp50, writeGp50 } from "../src/core/gp50/convert.js";
+import { gp50EmptyPrst, gp5EmptyPrst, readGp200, readGp5, readGp50, writeGp5, writeGp50 } from "../src/core/gp50/convert.js";
 import { Logger } from "../src/core/log.js";
 import { convertFiles, loadEffectMap, MixedPedalsError, reportLine, sortFiles, targetsFor } from "../src/core/pedal-files.js";
 import { KINDS, PEDAL_KINDS, pedalOfFile } from "../src/core/pedals.js";
@@ -19,6 +19,8 @@ const gp50File = (fileName, name) => ({ name: fileName, data: writeGp50({ ...rea
 const junk = (fileName) => ({ name: fileName, data: new Uint8Array(100) });
 const logger = () => { const log = new Logger(); log.debugEnabled = true; return log; };
 const lines = (log) => log.lines;
+
+const gp5File = (name, patch) => ({ name, data: writeGp5({ ...readGp5(gp5EmptyPrst()), name: patch }) });
 
 test("loadEffectMap: the map file, loaded once", async () => {
   const map = await loadEffectMap();
@@ -36,7 +38,7 @@ test("sortFiles: the files' pedal, by content; convert only for the other pedal"
   assert.equal(other.pedal, "GP-200");
   assert.equal(other.convert, true);
   assert.equal(other.count, 2);
-  assert.match(other.lines.join("\n"), /2 GP-200, 0 GP-50, 1 neither[\s\S]*Files are for the GP-200: to be converted for the GP-50/);
+  assert.match(other.lines.join("\n"), /2 GP-200, 0 GP-50, 0 GP-5, 1 no pedal's[\s\S]*Files are for the GP-200: to be converted for the GP-50/);
   // Neither pedal's: no question; the plan reports them as before.
   assert.deepEqual({ ...sortFiles([junk("a.prst")], "GP-50"), lines: undefined }, { pedal: null, convert: false, count: 0, unknown: ["a.prst"], lines: undefined });
   assert.throws(() => sortFiles([], "GP-100"), /no pedal called "GP-100"/);
@@ -45,16 +47,17 @@ test("sortFiles: the files' pedal, by content; convert only for the other pedal"
 test("sortFiles: no target yet (Convert): the files' pedal, nothing to convert until one is picked", () => {
   const r = sortFiles([gp50File("14_Britain.prst", "Britain"), junk("x.prst")], null);
   assert.deepEqual({ ...r, lines: undefined }, { pedal: "GP-50", convert: false, count: 1, unknown: ["x.prst"], lines: undefined });
-  assert.deepEqual(r.lines, ["Files: 2 (0 GP-200, 1 GP-50, 1 neither)"], "no pedal named that isn't picked");
+  assert.deepEqual(r.lines, ["Files: 2 (0 GP-200, 1 GP-50, 0 GP-5, 1 no pedal's)"], "no pedal named that isn't picked");
   assert.throws(() => sortFiles([gp200File("a.prst", "A"), gp50File("b.prst", "B")], null), MixedPedalsError);
 });
 
 test("targetsFor: each pedal's targets are the others it has a converter for, never itself", async () => {
-  assert.deepEqual(targetsFor("GP-200"), ["GP-50"]);
-  assert.deepEqual(targetsFor("GP-50"), ["GP-200"]);
+  assert.deepEqual(targetsFor("GP-200"), ["GP-50", "GP-5"]);
+  assert.deepEqual(targetsFor("GP-50"), ["GP-200", "GP-5"]);
+  assert.deepEqual(targetsFor("GP-5"), ["GP-200", "GP-50"]);
   assert.deepEqual(targetsFor("GP-100"), []);
   const map = await loadEffectMap();
-  const file = { "GP-200": gp200File("1A_X.prst", "X"), "GP-50": gp50File("00_X.prst", "X") };
+  const file = { "GP-200": gp200File("1A_X.prst", "X"), "GP-50": gp50File("00_X.prst", "X"), "GP-5": gp5File("00_X.prst", "X") };
   let pairs = 0;
   for (const from of PEDAL_KINDS) {
     for (const to of PEDAL_KINDS) {
@@ -67,7 +70,7 @@ test("targetsFor: each pedal's targets are the others it has a converter for, ne
       pairs++;
     }
   }
-  assert.equal(pairs, 2);
+  assert.equal(pairs, 6);
 });
 
 test("sortFiles: files for both pedals are refused, with each pedal's count and files", () => {

@@ -7,6 +7,7 @@
 //   GP-200 editor: Resource/GP-200/File/algorithm.xml (effects, controls);
 //                  description_en.xml (what each effect is based on)
 //   Valeton Suite: data/flutter_assets/assets/data/module50_data.json (GP-50)
+//                  and module_data.json (GP-5)
 // Only facts are kept (codes, names, positions, ranges, defaults), not
 // Valeton's text. Judgments (a near match for an effect the other pedal
 // lacks, a code the two files describe differently) are in
@@ -16,6 +17,11 @@
 // values of its module. GP-200: the Knob's ID (not idx, the display order).
 // GP-50: algId. Checked against real patches (DEV_JOURNAL.md, 2026-11-23,
 // "GP-50 stage 2").
+//
+// The GP-5 has no map of its own (developer, 2026-12-27): its effects are the
+// GP-50's less a few, so the map holds only what it lacks and a pick for each
+// effect whose GP-50 match it lacks. gp5View() works out the rest, so an
+// improvement to the GP-50's map reaches both.
 
 export const GP200_MODULES = ["PRE", "WAH", "DST", "AMP", "NR", "CAB", "EQ", "MOD", "DLY", "RVB", "VOL"];
 export const GP50_MODULES = ["NR", "PRE", "DST", "AMP", "CAB", "EQ", "MOD", "DLY", "RVB", "NAM"];
@@ -176,8 +182,83 @@ function entry(from, to, choice, dst) {
   return e;
 }
 
-/** Build the whole map from the parsed files and the developer-reviewed choices. */
-export function buildMap({ gp200, gp50, descriptions = new Map(), choices = {} }) {
+const isSync = (c) => /sync/i.test(c.name) && c.max === 1;
+
+/**
+ * What the GP-5 lacks, from Valeton's two files: whole effects, and the Sync
+ * switch of some. Throws on any other difference, as the GP-50's map would
+ * then not do for it. (NAM/SnapTone and user IRs aren't compared: not copied.)
+ */
+export function gp5Lacks(gp50, gp5) {
+  const lacks = [], noSync = [];
+  const plain = ({ syncPos, ...c }) => c;
+  for (const e of [...gp50.values()].sort((a, b) => a.code - b.code)) {
+    if (outOfScope(e.code)) continue;
+    const f = gp5.get(e.code);
+    if (!f) { lacks.push(hex(e.code)); continue; }
+    const same = (controls) => JSON.stringify(controls.map(plain)) === JSON.stringify(f.controls.map(plain));
+    if (f.name === e.name && f.module === e.module && same(e.controls)) continue;
+    if (f.name === e.name && f.module === e.module && same(e.controls.filter((c) => !isSync(c)))) { noSync.push(hex(e.code)); continue; }
+    throw new Error(`${hex(e.code)} ${e.name} isn't the same effect on the GP-5 (${f.name}, ${f.module}); the map takes only a missing effect or Sync`);
+  }
+  const extra = [...gp5.values()].filter((e) => !outOfScope(e.code) && !gp50.has(e.code));
+  if (extra.length) throw new Error(`The GP-5 has effects the GP-50 lacks: ${extra.map((e) => `${hex(e.code)} ${e.name}`).join(", ")}`);
+  return { lacks, noSync };
+}
+
+const views = new WeakMap();
+
+/**
+ * The map as it is for the GP-5: `gp5` (its effects), `toGp200` (from the
+ * GP-5), `toGp5` (from the GP-200), `gp50ToGp5` and `gp5ToGp50`. Entries are
+ * the map's own, except that one to a GP-5 effect whose Sync is missing says
+ * so in `syncLost`: [{pos, name, holds}], `holds` the source settings that
+ * hold a note length while that Sync is on.
+ */
+export function gp5View(map) {
+  const known = views.get(map);
+  if (known) return known;
+  if (!map.gp5) throw new Error("The effect map says nothing about the GP-5");
+  const lacks = new Set(map.gp5.lacks), noSync = new Set(map.gp5.noSync);
+  const syncAt = (k) => new Set(noSync.has(k) ? map.gp50[k].controls.filter(isSync).map((c) => c.pos) : []);
+  const table = (src, make) => Object.fromEntries(Object.entries(src).map(([k, e]) => [k, make(k, e)]));
+  const gp5 = Object.fromEntries(Object.entries(map.gp50).filter(([k]) => !lacks.has(k))
+    .map(([k, e]) => [k, noSync.has(k) ? { ...e, controls: e.controls.filter((c) => !isSync(c)).map(({ syncPos, ...c }) => c) } : e]));
+  // An entry to a GP-50 effect, as it is on the GP-5.
+  const without = (en) => {
+    const gone = en.to ? syncAt(en.to) : new Set();
+    if (!gone.size) return en;
+    const target = map.gp50[en.to];
+    const out = { ...en, moves: en.moves.filter((m) => !gone.has(m.to)) };
+    if (en.filled) out.filled = en.filled.filter((f) => !gone.has(f.pos));
+    const lost = en.moves.filter((m) => gone.has(m.to)).map((m) => ({
+      pos: m.from, name: m.name, holds: en.moves.filter((x) => target.controls.find((c) => c.pos === x.to)?.syncPos === m.to).map((x) => x.from),
+    }));
+    if (lost.length) out.syncLost = lost;
+    return out;
+  };
+  const itself = (k, e) => (outOfScope(Number(k)) ? { match: "out of scope" }
+    : { to: k, toName: e.name, match: "same", moves: e.controls.map((c) => ({ from: c.pos, to: c.pos, name: c.name })) });
+  const fromGp5 = (k) => {
+    const en = map.toGp200[k], gone = syncAt(k);
+    return gone.size && en.moves ? { ...en, moves: en.moves.filter((m) => !gone.has(m.from)), ...(en.dropped ? { dropped: en.dropped.filter((d) => !gone.has(d.pos)) } : {}) } : en;
+  };
+  // A reason is shown in the report. What it says of the GP-50 holds for the GP-5
+  // (same effects, same codes), but not what a manual or list calls one.
+  const reworded = (en) => (en.why ? { ...en, why: en.why.replace(/GP-50(?! manual|:)/g, "GP-5") } : en);
+  const view = {
+    gp5,
+    toGp200: table(gp5, (k) => reworded(fromGp5(k))),
+    toGp5: table(map.gp200, (k) => map.gp5FromGp200[k] ?? reworded(without(map.toGp50[k]))),
+    gp50ToGp5: table(map.gp50, (k, e) => map.gp5FromGp50[k] ?? without(itself(k, e))),
+    gp5ToGp50: table(gp5, itself),
+  };
+  views.set(map, view);
+  return view;
+}
+
+/** Build the whole map from the parsed files and the developer-reviewed choices. `gp5`: Suite's GP-5 list, or none. */
+export function buildMap({ gp200, gp50, gp5 = null, descriptions = new Map(), choices = {} }) {
   const conflicts = choices.conflicts ?? {};
   const side = (src, dst, picks) => {
     const out = {};
@@ -229,23 +310,47 @@ export function buildMap({ gp200, gp50, descriptions = new Map(), choices = {} }
   const gp200Out = {}, gp50Out = {};
   for (const e of [...gp200.values()].sort((a, b) => a.code - b.code)) gp200Out[hex(e.code)] = { name: e.name, modules: e.modules, ...(descriptions.get(e.code) ? { basedOn: descriptions.get(e.code) } : {}), controls: e.controls };
   for (const e of [...gp50.values()].sort((a, b) => a.code - b.code)) gp50Out[hex(e.code)] = { name: e.name, title: e.title, module: e.module, ...(e.basedOn ? { basedOn: e.basedOn } : {}), controls: e.controls };
+  const toGp50 = side(gp200, gp50, choices.toGp50);
+  // The GP-5: what it lacks, and a pick for each effect that has no match on
+  // it for that reason. Any other pick is refused: it belongs in the GP-50's.
+  const forGp5 = () => {
+    const { lacks, noSync } = gp5Lacks(gp50, gp5);
+    const picksFor = (src, needs, name) => {
+      const picks = choices.toGp5?.[name] ?? {};
+      const needing = new Map([...src].filter(([, e]) => needs(hex(e.code))));
+      for (const [code, e] of needing) if (!picks[hex(code)]) throw new Error(`${hex(code)} ${e.name} (${name}) needs a choice for the GP-5, which lacks its match`);
+      for (const k of Object.keys(picks)) if (!needing.has(Number(k) >>> 0)) throw new Error(`Choice for ${k} (${name}) isn't needed: the GP-5 has the GP-50's match`);
+      return side(needing, gp5, picks);
+    };
+    return {
+      gp5: { lacks, noSync },
+      gp5FromGp200: picksFor(gp200, (k) => lacks.includes(toGp50[k].to), "fromGp200"),
+      gp5FromGp50: picksFor(gp50, (k) => lacks.includes(k), "fromGp50"),
+    };
+  };
   return {
     about: "Made by tools/make-effect-map.js from Valeton's GP-200 editor and Valeton Suite files, and gp50/effect-map-choices.json. Don't edit by hand.",
     modules: { gp200: GP200_MODULES, gp50: GP50_MODULES },
     gp200: gp200Out,
     gp50: gp50Out,
     toGp200: side(gp50, gp200, choices.toGp200),
-    toGp50: side(gp200, gp50, choices.toGp50),
+    toGp50,
+    ...(gp5 ? forGp5() : {}),
   };
 }
 
 /** Problems with a map, as sentences; empty when it holds together. */
 export function checkMap(map) {
   const problems = [];
-  const sides = [["toGp200", map.gp50, map.gp200, GP200_VALUES], ["toGp50", map.gp200, map.gp50, GP50_VALUES]];
-  for (const [dir, src, dst, width] of sides) {
+  const sides = [["toGp200", map.gp50, map.gp200, GP200_VALUES, map.toGp200], ["toGp50", map.gp200, map.gp50, GP50_VALUES, map.toGp50]];
+  if (map.gp5) {
+    const v = gp5View(map);
+    sides.push(["GP-5 to GP-200", v.gp5, map.gp200, GP200_VALUES, v.toGp200, true], ["GP-200 to GP-5", map.gp200, v.gp5, GP50_VALUES, v.toGp5, true],
+      ["GP-50 to GP-5", map.gp50, v.gp5, GP50_VALUES, v.gp50ToGp5, true], ["GP-5 to GP-50", v.gp5, map.gp50, GP50_VALUES, v.gp5ToGp50, true]);
+  }
+  for (const [dir, src, dst, width, entries, gp5] of sides) {
     for (const [k, e] of Object.entries(src)) {
-      const en = map[dir][k];
+      const en = entries[k];
       if (!en) { problems.push(`${dir}: ${k} ${e.name} has no entry`); continue; }
       if (!MATCHES.includes(en.match)) problems.push(`${dir}: ${k} has match "${en.match}"`);
       if (en.match === "none" || en.match === "out of scope") continue;
@@ -261,6 +366,7 @@ export function checkMap(map) {
         seenFrom.add(mv.from); seenTo.add(mv.to);
         if (sc && tc && !mv.clamp && (tc.min > sc.min || tc.max < sc.max)) problems.push(`${dir}: ${k} ${sc.name} needs a clamp to ${tc.min}-${tc.max}`);
       }
+      if (gp5) continue; // counted on the GP-50's entry; a missing Sync is said when it was on
       const accounted = en.moves.length + (en.dropped?.length ?? 0);
       if (accounted !== e.controls.length) problems.push(`${dir}: ${k} ${e.name} accounts for ${accounted} of ${e.controls.length} controls`);
       if (en.moves.length + (en.filled?.length ?? 0) !== t.controls.length) problems.push(`${dir}: ${k} fills ${en.moves.length + (en.filled?.length ?? 0)} of ${t.name}'s ${t.controls.length} controls`);
@@ -279,7 +385,7 @@ export function checkMap(map) {
         for (const m of e.modules) if (GP50_MODULES.includes(m) && !places[m]) problems.push(`${dir}: ${k} ${e.name} can sit in ${m} but has no stand-in there`);
       }
     }
-    for (const k of Object.keys(map[dir])) if (!src[k]) problems.push(`${dir}: entry ${k} isn't an effect of that pedal`);
+    for (const k of Object.keys(entries)) if (!src[k]) problems.push(`${dir}: entry ${k} isn't an effect of that pedal`);
   }
   return problems;
 }
@@ -377,6 +483,15 @@ export function renderReview(map) {
     if (e.match !== "same" && e.match !== "rename") continue;
     const note = changes(e, dir);
     if (note !== "nothing" || e.match === "rename") L.push(`| ${title} | ${label(src, k)}${e.match === "rename" ? ` = ${e.toName}` : ""} | ${note} |`);
+  }
+  if (map.gp5) {
+    const names = (ks) => ks.map((k) => `${map.gp50[k].name} (${map.gp50[k].module})`).join(", ");
+    L.push("", "## 7. The GP-5", "", "The GP-50's map serves the GP-5 too. What differs, from Suite's `module_data.json`:", "",
+      `- **Not on the GP-5:** ${names(map.gp5.lacks)}.`, `- **No Sync switch:** ${names(map.gp5.noSync)}.`, "",
+      "So these have a match of their own on the GP-5:", "", "| From | To | Why | Settings |", "|---|---|---|---|");
+    for (const [side, t] of [["gp200", map.gp5FromGp200], ["gp50", map.gp5FromGp50]]) for (const [k, e] of Object.entries(t)) {
+      L.push(`| ${side === "gp200" ? "GP-200" : "GP-50"} ${label(side, k)} | ${e.toName} (${e.to})${e.off ? ", switched off" : ""} | ${e.why} | ${e.off ? "none carried" : changes(e, "toGp50")} |`);
+    }
   }
   return L.join("\n") + "\n";
 }

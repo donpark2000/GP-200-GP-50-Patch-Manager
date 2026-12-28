@@ -20,7 +20,7 @@ test("stamp-site: the real pages point into v/<stamp>/ and every file is there",
   const r = stampSite(site, "abc1234");
   assert.deepEqual(r.problems, []);
   assert.equal(r.pages, 2);
-  assert.equal(r.refs, 8, "manifest, icon, app.css, app.js, pedal.svg, pedal-gp50.svg, testpage.css, testpage.js");
+  assert.equal(r.refs, 9, "manifest, icon, app.css, app.js, pedal.svg, pedal-gp50.svg, pedal-gp5.svg, testpage.css, testpage.js");
   assert.equal(existsSync(join(site, "src")), false, "src/ moved, not copied");
   assert.equal(existsSync(join(site, "v/abc1234/src/core/slots.js")), true);
   const index = readFileSync(join(site, "index.html"), "utf8");
@@ -121,7 +121,7 @@ test("index.html: Quick start names Web MIDI, not only two browsers, and quotes 
   assert.ok(quick.includes(`"${shown[1]}"`), `Quick start quotes "${shown[1]}"`);
 });
 
-test("index.html: the welcome page draws both pedals, hidden until a scan finds them, each a button with its name, and its own Connect button, loading nothing from outside, no Valeton name", () => {
+test("index.html: the welcome page draws each pedal, hidden until a scan finds them, each a button with its name, and its own Connect button, loading nothing from outside, no Valeton name", () => {
   const html = readFileSync(join(REPO, "index.html"), "utf8");
   const section = html.slice(html.indexOf('id="scr-connect"'), html.indexOf("</section>", html.indexOf('id="scr-connect"')));
   const picks = [...section.matchAll(/<div class="pedal-card[^"]*" data-kind="([^"]+)" hidden>\s*<button type="button" class="pedal-pick" data-kind="([^"]+)" disabled>\s*<img src="([^"]+)" alt="" width="\d+" height="(\d+)"><span class="cap">([^<]+)<\/span><\/button>\s*<button type="button" class="big connect" id="[^"]+" data-kind="([^"]+)">Connect ([^<]+)<\/button><\/div>/g)];
@@ -132,7 +132,8 @@ test("index.html: the welcome page draws both pedals, hidden until a scan finds 
   assert.deepEqual(picksShort, [
     ["GP-200", "src/ui/pedal.svg", "260", "GP-200"],
     ["GP-50", "src/ui/pedal-gp50.svg", "150", "GP-50"],
-  ], "both drawings, 260 and 150 px high (developer, 2026-12-07), named by the caption");
+    ["GP-5", "src/ui/pedal-gp5.svg", "116", "GP-5"],
+  ], "the drawings, the first two 260 and 150 px high (developer, 2026-12-07), named by the caption");
   for (const [, , , file] of picks) {
     const svg = readFileSync(join(REPO, file), "utf8");
     assert.match(svg, /^<svg [^>]*viewBox="0 0 \d+ \d+"/);
@@ -151,6 +152,14 @@ test("src/ui/pedal-gp50.svg: the GP-50 drawing is a whole SVG, loads nothing fro
   assert.doesNotMatch(svg, /valeton/i);
   const outside = [...svg.matchAll(/(?:href|src)="(?!#)([^"]*)"/g)].map((m) => m[1]);
   assert.deepEqual(outside, [], "only references inside the file");
+});
+
+test("app.css: three pedals found go to a second row in a narrow window; two stay as they were", () => {
+  // Without it the page scrolled sideways below about 745 px (measured in Chromium, 2026-12-28).
+  const css = readFileSync(join(REPO, "src/ui/app.css"), "utf8");
+  const card = ".pedal-card:not([hidden])";
+  assert.ok(css.includes(`@media (max-width: 760px) { .pedals:has(${card} ~ ${card} ~ ${card}) { flex-wrap: wrap; } }`));
+  assert.equal(css.split("flex-wrap: wrap; } }").length - 1, 1);
 });
 
 test("app.css: the patch list can't be text-selected (a drag picks a range instead)", () => {
@@ -362,12 +371,24 @@ test("app.js: a conversion's source is passed on, and a port change takes away a
   assert.match(app, /state\.seen = portsSeen\(scanned \? null : state\.seen, ins, outs\);/);
 });
 
+test("app.js: nothing is written to a GP-5 before its test page has passed: Restore, Template and the one place that writes", () => {
+  const js = readFileSync(join(REPO, "src/ui/app.js"), "utf8").replace(/\r\n/g, "\n");
+  const body = (name) => { const at = js.search(new RegExp(`^(?:async )?function ${name}\\(`, "m")); assert.ok(at >= 0, name); return js.slice(at, js.indexOf("\n}\n", at)); };
+  assert.match(body("writeBlock"), /if \(state\.kind !== "GP-5" \|\| !GP5_GUARD\) return null;[\s\S]*return gp5WriteBlock\(stored\);$/);
+  assert.match(js, /const GP5_GUARD = !FAKE \|\| PARAMS\.has\("guard"\);/, "off for the simulated pedal only");
+  for (const f of ["paintRestore", "paintTemplate"]) assert.match(body(f), /blocker\(writeBlock\(\) \?\? error\)/, f);
+  const run = body("runWrite");
+  assert.match(run, /const blocked = writeBlock\(\);\n  if \(blocked\) \{[\s\S]{0,250}?return false;\n  \}/);
+  assert.ok(run.indexOf("writeBlock()") < run.indexOf("conn.write("), "before the write");
+  assert.equal(js.split(".write(").length - 1, 1, "the only call that writes");
+});
+
 test("index.html: one scan button, no fixed Connect per known pedal before a scan (developer, 2026-12-27)", () => {
   const html = readFileSync(join(REPO, "index.html"), "utf8");
   assert.equal(html.split("Scan for Connected Pedals</button>").length - 1, 1);
   assert.match(html, /<details id="port-picker" hidden>/);
   const cards = [...html.matchAll(/<div class="pedal-card[^>]*>/g)].map((m) => m[0]);
-  assert.equal(cards.length, 2);
+  assert.equal(cards.length, 3);
   for (const c of cards) assert.match(c, / hidden>$/, c);
 });
 
