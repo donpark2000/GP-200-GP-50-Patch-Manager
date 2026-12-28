@@ -11229,3 +11229,29 @@ developer's test and review of it are still to do. **Next:** items 1 and 2
 above, fix what the test finds, then stage 2 on the developer's go-ahead. The
 reply to jadebeer is drafted in chat, for the developer to send. 1.3.4 is
 live. Other items as in the 2026-12-20 status.
+
+## 2026-12-28: GP-5 stage 1 test, part way; the GP-200 not seen by Windows (developer)
+
+**The developer's test** (steps in `GP-200-testing\2026-12-27_gp5-stage1\REVIEW.md`,
+with a Progress section saying where to resume):
+- Step 1 (Convert with no pedal): done.
+- Scanning: the GP-50 showed after a scan and went when unplugged. Plugged back
+  in, it showed **without a scan, which the developer didn't expect**. That is
+  as built (Claude's choice 2 in the review: after the first scan, Home follows
+  the cables). To decide: whether only a scan may show a pedal. Not changed.
+- The GP-200 then didn't connect with any software, Valeton's included. The
+  developer is rebooting the PC. Steps 3 (GP-200 half) to 7 are still to do.
+
+**GP-200, looked at from Windows before the reboot (read only):** Windows
+didn't list it as present, nor any unknown or failed USB device. Its last
+recorded arrival was 2026-12-25 13:25 and its last removal 16:42 the same day;
+the GP-50's were today, 15:30 and 15:33. So Windows had no sign of the GP-200
+today, which puts the fault before any software: the cable, the USB port or
+hub, the pedal, or Windows' USB side (the PC had been up since 2026-12-17).
+Not the 2026-11-24 fault (wrong driver): there the pedal was listed and
+readable. Cause not known.
+
+**Status (start here next session), 2026-12-28, during the stage 1 test:** topic:
+GP-5 support with jadebeer. **Next:** the GP-200 connecting again, then the test
+from step 3, and the decision on pedals showing without a scan. The rest as in
+the status above.
