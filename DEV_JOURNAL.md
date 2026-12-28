@@ -11318,3 +11318,36 @@ step 4, connecting after a replug, steps 6 and 7) and the other choices in it.
 Then stage 2 on the go-ahead. Still with the developer: jadebeer's share of the
 listening, the reply to jadebeer, the untested "works on a Mac" wording, and the
 local server above. 1.3.4 is live; `gp5` isn't published.
+
+## 2026-12-28: GP-5 stage 1 passed on the real pedals (developer)
+
+**Pass criteria** (DESIGN.md, the stages table): the suite passes, and the
+developer has tried it with the GP-200 and GP-50, and with no pedal. **Met.**
+
+**The developer's test, in Edge on Windows, all 7 steps as described** (the steps:
+`GP-200-testing\2026-12-27_gp5-stage1\REVIEW.md`):
+1. Convert with no pedal: the full GP-200 backup converted for the GP-50, saved.
+2. A scan with nothing plugged in.
+3. The scan finds both pedals and connects nothing.
+4. Connecting both and switching between them.
+5. Unplugging; plugged back in, a pedal waits for a scan, then connects.
+6. The zip Convert saved, restored to GP-50 slots 95 to 99 as GP-50 patches:
+   confirmed in the app and on the pedal.
+7. The original GP-200 backup converted inside Restore, to 95 to 99 again.
+
+Suite: 450 pass. **Not proved:** Convert in Firefox, Safari or on a phone; a Mac;
+anything on a GP-5.
+
+**Claude's choices in the review file (Part 2):** no changes asked for beyond
+choice 2, so they stand, as the file says.
+
+**Status (start here next session), 2026-12-28, stage 1 done, replaces the ones
+above:** topic: GP-5 support with jadebeer. **Next:** stage 2 on the developer's
+go-ahead (DESIGN.md, "GP-5 support (plan)": GP-5 files, conversions, backup,
+Restore, Template, the guided test page), and the milestone look at the rules
+(RULES.md). **With the developer:** the reply to jadebeer (exact firmware
+versions; may the GP-5's patches be overwritten); jadebeer's share of the
+listening; the untested "works on a Mac" wording; a local server that tells
+browsers to keep no copies (suggested for stage 2); the purge of
+`GP-200-testing\2026-12-27_gp5-stage1`, its results now being here. 1.3.4 is live;
+`gp5` isn't published.

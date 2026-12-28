@@ -815,8 +815,8 @@ needed (power cycles and listening are saved up).
 ## GP-5 support (plan)
 
 Agreed with the developer 2026-12-27 (journal, 2026-12-26 and 2026-12-27).
-**Stage 1 is built (2026-12-27) on the branch `gp5`, waiting for the
-developer's review;** nothing is published, and the published app stays
+**Stage 1 is done (2026-12-28) on the branch `gp5`:** built, and tested by the
+developer on both pedals (journal, that date); nothing is published, and the published app stays
 GP-200 and GP-50 only until stage 5. It replaces, for the GP-5 only, "Only the two pedals"
 and the GP-5's place in "Out of scope still" above.
 
