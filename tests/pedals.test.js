@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { gp200Variant } from "../src/core/device.js";
-import { findPedals, pedalOfPort, pedalOfPortName, pickPedal, PEDAL_KINDS, unsupportedPedal } from "../src/core/pedals.js";
+import { findPedals, pedalOfPort, pedalOfPortName, pickPedal, PEDAL_KINDS, portsSeen, unsupportedPedal } from "../src/core/pedals.js";
 
 const port = (id, name) => ({ id, name });
 
@@ -80,6 +80,26 @@ test("findPedals: ports left over can be picked by hand, never a found pedal's o
   assert.deepEqual(r.pickable.outputs.map((p) => p.id).sort(), ["o3", "o4", "o5"]);
   assert.ok(r.lines.includes('MIDI input "GP-5": GP-5, which this app doesn\'t work with'), "the log says so");
   assert.match(r.lines.at(-1), /; not supported: GP-5$/);
+});
+
+test("only a scan shows a pedal; unplugging removes it at once (developer, 2026-12-28)", () => {
+  const gp50 = [port("i1", "GP-50"), port("o1", "GP-50")];
+  const gp200 = [port("i2", "GP-200"), port("o2", "GP-200")];
+  const split = (...pedals) => [pedals.map((p) => p[0]), pedals.map((p) => p[1])];
+  const shown = (seen) => Object.keys(findPedals(seen.inputs, seen.outputs).found);
+  let seen = portsSeen(null, ...split(gp50));
+  assert.deepEqual(shown(seen), ["GP-50"], "a scan takes every port");
+  seen = portsSeen(seen, ...split(gp50, gp200));
+  assert.deepEqual(shown(seen), ["GP-50"], "another plugged in: not shown yet");
+  seen = portsSeen(seen, ...split(gp200));
+  assert.deepEqual(shown(seen), [], "the one shown unplugged: gone");
+  seen = portsSeen(seen, ...split(gp50, gp200));
+  assert.deepEqual(shown(seen), [], "plugged in again, with the same port ids: still waits");
+  seen = portsSeen(null, ...split(gp50, gp200));
+  assert.deepEqual(shown(seen), ["GP-200", "GP-50"], "the next scan shows both");
+  // An input and an output may share an id: each is matched with its own type.
+  seen = portsSeen({ inputs: [port("x", "GP-50")], outputs: [] }, [port("x", "GP-50")], [port("x", "GP-50")]);
+  assert.deepEqual([seen.inputs.length, seen.outputs.length], [1, 0]);
 });
 
 test("findPedals: a pair picked by hand or connected stays that pedal's while its ports are there", () => {

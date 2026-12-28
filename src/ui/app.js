@@ -8,21 +8,22 @@
 // pedals again, each with Connect / Disconnect"): several pedals may be
 // connected, each by its own Connect / Disconnect button under its drawing,
 // one worked on at a time, picked by its drawing or its name in the header.
-// The drawings shown are the pedals plugged in, once "Scan for Connected
-// Pedals" has asked the browser (developer, 2026-12-27); a scan connects
+// The drawings shown are the pedals the last "Scan for Connected Pedals"
+// found (developer, 2026-12-27) that are still plugged in: unplugging one
+// removes it, only a scan shows one (developer, 2026-12-28). A scan connects
 // nothing.
 // The connections and the pedal worked on change only in setPedals, so the
 // one worked on is always connected. Back up, Restore and Template work on
 // it; files for another pedal are converted when chosen, the write
 // confirmation names the conversion ("Show changes"), and the result
-// shows a report per patch. Unplugging a connected pedal is noticed; plugging one
-// in connects nothing. Convert needs no pedal: files in, converted files out.
+// shows a report per patch. Unplugging a pedal is noticed; plugging one in
+// changes nothing until a scan. Convert needs no pedal: files in, converted files out.
 
 import { CLI_WRITE_TIMING, WRITE_TIMING } from "../core/device.js";
 import { GP200_KIND } from "../core/gp200-pedal.js";
 import { convertSummary, convertWarnings, packageConverted } from "../core/convert-files.js";
 import { convertFiles, loadEffectMap, sortFiles, targetsFor } from "../core/pedal-files.js";
-import { findPedals, KINDS, openPedal, PEDAL_KINDS, pedalOfFile, pedalOfPort, pickPedal } from "../core/pedals.js";
+import { findPedals, KINDS, openPedal, PEDAL_KINDS, pedalOfFile, pedalOfPort, pickPedal, portsSeen } from "../core/pedals.js";
 import { Logger } from "../core/log.js";
 import { browserSummary, issueUrl } from "../core/report.js";
 import {
@@ -68,7 +69,8 @@ const state = {
   kind: null,
   // namesBy[kind][slot]: undefined = not read yet, null = couldn't be read, else the patch name
   namesBy: Object.fromEntries(PEDAL_KINDS.map((k) => [k, []])),
-  ports: null, // findPedals' last answer; null until a scan
+  seen: null, // the ports the last scan saw that are still there (portsSeen); null until a scan
+  ports: null, // findPedals' last answer, over those; null until a scan
   picked: {}, // each pedal's ports picked by hand, once it answered on them
   gone: null, // the last pedal dropped, and why: { k, msg }
   justScanned: false, // the scan button was the last thing to look at the ports
@@ -767,14 +769,17 @@ async function onScan() {
 const live = (port) => port && port.state !== "disconnected";
 
 /**
- * Sort the ports the browser shows now into pedals: on a scan, and whenever a
- * port changes after one, so a pedal unplugged isn't left on Home as found.
+ * Sort the ports into pedals. A scan takes every port the browser shows now;
+ * a port change after one only takes away what went, so a pedal unplugged
+ * isn't left on Home as found, and one plugged in waits for a scan
+ * (developer, 2026-12-28).
  */
 function readPorts(scanned = false) {
   const ins = [...state.midi.inputs.values()].filter(live);
   const outs = [...state.midi.outputs.values()].filter(live);
   const before = JSON.stringify(state.ports?.lines);
-  state.ports = findPedals(ins, outs, { ...state.picked, ...Object.fromEntries(connectedKinds().map((k) => [k, state.conns[k]])) });
+  state.seen = portsSeen(scanned ? null : state.seen, ins, outs);
+  state.ports = findPedals(state.seen.inputs, state.seen.outputs, { ...state.picked, ...Object.fromEntries(connectedKinds().map((k) => [k, state.conns[k]])) });
   const changed = JSON.stringify(state.ports.lines) !== before;
   if (scanned || changed) for (const l of state.ports.lines) log.info(l);
   state.justScanned = scanned || (state.justScanned && !changed);
@@ -861,17 +866,18 @@ async function midiPermission() {
 /**
  * A port changed. A connected pedal's port going away drops that pedal at
  * once (Edge reports it within a moment: journal 2026-12-07, "Two pedals on
- * real hardware"). A pedal plugged in shows on Home but connects nothing: its
- * button does.
+ * real hardware"). A pedal plugged in changes nothing on Home until a scan
+ * (developer, 2026-12-28).
  */
 function onPortStateChange(e) {
   const p = e.port;
   log.info(`MIDI port ${p.type} "${p.name}" is now ${p.state}/${p.connection}`);
   const k = pedalOfPort(state.conns, p);
   readPorts();
+  if (live(p) && !state.seen[`${p.type}s`].some((s) => s.id === p.id)) log.info(`  plugged in since the last scan: the next one shows it`);
   const { gone } = state;
-  if (gone && state.ports.found[gone.k] && $("connect-msg").textContent === goneText(gone.k, gone.msg, false)) {
-    $("connect-msg").textContent = goneText(gone.k, gone.msg, true); // plugged in again
+  if (gone && !state.ports.found[gone.k] && $("connect-msg").textContent === goneText(gone.k, gone.msg, true)) {
+    $("connect-msg").textContent = goneText(gone.k, gone.msg, false); // it had only stopped answering; now unplugged too
   }
   if (p.state === "disconnected" && k) dropPedal(k, `The ${k} was disconnected.`);
   paint();

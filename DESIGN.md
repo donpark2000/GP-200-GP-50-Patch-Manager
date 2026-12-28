@@ -854,10 +854,10 @@ matches, and can send pull requests, which only the developer merges.
 **As built in stage 1** (Claude, 2026-12-27, for the developer's review):
 - **The scan** (`findPedals` in `src/core/pedals.js`, `scanView` in
   `screens.js`). Home shows a pedal's drawing and Connect only once a scan has
-  found it. After the first scan the page follows the cables by itself: a
-  pedal unplugged goes, one plugged in shows (not connected). The first scan
-  is always the button's, as the browser shows no ports until MIDI is
-  allowed. A GP pedal the app doesn't work with is named by the number in its
+  found it. **Only a scan shows a pedal** (developer, 2026-12-28, from testing;
+  replaces Claude's choice, that after the first scan a pedal plugged in shows
+  by itself): unplugging one removes it at once, and plugged back in it waits
+  for the next scan (`portsSeen` in `src/core/pedals.js`). A GP pedal the app doesn't work with is named by the number in its
   port's name; until stage 2 that includes the GP-5. Its ports are never
   offered in the port picker.
 - **Source and target:** every conversion names both. `CONVERTERS` in

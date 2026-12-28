@@ -210,7 +210,7 @@ export function screenAfterConnect(current) {
  * @param {string[]} connected the connected pedals ("GP-200", "GP-50")
  * @param {string|null} working the pedal worked on
  * @param {string[]} all every pedal the app knows, in the order shown
- * @param {string[]} found the pedals plugged in, as far as the browser says (findPedals)
+ * @param {string[]} found the pedals the last scan found that are still plugged in (findPedals)
  * @returns {{head: string|null, line: string|null,
  *   pedals: Record<string, {state: "working"|"connected"|"absent", shown: boolean, caption: string, button: string}>}}
  */
@@ -242,16 +242,16 @@ export function homeView(connected, working, all, found) {
   };
 }
 
-/**
- * Under the drawings after a pedal went away: what happened, and what to do.
- * Once the pedal is plugged in again only its button is left to press, so the
- * page never says to plug in a pedal it shows as found.
- */
-export const goneText = (k, msg, found) =>
-  `${msg} ${found ? "Press" : "Plug it back in and turn it on, then press"} “Connect ${k}”.`;
-
 /** Home's scan button (developer, 2026-12-27). */
 export const SCAN = "Scan for Connected Pedals";
+
+/**
+ * Under the drawings after a pedal went away: what happened, and what to do.
+ * Unplugged, it takes a scan to show again (developer, 2026-12-28); one that
+ * only stopped answering is still shown, with its button (`found`).
+ */
+export const goneText = (k, msg, found) =>
+  `${msg} ${found ? `Press “Connect ${k}”.` : `Plug it back in and turn it on, then press “${SCAN}”.`}`;
 
 const theList = (kinds) => {
   const the = kinds.map((k) => `the ${k}`);
@@ -281,7 +281,7 @@ export function scanView(ports, connected, all, justScanned) {
   const open = picker.length > 0 && (unclear.length > 0 || (nothing && !connected.length));
   const text = [];
   if (found.length) text.push(`Found ${theList(found)}.`);
-  for (const k of unclear) text.push(`Couldn't tell which ports are the ${k}'s${open ? ": pick them below" : ""}.`);
+  for (const k of unclear) text.push(`Couldn't tell which ports are the ${k}'s: ${open ? "pick them below" : "scan again"}.`);
   if (ports.unsupported.length) {
     const one = ports.unsupported.length === 1;
     text.push(`${sentence(theList(ports.unsupported))} ${one ? "is" : "are"} plugged in, but this app doesn't work with ${one ? "it" : "them"}.`);

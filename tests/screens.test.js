@@ -311,13 +311,16 @@ test("scan: the port picker, only for pedals not found and with ports left over;
   assert.deepEqual(scanOf(["GP-200", "GP-50", "USB MIDI Device"]).picker, [], "both found: nothing left to pick");
   const two = scanOf(["GP-50", "GP-50 MIDI 2"]);
   assert.deepEqual([two.text, two.open], ["Couldn't tell which ports are the GP-50's: pick them below.", true]);
+  // Scanned before the pedal's second port was up: nothing to pick, and only a scan looks again.
+  const half = scanView(findPedals([], [{ id: "o", name: "GP-50" }]), [], PEDAL_KINDS, true);
+  assert.deepEqual([half.text, half.picker], ["Couldn't tell which ports are the GP-50's: scan again.", []]);
   // Windows' own synth is an output only: no input to pick, so no picker.
   const synth = findPedals([], [{ id: "o", name: "Microsoft GS Wavetable Synth" }]);
   assert.deepEqual(scanView(synth, [], PEDAL_KINDS, true).picker, []);
 });
 
-test("a pedal that went: plug it in, or once it's found again only connect it", () => {
-  assert.equal(goneText("GP-50", "The GP-50 was disconnected.", false), "The GP-50 was disconnected. Plug it back in and turn it on, then press “Connect GP-50”.");
+test("a pedal that went: plug it in and scan (developer, 2026-12-28), or only connect it if it's still there", () => {
+  assert.equal(goneText("GP-50", "The GP-50 was disconnected.", false), "The GP-50 was disconnected. Plug it back in and turn it on, then press “Scan for Connected Pedals”.");
   assert.equal(goneText("GP-50", "The GP-50 was disconnected.", true), "The GP-50 was disconnected. Press “Connect GP-50”.");
 });
 

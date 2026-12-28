@@ -11255,3 +11255,32 @@ readable. Cause not known.
 GP-5 support with jadebeer. **Next:** the GP-200 connecting again, then the test
 from step 3, and the decision on pedals showing without a scan. The rest as in
 the status above.
+
+## 2026-12-28: only a scan shows a pedal (developer: "Only a scan shows it")
+
+**Why:** testing stage 1, the developer didn't expect a pedal plugged back in to
+show on Home without a scan. Decided: unplugging removes a pedal at once, as
+before, but only "Scan for Connected Pedals" shows one. The cost is one more
+click after a cable comes loose. Replaces choice 2 of the stage 1 review.
+
+**Built:** after a scan, the app goes by the ports that scan saw, less any that
+have gone (`portsSeen`, `src/core/pedals.js`). A pedal plugged back in keeps its
+port ids, so a gone port is forgotten at once, not only hidden. The texts
+follow: after an unplug Home says to press the scan button (was "Connect
+GP-50"), and Help's "unplugged during a restore" says to scan. A scan that
+catches a pedal with only one of its ports up now says "scan again", as nothing
+corrects it by itself any more. The log says when a port waits for a scan.
+
+**Evidence:** suite 450 pass. Six deliberate breaks, each in its own temporary
+copy, all caught; the unbroken copy passed. In the browser with the fake pedals:
+unplug and replug, idle, connected and beside a connected pedal, and an
+unsupported pedal plugged in: nothing showed until a scan. **Not yet on the
+real pedals:** step 5 of the developer's test.
+
+**Status (start here next session), 2026-12-28, during the stage 1 test, replaces
+the one above:** topic: GP-5 support with jadebeer. **Next:** the GP-200
+connecting again (Windows didn't see it; entry above), then the developer's test
+from step 3 (`GP-200-testing\2026-12-27_gp5-stage1\REVIEW.md`, "Progress"), and
+the other choices in it. Then stage 2 on the go-ahead. Still with the developer:
+jadebeer's share of the listening, the reply to jadebeer, and the untested "works
+on a Mac" wording. 1.3.4 is live; `gp5` isn't published.

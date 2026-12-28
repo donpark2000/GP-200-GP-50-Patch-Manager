@@ -349,14 +349,17 @@ test("Convert works with no pedal and no Web MIDI: its own screen, never the wel
   assert.match(app, /it has no Web MIDI\.[^"]*Convert doesn't need it\./);
 });
 
-test("app.js: a conversion's source is passed on, and a port change looks at the ports again", () => {
+test("app.js: a conversion's source is passed on, and a port change takes away a pedal unplugged but shows none", () => {
   const app = readFileSync(join(REPO, "src/ui/app.js"), "utf8");
   assert.match(app, /restoreConfirmText\(plan, nameOf, kind\(\), from\)/, "Restore's confirmation names the source");
   assert.match(app, /templateConfirmText\(plan, from\)/, "Template's too");
   assert.equal(app.split("const from = changes ? KINDS[changes.conv.from] : null;").length - 1, 2);
   const port = app.slice(app.indexOf("function onPortStateChange("), app.indexOf("function dropPedal("));
-  assert.match(port, /\breadPorts\(\);[\s\S]*goneText\(gone\.k, gone\.msg, true\)[\s\S]*dropPedal\([\s\S]*\bpaint\(\);/,
+  assert.match(port, /\breadPorts\(\);[\s\S]*goneText\(gone\.k, gone\.msg, false\)[\s\S]*dropPedal\([\s\S]*\bpaint\(\);/,
     "a pedal unplugged isn't left on Home as found");
+  assert.equal(app.split("readPorts(true)").length - 1, 1, "only a scan takes every port (developer, 2026-12-28)");
+  assert.match(app.slice(app.indexOf("async function onScan("), app.indexOf("function readPorts(")), /readPorts\(true\)/);
+  assert.match(app, /state\.seen = portsSeen\(scanned \? null : state\.seen, ins, outs\);/);
 });
 
 test("index.html: one scan button, no fixed Connect per known pedal before a scan (developer, 2026-12-27)", () => {

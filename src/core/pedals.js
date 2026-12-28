@@ -145,6 +145,20 @@ export function findPedals(inputs, outputs, settled = {}) {
 }
 
 /**
+ * The ports Home goes by: only a scan shows a pedal (developer, 2026-12-28).
+ * After one, a port that goes away is dropped at once, but one plugged in
+ * later, or plugged in again, waits for the next scan.
+ * @param {{inputs: {id: string}[], outputs: {id: string}[]}|null} seen this
+ *   function's last answer, or null for a scan: every port counts
+ * @param {Iterable<{id: string}>} inputs the inputs plugged in now
+ * @param {Iterable<{id: string}>} outputs the outputs plugged in now
+ */
+export function portsSeen(seen, inputs, outputs) {
+  const keep = (now, before) => [...now].filter((p) => !before || before.some((b) => b.id === p.id));
+  return { inputs: keep(inputs, seen?.inputs), outputs: keep(outputs, seen?.outputs) };
+}
+
+/**
  * Which pedal a port that changed state belongs to, among the connected
  * ones: the kind whose input or output has this port's id, or null.
  * @param {Record<string, {input: {id: string}, output: {id: string}}|null>} connected
