@@ -883,7 +883,7 @@ matches, and can send pull requests, which only the developer merges.
 | 2. GP-5 support | Files, conversions, backup, Restore, Template, and a guided test page for a GP-5 owner | Suite passes on a simulated GP-5; the 50 factory patches convert with no leftover Sync or Trail values and no CTRL 2 nobody set |
 | 3. On a real GP-5 (jadebeer) | In this order: back up; compare with Valeton Suite's own export; write one patch; move every patch by one, then put them back | The backup matches Suite's export byte for byte; every patch reads back right after both moves. Each step passes before the next starts |
 | 4. Listening (jadebeer) | Converted patches loaded in bulk with Restore; matches adjusted | jadebeer and the developer agree the matches are good enough |
-| 5. Publish | One release: credit to jadebeer, the firmware tested, README, Help and `ADDING_A_PEDAL.md` | The developer's OK |
+| 5. Publish | One release: credit to jadebeer (a mention and a link to the converter's repo: jadebeer's choice, 2026-12-28), the firmware tested, README, Help and `ADDING_A_PEDAL.md` | The developer's OK |
 
 If testing stops partway, stage 1 can be released with the GP-5 left out.
 

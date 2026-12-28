@@ -11182,3 +11182,50 @@ it); fix what that finds; then stage 2 (GP-5 files, conversions, backup,
 Restore, Template, the guided test page). The message to jadebeer is the
 developer's to send; its answers bear on stages 2 and 3. 1.3.4 is live. Other
 items as in the 2026-12-20 status.
+
+## 2026-12-28: jadebeer's reply; Vivaldi and the Mac (developer)
+
+**jadebeer will help,** with these limits and facts:
+- Not much spare time, and "not necessarily the best ear".
+- A MacBook and the Vivaldi browser. The developer has never been able to test
+  a Mac or a GP-5.
+- Owns the GP-200 too; "latest firmware" on both pedals (no version numbers).
+- Hasn't seen a bulk import in Valeton's software. This supports the plan's
+  order: our Restore before the listening (stage 3 before stage 4).
+- Credit: a mention and a link to the converter's repo, which stays up.
+- **Not answered:** the exact firmware versions, and whether the GP-5's
+  patches may be overwritten in tests. No writes to it until that is a clear
+  yes (stage 3).
+
+**Vivaldi and Web MIDI:** probably yes, not confirmed. Vivaldi is built on
+Chromium, which has Web MIDI, but two web searches found nothing from Vivaldi
+about it, and its help page on site permissions doesn't list MIDI. A cheap
+check is possible now: jadebeer opens the published app in Vivaldi, connects
+the GP-200 and makes a backup (reads only). That tests Vivaldi and the Mac
+before there is any GP-5 work to send. If it fails, Chrome on the same Mac.
+
+**Found:** Help and the README say the app works in Chrome and Edge on a Mac.
+This journal has no test on a Mac. jadebeer's check would settle it; until
+then the wording claims more than we know. Not changed: for the developer.
+
+**Proposed by Claude, not decided:** keep jadebeer's part small. The GP-5 and
+GP-50 share 209 effects, so the developer can judge most matches on the GP-50;
+jadebeer would listen only to what the GP-50 can't show (wahs as Toucher, the
+acoustic sims and cabs).
+
+**Left for the developer to decide:**
+1. Stage 1: the 7 test steps and the 8 choices in
+   `GP-200-testing\2026-12-27_gp5-stage1\REVIEW.md`.
+2. Whether to keep jadebeer's listening small, as proposed above.
+3. During stage 2: a wah worked by the expression pedal, on or off as Toucher
+   on the GP-5 (Claude suggests off, said in the report).
+4. During stages 2 to 4: what the acoustic sims and acoustic cabs become on
+   the GP-5 (by ear).
+5. By stage 5: whether the app's name changes.
+
+**Status (start here next session), 2026-12-28:** topic: GP-5 support with
+jadebeer. Stage 1 is built on the branch `gp5`, pushed, not published; the
+developer's test and review of it are still to do. **Next:** items 1 and 2
+above, fix what the test finds, then stage 2 on the developer's go-ahead. The
+reply to jadebeer is drafted in chat, for the developer to send. 1.3.4 is
+live. Other items as in the 2026-12-20 status.
