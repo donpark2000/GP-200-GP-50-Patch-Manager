@@ -6,12 +6,13 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { FakeGp50 } from "../gp50/fake-gp50.js";
-import { Gp5Test, ONE_TARGET, patchSet, resultsText, STEPS } from "../gp5/steps.js";
+import { Gp5Test, ONE_TARGET, patchSet, resultsIssueUrl, resultsText, resultsTitle, STEPS, withoutPatches } from "../gp5/steps.js";
 import { gp5EmptyPrst } from "../src/core/gp50/convert.js";
-import { buildPrst, GP5_FORMAT, READ_SLOT_PATCH, READS } from "../src/core/gp50/protocol.js";
+import { buildPrst, frameToWire, GP5_FORMAT, READ_SLOT_PATCH, READS, toHex } from "../src/core/gp50/protocol.js";
 import { gp5WriteBlock } from "../src/core/gp5-pedal.js";
 import { Logger } from "../src/core/log.js";
 import { openPedal } from "../src/core/pedals.js";
+import { MAX_URL, NEW_ISSUE_URL } from "../src/core/report.js";
 import { readZip } from "../src/core/unzip.js";
 import { createZip } from "../src/core/zip.js";
 
@@ -237,7 +238,7 @@ test("GP-5 test: the pedal answers but its settings reply can't be read: connect
   assert.match(dead.t.why("names"), /Do step 1 first/);
 });
 
-test("GP-5 test: the results file has every step, what the owner typed and the whole log", async () => {
+test("GP-5 test: the results file has every step, what the owner typed and the log", async () => {
   const s = setUp();
   await s.connect(); await s.t.run("names");
   await s.t.run("backup");
@@ -248,8 +249,88 @@ test("GP-5 test: the results file has every step, what the owner typed and the w
   assert.match(text, /^4\. Compare with Valeton Suite: FAIL\. 3 patches compared/m);
   assert.match(text, /^8\. Put them back: not done$/m);
   assert.match(text, /Firmware: 1\.0\.5\nComputer: \(not filled in\)/);
-  assert.match(text, /----- Log -----\nBrowser: test[\s\S]*Step 4 FAIL/);
+  assert.match(text, /----- Log \(what's in the patches is left out\) -----\nBrowser: test\n[\s\S]*Step 4 FAIL/);
   assert.ok(text.includes(" TX ") && text.includes(" RX "), "the messages too");
+});
+
+/** Every run of `n` bytes of the pedal's patches, as a frame splits them: hex, nibbles too. */
+function patchPieces(fake, n) {
+  const plain = new Set(), wire = new Set();
+  for (const b of fake.bodies) for (let i = 0; i + n <= b.length; i++) {
+    const p = b.slice(i, i + n);
+    if (p.filter(Boolean).length < 5) continue; // zeros, as pad the names too
+    plain.add(toHex(p));
+    wire.add(toHex(p.flatMap((x) => [x >> 4, x & 15])));
+  }
+  return { plain, wire };
+}
+/** The pieces of patches found in a text's runs of hex. */
+function piecesIn(text, { plain, wire }, n) {
+  let found = 0;
+  for (const [run] of text.matchAll(/[0-9a-f]{2}(?: [0-9a-f]{2})+/g)) {
+    const h = run.split(" ");
+    for (let i = 0; i < h.length; i++) {
+      if (plain.has(h.slice(i, i + n).join(" "))) found++;
+      if (wire.has(h.slice(i, i + 2 * n).join(" "))) found++;
+    }
+  }
+  return found;
+}
+
+test("GP-5 test: the results file has nothing from inside the patches, after reads, writes and a failure", async () => {
+  let on = false;
+  const s = await agreed({ storeFault: (slot, data) => (on && slot === 30 ? data.map((b, i) => (i === 48 ? 7 : b)) : data) }); // the patches read from the pedal
+  // Patches with no two bytes alike, so that any piece of one shows.
+  s.fake.bodies.forEach((b, k) => b.forEach((_, i) => { if (i > 100 && i < 400) b[i] = (i * 37 + k * 11 + (i >> 3)) & 255; }));
+  for (const id of ["names", "backup"]) assert.ok((await s.t.run(id)).pass, id);
+  assert.ok((await s.t.run("compare", { files: suiteFiles(s.fake) })).pass);
+  s.t.agree(true);
+  const pieces = patchPieces(s.fake, 10);
+  assert.ok((await s.t.run("one")).pass);
+  on = true;
+  assert.equal((await s.t.run("move")).pass, false);
+  const text = resultsText(s.t, { version: "9", details: [], header: [] });
+  const whole = s.log.lines.join("\n");
+  assert.ok(piecesIn(whole, pieces, 10) > 10000, "the log itself holds them: the check can see them");
+  assert.equal(piecesIn(text, pieces, 10), 0);
+  assert.equal(text.split("\n").filter((l) => / DEBUG [TR]X /.test(l)).length, s.log.lines.filter((l) => / DEBUG [TR]X /.test(l)).length, "every message still has its line");
+  assert.match(text, /Name 99: "Fake 99"/);
+});
+
+test("GP-5 test: what is cut from the log: patch replies, writes, and hex in any other line; requests, names and acknowledgements stay", () => {
+  const line = (dir, total, index, payload) => `[+   1.000s] DEBUG ${dir} ${toHex(frameToWire(total, index, payload))}`;
+  const data = Array.from({ length: 19 }, (_, i) => 100 + i);
+  const askNames = line("TX", 1, 0, [0x12, READS.names]), askPatch = line("TX", 1, 0, [0x12, READ_SLOT_PATCH, 5, 0, 0, 0]);
+  const kept = [askNames, line("RX", 9, 0, [0x12, READS.names, ...data]), line("RX", 9, 1, data), askPatch, line("RX", 1, 0, [0x11, 0x4f, 0, 0])];
+  assert.deepEqual(withoutPatches(kept), kept);
+  const cutLines = [line("RX", 26, 0, [0x12, READ_SLOT_PATCH, ...data]), line("RX", 26, 1, data), line("TX", 26, 0, [0x11, 0x4f, ...data]), line("TX", 26, 25, data)];
+  for (const l of withoutPatches([askPatch, ...cutLines]).slice(1)) assert.match(l, /DEBUG [TR]X f0( [0-9a-f]{2}){8} \.\.\. \(\d+ bytes, contents left out\)$/);
+  // The rest of a patch's reply that comes during the next request, and a damaged message.
+  assert.match(withoutPatches([askNames, line("RX", 9, 0, [0x12, READS.names, ...data]), cutLines[1]])[2], /left out/);
+  assert.match(withoutPatches([askNames, cutLines[1].replace(" f7", "")])[1], /left out/);
+  const warn = `[+   1.000s] INFO  The pedal sent this unasked: ${toHex(data)}`;
+  assert.equal(withoutPatches([warn])[0], `[+   1.000s] INFO  The pedal sent this unasked: ${toHex(data.slice(0, 9))} ... (19 bytes, contents left out)`);
+});
+
+test("GP-5 test: the GitHub form is filled in: pass or fail in the title, public said, never too long", async () => {
+  const s = setUp();
+  const opts = { version: "9.9.9", browser: "Google Chrome 156 on macOS", details: [["Firmware", "1.0.5"], ["Computer", ""]], file: "gp5_test_results_x.txt" };
+  const read = (o = opts) => { const u = new URL(resultsIssueUrl(s.t, o)); return { base: u.origin + u.pathname, title: u.searchParams.get("title"), body: u.searchParams.get("body") }; };
+  await s.connect(); await s.t.run("names"); await s.t.run("backup");
+  assert.equal(read().title, "GP-5 test: not finished, 3 of 8 steps done, none failed");
+  await s.t.run("compare", { files: suiteFiles(s.fake).slice(0, 3) });
+  const d = read();
+  assert.equal(d.base, NEW_ISSUE_URL);
+  assert.equal(d.title, "GP-5 test: FAILED at step 4");
+  assert.match(d.body, /Drag gp5_test_results_x\.txt into this box, then press Create\. This issue is public; the file lists your patches' names, and of what's in them only bytes that read differently/);
+  assert.match(d.body, /^4\. Compare with Valeton Suite: FAIL\. 3 patches compared: 3 the same/m);
+  assert.match(d.body, /- App version: 9\.9\.9\n- Browser: Google Chrome 156 on macOS\n- Firmware: 1\.0\.5\n- Computer: \(not filled in\)/);
+  assert.match(read({ ...opts, simulated: true }).title, /^GP-5 test \(SIMULATED pedal\): /);
+  const long = resultsIssueUrl(s.t, { ...opts, details: [["Noticed", "é".repeat(20000)]] });
+  assert.ok(long.length <= MAX_URL, `${long.length} characters`);
+  assert.match(new URL(long).searchParams.get("body"), /é\.\.\. \(the file has it all\)/);
+  for (const x of STEPS) s.t.results[x.id] = { pass: true, text: "ok" };
+  assert.equal(resultsTitle(s.t), "GP-5 test: PASSED, all 8 steps");
 });
 
 test("GP-5 test page: each step says what it checks; ids match; never published", () => {
@@ -263,5 +344,9 @@ test("GP-5 test page: each step says what it checks; ids match; never published"
   for (const [, id] of js.matchAll(/\$\("([^"]+)"\)/g)) assert.ok(html.includes(`id="${id}"`) || made.includes(id) || STEPS.some((s) => id === `why-${s.id}`), `#${id} exists`);
   for (const [, file] of html.matchAll(/(?:src|href)="((?!data:)[^"]+)"/g)) assert.ok(existsSync(new URL(`../gp5/${file}`, import.meta.url)), file);
   assert.doesNotMatch(read(".github/workflows/ci.yml"), /gp5/);
+  assert.match(html, /GitHub issues are public\./);
+  assert.match(html, /names\. What's in your patches is left out, except any bytes that read differently/);
+  assert.match(js, /resultsIssueUrl\(test, \{[^\n]*simulated: FAKE/);
+  assert.doesNotMatch(html + js + read("gp5/steps.js"), /jadebeer/i, "for any GP-5 owner");
   assert.match(js, /if \(FAKE\) return;[\s\S]*localStorage\.setItem/, "a simulated pedal never gives the go-ahead");
 });

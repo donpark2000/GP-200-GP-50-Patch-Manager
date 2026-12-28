@@ -49,10 +49,18 @@ export function issueText(info, errorMax = 1500) {
 
 /** The new-issue link, never longer than MAX_URL. */
 export function issueUrl(info) {
-  for (let errorMax = 1500; ; errorMax = Math.floor(errorMax / 2)) {
-    const { title, body } = issueText(info, errorMax);
+  return fittedUrl((max) => issueText(info, max));
+}
+
+/**
+ * The link for any title and body, its longest texts cut until it fits.
+ * @param {(max: number) => {title: string, body: string}} textWith the texts, none longer than `max`
+ */
+export function fittedUrl(textWith) {
+  for (let max = 1500; ; max = Math.floor(max / 2)) {
+    const { title, body } = textWith(max);
     const url = `${NEW_ISSUE_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
-    if (url.length <= MAX_URL || errorMax < 20) return url;
+    if (url.length <= MAX_URL || max < 20) return url;
   }
 }
 

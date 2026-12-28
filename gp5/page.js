@@ -7,8 +7,9 @@ import { GP5_WRITES_KEY, gp5WriteBlock } from "../src/core/gp5-pedal.js";
 import { Logger } from "../src/core/log.js";
 import { midiErrorText } from "../src/core/midi-error.js";
 import { findPedals, openPedal } from "../src/core/pedals.js";
+import { browserSummary } from "../src/core/report.js";
 import { VERSION } from "../src/version.js";
-import { Gp5Test, resultsText, STEPS } from "./steps.js";
+import { Gp5Test, resultsIssueUrl, resultsText, STEPS } from "./steps.js";
 
 const LOG_LINES_SHOWN = 400;
 const FAKE = new URLSearchParams(location.search).has("fake");
@@ -21,7 +22,7 @@ const el = (tag, props = {}, ...children) => {
 
 let showing = false;
 const log = new Logger({
-  onLine: () => { // in batches, the last lines only; Save results has every line
+  onLine: () => { // in batches, the last lines only; the results file has every line
     if (showing) return;
     showing = true;
     setTimeout(() => {
@@ -81,7 +82,11 @@ $("save-results").addEventListener("click", () => {
   const name = `gp5_test_results_${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}.txt`;
   const details = [["Pedal", FAKE ? "SIMULATED (?fake)" : "GP-5"], ["Firmware", $("d-firmware").value], ["Computer", $("d-computer").value], ["Noticed", $("d-notes").value]];
   download(name, resultsText(test, { version: VERSION, details, header: [`Browser: ${navigator.userAgent}`, ...ports().lines] }), "text/plain");
-  $("saved").textContent = `Saved ${name}.`;
+  const url = resultsIssueUrl(test, { version: VERSION, browser: browserSummary(navigator.userAgentData, navigator.userAgent), details, file: name, simulated: FAKE });
+  log.info(`Results saved: ${name}; opening GitHub's new-issue form (link: ${url.length} characters)`);
+  const link = () => el("a", { href: url, target: "_blank", rel: "noopener", textContent: "open GitHub's form" });
+  $("saved").replaceChildren(`Saved ${name}. In the GitHub tab, drag that file into the box, then press Create. No GitHub tab? `, link(), ".");
+  link().click();
 });
 addEventListener("beforeunload", (e) => { if (test.busy || test.touched.size) e.preventDefault(); }); // patches not back yet
 paint();

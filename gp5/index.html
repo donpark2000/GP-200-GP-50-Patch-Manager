@@ -25,7 +25,7 @@
       <h1>GP-5 test</h1>
       <p class="sub">Checks that the Patch Manager works with a real GP-5. Eight steps, in order; each must pass before the
         next. Steps 1 to 4 only read. Nothing is written to your pedal until its backup has matched Valeton Suite's
-        export and you have agreed. If a step fails, stop there and send the results. Chrome or Edge on a computer.</p>
+        export and you have agreed. If a step fails, stop there and report it (at the end of this page). Chrome or Edge on a computer.</p>
     </header>
 
     <section id="details" aria-labelledby="h-details">
@@ -38,9 +38,12 @@
     <div id="steps"></div>
 
     <section aria-labelledby="h-save">
-      <h2 id="h-save">Send us the results</h2>
-      <p>One text file with each step's result and the log. It includes your patches' names and the messages to and from the pedal.</p>
-      <div class="row"><button id="save-results">Save results</button> <span id="saved" role="status"></span></div>
+      <h2 id="h-save">Report the results</h2>
+      <p>Passed or failed, please report it. The button saves one results file and opens GitHub's new-issue form, already filled in
+        (you need a GitHub account). Drag the file into the form and press Create.</p>
+      <p>GitHub issues are public. The file has each step's result, what you typed above and the log, which lists your patches'
+        names. What's in your patches is left out, except any bytes that read differently, and there are no patch files to send.</p>
+      <div class="row"><button id="save-results">Save results and open GitHub</button> <span id="saved" role="status"></span></div>
     </section>
 
     <section aria-labelledby="h-log">

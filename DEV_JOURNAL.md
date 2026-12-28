@@ -11425,3 +11425,44 @@ the milestone look at the rules (RULES.md). **With the developer:** the reply to
 jadebeer (exact firmware versions; may the GP-5's patches be overwritten);
 jadebeer's share of the listening; the untested "works on a Mac" wording. 1.3.4 is
 live; `gp5` isn't published.
+
+## 2026-12-28: GP-5 test page: results as GitHub issues, no patch files (developer)
+
+**Two additions, approved by the developer** (passed on by the session "Dec 28 · GP-5
+stage 1: test"): results come in as GitHub issues, one per test, passed or failed,
+with Messenger for chat; and no patch files to send, as the page compares Valeton
+Suite's export on the tester's computer. **Why:** testers have little spare time, so
+one simple routine to learn, and their patches needn't be public. Built the same day:
+DESIGN.md, "As built in stage 2".
+
+**Found while building it: the results file held every patch.** Its log had each MIDI
+message whole, so all 100 patches could have been read out of a public issue without
+any patch file sent. The file now keeps a message's head and length; requests, names,
+settings and acknowledgements stay whole, and so do up to 24 differing bytes per patch,
+which are the point of the comparison. **The cost:** after a failed read or write the
+bytes themselves aren't in the report; they'd have to be asked for.
+
+**Evidence:** a test runs reads, writes and a failed write with patches of varied
+bytes, then looks for any 10-byte piece of them (5 or more not zero) in the results:
+none, against over 10,000 in the full log. 492 tests pass; 8 deliberate breaks of the
+new code were all caught. In a browser with the simulated pedal the form's title, text
+and file name are right; the link was only recorded, so GitHub's form itself wasn't
+opened from this page.
+
+**The message to jadebeer is sent** (developer, 2026-12-28, Messenger). It asks for
+Test 1 on the live 1.3.4 app (Mac and Vivaldi, GP-200, backup only, then Chrome if
+Vivaldi fails); the exact firmware versions of both pedals; and whether the GP-5's
+patches may be overwritten later. Questions on Messenger before starting; results as
+one GitHub issue per test through Help > Report a problem; stop and ask if anything
+unexpected happens. The developer notes that jadebeer may never reply, and that the
+same setup would work for another owner willing to help, so the page is written for "a
+GP-5 owner".
+
+**Status (start here next session), 2026-12-28, stage 2 built, replaces the ones
+above:** topic: GP-5 support. **Next:** the developer reads
+`GP-200-testing\2026-12-28_gp5-stage2\REVIEW.md` and answers its questions (pedal
+wahs on or off; the acoustic matches; the local server); then stage 3, a GP-5 owner's
+test with `gp5/index.html`, once the developer says so. Also due: the milestone look
+at the rules (RULES.md). **Waiting for:** jadebeer's answer. **With the developer:**
+jadebeer's share of the listening; the untested "works on a Mac" wording. 1.3.4 is
+live; `gp5` isn't published.

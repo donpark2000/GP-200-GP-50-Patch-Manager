@@ -7,9 +7,10 @@
 
 import { onlyKnown } from "../gp50/write-steps.js";
 import { identicalGroups, readAllSlots, slotRanges } from "../src/core/gp50/backup.js";
-import { diffOffsets, NAME_COUNT } from "../src/core/gp50/protocol.js";
+import { diffOffsets, KIND_READ, NAME_COUNT, parseFrame, READS } from "../src/core/gp50/protocol.js";
 import { fileProblem, leadingNumber, writePatches } from "../src/core/gp50/restore.js";
 import { GP5_KIND } from "../src/core/gp5-pedal.js";
+import { fittedUrl } from "../src/core/report.js";
 import { expandSources } from "../src/core/upload.js";
 
 /** The first write: this slot's patch goes in the last slot, and is taken out again. */
@@ -28,7 +29,7 @@ export const STEPS = Object.freeze([
     how: "Only reads. Takes about a minute. The backup is saved as gp5_all_patches.zip: keep it." },
   { id: "compare", title: "Compare with Valeton Suite", button: "Compare",
     checks: "this page reads your patches exactly as Valeton's own software does, byte for byte.",
-    how: "In Valeton Suite, export all 100 patches (00 to 99), then close it. Choose the exported files, or a zip of them. Change nothing on the pedal between step 3 and the export." },
+    how: "In Valeton Suite, export all 100 patches (00 to 99), then close it. Choose the exported files here, or a zip of them: they are compared on this computer and sent nowhere. Change nothing on the pedal between step 3 and the export." },
   { id: "agree", title: "Your OK to write",
     checks: "you agree. Until now nothing has been written to your pedal; the steps after this one write to it.",
     how: "The steps below put your own patches in other slots, then put them back. If anything goes wrong, your two backups (step 3's zip and Suite's export) hold every patch. Suite can import its own." },
@@ -325,28 +326,104 @@ export class Gp5Test {
   }
 }
 
+// ---- The results: public, so no patch contents ----------------------------------
+
+const HEX_KEPT = 9; // bytes: F0 and a frame's checksum, total, index and length
+const HEX_RUN = /\b[0-9a-f]{2}(?: [0-9a-f]{2}){12,}\b/g;
+const cut = (hex) => `${hex.split(" ").slice(0, HEX_KEPT).join(" ")} ... (${hex.split(" ").length} bytes, contents left out)`;
+
 /**
- * The results to send: every step's verdict, "not done" included, what the
- * owner typed, then the whole log.
+ * The log's lines without what's in the patches: the results go in a public
+ * issue (developer, 2026-12-28), and the messages hold every patch whole. Only
+ * what is known not to be patch data stays complete: requests to read, the
+ * replies with the names, the settings and the selected slot, and short
+ * messages such as acknowledgements. Of any other a frame's head is kept.
+ */
+export function withoutPatches(lines) {
+  let fn = null; // what the last request asked for
+  let total = null; // its reply's number of frames, from the reply's first
+  return lines.map((line) => {
+    const m = /^(.*? DEBUG (TX|RX) )([0-9a-f ]+)$/.exec(line);
+    if (!m) return line.replace(HEX_RUN, cut);
+    const f = parseFrame(m[3].split(" ").map((h) => parseInt(h, 16)));
+    const start = f.ok && f.index === 0;
+    if (m[2] === "TX") {
+      total = null;
+      fn = start && f.total === 1 && f.payload[0] === KIND_READ ? f.payload[1] : null;
+      return fn === null ? m[1] + cut(m[3]) : line;
+    }
+    if (f.ok && f.total === 1 && f.payload.length <= 8) return line;
+    if (start && [READS.names, READS.settings, READS.slot].includes(fn) && f.payload[0] === KIND_READ && f.payload[1] === fn) total = f.total;
+    return f.ok && total === f.total ? line : m[1] + cut(m[3]);
+  });
+}
+
+const tally = (test) => {
+  const done = STEPS.filter((s) => test.results[s.id]);
+  const failed = done.filter((s) => !test.results[s.id].pass);
+  return { done, failed, text: `${done.length} of ${STEPS.length} steps done, ${done.length - failed.length} passed, ${failed.length} failed.` };
+};
+/** Every step's verdict, "not done" included; each text no longer than `max`. */
+const verdicts = (test, max = Infinity) => STEPS.map((s, i) => {
+  const r = test.results[s.id];
+  const text = r?.text.replace(HEX_RUN, cut);
+  return `${i + 1}. ${s.title}: ${!r ? "not done" : `${r.pass ? "PASS" : "FAIL"}. ${text.length > max ? `${text.slice(0, max)}... (the file has it all)` : text}`}`;
+});
+const typed = (v) => v.trim() || "(not filled in)";
+
+/** The issue's title: the test, and how it went. */
+export function resultsTitle(test, simulated = false) {
+  const { done, failed } = tally(test);
+  const how = failed.length ? `FAILED at step ${failed.map((s) => STEPS.indexOf(s) + 1).join(", ")}`
+    : done.length === STEPS.length ? `PASSED, all ${STEPS.length} steps` : `not finished, ${done.length} of ${STEPS.length} steps done, none failed`;
+  return `GP-5 test${simulated ? " (SIMULATED pedal)" : ""}: ${how}`;
+}
+
+/**
+ * GitHub's new-issue form, filled in, as the app's "Report a problem". The
+ * tester drags the results file in and presses Create; the page sends nothing.
+ * @param {Gp5Test} test
+ * @param {{version: string, browser: string, details: [string, string][], file: string, simulated?: boolean}} opts
+ */
+export function resultsIssueUrl(test, { version, browser, details, file, simulated = false }) {
+  return fittedUrl((max) => ({
+    title: resultsTitle(test, simulated),
+    body: [
+      "### Results file",
+      `Drag ${file} into this box, then press Create. This issue is public; the file lists your patches' names, and of what's in them only bytes that read differently, if any.`,
+      "", "",
+      "### Steps",
+      tally(test).text,
+      "",
+      ...verdicts(test, max),
+      "",
+      "### Details (filled in by the page)",
+      `- App version: ${version}`,
+      `- Browser: ${browser}`,
+      ...details.map(([k, v]) => { const t = typed(v); return `- ${k}: ${t.length > max ? `${t.slice(0, max)}... (the file has it all)` : t}`; }),
+      "",
+    ].join("\n"),
+  }));
+}
+
+/**
+ * The results file: every step's verdict, what the owner typed, then the log,
+ * without what's in the patches.
  * @param {Gp5Test} test
  * @param {{version: string, details: [string, string][], header: string[]}} opts
  */
 export function resultsText(test, { version, details, header }) {
-  const done = STEPS.filter((s) => test.results[s.id]);
-  const failed = done.filter((s) => !test.results[s.id].pass);
   return [
     "GP-5 test results",
     `Saved: ${new Date().toISOString()}`,
     `App version: ${version}`,
-    ...details.map(([k, v]) => `${k}: ${v.trim() || "(not filled in)"}`),
+    ...details.map(([k, v]) => `${k}: ${typed(v)}`),
     "",
-    `${done.length} of ${STEPS.length} steps done, ${done.length - failed.length} passed, ${failed.length} failed.`,
-    ...STEPS.map((s, i) => {
-      const r = test.results[s.id];
-      return `${i + 1}. ${s.title}: ${!r ? "not done" : `${r.pass ? "PASS" : "FAIL"}. ${r.text}`}`;
-    }),
+    tally(test).text,
+    ...verdicts(test),
     "",
-    "----- Log -----",
-    test.log.text(header),
+    "----- Log (what's in the patches is left out) -----",
+    ...header, "",
+    ...withoutPatches(test.log.lines), "",
   ].join("\n");
 }

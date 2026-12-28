@@ -895,8 +895,19 @@ that date). Tested on a simulated GP-5 only:
 - **The test page,** `gp5/index.html`, not published: connect; read the names; back
   up twice and compare; compare with Suite's export; the owner's OK; write one
   patch and put it back; move every patch by one; put them back. Each step says
-  what it checks and waits for the one before. "Save results" saves the verdicts
-  and the log. `?fake` runs it on a simulated pedal.
+  what it checks and waits for the one before. `?fake` runs it on a simulated
+  pedal. It is written for any GP-5 owner and names nobody.
+- **Its results come in as GitHub issues, one per test, passed or failed**
+  (developer, 2026-12-28; Messenger stays for chat), the same routine as the app's
+  Report a problem. The last button saves one results file, the log inside, and opens
+  GitHub's new-issue form with the test and pass or fail in the title, and the steps,
+  app version and browser filled in. The tester drags the file in and presses Create.
+  The page says that issues are public and that the log lists patch names.
+- **No patch files to send** (developer, 2026-12-28): the tester picks Suite's export
+  on the page, which compares it on their computer. Only the result is reported: how
+  many were compared and matched, and which patches and bytes differ. The MIDI
+  messages in the log hold every patch whole, so the results file keeps only each
+  one's head and length (Claude, to keep to this; `withoutPatches` in `gp5/steps.js`).
 - **Assumed, for a real GP-5 to settle:** an empty patch is named "GP-5"; its port's
   name has "GP-5" in it; its firmware is read as the GP-50's is (if that reply can't
   be read, connecting goes on without it).
@@ -919,7 +930,7 @@ If testing stops partway, stage 1 can be released with the GP-5 left out.
 - The automated suite uses simulated pedals and proves nothing about a real
   GP-5; the test page does. It has numbered steps, each saying what it
   checks, a pass or fail for each, and one button that saves the results
-  and the log to send us.
+  and the log and opens a GitHub issue for them.
 - Reads come first. Nothing is written until the backup has matched and the
   owner has agreed to writes on their pedal.
 
