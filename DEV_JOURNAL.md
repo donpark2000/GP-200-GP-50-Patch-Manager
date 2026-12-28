@@ -11284,3 +11284,37 @@ from step 3 (`GP-200-testing\2026-12-27_gp5-stage1\REVIEW.md`, "Progress"), and
 the other choices in it. Then stage 2 on the go-ahead. Still with the developer:
 jadebeer's share of the listening, the reply to jadebeer, and the untested "works
 on a Mac" wording. 1.3.4 is live; `gp5` isn't published.
+
+## 2026-12-28: both pedals back after the reboot; the scan rule works on them (developer)
+
+**GP-200:** after rebooting the PC (15:44) Windows lists both pedals, and the
+developer connected both in Valeton's apps. The reboot cleared the fault of the
+entry "GP-5 stage 1 test, part way"; its cause is still not known.
+
+**Test, step 3 passed:** the app's scan finds both pedals.
+
+**Only a scan shows a pedal: works on the real pedals** (developer: "working OK
+after ctrl-f5"). Before that, a pedal plugged back in showed without a scan. That
+was an old copy of the page, not a bug: the local server's log had no request
+from a browser since it started (15:51) until the reload (15:54:53), which
+fetched every file; the pedal then waited for a scan. Nothing in the app was
+changed.
+
+**Lesson:** an old local page looks the same as the new one, and an unstamped
+build has no version to tell them by. `npm run serve` is Python's plain server,
+which gives browsers no instruction about keeping copies. Suggested to the
+developer for stage 2, not decided: a local server that tells browsers to keep
+none, as jadebeer will test from localhost too.
+
+**Noted, not a problem so far:** Windows also lists the GP-50's Bluetooth MIDI
+ports ("GP-50 BLE ...", since 2026-12-26, not connected). If a browser showed them
+beside the USB ones, the scan would call the GP-50 unclear (tried in Node with
+those names). The developer's scans find the GP-50 with them in the list.
+
+**Status (start here next session), 2026-12-28, during the stage 1 test, replaces
+the one above:** topic: GP-5 support with jadebeer. **Next:** the rest of the
+developer's test (`GP-200-testing\2026-12-27_gp5-stage1\REVIEW.md`, "Progress":
+step 4, connecting after a replug, steps 6 and 7) and the other choices in it.
+Then stage 2 on the go-ahead. Still with the developer: jadebeer's share of the
+listening, the reply to jadebeer, the untested "works on a Mac" wording, and the
+local server above. 1.3.4 is live; `gp5` isn't published.
